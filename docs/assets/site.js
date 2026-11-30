@@ -108,8 +108,9 @@
   }
 
   function currentFileName() {
-    var parts = (window.location.pathname || "").split("/");
-    return parts[parts.length - 1] || "index.html";
+    var parts = (window.location.pathname || "").replace(/\/+$/, "").split("/");
+    var name = parts[parts.length - 1] || "index.html";
+    return name.indexOf(".") === -1 ? name + ".html" : name;
   }
 
   function setMode(mode) {

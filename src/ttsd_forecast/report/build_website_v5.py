@@ -2847,8 +2847,9 @@ def _build_site_js() -> str:
   }
 
   function currentFileName() {
-    var parts = (window.location.pathname || "").split("/");
-    return parts[parts.length - 1] || "index.html";
+    var parts = (window.location.pathname || "").replace(/\/+$/, "").split("/");
+    var name = parts[parts.length - 1] || "index.html";
+    return name.indexOf(".") === -1 ? name + ".html" : name;
   }
 
   function setMode(mode) {
@@ -5573,11 +5574,25 @@ This `docs/` directory is a **100% static, zero-CDN website** (no external CSS/J
 4. Select your branch (e.g., `main`) and folder **`/docs`**, then click **Save**.
 5. `docs/.nojekyll` ensures GitHub Pages serves `assets/`, `figures/`, `reports/`, and `data/` cleanly without Jekyll filtering.
 
-## 3. Cloudflare Pages
+## 3. Cloudflare Workers & Pages
 
-1. Connect the repository in **Cloudflare Workers & Pages → Create → Pages**.
-2. Set **Build command** to *(blank / none)* and **Build output directory** to `docs`.
-3. Deploy — all assets are already pre-built in `docs/`.
+- **Cloudflare Workers (Password-Protected via `wrangler.jsonc` & `worker/index.js`):**
+  1. Copy `.dev.vars.example` to `.dev.vars`, set `SITE_PASSWORD`, and preview locally:
+     ```bash
+     cp .dev.vars.example .dev.vars
+     wrangler dev
+     ```
+  2. Authenticate once, set the production `SITE_PASSWORD` secret, and deploy (`docs/.assetsignore` excludes `.nojekyll`, `DEPLOY.md`, and `.DS_Store`):
+     ```bash
+     wrangler login
+     wrangler secret put SITE_PASSWORD
+     wrangler deploy
+     ```
+  3. Visit `/__auth/logout` at any time to clear the session cookie and sign out.
+- **Cloudflare Pages (Git Integration, unauthenticated static hosting):**
+  1. Connect the repository in **Cloudflare Workers & Pages → Create → Pages**.
+  2. Set **Build command** to *(blank / none)* and **Build output directory** to `docs`.
+  3. Deploy — all assets are already pre-built in `docs/`.
 
 ## 4. Netlify
 

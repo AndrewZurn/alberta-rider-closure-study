@@ -1,0 +1,5 @@
+# Copy to .dev.vars (gitignored) for local `wrangler dev` testing.
+# For production, set via: wrangler secret put SITE_PASSWORD
+SITE_PASSWORD=change-me-local-dev
+# Optional: set an independent HMAC signing key (defaults to a key derived from SITE_PASSWORD)
+# SESSION_SECRET=

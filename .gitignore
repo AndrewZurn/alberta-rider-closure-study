@@ -42,3 +42,10 @@ data/processed/
 
 # Obsolete pre-Milestone-5 website prototype (superseded by docs/)
 site-mockup/
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
