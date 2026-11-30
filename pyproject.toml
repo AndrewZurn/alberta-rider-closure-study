@@ -1,0 +1,38 @@
+[project]
+name = "ttsd-forecast"
+version = "0.1.0"
+description = "Independent reproducible K-5 enrollment forecast and Alberta Rider closure audit for Tigard-Tualatin School District 23J"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "geopandas>=1.0",
+    "httpx>=0.27",
+    "lxml>=5.0",
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+    "openpyxl>=3.1",
+    "pandas>=2.2",
+    "pdfplumber>=0.11",
+    "pyarrow>=18.0",
+    "pydantic>=2.7",
+    "pypdf>=5.0",
+    "pyproj>=3.6",
+    "pytest>=8.0",
+    "scipy>=1.14",
+    "seaborn>=0.13",
+    "shapely>=2.0",
+    "statsmodels>=0.14",
+    "xlrd>=2.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ttsd_forecast"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

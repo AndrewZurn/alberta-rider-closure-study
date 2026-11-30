@@ -1,0 +1,1475 @@
+{
+  "schema_version": 1,
+  "data_status": "scenario_estimate",
+  "generated_by": "src/ttsd_forecast/policy/options_v3.py",
+  "variants_evaluated": [
+    "v1_Base",
+    "v2_Conservative",
+    "v2_Base",
+    "v2_Aggressive",
+    "v2_Base_p90"
+  ],
+  "conservation_max_abs_diff": 9.094947017729282e-13,
+  "capacity_reference": {
+    "closure_functional_capacity_11_schools": 5850,
+    "closure_functional_capacity_ex_ar_10_schools": 5350,
+    "closure_functional_capacity_ex_mw_10_schools": 5400,
+    "lrfp_2024_main_11_schools": 6425,
+    "lrfp_2024_with_portables_11_schools": 6825,
+    "west_side_4_schools_cap": 2100,
+    "west_side_3_schools_ex_ar_cap": 1600
+  },
+  "financial_decomposition_basis": {
+    "source_file": "ClosureBoundaryReport11526.pdf",
+    "annual_gross_headline_usd_p40": 1094975.0,
+    "site_specific_annual_usd_p40": 522575.0,
+    "facility_operating_annual_usd_p40": 198400.0,
+    "true_site_facility_annual_usd": 720975.0,
+    "ratio_based_student_following_annual_usd_p40": 374000.0,
+    "swing_site_portable_bond_avoidance_usd_p50": 2500000.0,
+    "mary_woodward_2025_bond_promised_usd_p41": 25000000.0,
+    "alberta_rider_2025_bond_promised_usd_p41": 5000000.0,
+    "art_rutkin_2023_build_benchmark_usd_p41": 50000000.0,
+    "deer_creek_portable_addition_risk_band_usd": [
+      800000.0,
+      1500000.0
+    ]
+  },
+  "options_0_to_5_scorecard": [
+    {
+      "option_id": "Status_Quo_Baseline",
+      "option_group": "Status_Quo",
+      "option_label": "Status Quo (No Closure / No Boundary Changes)",
+      "description": "Hold all 11 schools and 2026-27 boundaries unchanged through 2031-32.",
+      "policy_tags": "baseline_reference;no_closure",
+      "open_schools_2031_32": 11,
+      "closed_schools_2031_32": "",
+      "reassigned_students_2028_29_v2_base": 0.0,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 73.2,
+        "district_util_lrfp_main_pct": 66.7,
+        "district_util_lrfp_portables_pct": 62.8,
+        "schools_ge_85_closure": 3,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 3,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 51.1,
+          "Art Rutkin": 70.7,
+          "Deer Creek": 93.3,
+          "Mary Woodward": 57.6
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 255.3,
+          "Art Rutkin": 442.1,
+          "Deer Creek": 490.0,
+          "Mary Woodward": 259.4
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 313.4,
+          "deer_creek_closure_util_pct": 59.7,
+          "deer_creek_effective_util_pct": 59.7,
+          "art_rutkin_hc": 417.4,
+          "art_rutkin_closure_util_pct": 66.8,
+          "alberta_rider_hc": 255.3,
+          "alberta_rider_closure_util_pct": 51.1,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 478.3,
+          "deer_creek_closure_util_pct": 91.1,
+          "deer_creek_effective_util_pct": 91.1,
+          "art_rutkin_hc": 435.0,
+          "art_rutkin_closure_util_pct": 69.6,
+          "alberta_rider_hc": 255.3,
+          "alberta_rider_closure_util_pct": 51.1,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 490.0,
+          "deer_creek_closure_util_pct": 93.3,
+          "deer_creek_effective_util_pct": 93.3,
+          "art_rutkin_hc": 442.1,
+          "art_rutkin_closure_util_pct": 70.7,
+          "alberta_rider_hc": 255.3,
+          "alberta_rider_closure_util_pct": 51.1,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 529.2,
+          "deer_creek_closure_util_pct": 100.8,
+          "deer_creek_effective_util_pct": 100.8,
+          "art_rutkin_hc": 484.4,
+          "art_rutkin_closure_util_pct": 77.5,
+          "alberta_rider_hc": 259.1,
+          "alberta_rider_closure_util_pct": 51.8,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 2
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 551.1,
+          "deer_creek_closure_util_pct": 105.0,
+          "deer_creek_effective_util_pct": 105.0,
+          "art_rutkin_hc": 497.3,
+          "art_rutkin_closure_util_pct": 79.6,
+          "alberta_rider_hc": 287.2,
+          "alberta_rider_closure_util_pct": 57.4,
+          "schools_ge_95_effective": 3,
+          "schools_ge_100_effective": 2
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 202,
+        "sections_optimal_split": 177,
+        "implied_mean_class_size": 21.2,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 10,
+        "split_grade_pressure_score": 22.5,
+        "schools_over_functional_rooms": 3
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 0,
+        "ttsd_headline_10yr_gross_savings": 0.0,
+        "true_10yr_site_facility_savings": 0.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": 0.0,
+        "net_10yr_risk_adjusted_incl_replacement": 0.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_0_TTSD_Proposed_B2",
+      "option_group": "Option_0",
+      "option_label": "Option 0: TTSD Proposed Closure + B2 Full Cascade",
+      "description": "Exact Nov 2026 Regime_B2_Full_Cascade: 2027-28 K redirect & TWI phase-in, 2028-29 AR closure (34.42% Art Rutkin / 65.58% Deer Creek) + 8 boundary shifts, KT pinned to Deer Creek, Durham (2028-29) & Bridgeport (2029-30) swing at AR.",
+      "policy_tags": "ttsd_proposed;swing_site_ar;dc_overload_risk",
+      "open_schools_2031_32": 10,
+      "closed_schools_2031_32": "Alberta Rider",
+      "reassigned_students_2028_29_v2_base": 864.0,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 80.1,
+        "district_util_lrfp_main_pct": 73.2,
+        "district_util_lrfp_portables_pct": 68.5,
+        "schools_ge_85_closure": 4,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 1,
+        "schools_le_65_closure": 2,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 1,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 84.8,
+          "Deer Creek": 102.7,
+          "Mary Woodward": 83.5
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 530.0,
+          "Deer Creek": 539.3,
+          "Mary Woodward": 375.8
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 362.7,
+          "deer_creek_closure_util_pct": 69.1,
+          "deer_creek_effective_util_pct": 69.1,
+          "art_rutkin_hc": 505.3,
+          "art_rutkin_closure_util_pct": 80.8,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 527.6,
+          "deer_creek_closure_util_pct": 100.5,
+          "deer_creek_effective_util_pct": 100.5,
+          "art_rutkin_hc": 522.9,
+          "art_rutkin_closure_util_pct": 83.7,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base": {
+          "deer_creek_hc": 539.3,
+          "deer_creek_closure_util_pct": 102.7,
+          "deer_creek_effective_util_pct": 102.7,
+          "art_rutkin_hc": 530.0,
+          "art_rutkin_closure_util_pct": 84.8,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 581.0,
+          "deer_creek_closure_util_pct": 110.7,
+          "deer_creek_effective_util_pct": 110.7,
+          "art_rutkin_hc": 573.6,
+          "art_rutkin_closure_util_pct": 91.8,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 606.6,
+          "deer_creek_closure_util_pct": 115.5,
+          "deer_creek_effective_util_pct": 115.5,
+          "art_rutkin_hc": 596.2,
+          "art_rutkin_closure_util_pct": 95.4,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 5,
+          "schools_ge_100_effective": 3
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 198,
+        "sections_optimal_split": 178,
+        "implied_mean_class_size": 21.63,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 9,
+        "split_grade_pressure_score": 19.0,
+        "schools_over_functional_rooms": 2
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 9,
+        "ttsd_headline_10yr_gross_savings": 9854775.0,
+        "true_10yr_site_facility_savings": 6091975.0,
+        "swing_site_portable_bond_avoidance": 2500000.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 1150000.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 0.0,
+        "replacement_school_capital_risk_if_disposed": 50000000.0,
+        "net_10yr_true_savings_ex_replacement": 7441975.0,
+        "net_10yr_risk_adjusted_incl_replacement": -42558025.0,
+        "feeder_split_impact": "Maintains existing feeders (+Hazelbrook MS alignment in B2)"
+      }
+    },
+    {
+      "option_id": "Option_1_Keep_AR_West_Redraw",
+      "option_group": "Option_1",
+      "option_label": "Option 1: Keep AR Open + West-Side Boundary Redraw (75% KT)",
+      "description": "Keep all 11 schools open. Starting 2028-29, route 75% of Deer Creek KT growth and 5% of Deer Creek baseline to Alberta Rider, plus 20% of AR north edge to Mary Woodward.",
+      "policy_tags": "no_closure;west_only_redraw;kt_75pct_primary",
+      "open_schools_2031_32": 11,
+      "closed_schools_2031_32": "",
+      "reassigned_students_2028_29_v2_base": 141.8,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 73.2,
+        "district_util_lrfp_main_pct": 66.7,
+        "district_util_lrfp_portables_pct": 62.8,
+        "schools_ge_85_closure": 2,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 1,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 70.5,
+          "Art Rutkin": 70.7,
+          "Deer Creek": 65.1,
+          "Mary Woodward": 69.0
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 352.4,
+          "Art Rutkin": 442.1,
+          "Deer Creek": 341.9,
+          "Mary Woodward": 310.4
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 297.7,
+          "deer_creek_closure_util_pct": 56.7,
+          "deer_creek_effective_util_pct": 56.7,
+          "art_rutkin_hc": 417.4,
+          "art_rutkin_closure_util_pct": 66.8,
+          "alberta_rider_hc": 219.9,
+          "alberta_rider_closure_util_pct": 44.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 338.9,
+          "deer_creek_closure_util_pct": 64.6,
+          "deer_creek_effective_util_pct": 64.6,
+          "art_rutkin_hc": 435.0,
+          "art_rutkin_closure_util_pct": 69.6,
+          "alberta_rider_hc": 343.6,
+          "alberta_rider_closure_util_pct": 68.7,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 341.9,
+          "deer_creek_closure_util_pct": 65.1,
+          "deer_creek_effective_util_pct": 65.1,
+          "art_rutkin_hc": 442.1,
+          "art_rutkin_closure_util_pct": 70.7,
+          "alberta_rider_hc": 352.4,
+          "alberta_rider_closure_util_pct": 70.5,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 351.7,
+          "deer_creek_closure_util_pct": 67.0,
+          "deer_creek_effective_util_pct": 67.0,
+          "art_rutkin_hc": 484.4,
+          "art_rutkin_closure_util_pct": 77.5,
+          "alberta_rider_hc": 384.8,
+          "alberta_rider_closure_util_pct": 77.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 384.5,
+          "deer_creek_closure_util_pct": 73.2,
+          "deer_creek_effective_util_pct": 73.2,
+          "art_rutkin_hc": 497.3,
+          "art_rutkin_closure_util_pct": 79.6,
+          "alberta_rider_hc": 396.4,
+          "alberta_rider_closure_util_pct": 79.3,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 207,
+        "sections_optimal_split": 177,
+        "implied_mean_class_size": 20.69,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 27,
+        "split_grade_pressure_score": 42.0,
+        "schools_over_functional_rooms": 2
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 0,
+        "ttsd_headline_10yr_gross_savings": 0.0,
+        "true_10yr_site_facility_savings": 0.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": 0.0,
+        "net_10yr_risk_adjusted_incl_replacement": 0.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_1_KT65_Sensitivity",
+      "option_group": "Option_1_Sensitivity",
+      "option_label": "Option 1 Sensitivity: West Redraw (65% KT to AR)",
+      "description": "Sensitivity of Option 1 with 65% of Deer Creek KT growth routed to Alberta Rider.",
+      "policy_tags": "no_closure;west_only_redraw;kt_65pct_sensitivity",
+      "open_schools_2031_32": 11,
+      "closed_schools_2031_32": "",
+      "reassigned_students_2028_29_v2_base": 131.8,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 73.2,
+        "district_util_lrfp_main_pct": 66.7,
+        "district_util_lrfp_portables_pct": 62.8,
+        "schools_ge_85_closure": 2,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 1,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 66.9,
+          "Art Rutkin": 70.7,
+          "Deer Creek": 68.5,
+          "Mary Woodward": 69.0
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 334.7,
+          "Art Rutkin": 442.1,
+          "Deer Creek": 359.5,
+          "Mary Woodward": 310.4
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 297.7,
+          "deer_creek_closure_util_pct": 56.7,
+          "deer_creek_effective_util_pct": 56.7,
+          "art_rutkin_hc": 417.4,
+          "art_rutkin_closure_util_pct": 66.8,
+          "alberta_rider_hc": 219.9,
+          "alberta_rider_closure_util_pct": 44.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 355.4,
+          "deer_creek_closure_util_pct": 67.7,
+          "deer_creek_effective_util_pct": 67.7,
+          "art_rutkin_hc": 435.0,
+          "art_rutkin_closure_util_pct": 69.6,
+          "alberta_rider_hc": 327.1,
+          "alberta_rider_closure_util_pct": 65.4,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 359.5,
+          "deer_creek_closure_util_pct": 68.5,
+          "deer_creek_effective_util_pct": 68.5,
+          "art_rutkin_hc": 442.1,
+          "art_rutkin_closure_util_pct": 70.7,
+          "alberta_rider_hc": 334.7,
+          "alberta_rider_closure_util_pct": 66.9,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 373.2,
+          "deer_creek_closure_util_pct": 71.1,
+          "deer_creek_effective_util_pct": 71.1,
+          "art_rutkin_hc": 484.4,
+          "art_rutkin_closure_util_pct": 77.5,
+          "alberta_rider_hc": 363.3,
+          "alberta_rider_closure_util_pct": 72.7,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 404.4,
+          "deer_creek_closure_util_pct": 77.0,
+          "deer_creek_effective_util_pct": 77.0,
+          "art_rutkin_hc": 497.3,
+          "art_rutkin_closure_util_pct": 79.6,
+          "alberta_rider_hc": 376.5,
+          "alberta_rider_closure_util_pct": 75.3,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 207,
+        "sections_optimal_split": 177,
+        "implied_mean_class_size": 20.69,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 27,
+        "split_grade_pressure_score": 42.0,
+        "schools_over_functional_rooms": 2
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 0,
+        "ttsd_headline_10yr_gross_savings": 0.0,
+        "true_10yr_site_facility_savings": 0.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": 0.0,
+        "net_10yr_risk_adjusted_incl_replacement": 0.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_1_KT100_Sensitivity",
+      "option_group": "Option_1_Sensitivity",
+      "option_label": "Option 1 Sensitivity: West Redraw (100% KT to AR)",
+      "description": "Sensitivity of Option 1 with 100% of Deer Creek KT growth routed to Alberta Rider.",
+      "policy_tags": "no_closure;west_only_redraw;kt_100pct_sensitivity",
+      "open_schools_2031_32": 11,
+      "closed_schools_2031_32": "",
+      "reassigned_students_2028_29_v2_base": 166.7,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 73.2,
+        "district_util_lrfp_main_pct": 66.7,
+        "district_util_lrfp_portables_pct": 62.8,
+        "schools_ge_85_closure": 2,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 2,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 79.3,
+          "Art Rutkin": 70.7,
+          "Deer Creek": 56.7,
+          "Mary Woodward": 69.0
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 396.5,
+          "Art Rutkin": 442.1,
+          "Deer Creek": 297.7,
+          "Mary Woodward": 310.4
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 297.7,
+          "deer_creek_closure_util_pct": 56.7,
+          "deer_creek_effective_util_pct": 56.7,
+          "art_rutkin_hc": 417.4,
+          "art_rutkin_closure_util_pct": 66.8,
+          "alberta_rider_hc": 219.9,
+          "alberta_rider_closure_util_pct": 44.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 297.7,
+          "deer_creek_closure_util_pct": 56.7,
+          "deer_creek_effective_util_pct": 56.7,
+          "art_rutkin_hc": 435.0,
+          "art_rutkin_closure_util_pct": 69.6,
+          "alberta_rider_hc": 384.8,
+          "alberta_rider_closure_util_pct": 77.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 297.7,
+          "deer_creek_closure_util_pct": 56.7,
+          "deer_creek_effective_util_pct": 56.7,
+          "art_rutkin_hc": 442.1,
+          "art_rutkin_closure_util_pct": 70.7,
+          "alberta_rider_hc": 396.5,
+          "alberta_rider_closure_util_pct": 79.3,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 297.7,
+          "deer_creek_closure_util_pct": 56.7,
+          "deer_creek_effective_util_pct": 56.7,
+          "art_rutkin_hc": 484.4,
+          "art_rutkin_closure_util_pct": 77.5,
+          "alberta_rider_hc": 438.8,
+          "alberta_rider_closure_util_pct": 87.8,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 334.9,
+          "deer_creek_closure_util_pct": 63.8,
+          "deer_creek_effective_util_pct": 63.8,
+          "art_rutkin_hc": 497.3,
+          "art_rutkin_closure_util_pct": 79.6,
+          "alberta_rider_hc": 446.0,
+          "alberta_rider_closure_util_pct": 89.2,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 203,
+        "sections_optimal_split": 176,
+        "implied_mean_class_size": 21.1,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 17,
+        "split_grade_pressure_score": 30.5,
+        "schools_over_functional_rooms": 2
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 0,
+        "ttsd_headline_10yr_gross_savings": 0.0,
+        "true_10yr_site_facility_savings": 0.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": 0.0,
+        "net_10yr_risk_adjusted_incl_replacement": 0.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_1b_West_Redraw_Plus_TWI",
+      "option_group": "Option_1",
+      "option_label": "Option 1b: Keep AR Open + West Redraw + East TWI Relief",
+      "description": "Keep all 11 schools open. Pair 2028-29 West Redraw (75% KT -> AR) with East-side TWI capacity relief (#1 Metzger->CFT, #2 CFT->MW, #7/#8 BP->Tua/Byr, #9 Tua->Byr; no #6 DC->Tua).",
+      "policy_tags": "no_closure;west_redraw_plus_east_twi",
+      "open_schools_2031_32": 11,
+      "closed_schools_2031_32": "",
+      "reassigned_students_2028_29_v2_base": 564.4,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 73.2,
+        "district_util_lrfp_main_pct": 66.7,
+        "district_util_lrfp_portables_pct": 62.8,
+        "schools_ge_85_closure": 2,
+        "schools_ge_95_closure": 0,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 2,
+        "schools_ge_95_effective": 0,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 77.6,
+          "Art Rutkin": 70.7,
+          "Deer Creek": 68.1,
+          "Mary Woodward": 83.5
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 387.8,
+          "Art Rutkin": 442.1,
+          "Deer Creek": 357.5,
+          "Mary Woodward": 375.8
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 313.4,
+          "deer_creek_closure_util_pct": 59.7,
+          "deer_creek_effective_util_pct": 59.7,
+          "art_rutkin_hc": 417.4,
+          "art_rutkin_closure_util_pct": 66.8,
+          "alberta_rider_hc": 255.3,
+          "alberta_rider_closure_util_pct": 51.1,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 354.6,
+          "deer_creek_closure_util_pct": 67.5,
+          "deer_creek_effective_util_pct": 67.5,
+          "art_rutkin_hc": 435.0,
+          "art_rutkin_closure_util_pct": 69.6,
+          "alberta_rider_hc": 379.0,
+          "alberta_rider_closure_util_pct": 75.8,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 357.5,
+          "deer_creek_closure_util_pct": 68.1,
+          "deer_creek_effective_util_pct": 68.1,
+          "art_rutkin_hc": 442.1,
+          "art_rutkin_closure_util_pct": 70.7,
+          "alberta_rider_hc": 387.8,
+          "alberta_rider_closure_util_pct": 77.6,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 367.3,
+          "deer_creek_closure_util_pct": 70.0,
+          "deer_creek_effective_util_pct": 70.0,
+          "art_rutkin_hc": 484.4,
+          "art_rutkin_closure_util_pct": 77.5,
+          "alberta_rider_hc": 421.0,
+          "alberta_rider_closure_util_pct": 84.2,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 402.2,
+          "deer_creek_closure_util_pct": 76.6,
+          "deer_creek_effective_util_pct": 76.6,
+          "art_rutkin_hc": 497.3,
+          "art_rutkin_closure_util_pct": 79.6,
+          "alberta_rider_hc": 436.2,
+          "alberta_rider_closure_util_pct": 87.2,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 200,
+        "sections_optimal_split": 178,
+        "implied_mean_class_size": 21.41,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 16,
+        "split_grade_pressure_score": 27.0,
+        "schools_over_functional_rooms": 1
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 0,
+        "ttsd_headline_10yr_gross_savings": 0.0,
+        "true_10yr_site_facility_savings": 0.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": 0.0,
+        "net_10yr_risk_adjusted_incl_replacement": 0.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_2_Mothball_Swing_Reopen",
+      "option_group": "Option_2",
+      "option_label": "Option 2: Mothball AR for 2-Yr Swing, Reopen in 2030-31",
+      "description": "Execute 2027-28 K redirect + Durham (2028-29) & Bridgeport (2029-30) swing at AR ($2.5M portable savings), retain building, then reopen AR in 2030-31 once DC >95%.",
+      "policy_tags": "temporary_swing_reopen_2030;swing_site_ar;recommissioning_cost",
+      "open_schools_2031_32": 11,
+      "closed_schools_2031_32": "",
+      "reassigned_students_2028_29_v2_base": 864.0,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 73.2,
+        "district_util_lrfp_main_pct": 66.7,
+        "district_util_lrfp_portables_pct": 62.8,
+        "schools_ge_85_closure": 2,
+        "schools_ge_95_closure": 0,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 2,
+        "schools_ge_95_effective": 0,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 77.6,
+          "Art Rutkin": 70.7,
+          "Deer Creek": 68.1,
+          "Mary Woodward": 83.5
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 387.8,
+          "Art Rutkin": 442.1,
+          "Deer Creek": 357.5,
+          "Mary Woodward": 375.8
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 313.4,
+          "deer_creek_closure_util_pct": 59.7,
+          "deer_creek_effective_util_pct": 59.7,
+          "art_rutkin_hc": 417.4,
+          "art_rutkin_closure_util_pct": 66.8,
+          "alberta_rider_hc": 255.3,
+          "alberta_rider_closure_util_pct": 51.1,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 354.6,
+          "deer_creek_closure_util_pct": 67.5,
+          "deer_creek_effective_util_pct": 67.5,
+          "art_rutkin_hc": 435.0,
+          "art_rutkin_closure_util_pct": 69.6,
+          "alberta_rider_hc": 379.0,
+          "alberta_rider_closure_util_pct": 75.8,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 357.5,
+          "deer_creek_closure_util_pct": 68.1,
+          "deer_creek_effective_util_pct": 68.1,
+          "art_rutkin_hc": 442.1,
+          "art_rutkin_closure_util_pct": 70.7,
+          "alberta_rider_hc": 387.8,
+          "alberta_rider_closure_util_pct": 77.6,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 367.3,
+          "deer_creek_closure_util_pct": 70.0,
+          "deer_creek_effective_util_pct": 70.0,
+          "art_rutkin_hc": 484.4,
+          "art_rutkin_closure_util_pct": 77.5,
+          "alberta_rider_hc": 421.0,
+          "alberta_rider_closure_util_pct": 84.2,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 402.2,
+          "deer_creek_closure_util_pct": 76.6,
+          "deer_creek_effective_util_pct": 76.6,
+          "art_rutkin_hc": 497.3,
+          "art_rutkin_closure_util_pct": 79.6,
+          "alberta_rider_hc": 436.2,
+          "alberta_rider_closure_util_pct": 87.2,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 200,
+        "sections_optimal_split": 178,
+        "implied_mean_class_size": 21.41,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 16,
+        "split_grade_pressure_score": 27.0,
+        "schools_over_functional_rooms": 1
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 2,
+        "ttsd_headline_10yr_gross_savings": 2189950.0,
+        "true_10yr_site_facility_savings": 1045150.0,
+        "swing_site_portable_bond_avoidance": 2500000.0,
+        "reopening_transition_friction_cost": 1500000.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": 2045150.0,
+        "net_10yr_risk_adjusted_incl_replacement": 2045150.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_3a_With_B2_Cascade",
+      "option_group": "Option_3",
+      "option_label": "Option 3a: Close AR, 50/50 Split + DC Portables (With B2 Cascade)",
+      "description": "Close AR in 2028-29 with 50/50 Art Rutkin/Deer Creek split, full East 99W B2 cascade, and retain Deer Creek's 75 portable seats (600 effective LRFP cap).",
+      "policy_tags": "close_ar;50_50_split;dc_portables_600;with_99w_cascade",
+      "open_schools_2031_32": 10,
+      "closed_schools_2031_32": "Alberta Rider",
+      "reassigned_students_2028_29_v2_base": 864.0,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 80.1,
+        "district_util_lrfp_main_pct": 73.2,
+        "district_util_lrfp_portables_pct": 68.5,
+        "schools_ge_85_closure": 5,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 2,
+        "schools_ge_95_effective": 0,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 91.2,
+          "Deer Creek": 95.1,
+          "Mary Woodward": 83.5
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 569.8,
+          "Deer Creek": 499.5,
+          "Mary Woodward": 375.8
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 322.9,
+          "deer_creek_closure_util_pct": 61.5,
+          "deer_creek_effective_util_pct": 53.8,
+          "art_rutkin_hc": 545.1,
+          "art_rutkin_closure_util_pct": 87.2,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 487.8,
+          "deer_creek_closure_util_pct": 92.9,
+          "deer_creek_effective_util_pct": 81.3,
+          "art_rutkin_hc": 562.7,
+          "art_rutkin_closure_util_pct": 90.0,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 499.5,
+          "deer_creek_closure_util_pct": 95.1,
+          "deer_creek_effective_util_pct": 83.3,
+          "art_rutkin_hc": 569.8,
+          "art_rutkin_closure_util_pct": 91.2,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 540.6,
+          "deer_creek_closure_util_pct": 103.0,
+          "deer_creek_effective_util_pct": 90.1,
+          "art_rutkin_hc": 614.0,
+          "art_rutkin_closure_util_pct": 98.2,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 561.9,
+          "deer_creek_closure_util_pct": 107.0,
+          "deer_creek_effective_util_pct": 93.6,
+          "art_rutkin_hc": 640.9,
+          "art_rutkin_closure_util_pct": 102.5,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 4,
+          "schools_ge_100_effective": 3
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 198,
+        "sections_optimal_split": 177,
+        "implied_mean_class_size": 21.63,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 9,
+        "split_grade_pressure_score": 19.5,
+        "schools_over_functional_rooms": 1
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 9,
+        "ttsd_headline_10yr_gross_savings": 9854775.0,
+        "true_10yr_site_facility_savings": 6091975.0,
+        "swing_site_portable_bond_avoidance": 2500000.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 0.0,
+        "replacement_school_capital_risk_if_disposed": 50000000.0,
+        "net_10yr_true_savings_ex_replacement": 8591975.0,
+        "net_10yr_risk_adjusted_incl_replacement": -41408025.0,
+        "feeder_split_impact": "Maintains existing feeders (+Hazelbrook MS alignment in B2)"
+      }
+    },
+    {
+      "option_id": "Option_3b_Direct_West_No_Cascade",
+      "option_group": "Option_3",
+      "option_label": "Option 3b: Close AR, 50/50 Split + DC Portables (No B2 Cascade)",
+      "description": "Close AR in 2028-29 with 50/50 Art Rutkin/Deer Creek split and retained 75 DC portable seats (600 cap), WITHOUT East 99W B2 boundary shifts.",
+      "policy_tags": "close_ar;50_50_split;dc_portables_600;no_east_cascade",
+      "open_schools_2031_32": 10,
+      "closed_schools_2031_32": "Alberta Rider",
+      "reassigned_students_2028_29_v2_base": 256.9,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 80.1,
+        "district_util_lrfp_main_pct": 73.2,
+        "district_util_lrfp_portables_pct": 68.5,
+        "schools_ge_85_closure": 4,
+        "schools_ge_95_closure": 2,
+        "schools_ge_100_closure": 1,
+        "schools_le_65_closure": 2,
+        "schools_ge_95_effective": 2,
+        "schools_ge_100_effective": 1,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 91.2,
+          "Deer Creek": 117.6,
+          "Mary Woodward": 57.6
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 569.8,
+          "Deer Creek": 617.6,
+          "Mary Woodward": 259.4
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 441.0,
+          "deer_creek_closure_util_pct": 84.0,
+          "deer_creek_effective_util_pct": 73.5,
+          "art_rutkin_hc": 545.1,
+          "art_rutkin_closure_util_pct": 87.2,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 606.0,
+          "deer_creek_closure_util_pct": 115.4,
+          "deer_creek_effective_util_pct": 101.0,
+          "art_rutkin_hc": 562.7,
+          "art_rutkin_closure_util_pct": 90.0,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base": {
+          "deer_creek_hc": 617.6,
+          "deer_creek_closure_util_pct": 117.6,
+          "deer_creek_effective_util_pct": 102.9,
+          "art_rutkin_hc": 569.8,
+          "art_rutkin_closure_util_pct": 91.2,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 658.7,
+          "deer_creek_closure_util_pct": 125.5,
+          "deer_creek_effective_util_pct": 109.8,
+          "art_rutkin_hc": 614.0,
+          "art_rutkin_closure_util_pct": 98.2,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 3,
+          "schools_ge_100_effective": 2
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 694.7,
+          "deer_creek_closure_util_pct": 132.3,
+          "deer_creek_effective_util_pct": 115.8,
+          "art_rutkin_hc": 640.9,
+          "art_rutkin_closure_util_pct": 102.5,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 4,
+          "schools_ge_100_effective": 3
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 199,
+        "sections_optimal_split": 176,
+        "implied_mean_class_size": 21.52,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 10,
+        "split_grade_pressure_score": 21.5,
+        "schools_over_functional_rooms": 3
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 9,
+        "ttsd_headline_10yr_gross_savings": 9854775.0,
+        "true_10yr_site_facility_savings": 6091975.0,
+        "swing_site_portable_bond_avoidance": 2500000.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 1150000.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 0.0,
+        "replacement_school_capital_risk_if_disposed": 50000000.0,
+        "net_10yr_true_savings_ex_replacement": 7441975.0,
+        "net_10yr_risk_adjusted_incl_replacement": -42558025.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_4_Alt_Closure_Mary_Woodward",
+      "option_group": "Option_4",
+      "option_label": "Option 4: Close 1979 Mary Woodward Instead of AR",
+      "description": "Close 1979 Mary Woodward in 2028-29 (50% AR / 30% CFT / 20% Art Rutkin) + route 50% KT to AR. Blocked by $25M+ 2025 bond commitment and +2 split feeders.",
+      "policy_tags": "$25M_2025_bond_exposure;+2_split_feeders;alt_closure_mw",
+      "open_schools_2031_32": 10,
+      "closed_schools_2031_32": "Mary Woodward",
+      "reassigned_students_2028_29_v2_base": 314.4,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 79.3,
+        "district_util_lrfp_main_pct": 72.6,
+        "district_util_lrfp_portables_pct": 69.1,
+        "schools_ge_85_closure": 3,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 1,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 94.7,
+          "Art Rutkin": 79.0,
+          "Deer Creek": 76.5,
+          "Mary Woodward": 0.0
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 473.3,
+          "Art Rutkin": 494.0,
+          "Deer Creek": 401.7,
+          "Mary Woodward": 0.0
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 313.4,
+          "deer_creek_closure_util_pct": 59.7,
+          "deer_creek_effective_util_pct": 59.7,
+          "art_rutkin_hc": 469.3,
+          "art_rutkin_closure_util_pct": 75.1,
+          "alberta_rider_hc": 385.0,
+          "alberta_rider_closure_util_pct": 77.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 395.8,
+          "deer_creek_closure_util_pct": 75.4,
+          "deer_creek_effective_util_pct": 75.4,
+          "art_rutkin_hc": 486.9,
+          "art_rutkin_closure_util_pct": 77.9,
+          "alberta_rider_hc": 467.5,
+          "alberta_rider_closure_util_pct": 93.5,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 401.7,
+          "deer_creek_closure_util_pct": 76.5,
+          "deer_creek_effective_util_pct": 76.5,
+          "art_rutkin_hc": 494.0,
+          "art_rutkin_closure_util_pct": 79.0,
+          "alberta_rider_hc": 473.3,
+          "alberta_rider_closure_util_pct": 94.7,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 421.3,
+          "deer_creek_closure_util_pct": 80.2,
+          "deer_creek_effective_util_pct": 80.2,
+          "art_rutkin_hc": 536.3,
+          "art_rutkin_closure_util_pct": 85.8,
+          "alberta_rider_hc": 496.7,
+          "alberta_rider_closure_util_pct": 99.3,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 451.8,
+          "deer_creek_closure_util_pct": 86.1,
+          "deer_creek_effective_util_pct": 86.1,
+          "art_rutkin_hc": 555.7,
+          "art_rutkin_closure_util_pct": 88.9,
+          "alberta_rider_hc": 532.4,
+          "alberta_rider_closure_util_pct": 106.5,
+          "schools_ge_95_effective": 3,
+          "schools_ge_100_effective": 2
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 206,
+        "sections_optimal_split": 176,
+        "implied_mean_class_size": 20.79,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 10,
+        "split_grade_pressure_score": 25.0,
+        "schools_over_functional_rooms": 3
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 9,
+        "ttsd_headline_10yr_gross_savings": 9854775.0,
+        "true_10yr_site_facility_savings": 6488775.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 25000000.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": -18511225.0,
+        "net_10yr_risk_adjusted_incl_replacement": -18511225.0,
+        "feeder_split_impact": "+2 split feeders (MW closure blocker)"
+      }
+    },
+    {
+      "option_id": "Option_5A_Trigger_West_Redraw",
+      "option_group": "Option_5",
+      "option_label": "Option 5A: Delay Vote to 2029-30 -> Trigger West Redraw (KT >=60%)",
+      "description": "Hold Status Quo through 2028-29 pending Nov 2026 forecast, 2026-27 ODE & 2026-28 KT closings; trigger Option 1 West Redraw in 2029-30 if KT realizes >=60%.",
+      "policy_tags": "no_closure;delay_to_2029_30;kt_trigger_ge60pct",
+      "open_schools_2031_32": 11,
+      "closed_schools_2031_32": "",
+      "reassigned_students_2028_29_v2_base": 0.0,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 73.2,
+        "district_util_lrfp_main_pct": 66.7,
+        "district_util_lrfp_portables_pct": 62.8,
+        "schools_ge_85_closure": 2,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 0,
+        "schools_le_65_closure": 1,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 0,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 70.5,
+          "Art Rutkin": 70.7,
+          "Deer Creek": 65.1,
+          "Mary Woodward": 69.0
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 352.4,
+          "Art Rutkin": 442.1,
+          "Deer Creek": 341.9,
+          "Mary Woodward": 310.4
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 297.7,
+          "deer_creek_closure_util_pct": 56.7,
+          "deer_creek_effective_util_pct": 56.7,
+          "art_rutkin_hc": 417.4,
+          "art_rutkin_closure_util_pct": 66.8,
+          "alberta_rider_hc": 219.9,
+          "alberta_rider_closure_util_pct": 44.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 338.9,
+          "deer_creek_closure_util_pct": 64.6,
+          "deer_creek_effective_util_pct": 64.6,
+          "art_rutkin_hc": 435.0,
+          "art_rutkin_closure_util_pct": 69.6,
+          "alberta_rider_hc": 343.6,
+          "alberta_rider_closure_util_pct": 68.7,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Base": {
+          "deer_creek_hc": 341.9,
+          "deer_creek_closure_util_pct": 65.1,
+          "deer_creek_effective_util_pct": 65.1,
+          "art_rutkin_hc": 442.1,
+          "art_rutkin_closure_util_pct": 70.7,
+          "alberta_rider_hc": 352.4,
+          "alberta_rider_closure_util_pct": 70.5,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 351.7,
+          "deer_creek_closure_util_pct": 67.0,
+          "deer_creek_effective_util_pct": 67.0,
+          "art_rutkin_hc": 484.4,
+          "art_rutkin_closure_util_pct": 77.5,
+          "alberta_rider_hc": 384.8,
+          "alberta_rider_closure_util_pct": 77.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 384.5,
+          "deer_creek_closure_util_pct": 73.2,
+          "deer_creek_effective_util_pct": 73.2,
+          "art_rutkin_hc": 497.3,
+          "art_rutkin_closure_util_pct": 79.6,
+          "alberta_rider_hc": 396.4,
+          "alberta_rider_closure_util_pct": 79.3,
+          "schools_ge_95_effective": 2,
+          "schools_ge_100_effective": 1
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 207,
+        "sections_optimal_split": 177,
+        "implied_mean_class_size": 20.69,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 27,
+        "split_grade_pressure_score": 42.0,
+        "schools_over_functional_rooms": 2
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 0,
+        "ttsd_headline_10yr_gross_savings": 0.0,
+        "true_10yr_site_facility_savings": 0.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 0.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 50000000.0,
+        "replacement_school_capital_risk_if_disposed": 0.0,
+        "net_10yr_true_savings_ex_replacement": 0.0,
+        "net_10yr_risk_adjusted_incl_replacement": 0.0,
+        "feeder_split_impact": "Maintains existing feeders"
+      }
+    },
+    {
+      "option_id": "Option_5B_Trigger_Closure",
+      "option_group": "Option_5",
+      "option_label": "Option 5B: Delay Vote to 2029-30 -> Trigger Delayed Closure (KT <40%)",
+      "description": "Hold Status Quo through 2028-29; if KT stalls <40%, execute 2029-30 K redirect and 2030-31 AR closure with B2 cascade.",
+      "policy_tags": "delayed_closure_2030_31;delay_to_2029_30;kt_trigger_lt40pct",
+      "open_schools_2031_32": 10,
+      "closed_schools_2031_32": "Alberta Rider",
+      "reassigned_students_2028_29_v2_base": 0.0,
+      "v2_base_2031_32": {
+        "district_headcount": 4282.9,
+        "district_util_closure_pct": 80.1,
+        "district_util_lrfp_main_pct": 73.2,
+        "district_util_lrfp_portables_pct": 68.5,
+        "schools_ge_85_closure": 4,
+        "schools_ge_95_closure": 1,
+        "schools_ge_100_closure": 1,
+        "schools_le_65_closure": 2,
+        "schools_ge_95_effective": 1,
+        "schools_ge_100_effective": 1,
+        "west_side_schools_util_closure_pct": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 84.8,
+          "Deer Creek": 102.7,
+          "Mary Woodward": 83.5
+        },
+        "west_side_schools_hc": {
+          "Alberta Rider": 0.0,
+          "Art Rutkin": 530.0,
+          "Deer Creek": 539.3,
+          "Mary Woodward": 375.8
+        }
+      },
+      "variant_sensitivity_2031_32": {
+        "v1_Base": {
+          "deer_creek_hc": 362.7,
+          "deer_creek_closure_util_pct": 69.1,
+          "deer_creek_effective_util_pct": 69.1,
+          "art_rutkin_hc": 505.3,
+          "art_rutkin_closure_util_pct": 80.8,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 0,
+          "schools_ge_100_effective": 0
+        },
+        "v2_Conservative": {
+          "deer_creek_hc": 527.6,
+          "deer_creek_closure_util_pct": 100.5,
+          "deer_creek_effective_util_pct": 100.5,
+          "art_rutkin_hc": 522.9,
+          "art_rutkin_closure_util_pct": 83.7,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base": {
+          "deer_creek_hc": 539.3,
+          "deer_creek_closure_util_pct": 102.7,
+          "deer_creek_effective_util_pct": 102.7,
+          "art_rutkin_hc": 530.0,
+          "art_rutkin_closure_util_pct": 84.8,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Aggressive": {
+          "deer_creek_hc": 581.0,
+          "deer_creek_closure_util_pct": 110.7,
+          "deer_creek_effective_util_pct": 110.7,
+          "art_rutkin_hc": 573.6,
+          "art_rutkin_closure_util_pct": 91.8,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 1,
+          "schools_ge_100_effective": 1
+        },
+        "v2_Base_p90": {
+          "deer_creek_hc": 606.6,
+          "deer_creek_closure_util_pct": 115.5,
+          "deer_creek_effective_util_pct": 115.5,
+          "art_rutkin_hc": 596.2,
+          "art_rutkin_closure_util_pct": 95.4,
+          "alberta_rider_hc": 0.0,
+          "alberta_rider_closure_util_pct": 0.0,
+          "schools_ge_95_effective": 5,
+          "schools_ge_100_effective": 3
+        }
+      },
+      "split_grade_2031_32_v2_base": {
+        "sections_single_grade_ceil25": 198,
+        "sections_optimal_split": 178,
+        "implied_mean_class_size": 21.63,
+        "small_grades_lt38_count": 0,
+        "awkward_remainder_grades_count": 9,
+        "split_grade_pressure_score": 19.0,
+        "schools_over_functional_rooms": 2
+      },
+      "finance_10yr_2027_2036_usd": {
+        "closure_operating_years": 7,
+        "ttsd_headline_10yr_gross_savings": 7664825.0,
+        "true_10yr_site_facility_savings": 5046825.0,
+        "swing_site_portable_bond_avoidance": 0.0,
+        "reopening_transition_friction_cost": 0.0,
+        "deer_creek_portable_risk_mid": 1150000.0,
+        "bond_2025_stranded_exposure": 0.0,
+        "replacement_school_option_retained": 0.0,
+        "replacement_school_capital_risk_if_disposed": 50000000.0,
+        "net_10yr_true_savings_ex_replacement": 3896825.0,
+        "net_10yr_risk_adjusted_incl_replacement": -46103175.0,
+        "feeder_split_impact": "Maintains existing feeders (+Hazelbrook MS alignment in B2)"
+      }
+    }
+  ],
+  "kingston_terrace_sensitivity_summary": {
+    "Option_1_KT65_Sensitivity": {
+      "Alberta Rider": 66.9,
+      "Art Rutkin": 70.7,
+      "Deer Creek": 68.5,
+      "Mary Woodward": 69.0
+    },
+    "Option_1_Keep_AR_West_Redraw": {
+      "Alberta Rider": 70.5,
+      "Art Rutkin": 70.7,
+      "Deer Creek": 65.1,
+      "Mary Woodward": 69.0
+    },
+    "Option_1_KT100_Sensitivity": {
+      "Alberta Rider": 79.3,
+      "Art Rutkin": 70.7,
+      "Deer Creek": 56.7,
+      "Mary Woodward": 69.0
+    }
+  },
+  "long_range_2036_summary": {
+    "Base": {
+      "west_side_2036_37_hc": 1674.0,
+      "west_util_with_ar_2100_pct": 79.7,
+      "west_headroom_with_ar_2100": 426.0,
+      "west_util_without_ar_1600_pct": 104.6,
+      "west_headroom_without_ar_1600": -74.0,
+      "district_2036_37_hc": 4535.9,
+      "art_rutkin_2036_37_hc": 559.8,
+      "deer_creek_2036_37_hc": 594.7,
+      "ttsd_p54_2036_37_district_benchmark": 4198.0,
+      "ttsd_p54_2036_37_art_rutkin": 570.0,
+      "ttsd_p54_2036_37_deer_creek": 456.0,
+      "unbuilt_concept_units_post_2036": 4200.0,
+      "unbuilt_concept_k5_post_2036_est": 567.0
+    },
+    "High": {
+      "west_side_2036_37_hc": 2001.4,
+      "west_util_with_ar_2100_pct": 95.3,
+      "west_headroom_with_ar_2100": 98.6,
+      "west_util_without_ar_1600_pct": 125.1,
+      "west_headroom_without_ar_1600": -401.4,
+      "district_2036_37_hc": 4855.2,
+      "art_rutkin_2036_37_hc": 772.6,
+      "deer_creek_2036_37_hc": 712.2,
+      "ttsd_p54_2036_37_district_benchmark": 4198.0,
+      "ttsd_p54_2036_37_art_rutkin": 570.0,
+      "ttsd_p54_2036_37_deer_creek": 456.0,
+      "unbuilt_concept_units_post_2036": 2900.0,
+      "unbuilt_concept_k5_post_2036_est": 420.5
+    },
+    "Low": {
+      "west_side_2036_37_hc": 1521.4,
+      "west_util_with_ar_2100_pct": 72.4,
+      "west_headroom_with_ar_2100": 578.6,
+      "west_util_without_ar_1600_pct": 95.1,
+      "west_headroom_without_ar_1600": 78.6,
+      "district_2036_37_hc": 4391.1,
+      "art_rutkin_2036_37_hc": 459.4,
+      "deer_creek_2036_37_hc": 540.0,
+      "ttsd_p54_2036_37_district_benchmark": 4198.0,
+      "ttsd_p54_2036_37_art_rutkin": 570.0,
+      "ttsd_p54_2036_37_deer_creek": 456.0,
+      "unbuilt_concept_units_post_2036": 4250.0,
+      "unbuilt_concept_k5_post_2036_est": 516.4
+    }
+  }
+}

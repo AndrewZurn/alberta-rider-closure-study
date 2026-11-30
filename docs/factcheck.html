@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20-Claim Fact-Check &amp; 8 Board Questions · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="factcheck" data-mode="brief">
+  <header id="site-header"></header>
+  <main>
+    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Fact-Check Ledger · 20 Closure Report Claims · 8 Board Questions · Nov. 19 Audit</span>
+        <h1>What Was Verified—and What Wasn’t—in TTSD’s Report &amp; Public Meetings</h1>
+        <p class="standfirst">
+          Every claim is tested against audited ODE Fall Membership, OHA resident births, 31,375 Metro RLIS taxlots, Oregon statutes (ORS 327.043 / 327.013 / 332.155 / 287A.145), and TTSD's own 2024 facility and bond files.
+        </p>
+        <div id="fc-summary-cards" class="grid-4" style="margin-top:18px;"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" style="padding:24px 0 40px;">
+      <div class="container">
+        <div class="tabs-bar" id="fc-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="fc-tab-report">Closure Report Audit (20 Claims)</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-questions">8 Technical Questions for TTSD</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-meetings">Nov. 19 Meeting Claims (9)</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-sources">Primary Source Directory</button>
+        </div>
+
+        <div id="fc-tab-report" class="tab-panel">
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div id="fc-r-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="fc-r-category"></select>
+                <input id="fc-r-search" type="search" placeholder="Search 20 claims (e.g. 3,953, OHA, TWI)..." style="min-width:250px;" />
+              </div>
+            </div>
+          </div>
+          <div id="fc-report-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div id="fc-tab-questions" class="tab-panel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <p style="margin:0;">Constructive pre-vote audit requests for the TTSD Board, Facilities Team &amp; FLO Analytics.</p>
+            <button type="button" class="btn btn-primary btn-sm no-print" id="fc-copy-all-q">Copy All 8 Questions</button>
+          </div>
+          <div id="fc-questions-grid" class="grid-2"></div>
+        </div>
+
+        <div id="fc-tab-meetings" class="tab-panel hidden">
+          <div id="fc-events-grid" class="grid-4" style="margin-bottom:16px;"></div>
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div id="fc-m-stakeholder-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <div id="fc-m-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <input id="fc-m-search" type="search" placeholder="Search meeting claims (e.g. cabin, bond, crosswalk)..." style="min-width:250px;flex:1;" />
+            </div>
+          </div>
+          <div id="fc-meetings-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div id="fc-tab-sources" class="tab-panel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <div id="fc-s-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            <input id="fc-s-search" type="search" placeholder="Filter records, statutes, or PDFs..." style="min-width:250px;" />
+          </div>
+          <div class="table-wrap"><table id="fc-sources-table"></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/site_data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

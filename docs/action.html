@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Comment Toolkit &amp; 12-Slide Deck · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="action" data-mode="brief">
+  <header id="site-header"></header>
+  <main>
+    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Public Comment Toolkit · Timed Scripts · 10-Q Rebuttals · 12-Slide Deck</span>
+        <h1>Board Testimony Scripts, Live Timer, 10-Q&amp;A &amp; 12-Slide Presentation</h1>
+        <p class="standfirst">
+          Practice your 3-minute or 1-minute public comment with the live countdown timer, copy the 8 technical transparency questions for the School Board, expand any of the 10 common Q&amp;As, or preview all 12 presentation slides.
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container split-layout">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <h2 style="margin:0;">Public Comment Script Studio</h2>
+            <div style="display:flex;gap:6px;" class="no-print">
+              <button type="button" class="pill-btn active" data-script="three_min">3-Minute Script (423 words)</button>
+              <button type="button" class="pill-btn" data-script="one_min">1-Minute Script (144 words)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <strong id="act-script-title"></strong>
+              <span id="act-script-note" class="text-muted" style="font-size:12px;"></span>
+            </div>
+            <div id="act-script-body" style="font-family:var(--font-serif);font-size:15.5px;line-height:1.65;color:var(--ink);"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);" class="no-print">
+              <button type="button" class="btn btn-primary btn-sm" id="act-copy-script">Copy Script</button>
+              <button type="button" class="btn btn-sm" onclick="window.print()">Print Script</button>
+            </div>
+          </div>
+        </div>
+        <aside class="no-print">
+          <div class="timer-box">
+            <span class="badge badge-info">Live Pacing Countdown Timer</span>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;">
+              <div id="act-timer-digits" class="timer-digits text-blue">03:00</div>
+              <div id="act-timer-status" class="text-muted" style="font-size:12.5px;font-weight:600;">Ready</div>
+            </div>
+            <div class="timer-bar-bg"><div id="act-timer-bar" class="timer-bar-fill" style="width:100%;"></div></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="act-timer-start">Start</button>
+              <button type="button" class="btn btn-sm" id="act-timer-pause">Pause</button>
+              <button type="button" class="btn btn-sm" id="act-timer-reset">Reset</button>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;">Turns amber in the final 20 seconds so you land your closing ask cleanly before the bell.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>10 Common Board &amp; Community Questions — Rebuttal Accordion</h2>
+            <p style="margin:0;font-size:13.5px;">Search or expand evidence-based answers covering split grades, busing costs, Mary Woodward bond, and deeds.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <input id="act-qa-search" type="search" placeholder="Filter Q&A (e.g. busing, split-grade, Woodward)..." style="min-width:250px;" />
+            <button type="button" class="btn btn-sm" id="act-qa-toggle-all">Expand All</button>
+          </div>
+        </div>
+        <div id="act-qa-list"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>12-Slide Board Presentation Deck Preview</h2>
+            <p style="margin:0;font-size:13.5px;">Step through all 12 slides with speaker notes &amp; paired charts, or open the <a href="reports/02_presentation_deck_outline.html">full formatted deck outline</a>.</p>
+          </div>
+          <div style="display:flex;gap:8px;" class="no-print">
+            <button type="button" class="btn btn-sm" id="act-slide-prev">&larr; Prev Slide</button>
+            <button type="button" class="btn btn-sm btn-primary" id="act-slide-next">Next Slide &rarr;</button>
+          </div>
+        </div>
+        <div id="act-slide-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+        <div id="act-slide-card" class="card"></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>8 Constructive Technical Questions for TTSD</h2>
+            <p style="margin:0;font-size:13.5px;">Copy individual questions or all 8 into an email ahead of the early-2027 vote.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm no-print" id="act-copy-all-q">Copy All 8 Questions</button>
+        </div>
+        <div id="act-questions-grid" class="grid-2"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/site_data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Briefing · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="index" data-mode="brief">
+  <header id="site-header"></header>
+  <main>
+    <section class="band-hero">
+      <div class="container">
+        <span class="eyebrow">Independent Public-Data Audit · Early-2027 TTSD Board Vote</span>
+        <h1>Should TTSD Permanently Close Alberta Rider Elementary?</h1>
+        <p class="standfirst">
+          <strong>Shared ground first:</strong> Elementary enrollment across Tigard-Tualatin School District fell 16.1% since 2019
+          <button type="button" class="cite-chip" data-cite="ode_panel">ODE Fall Membership</button>, and leaving boundaries unchanged leaves Alberta Rider at 51% by 2031–32.
+          <strong>The catch:</strong> 1,577 active homes are already approved or under construction next door in Deer Creek’s Kingston Terrace zone
+          <button type="button" class="cite-chip" data-cite="flo_pipeline">FLO Pipeline</button>. Closing Alberta Rider in 2028–29 pushes Deer Creek to <strong>102.7% by 2031–32</strong>, cuts walk-zone access to <strong>47.8%</strong>, adds <strong>$18.68M gross ($5.60M local)</strong> in busing
+          <button type="button" class="cite-chip" data-cite="v4_transport">Boundaries &amp; Busing</button>, and creates a <strong>74–401 seat west-side shortage by 2036–37</strong>
+          <button type="button" class="cite-chip" data-cite="v3_2036">2036 Outlook</button>.
+        </p>
+
+        <div class="tech-detail">
+          <strong>Full Reproducibility Scope:</strong> Audited ODE Fall Membership (2009–10 to 2025–26) and preliminary Nov. 2026 district counts (4,338) are strictly separated. Capacity checks both Closure Functional (5,850) and 2024 LRFP Main (6,425), conserving exact headcounts (4,282.9 in 2031–32; max |diff| = 9.09e-13) across all 10 options, 8 digitized 2028–29 boundary shifts, and 26,881 Metro RLIS residential parcels.
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 24px;">
+          <a class="btn btn-primary" href="options.html">Simulate Options &amp; Busing &rarr;</a>
+          <a class="btn" href="map.html">Look Up Your Street &amp; Walk Zone</a>
+          <a class="btn" href="forecast.html#methodology">How We Built the Forecast vs. FLO</a>
+          <a class="btn" href="factcheck.html">Verify 20 Claims &amp; Meeting Notes</a>
+          <a class="btn" href="action.html">3-Min Testimony &amp; 12-Slide Deck</a>
+          <button type="button" class="btn no-print" data-term="">Unfamiliar with ODE, TWI, or FCI? Open Key Terms</button>
+          <button type="button" class="btn no-print" onclick="window.print()">Print Brief</button>
+        </div>
+
+        <div class="grid-4">
+          <article class="card card-danger">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-err">Not Recommended</span>
+              <span class="text-muted tabular" style="font-size:12px;">864 moves · -785 walk</span>
+            </div>
+            <h3 style="margin-top:8px;">Option 0: TTSD Closure</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              Pushes <strong>Deer Creek to 102.7%</strong>, adds <strong>20.29 perm routes + 14 swing rt-yrs</strong>, and cuts 10-yr net savings from +$7.44M down to <strong>+$1.84M local (-$11.24M gross)</strong> while risking a $50M+ campus.
+            </p>
+            <div class="tech-detail">Walk zone drops 66.1% &rarr; 47.8% (-785 kids); 2,439 Metzger &amp; Bridgeport walk-zone lots lose neighborhood English schools.</div>
+            <a href="options.html?opt=Option_0_TTSD_Proposed_B2" style="font-size:12.5px;font-weight:700;color:var(--red);">Inspect Option 0 &rarr;</a>
+          </article>
+
+          <article class="card card-featured">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-ok">Lowest Busing &amp; Moves</span>
+              <span class="text-muted tabular" style="font-size:12px;">142 moves · 65.3% walk</span>
+            </div>
+            <h3 style="margin-top:8px;">Option 1: Keep Open + Redraw</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              Shifts western Kingston Terrace (75%) to Alberta Rider, balancing all 4 west schools at <strong>65%–71%</strong>, keeping <strong>65.3% walk access</strong>, and adding only <strong>0.73 bus routes ($0.17M local)</strong>.
+            </p>
+            <div class="tech-detail">Preserves $50M+ AR building and +426 west seats in 2036–37 with virtually zero east-side disruption.</div>
+            <a href="options.html?opt=Option_1_Keep_AR_West_Redraw" style="font-size:12.5px;font-weight:700;">Simulate Option 1 &rarr;</a>
+          </article>
+
+          <article class="card card-featured">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-info">Zero &ge;95% Districtwide</span>
+              <span class="text-muted tabular" style="font-size:12px;">0 &ge;95% schools</span>
+            </div>
+            <h3 style="margin-top:8px;">Option 1b: West + East TWI</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              Pairs west redraw with east <button type="button" class="term-chip" data-term="TWI">TWI</button> relief, balancing west schools at <strong>68%–84%</strong> with <strong>0 crowded buildings</strong> and 21.41 avg class size (note: +15.44 routes for east TWI shuttles).
+            </p>
+            <div class="tech-detail">200 single-grade sections @ 21.41 avg vs Opt 0's 198 @ 21.63; 0 grades &lt;38; +426 west seats in 2036–37.</div>
+            <a href="options.html?opt=Option_1b_West_Redraw_Plus_TWI" style="font-size:12.5px;font-weight:700;">Simulate Option 1b &rarr;</a>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-warn">Swing / Verify-First</span>
+              <span class="text-muted tabular" style="font-size:12px;">AR Retained</span>
+            </div>
+            <h3 style="margin-top:8px;">Options 2 &amp; 5A</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              <strong>Opt 2:</strong> 2-yr swing host ($2.50M bond savings minus $0.40M local / $1.33M gross shuttles) + reopen AR in 2030–31. <strong>Opt 5A:</strong> Delay vote until 3,953 model &amp; KT permits verify.
+            </p>
+            <div class="tech-detail">Option 2 requires 14 swing route-years for Durham (2.99 mi) &amp; Bridgeport (4.59 mi) before reopening AR at 77.6%.</div>
+            <a href="options.html?opt=Option_2_Mothball_Swing_Reopen" style="font-size:12.5px;font-weight:700;">Compare Options 2 &amp; 5A &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div class="grid-4">
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">DEER CREEK UNDER OPTION 0 (2031–32)</div>
+            <div class="kpi-val text-err">102.7%</div>
+            <p style="font-size:13px;margin:0;">539.3 students in a 525-seat school—breaches 100% at the 55.4th empirical percentile. <button type="button" class="cite-chip" data-cite="v3_options">Capacity</button></p>
+            <div class="tech-detail">100.5% Slower Housing; 110.7% Faster Housing; 115.5% p90.</div>
+          </div>
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">WALK-ZONE LOSS (OPTION 0)</div>
+            <div class="kpi-val text-err">66.1% &rarr; 47.8%</div>
+            <p style="font-size:13px;margin:0;">-785.0 students lose &le;1.0 mi walk access (215 streets / 3,691 lots cross 1.0 mi). <button type="button" class="cite-chip" data-cite="v4_transport">v4 Audit</button></p>
+            <div class="tech-detail">Shifts #1 (Metzger) &amp; #7/#8 (Bridgeport) strip 2,439 walk-zone lots of local English schools.</div>
+          </div>
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">10-YR NET AFTER BUSING (OPT 0)</div>
+            <div class="kpi-val text-warn">+$1.84M / -$11.24M</div>
+            <p style="font-size:13px;margin:0;">+$1.84M local (30%) or -$11.24M gross taxpayer (100%) after $5.60M/$18.68M busing—risking $50M+. <button type="button" class="cite-chip" data-cite="v4_transport">ORS 327.013</button></p>
+            <div class="tech-detail">20.29 perm routes ($1.93M/yr gross) + 14 swing rt-yrs ($1.33M gross) eat 75% of $7.44M pre-transport net.</div>
+          </div>
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">ALBERTA RIDER DIAGNOSIS</div>
+            <div class="kpi-val text-ok">1.005 GPR / 0 &lt;38</div>
+            <p style="font-size:13px;margin:0;">49.8% of drop was opening Art Rutkin; retention &gt;100%, #1 resale (23.5%), 0 grades &lt;38 in 2031–32. <button type="button" class="cite-chip" data-cite="rlis_turnover">RLIS</button></p>
+            <div class="tech-detail">King City 55+ (36.3% SFR, ~0 kids) + 1990–2009 Bull Mountain cohort aging drive small K classes.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container split-layout">
+        <div>
+          <span class="eyebrow">1. Why Enrollment Dropped</span>
+          <h2>Opening Art Rutkin caused half the drop—and King City 55+ masks Bull Mountain turnover</h2>
+          <p>Alberta Rider fell from 537 students in 2019–20 to 318 in 2025–26 (290 in Nov. 2026). Nearly half of that drop (<strong>109 students, 49.8%</strong>) came straight from drawing the new <strong>Art Rutkin Elementary</strong> boundary in 2023–24.</p>
+          <p>Nor are families fleeing or locked into &ldquo;frozen homes.&rdquo; Continuing <button type="button" class="term-chip" data-term="Student Retention">student retention</button> stays above 100% (<code>1.0050</code> GPR, 92.5% capture), and the zone ranks <strong>#1 of 11</strong> in 5-year home resales (<code>23.47%</code>) <button type="button" class="cite-chip" data-cite="rlis_turnover">31,375 Parcels</button>. The paradox happens because 707 SFR + 214 condos sit in <strong>King City 55+</strong> (~0 K–5 kids), while 1,240 Bull Mountain homes built in 1990–2009 ($760k median) are transitioning between cohorts.</p>
+          <div class="tech-detail">2024 ACS + 2020 DHC profiles rank Alberta Rider #1 in 65+ householders (47.25%) and #11 in households with kids &lt;18 (18.39%). Across 10 schools, % SFR built 1990–2009 correlates with 2019–25 K decline at r = -0.806 (p = 0.0049).</div>
+          <a href="map.html" style="font-weight:700;">Explore the King City 55+ vs. Bull Mountain map &rarr;</a>
+        </div>
+        <figure class="figure-box">
+          <img src="figures/02_art_rutkin_superzone_decomposition.png" alt="Art Rutkin carve-out and West-Side Super-Zone decomposition" data-fig-zoom="1" data-fig-ms="Enrollment Audit" data-fig-title="Art Rutkin Carve-Out & West-Side Super-Zone Decomposition" data-fig-caption="Half of Alberta Rider's 2019–2025 drop came directly from carving out Art Rutkin in 2023–24; the remaining decline matches districtwide birth trends." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Nearly half of Alberta Rider's post-2019 drop came from carving out Art Rutkin in 2023–24.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container split-layout">
+        <figure class="figure-box">
+          <img src="figures/11_v2_housing_adjusted_capacity_stress_test.png" alt="Housing-adjusted capacity stress test across Current Borders, Direct, and B2 Cascade" data-fig-zoom="1" data-fig-ms="Housing & Neighborhoods" data-fig-title="Housing-Adjusted Capacity Stress-Test (2031–32)" data-fig-caption="Once 1,577 active Kingston Terrace units are added to Deer Creek's 9.5 SFR/yr baseline, Option 0 pushes Deer Creek to 102.7%." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Active Kingston Terrace homes push Deer Creek to 102.7% under Option 0.</figcaption>
+        </figure>
+        <div>
+          <span class="eyebrow">2. The Growth Next Door &amp; Forecast Comparison vs. FLO</span>
+          <h2>Growth isn’t 5+ years away—and both our causal model and FLO Dec. 2025 refute TTSD’s 3,953 dip</h2>
+          <p>TTSD’s Closure Report relies on an <em>unpublished</em> Nov. 2026 forecast dropping 2028–29 district K–5 to <code>3,953</code> and keeping Deer Creek at 87% through 2036–37 <button type="button" class="cite-chip" data-cite="closure_p54">Closure pp. 35, 54</button>. Yet FLO Analytics’ own Dec. 2025 pipeline tracks <strong>1,577 active units inside Deer Creek</strong>—including 1,186 Town Center units already under construction at Kingston Terrace <button type="button" class="cite-chip" data-cite="flo_pipeline">FLO Pipeline</button>.</p>
+          <p>In a strictly causal backtest across 11 PSU/FLO vintages (<code>2015–2025</code>), our Empirical Bayes <button type="button" class="term-chip" data-term="GPR">GPR</button> model cuts historical District MAE by <strong>40.7%</strong> (<code>300.9 vs. 507.1</code>) <button type="button" class="cite-chip" data-cite="forecast_vs_flo">Backtest vs. FLO</button>. Combined with empirical <button type="button" class="term-chip" data-term="SGR">student yields</button> (<code>0.18</code> SF / <code>0.03</code> market MF) minus baseline construction, our model converges closely with FLO Dec. 2025 (<code>4,223 vs. 4,276</code> in 2028–29)—confirming Deer Creek surges to <strong>102.7% under Option 0</strong> before River Terrace 2.0 even finishes.</p>
+          <div class="tech-detail">Subtracting each zone’s 2016–2025 Metro RLIS SFR baseline (225.2/yr districtwide; 9.5/yr Deer Creek) adds +211.6 net non-double-counted K–5 students by 2031–32 (+176.6 Deer Creek, +24.8 Art Rutkin, 0.0 Alberta Rider).</div>
+          <a href="forecast.html#methodology" style="font-weight:700;">Inspect how we built the forecast &amp; compared it to FLO Analytics &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container split-layout">
+        <div>
+          <span class="eyebrow">3. Walk Zones &amp; Hidden Busing Costs</span>
+          <h2>Option 0 eliminates 785 walk-zone seats and spends 75% of local savings on extra buses</h2>
+          <p>Digitizing all 8 proposed 2028–29 boundary shifts (<code>27.9–40.2 m</code> RMSE) across 26,881 residential parcels shows TTSD’s cascade cuts districtwide <button type="button" class="term-chip" data-term="ORS 327.043">&le;1.0 mi walk-zone</button> access from <strong>66.1% to 47.8%</strong>—driven most sharply by converting Metzger (<code>#1</code>) and Bridgeport (<code>#7/#8</code>) into TWI-only magnets (<code>2,439</code> walk-zone lots shifted to <code>2.04–2.34 mi</code>).</p>
+          <p>Under Oregon’s <button type="button" class="term-chip" data-term="ORS 327.013">ORS 327.013</button> 70%/30% grant split, adding <strong>20.29 permanent routes + 14 swing shuttle route-years</strong> costs <strong>$18.68M gross ($5.60M local)</strong> over 10 years, shrinking Option 0’s net savings to <strong>+$1.84M local (-$11.24M gross taxpayer)</strong>. By contrast, <strong>Option 1</strong> preserves 65.3% walk access with just <code>0.73</code> routes ($0.17M local).</p>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;">
+            <a href="map.html#street-lookup" style="font-weight:700;">Look up your street &amp; walk distance &rarr;</a>
+            <a href="reports/v4_boundaries_and_transportation.html" style="font-weight:700;">Read v4 Transport Audit Report &rarr;</a>
+          </div>
+        </div>
+        <figure class="figure-box">
+          <img src="figures/15_walk_zone_and_transportation_impact.png" alt="ORS 327.043 Walk-Zone Loss, Busing Routes and Net 10-Yr Financial Impact" data-fig-zoom="1" data-fig-ms="Boundaries & Busing" data-fig-title="Walk-Zone Loss, Busing Demand & Net 10-Year Value (v4)" data-fig-caption="Option 0 reduces walk-zone coverage from 66.1% to 47.8% and adds $5.60M local ($18.68M gross) in 10-year busing." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Milestone 4 walk-zone losses &amp; ORS 327.013 net-of-busing economics.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <span class="eyebrow">4. Building Quality, Bond Dollars &amp; Net-of-Busing Scoreboard</span>
+        <h2>Why closing a 2005 building while spending $25M on a 1979 building raises hard questions</h2>
+        <p style="max-width:80ch;">
+          TTSD notes Alberta Rider sits at 58% utilization—yet in Nov. 2026 Alberta Rider actually served <strong>5 more students than Mary Woodward (290 vs. 285)</strong>
+          <button type="button" class="cite-chip" data-cite="fca_ear_2024">2024 FCA &amp; EAR</button>.
+          While Measure 34-342 explicitly named Mary Woodward in its May 2025 ballot summary, <strong>$24.15M of Woodward’s $25M stays unspent</strong>
+          <button type="button" class="cite-chip" data-cite="bond_34_342">Measure 34-342</button>. Keeping all 11 schools open avoids stranding bond promises or sacrificing a newer 2005 campus.
+        </p>
+        <div class="table-wrap" style="margin:14px 0 22px;"><table id="home-facility-table"></table></div>
+        <h3 style="margin-bottom:8px;">Core Options Net-of-Busing Scoreboard (ORS 327.043 Walk Zones &amp; ORS 327.013 Busing)</h3>
+        <div class="table-wrap"><table id="home-transport-table"></table></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container split-layout">
+        <div>
+          <span class="eyebrow">5. Better Alternatives</span>
+          <h2>Options 1, 1b, 2 &amp; 5A solve crowding without sacrificing a $50M+ school</h2>
+          <p>The Board does not face a binary choice between doing nothing (Current Borders) and permanently closing Alberta Rider (Option 0).</p>
+          <ul style="padding-left:18px;color:var(--ink-2);margin-bottom:14px;">
+            <li style="margin-bottom:6px;"><strong>Option 1 (Lowest Busing &amp; Moves):</strong> Shifts 142 students so Alberta Rider absorbs 75% of Kingston Terrace growth—balancing west-side schools at 65%–71% while preserving 65.3% walk access and adding just 0.73 bus routes ($0.17M local / 10 yrs).</li>
+            <li style="margin-bottom:6px;"><strong>Option 1b (Zero &ge;95% Districtwide):</strong> Pairs west redraw with east TWI relief, balancing west schools at 68%–84% with zero crowded buildings and ~21.4 avg class size (0 grades &lt;38; +426 west seats in 2036–37).</li>
+            <li style="margin-bottom:6px;"><strong>Option 2 (2-Yr Swing + Reopen):</strong> Hosts Durham (2028–29) and Bridgeport (2029–30) to capture $2.50M portable savings (net of $0.40M local / $1.33M gross shuttles), then reopens AR in 2030–31 at 77.6%.</li>
+            <li><strong>Option 5A (Delay &amp; Verify):</strong> Holds boundaries until TTSD releases the unpublished 3,953 model and 2026–28 Kingston Terrace permits verify reality.</li>
+          </ul>
+          <a class="btn btn-primary" href="options.html">Open Interactive Scenario Lab &rarr;</a>
+        </div>
+        <figure class="figure-box">
+          <img src="figures/12_policy_options_scorecard_2031_36.png" alt="Policy Options 0 to 5 Scorecard" data-fig-zoom="1" data-fig-ms="Policy Options & Costs" data-fig-title="Policy Options 0–5 Scorecard (2031–32 Utilization, Financials & 2036–37)" data-fig-caption="Comparing all 10 policy variants on peak school utilization, 10-year site+bond cashflow, and 2036–37 West-Side seat capacity." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Scorecard across all 10 evaluated policy options through 2036–37.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2 style="margin:0;">Choose Your Next Step</h2>
+          <div style="display:flex;gap:14px;font-size:13px;font-weight:700;">
+            <a href="factcheck.html">Verify 20 Claims &amp; Nov. 19 Notes &rarr;</a>
+            <a href="reports.html">9 Reports, 15 PNGs &amp; 17 Datasets &rarr;</a>
+          </div>
+        </div>
+        <div class="grid-4">
+          <a class="card card-interactive" href="options.html" style="color:inherit;"><span class="badge badge-info">Parents &amp; Neighbors</span><h3 style="margin-top:8px;">Scenario &amp; Busing Lab</h3><p style="font-size:13px;margin:0;">Toggle Kingston Terrace pace, capacity standards &amp; 30% vs. 100% busing cost shares.</p></a>
+          <a class="card card-interactive" href="map.html#street-lookup" style="color:inherit;"><span class="badge badge-info">Check Your Street</span><h3 style="margin-top:8px;">1,696-Street Lookup</h3><p style="font-size:13px;margin:0;">Search any street to compare Current vs. Option 0 &amp; Option 1 + 1.0-mi walk rings.</p></a>
+          <a class="card card-interactive" href="forecast.html#methodology" style="color:inherit;"><span class="badge badge-ok">Model &amp; FLO Audit</span><h3 style="margin-top:8px;">Forecast vs. FLO</h3><p style="font-size:13px;margin:0;">See our 5-step causal methodology, 2015–25 backtest wins &amp; FLO school comparison.</p></a>
+          <a class="card card-interactive" href="action.html" style="color:inherit;"><span class="badge badge-warn">Public Comment</span><h3 style="margin-top:8px;">3-Min Script &amp; Deck</h3><p style="font-size:13px;margin:0;">Practice timed testimony, copy the 8 technical board questions &amp; inspect 12 slides.</p></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/site_data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

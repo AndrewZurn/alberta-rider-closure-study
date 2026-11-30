@@ -1,0 +1,1845 @@
+{
+  "metadata": {
+    "primary_source_file": "ClosureBoundaryReport11526.pdf",
+    "n_claims_evaluated": 20,
+    "verdict_counts": {
+      "verified": 3,
+      "verified_with_caveat": 12,
+      "discrepancy": 1,
+      "unverifiable_publicly": 4
+    },
+    "datasets_audited": [
+      "observed_enrollment.parquet",
+      "district_k5_reconciliation.parquet",
+      "super_zones.parquet",
+      "oha_births.parquet",
+      "psu_births_and_capture.parquet",
+      "school_capacities.parquet",
+      "prelim_2026_27_enrollment.parquet",
+      "closure_proposal_mapping.parquet",
+      "psu_vintages.parquet",
+      "closure_report_claims.json"
+    ]
+  },
+  "claims_audit": [
+    {
+      "claim_id": "enr_01_peak_to_2026_decline",
+      "category": "districtwide_enrollment_trend",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 3,
+      "report_page": 1,
+      "claim_summary": "Districtwide enrollment declined from ~12,500 in 2018 (exact 12,552 in 2017-18) to ~10,400 in Nov 2026 (exact 10,447 in 2026-27), a loss of ~2,100 students (~17%) in 8 years.",
+      "quoted_text": "declined from a peak of approximately 12,500 students in 2018 to approximately 10,400 today, a decrease of 2,100 students, or about 17%, in eight years.",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "peak_approx": 12500,
+        "current_approx": 10400,
+        "drop_approx": 2100,
+        "drop_pct_approx": 17.0,
+        "years": 8
+      },
+      "computed_values": {
+        "prelim_2026_27_k12_total": 10447,
+        "ode_2017_18_neighborhood_k5": 5635,
+        "ode_2017_18_total_k5_incl_charter": 5825,
+        "ode_2025_26_neighborhood_k5": 4595,
+        "prelim_2026_27_11school_k5": 4338,
+        "prelim_2026_27_p6_chart_k5": 4343,
+        "school_years_elapsed_2017_18_to_2026_27": 9
+      },
+      "datasets_checked": [
+        "prelim_2026_27_enrollment.parquet",
+        "district_k5_reconciliation.parquet"
+      ],
+      "explanation": "Rounded K-12 decline (~12,500 -> ~10,400, -2,100 / -17%) aligns with p.6 chart (12,552 -> 10,447, -2,105 / -16.8%), and 2017-18 K-5 matches ODE neighborhood sum (5,635).",
+      "caveats": [
+        "observed_enrollment.parquet covers K-5 only; grades 6-12 (and 2017-18 K-12 peak 12,552) are not independently audited in ODE K-5 panel.",
+        "2026-27 headcount (10,447) is preliminary district-reported, not audited ODE.",
+        "2017-18 to 2026-27 spans 9 school years (8 calendar years from Fall 2018)."
+      ]
+    },
+    {
+      "claim_id": "enr_02_chart_2017_vs_2026_by_level",
+      "category": "districtwide_enrollment_trend",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 6,
+      "report_page": 4,
+      "claim_summary": "Enrollment Change 2017-18 vs 2026-27 bar chart: Elementary 5,635->4,343 (-1,292 / -22.9%), Middle 2,837->2,525 (-312 / -11.0%), High 4,080->3,579 (-501 / -12.3%), Overall 12,552->10,447 (-2,105 / -16.8%).",
+      "quoted_text": "Enrollment Change: 2017-18 vs. 2026-27 (embedded bar chart)",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "2017-18": {
+          "Elementary": 5635,
+          "Middle": 2837,
+          "High": 4080,
+          "Overall": 12552
+        },
+        "2026-27": {
+          "Elementary": 4343,
+          "Middle": 2525,
+          "High": 3579,
+          "Overall": 10447
+        },
+        "elementary_diff": -1292,
+        "middle_diff": -312,
+        "high_diff": -501,
+        "overall_diff": -2105
+      },
+      "computed_values": {
+        "ode_2017_18_neighborhood_11_sum": 5635,
+        "ode_2017_18_charter_k5_excluded": 189,
+        "ode_2017_18_other_k5_excluded": 1,
+        "ode_2017_18_full_district_k5": 5825,
+        "prelim_2026_27_p6_chart_k5": 4343,
+        "prelim_2026_27_p8_11school_k5": 4338,
+        "p6_vs_p8_k5_diff": 5,
+        "computed_k5_diff_using_p6": -1292,
+        "computed_k5_diff_using_p8": -1297,
+        "computed_k5_pct_using_p8": -23.02
+      },
+      "datasets_checked": [
+        "district_k5_reconciliation.parquet",
+        "prelim_2026_27_enrollment.parquet"
+      ],
+      "explanation": "2017-18 Elementary (5,635) matches ODE neighborhood_11_sum (5,635) exactly. 2026-27 chart sum (4,343+2,525+3,579=10,447) and Elementary diff (-1,292 / -22.9%) check out arithmetically.",
+      "caveats": [
+        "2017-18 Elementary 5,635 excludes 189 MITCH Charter & 1 District Program (ODE K-5 total=5,825).",
+        "2026-27 p.6 chart Elementary (4,343) exceeds p.8 11-school sum (4,338) by +5 students.",
+        "Middle (6-8) and High (9-12) series are outside the audited ODE K-5 panel."
+      ]
+    },
+    {
+      "claim_id": "enr_03_2019_to_2025_demographer_k5_drop",
+      "category": "districtwide_enrollment_trend",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 35,
+      "report_page": 33,
+      "claim_summary": "From 2019-20 to 2025-26, district enrolled 1,546 (-12.6%) fewer K-12 students, led by K-5 losing 876 students (-16.0%), 6-8 losing 398 (-13.6%), and 9-12 losing 272 (-7.0%).",
+      "quoted_text": "The District enrolled 1,546 (12.6 percent) fewer students in 2025\u201326 than in 2019\u201320. The largest numeric and percentage decline during the period was among grades K\u20135, which lost 876 students (16.0 percent). Grades 6\u20138 lost 398 students (13.6 percent). The smallest numeric and percentage decline was a loss of 272 students (7.0 percent) in grades 9-12.",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "k12_drop": -1546,
+        "k12_drop_pct": -12.6,
+        "k5_drop": -876,
+        "k5_drop_pct": -16.0,
+        "ms_6_8_drop": -398,
+        "ms_6_8_drop_pct": -13.6,
+        "hs_9_12_drop": -272,
+        "hs_9_12_drop_pct": -7.0
+      },
+      "computed_values": {
+        "demographer_non_charter_k5_2019_20": 5473,
+        "demographer_non_charter_k5_2025_26": 4597,
+        "demographer_k5_drop": -876,
+        "demographer_k5_drop_pct": -16.01,
+        "ode_neighborhood_k5_2019_20": 5478,
+        "ode_neighborhood_k5_2025_26": 4595,
+        "ode_neighborhood_k5_drop": -883,
+        "ode_neighborhood_k5_drop_pct": -16.12,
+        "ode_full_district_k5_drop": -878,
+        "ode_full_district_k5_drop_pct": -15.41
+      },
+      "datasets_checked": [
+        "psu_vintages.parquet",
+        "district_k5_reconciliation.parquet"
+      ],
+      "explanation": "Claimed K-5 drop (-876 / -16.0%) matches FLO Dec 2025 non-charter Oct-1 K-5 (5,473 -> 4,597) exactly and closely matches audited ODE neighborhood K-5 (5,478 -> 4,595, -883 / -16.12%).",
+      "caveats": [
+        "7-student difference vs audited ODE neighborhood K-5 (-883) reflects Oct 1 internal TTSD vs ODE Fall Membership snapshots.",
+        "Full ODE District K-5 (including MITCH Charter & Lifeworks) fell -878 (-15.41%, 5,699 -> 4,821).",
+        "Grades 6-8 (-398) and 9-12 (-272) are outside the ODE K-5 panel."
+      ]
+    },
+    {
+      "claim_id": "enr_04_faq_10yr_drop_and_forecast",
+      "category": "districtwide_enrollment_trend",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 51,
+      "report_page": 49,
+      "claim_summary": "FAQ states enrollment decreased from ~12,000 to ~10,000 over past 10 years and is predicted to drop over 800 more students in next 10 years.",
+      "quoted_text": "enrollment has decreased from about 12,000 students to about 10,000 students over the past ten years, and it is predicted to drop by over 800 students more in the next ten years.",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "past_approx_start": 12000,
+        "past_approx_end": 10000,
+        "next_10yr_drop_gt": 800
+      },
+      "computed_values": {
+        "prelim_2026_27_k12_total": 10447,
+        "ode_2016_17_to_2025_26_neighborhood_k5_drop": -1022,
+        "flo_dec_2025_k5_middle_2025_to_2035_change": -49,
+        "flo_dec_2025_k5_2025_26": 4597,
+        "flo_dec_2025_k5_2035_36": 4548
+      },
+      "datasets_checked": [
+        "prelim_2026_27_enrollment.parquet",
+        "district_k5_reconciliation.parquet",
+        "psu_vintages.parquet"
+      ],
+      "explanation": "FAQ summary (~12,000 -> ~10,000; >800 K-12 future drop) broadly reflects the 10-year K-12 decline (12,552 in 2017-18 to 10,447 in 2026-27) and FLO Dec 2025 K-12 Middle projection (-941 through 2035-36).",
+      "caveats": [
+        "FAQ rounding ('about 10,000') understates actual 2026-27 K-12 enrollment (10,447) by ~447 students.",
+        "In FLO Dec 2025 Middle, K-5 specifically drops -49 (4,597 -> 4,548), with most of the >800 K-12 loss occurring as smaller elementary cohorts age into grades 6-12."
+      ]
+    },
+    {
+      "claim_id": "enr_05_flo_10yr_scenarios_2025_2035",
+      "category": "districtwide_enrollment_forecast",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 37,
+      "report_page": 35,
+      "claim_summary": "Reproduced FLO Figure 18 & Figure 20 projections (2025-26 base 10,738 K-12 / 4,597 K-5): 2035-36 K-12 High 10,482, Middle 9,797, Low 9,191 (Low K-5: 4,469 in 2026-27, 4,116 in 2029-31, 4,260 in 2035-36).",
+      "quoted_text": "Figure 18 shows district-wide enrollment forecasts that are based on the December 2025 demographer report... Figure 20 is also from the December 2025 demographer report.",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "base_2025_26_k12": 10738,
+        "base_2025_26_k5": 4597,
+        "forecast_2035_36_k12_high": 10482,
+        "forecast_2035_36_k12_middle": 9797,
+        "forecast_2035_36_k12_low": 9191,
+        "forecast_2026_27_k5_low": 4469,
+        "forecast_2026_27_k5_middle": 4523
+      },
+      "computed_values": {
+        "flo_2025_26_k5_base": 4597,
+        "flo_2026_27_k5_low": 4469,
+        "flo_2026_27_k5_middle": 4523,
+        "flo_2026_27_k5_high": 4578,
+        "flo_2035_36_k5_low": 4260,
+        "flo_2035_36_k5_middle": 4548,
+        "prelim_2026_27_11school_k5": 4338,
+        "prelim_2026_27_p6_chart_k5": 4343,
+        "prelim_p8_minus_flo_2026_low": -131,
+        "prelim_p8_minus_flo_2026_middle": -185
+      },
+      "datasets_checked": [
+        "psu_vintages.parquet",
+        "prelim_2026_27_enrollment.parquet"
+      ],
+      "explanation": "All quoted FLO Dec 2025 K-5 benchmarks match psu_vintages.parquet verbatim (2025-26=4,597; 2026-27 Low=4,469, Middle=4,523, High=4,578).",
+      "caveats": [
+        "Critical Year-1 miss: Nov 2026 preliminary K-5 enrollment (4,338 11-school sum / 4,343 p.6 chart) already fell -131 students BELOW FLO's 2026-27 Low bound (4,469) and -185 below FLO Middle (4,523).",
+        "K-12 scenario totals (10,738 -> 10,482/9,797/9,191) are outside K-5 psu_vintages scope."
+      ]
+    },
+    {
+      "claim_id": "birth_01_ttsd_resident_birth_decline",
+      "category": "births_and_demographics",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 35,
+      "report_page": 33,
+      "claim_summary": "Births to TTSD residents fell for nine consecutive years from 1,114 in 2013-14 to a low of 849 in 2022-23, with preliminary OHA increase to 891 in 2024-25 (2030-31 K cohort).",
+      "quoted_text": "The number of births to TTSD residents fell each year for nine consecutive years, from 1,114 in 2013\u201314 to a low of 849 in 2022\u201323. Preliminary birth totals from the Oregon Health Authority (OHA) reveal a modest increase to 891 in 2024\u201325, the cohort eligible to enroll in K in 2030\u201331.",
+      "verdict": "verified",
+      "claimed_values": {
+        "births_2013_14": 1114,
+        "births_2022_23_low": 849,
+        "consecutive_decline_years": 9,
+        "births_2024_25_prelim": 891,
+        "drop_peak_to_trough": -265,
+        "drop_peak_to_trough_pct": -23.79
+      },
+      "computed_values": {
+        "ttsd_births_2013_14": 1114,
+        "ttsd_births_2022_23_trough": 849,
+        "ttsd_births_2024_25_prelim": 891,
+        "drop_2013_14_to_2022_23": -265,
+        "drop_pct": -23.79,
+        "nine_consecutive_declines_verified": true,
+        "oha_7zip_births_2015_peak": 2562,
+        "oha_7zip_births_2022_trough": 1972,
+        "oha_7zip_births_2025": 2054
+      },
+      "datasets_checked": [
+        "psu_births_and_capture.parquet",
+        "oha_births.parquet"
+      ],
+      "explanation": "Exact match: TTSD-geocoded Sept-Aug births fell for 9 consecutive cohorts from 1,114 (2013-14) to 849 (2022-23, -265 / -23.79%), then ticked up to 891 (2024-25). Independently corroborated by OHA 7-ZIP births (2,562 in 2015 -> 1,972 in 2022 -> 2,054 in 2025).",
+      "caveats": []
+    },
+    {
+      "claim_id": "birth_02_washco_live_births_chart",
+      "category": "births_and_demographics",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 5,
+      "report_page": 3,
+      "claim_summary": "Washington County live births (OHA) declined from ~6.7k in 2017 to ~5.7k in 2024 and ~5.6k (Est.) in 2026.",
+      "quoted_text": "Washington County Birth Rates (Total Live Births, OHA bar chart)",
+      "verdict": "discrepancy",
+      "claimed_values": {
+        "2017": "~6.7k",
+        "2018": "~6.4k",
+        "2019": "~6.2k",
+        "2020": "~5.85k",
+        "2021": "~5.9k",
+        "2022": "~5.8k",
+        "2023": "~5.75k",
+        "2024": "~5.7k",
+        "2025 (Est.)": "~5.65k",
+        "2026 (Est.)": "~5.6k"
+      },
+      "computed_values": {
+        "oha_washington_audited": {
+          "2017": 6636,
+          "2018": 6476,
+          "2019": 6395,
+          "2020": 5963,
+          "2021": 6265,
+          "2022": 5987,
+          "2023": 5896,
+          "2024": 6000,
+          "2025": 5949
+        },
+        "chart_2021_approx": 5900,
+        "oha_2021_actual": 6265,
+        "diff_2021": 365,
+        "chart_2024_approx": 5700,
+        "oha_2024_actual": 6000,
+        "diff_2024": 300,
+        "chart_2025_est_approx": 5650,
+        "oha_2025_actual": 5949,
+        "diff_2025": 299
+      },
+      "datasets_checked": [
+        "oha_births.parquet"
+      ],
+      "explanation": "Discrepancy vs audited OHA Washington County resident births: the p.5 bar chart shows a smooth monotonic decline (~5.9k in 2021 -> ~5.7k in 2024 -> ~5.65k Est. in 2025), whereas audited OHA tables show a +5.1% rebound in 2021 (6,265) and a plateau near ~5,950-6,000 (5,896 in 2023, 6,000 in 2024, 5,949 in 2025) \u2014 roughly +300 births (+5.3%) higher than depicted in 2024-2025.",
+      "caveats": [
+        "Closure Report p.5 chart bars do not print exact integers (visually ~5.7k / ~5.65k Est.) and may reflect provisional or older vintage OHA counts.",
+        "Note TTSD-specific births (birth_01) stabilized/rebounded similarly in 2023-24..2024-25 (849 -> 856 -> 891)."
+      ]
+    },
+    {
+      "claim_id": "demo_01_census_age_shift_2000_2020",
+      "category": "births_and_demographics",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 35,
+      "report_page": 33,
+      "claim_summary": "2000-2020 Decennial Census: TTSD adults (18+) grew +19,835 (+37.1%), ages 5-17 grew +1,868 (+14.3%), under age 5 fell -33 (-0.6%); under-18 share fell 25.4% (2000) -> 24.4% (2010) -> 21.5% (2020).",
+      "quoted_text": "added 19,835 residents (37.1 percent) ages 18 and older between 2000 and 2020. In comparison, the school-age population (ages five to 17) grew by 1,868 (14.3 percent), and the number of children under the age of five decreased by 33 (0.6 percent)... proportion of TTSD population under the age of 18 was 25.4 percent in 2000, 24.4 percent in 2010, and 21.5 percent in 2020.",
+      "verdict": "unverifiable_publicly",
+      "claimed_values": {
+        "adult_18plus_change": 19835,
+        "adult_18plus_pct": 37.1,
+        "ages_5_17_change": 1868,
+        "ages_5_17_pct": 14.3,
+        "under_5_change": -33,
+        "under_5_pct": -0.6,
+        "under_18_share_2000_pct": 25.4,
+        "under_18_share_2010_pct": 24.4,
+        "under_18_share_2020_pct": 21.5,
+        "peer_districts_compared": 11
+      },
+      "computed_values": {
+        "census_tables_in_wave1_processed": false,
+        "internal_share_consistency": "25.4% (2000) -> 24.4% (2010) -> 21.5% (2020)"
+      },
+      "datasets_checked": [
+        "psu_births_and_capture.parquet",
+        "oha_births.parquet"
+      ],
+      "explanation": "2000-2020 Decennial Census age-bracket counts within TTSD boundaries are not parsed into Wave 1 ODE/OHA/PSU processed tables; the cited figures originate from FLO Dec 2025 demographic context.",
+      "caveats": [
+        "Qualitative direction (flat/declining under-5 vs growing adult population) is consistent with OHA/TTSD birth declines after 2007-2013."
+      ]
+    },
+    {
+      "claim_id": "cap_01_methodology_and_target_utilization",
+      "category": "capacity_and_utilization",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 7,
+      "report_page": 5,
+      "claim_summary": "Capacity deducts 4 operational set-aside classrooms (Reading, SPED resource, SPED learning center, WHAM PE), excludes portables, deducts Pre-K at 4 host schools, anticipates 4 bond remodels, and targets 70-90% utilization (and >400 students to reduce split-grade classes).",
+      "quoted_text": "accounts for four classrooms that must be \u201cset aside\u201d... Ideally, schools would operate within a 70\u201390% utilization range... even when utilization is below 70%, there are still over 400 children in the building.",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "operational_setaside_rooms": 4,
+        "target_utilization_min_pct": 70,
+        "target_utilization_max_pct": 90,
+        "scale_benchmark_students": 400,
+        "prek_host_schools": [
+          "Alberta Rider",
+          "Art Rutkin",
+          "Metzger",
+          "Tualatin"
+        ],
+        "planned_construction_schools": [
+          "Bridgeport",
+          "Edward Byrom",
+          "Durham",
+          "Mary Woodward"
+        ]
+      },
+      "computed_values": {
+        "closure_total_functional_capacity": 5850,
+        "lrfp_2024_main_capacity": 6425,
+        "lrfp_2024_capacity_with_portables": 6825,
+        "capacity_diff_closure_minus_lrfp_main": -575,
+        "prek_host_schools": [
+          "Alberta Rider",
+          "Art Rutkin",
+          "Metzger",
+          "Tualatin"
+        ],
+        "planned_construction_schools": [
+          "Bridgeport",
+          "Durham",
+          "Edward Byrom",
+          "Mary Woodward"
+        ],
+        "schools_below_400_at_70pct_utilization": [
+          "Alberta Rider",
+          "Bridgeport",
+          "Deer Creek",
+          "Durham",
+          "Edward Byrom",
+          "Mary Woodward"
+        ],
+        "n_schools_below_400_at_70pct": 6
+      },
+      "datasets_checked": [
+        "school_capacities.parquet"
+      ],
+      "explanation": "All stated Closure capacity rules (4 set-asides, portable exclusion, 4 Pre-K hosts=['Alberta Rider', 'Art Rutkin', 'Metzger', 'Tualatin'], 4 construction schools=['Bridgeport', 'Durham', 'Edward Byrom', 'Mary Woodward']) match school_capacities.parquet.",
+      "caveats": [
+        "Closure functional capacity (5,850) is -575 seats (-23 rooms) lower than 2024 LRFP main capacity (6,425) and -975 lower incl. portables.",
+        "The '>400 students even below 70%' scale benchmark applies only to the 5 largest buildings; 6 of 11 schools hold <400 students at 70% capacity (Alberta Rider=350, Woodward=315, Bridgeport=315, Byrom=298, Durham=333, Deer Creek=368).",
+        "Methodology cut Alberta Rider by -75 seats (575 -> 500) while raising Art Rutkin +25 seats (600 -> 625 vs 2024 LRFP)."
+      ]
+    },
+    {
+      "claim_id": "cap_02_nov_2026_11_schools_table",
+      "category": "capacity_and_utilization",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 8,
+      "report_page": 6,
+      "claim_summary": "Nov 2026 enrollment (4,338 total), functional capacity (5,850 total), and utilization (58%-106%; 5 schools <=67%), highlighting Alberta Rider at 290 students / 500 capacity / 58% utilization (210 unused seats).",
+      "quoted_text": "Current utilization ranges from 58% to 106%. Several schools are operating well below the district\u2019s desired utilization range, with five elementary schools at or below 67% utilization.",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "utilization_min_pct": 58,
+        "utilization_max_pct": 106,
+        "schools_at_or_below_67pct": 5,
+        "total_11_school_enrollment": 4338,
+        "total_11_school_capacity": 5850,
+        "total_11_school_headroom": 1512,
+        "alberta_rider": {
+          "school": "Alberta Rider",
+          "nov_2026_enrollment": 290,
+          "capacity": 500,
+          "utilization_pct": 58.0,
+          "headroom": 210
+        },
+        "art_rutkin": {
+          "school": "Art Rutkin",
+          "nov_2026_enrollment": 419,
+          "capacity": 625,
+          "utilization_pct": 67.0,
+          "headroom": 206
+        },
+        "deer_creek": {
+          "school": "Deer Creek",
+          "nov_2026_enrollment": 332,
+          "capacity": 525,
+          "utilization_pct": 63.0,
+          "headroom": 193
+        },
+        "schools": [
+          {
+            "school": "Alberta Rider",
+            "nov_2026_enrollment": 290,
+            "capacity": 500,
+            "utilization_pct": 58.0,
+            "headroom": 210
+          },
+          {
+            "school": "Art Rutkin",
+            "nov_2026_enrollment": 419,
+            "capacity": 625,
+            "utilization_pct": 67.0,
+            "headroom": 206
+          },
+          {
+            "school": "Bridgeport",
+            "nov_2026_enrollment": 476,
+            "capacity": 450,
+            "utilization_pct": 106.0,
+            "headroom": -26
+          },
+          {
+            "school": "Edward Byrom",
+            "nov_2026_enrollment": 318,
+            "capacity": 425,
+            "utilization_pct": 75.0,
+            "headroom": 107
+          },
+          {
+            "school": "Charles F. Tigard",
+            "nov_2026_enrollment": 427,
+            "capacity": 600,
+            "utilization_pct": 71.0,
+            "headroom": 173
+          },
+          {
+            "school": "Deer Creek",
+            "nov_2026_enrollment": 332,
+            "capacity": 525,
+            "utilization_pct": 63.0,
+            "headroom": 193
+          },
+          {
+            "school": "Durham",
+            "nov_2026_enrollment": 424,
+            "capacity": 475,
+            "utilization_pct": 89.0,
+            "headroom": 51
+          },
+          {
+            "school": "Mary Woodward",
+            "nov_2026_enrollment": 285,
+            "capacity": 450,
+            "utilization_pct": 63.0,
+            "headroom": 165
+          },
+          {
+            "school": "Metzger",
+            "nov_2026_enrollment": 519,
+            "capacity": 575,
+            "utilization_pct": 90.0,
+            "headroom": 56
+          },
+          {
+            "school": "James Templeton",
+            "nov_2026_enrollment": 485,
+            "capacity": 625,
+            "utilization_pct": 78.0,
+            "headroom": 140
+          },
+          {
+            "school": "Tualatin",
+            "nov_2026_enrollment": 363,
+            "capacity": 600,
+            "utilization_pct": 60.0,
+            "headroom": 237
+          }
+        ]
+      },
+      "computed_values": {
+        "total_11_school_enrollment": 4338,
+        "total_11_school_capacity": 5850,
+        "total_11_school_headroom": 1512,
+        "district_utilization_pct": 74.15,
+        "schools_at_or_below_67pct": 5,
+        "alberta_rider_enroll": 290,
+        "alberta_rider_closure_util_pct": 58.0,
+        "alberta_rider_lrfp_main_util_pct": 50.43,
+        "mary_woodward_enroll": 285,
+        "mary_woodward_closure_util_pct": 63.33,
+        "mary_woodward_lrfp_main_util_pct": 54.29,
+        "bridgeport_lrfp_with_portables_util_pct": 82.78,
+        "tualatin_computed_util_pct": 60.5
+      },
+      "datasets_checked": [
+        "school_capacities.parquet",
+        "prelim_2026_27_enrollment.parquet"
+      ],
+      "explanation": "All 11 school enrollments (sum=4,338), capacities (5,850), headroom (1,512), utilization range (58%-106%), and count <=67% (5 schools) match arithmetic.",
+      "caveats": [
+        "Mary Woodward (285) actually serves 5 FEWER students than Alberta Rider (290), yet shows 63% vs 58% utilization solely because Closure capacity set Woodward to 450 (-75 vs LRFP) vs ARE 500.",
+        "Bridgeport's 106% utilization excludes its 50-seat portable and deducts 75 seats vs 2024 LRFP; incl. portables (575) it is 82.78%.",
+        "Tualatin computes to 60.50% (printed as 60% instead of rounded 61%)."
+      ]
+    },
+    {
+      "claim_id": "cap_03_feeder_and_ms_imbalance",
+      "category": "capacity_and_utilization",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 24,
+      "report_page": 22,
+      "claim_summary": "District has 3 middle schools and 2 high schools; Deer Creek and Art Rutkin are split elementary feeders; Twality MS currently serves >200 more students than Hazelbrook and Fowler.",
+      "quoted_text": "with three middle schools and two high schools... Twality currently serves more than 200 students than Hazelbrook and Fowler",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "middle_schools": 3,
+        "high_schools": 2,
+        "twality_excess_gt": 200
+      },
+      "computed_values": {
+        "ode_middle_school_count": 3,
+        "ode_high_school_count": 2,
+        "split_feeder_schools_in_capacities": [
+          "Art Rutkin"
+        ],
+        "prelim_2026_27_district_ms_total": 2525
+      },
+      "datasets_checked": [
+        "observed_enrollment.parquet",
+        "school_capacities.parquet",
+        "prelim_2026_27_enrollment.parquet"
+      ],
+      "explanation": "ODE confirms 3 middle schools and 2 high schools; school_capacities documents split feeders (Art Rutkin explicitly; Deer Creek noted in Closure Report p.12).",
+      "caveats": [
+        "Per-middle-school 6-8 enrollments (Twality >200 above Hazelbrook/Fowler) are outside the ODE K-5 dataset and not broken out in prelim_2026_27_enrollment.",
+        "Note school_capacities records Deer Creek's legacy feeder as Twality/Tualatin (2024 LRFP), whereas Closure Report p.12 notes a split feeder."
+      ]
+    },
+    {
+      "claim_id": "cap_04_closure_candidate_disruption_comparison",
+      "category": "closure_analysis",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 20,
+      "report_page": 18,
+      "claim_summary": "Step 1-2 candidate comparison: Alberta Rider & Mary Woodward disrupt <300 students; Deer Creek 300-499 (~140 more than ARE) and splits 2 more feeders; Mary Woodward ~40 more than ARE and splits 2 more feeders; CFT 500-699; others 700+.",
+      "quoted_text": "Alberta Rider: Fewer than 300... Deer Creek: Impacts about 140 more students than Alberta Rider... Mary Woodward: Impacts about 40 more students than Alberta Rider",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "under_300_schools": [
+          "Alberta Rider",
+          "Mary Woodward"
+        ],
+        "300_to_499_schools": [
+          "Deer Creek"
+        ],
+        "500_to_699_schools": [
+          "Charles F. Tigard"
+        ],
+        "700_plus_schools": [
+          "Bridgeport",
+          "Edward Byrom",
+          "Durham",
+          "Metzger",
+          "Tualatin"
+        ],
+        "deer_creek_extra_impacted_approx": 140,
+        "mary_woodward_extra_impacted_approx": 40,
+        "additional_split_feeders_if_dc_or_mw_closed": 2
+      },
+      "computed_values": {
+        "prelim_2026_27_alberta_rider": 290,
+        "prelim_2026_27_mary_woodward": 285,
+        "prelim_2026_27_deer_creek": 332,
+        "prelim_2026_27_cft": 427,
+        "raw_headcount_diff_mw_minus_are": -5,
+        "raw_headcount_diff_dc_minus_are": 42,
+        "flo_dec_2025_10yr_growing_schools": {
+          "Art Rutkin": 32,
+          "Deer Creek": 142
+        }
+      },
+      "datasets_checked": [
+        "prelim_2026_27_enrollment.parquet",
+        "psu_vintages.parquet"
+      ],
+      "explanation": "Step 1 school size buckets match Nov 2026 headcounts for Alberta Rider (290 <300), Mary Woodward (285 <300), and Deer Creek (332 in 300-499), and Deer Creek has the largest FLO 10-yr projected growth (+142).",
+      "caveats": [
+        "Raw enrollment contradicts Step 2 disruption diffs: Mary Woodward (285) has -5 FEWER students than Alberta Rider (290), and Deer Creek (332) has only +42 more (CFT=427 vs '500-699' bucket). The larger '+40' / '+140' / '500-699' figures come from unpublished boundary domino-cascade simulations.",
+        "In published FLO Dec 2025 Middle projections (2025-26 -> 2035-36), BOTH Deer Creek (+142, 401->543) AND Art Rutkin (+32, 363->395) were projected to grow (not literally 'Only Deer Creek').",
+        "Step 1 table on p.15 omits Art Rutkin and James Templeton entirely."
+      ]
+    },
+    {
+      "claim_id": "map_01_reassignment_headcounts_and_headroom",
+      "category": "receiving_schools_and_headroom",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 23,
+      "report_page": 21,
+      "claim_summary": "Boundary changes move 502 counted K-3/K-2/K-1 students across 8 elementary shifts, including 154 Alberta Rider K-3 students (53 to Art Rutkin, which has 206 open seats; 101 to Deer Creek, which has 193 open seats and also sheds 77 to Tualatin for net +24).",
+      "quoted_text": "Art Rutkin receives 53 current Alberta Rider students in 2028-29... Deer Creek receives 101 current Alberta Rider students in 2028-29... Deer Creek boundary: 77 students",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "metzger_to_cft_k1": 74,
+        "cft_to_woodward_approx": 77,
+        "alberta_rider_to_art_rutkin_k3": 53,
+        "alberta_rider_to_deer_creek_k3": 101,
+        "alberta_rider_total_k3_movers": 154,
+        "deer_creek_to_tualatin": 77,
+        "bridgeport_to_tualatin_k2": 61,
+        "bridgeport_to_byrom": 21,
+        "tualatin_to_byrom": 38,
+        "art_rutkin_nov2026_headroom": 206,
+        "deer_creek_nov2026_headroom": 193,
+        "deer_creek_net_k3_change": 24
+      },
+      "computed_values": {
+        "total_counted_elementary_movers": 502,
+        "alberta_rider_to_art_rutkin_k3": 53,
+        "alberta_rider_to_deer_creek_k3": 101,
+        "alberta_rider_total_k3_movers": 154,
+        "implied_split_art_rutkin_pct": 34.42,
+        "implied_split_deer_creek_pct": 65.58,
+        "art_rutkin_closure_headroom": 206,
+        "art_rutkin_lrfp_main_headroom": 181,
+        "deer_creek_closure_headroom": 193,
+        "deer_creek_net_k3_change": 24
+      },
+      "datasets_checked": [
+        "closure_proposal_mapping.parquet",
+        "school_capacities.parquet"
+      ],
+      "explanation": "All 8 elementary shift headcounts sum exactly to 502 (incl. 53 + 101 = 154 ARE K-3 movers), Art Rutkin headroom = 206, Deer Creek headroom = 193, net Deer Creek K-3 = +24.",
+      "caveats": [
+        "split_pct_unspecified=True: PDF provides point-in-time K-3 headcounts (53 vs 101 = 34.42% / 65.58% implied) rather than explicit geographic % rules.",
+        "Art Rutkin's 206 open seats depends on Closure capacity 625 (+25 above 2024 LRFP's 600, where headroom is 181).",
+        "154 ARE movers covers current K-3 only (53% of 290); current Gr 4-5 graduate prior to Fall 2028 closure, while incoming 2027-28/2028-29 K cohorts are redirected."
+      ]
+    },
+    {
+      "claim_id": "map_02_post_closure_projections_2028_to_2036",
+      "category": "receiving_schools_and_headroom",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 54,
+      "report_page": 52,
+      "claim_summary": "Post-closure 10-school enrollment projections (2028-29 to 2036-37) and 2036-37 utilizations (66%-93%), with Art Rutkin reaching 493 (2028-29) -> 570 (2036-37, 91%) and Deer Creek reaching 388 -> 456 (87%); TWI projections assume 88% and 90% K-5 retention.",
+      "quoted_text": "*Adjusted based on 88% and 90% TWI retention K-5.",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "twi_retention_assumptions_pct": [
+          88,
+          90
+        ],
+        "total_2028_29_projected": 3953,
+        "total_2036_37_projected": 4198,
+        "schools": [
+          {
+            "school": "Art Rutkin",
+            "2028-29": 493,
+            "2029-30": 498,
+            "2030-31": 513,
+            "2031-32": 513,
+            "2032-33": 511,
+            "2033-34": 531,
+            "2034-35": 545,
+            "2035-36": 559,
+            "2036-37": 570,
+            "utilization_2036_37_pct": 91.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          },
+          {
+            "school": "Bridgeport",
+            "2028-29": 320,
+            "2029-30": 340,
+            "2030-31": 367,
+            "2031-32": 400,
+            "2032-33": 418,
+            "2033-34": 421,
+            "2034-35": 373,
+            "2035-36": 378,
+            "2036-37": 378,
+            "utilization_2036_37_pct": 84.0,
+            "twi_retention_adjusted_2034_to_2037": true
+          },
+          {
+            "school": "Edward Byrom",
+            "2028-29": 350,
+            "2029-30": 348,
+            "2030-31": 335,
+            "2031-32": 327,
+            "2032-33": 324,
+            "2033-34": 327,
+            "2034-35": 333,
+            "2035-36": 337,
+            "2036-37": 339,
+            "utilization_2036_37_pct": 80.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          },
+          {
+            "school": "Charles F. Tigard",
+            "2028-29": 465,
+            "2029-30": 452,
+            "2030-31": 438,
+            "2031-32": 418,
+            "2032-33": 395,
+            "2033-34": 400,
+            "2034-35": 406,
+            "2035-36": 412,
+            "2036-37": 413,
+            "utilization_2036_37_pct": 69.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          },
+          {
+            "school": "Deer Creek",
+            "2028-29": 388,
+            "2029-30": 384,
+            "2030-31": 397,
+            "2031-32": 416,
+            "2032-33": 440,
+            "2033-34": 450,
+            "2034-35": 454,
+            "2035-36": 456,
+            "2036-37": 456,
+            "utilization_2036_37_pct": 87.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          },
+          {
+            "school": "Durham",
+            "2028-29": 369,
+            "2029-30": 342,
+            "2030-31": 334,
+            "2031-32": 341,
+            "2032-33": 338,
+            "2033-34": 345,
+            "2034-35": 351,
+            "2035-36": 355,
+            "2036-37": 356,
+            "utilization_2036_37_pct": 75.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          },
+          {
+            "school": "Mary Woodward",
+            "2028-29": 347,
+            "2029-30": 351,
+            "2030-31": 342,
+            "2031-32": 338,
+            "2032-33": 323,
+            "2033-34": 326,
+            "2034-35": 329,
+            "2035-36": 335,
+            "2036-37": 335,
+            "utilization_2036_37_pct": 74.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          },
+          {
+            "school": "Metzger",
+            "2028-29": 365,
+            "2029-30": 414,
+            "2030-31": 463,
+            "2031-32": 521,
+            "2032-33": 574,
+            "2033-34": 578,
+            "2034-35": 526,
+            "2035-36": 530,
+            "2036-37": 532,
+            "utilization_2036_37_pct": 93.0,
+            "twi_retention_adjusted_2034_to_2037": true
+          },
+          {
+            "school": "James Templeton",
+            "2028-29": 437,
+            "2029-30": 422,
+            "2030-31": 410,
+            "2031-32": 391,
+            "2032-33": 389,
+            "2033-34": 398,
+            "2034-35": 405,
+            "2035-36": 408,
+            "2036-37": 411,
+            "utilization_2036_37_pct": 66.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          },
+          {
+            "school": "Tualatin",
+            "2028-29": 419,
+            "2029-30": 419,
+            "2030-31": 401,
+            "2031-32": 390,
+            "2032-33": 393,
+            "2033-34": 395,
+            "2034-35": 401,
+            "2035-36": 405,
+            "2036-37": 408,
+            "utilization_2036_37_pct": 68.0,
+            "twi_retention_adjusted_2034_to_2037": false
+          }
+        ]
+      },
+      "computed_values": {
+        "sum_2028_29_projected": 3953,
+        "sum_2036_37_projected": 4198,
+        "post_closure_10_school_capacity": 5350,
+        "computed_2028_29_utilization_pct": 73.89,
+        "computed_2036_37_utilization_pct": 78.47,
+        "max_school_2036_37_util_rounding_diff_pct": 0.478,
+        "published_flo_dec2025_2028_29_middle": 4276,
+        "published_flo_dec2025_2028_29_low": 4168,
+        "diff_vs_published_flo_2028_middle": -323,
+        "diff_vs_published_flo_2028_low": -215
+      },
+      "datasets_checked": [
+        "school_capacities.parquet",
+        "psu_vintages.parquet"
+      ],
+      "explanation": "10-school post-closure totals (3,953 in 2028-29 = 73.9% of 5,350; 4,198 in 2036-37 = 78.5%) and all school 2036-37 utilization %s check out within rounding (max diff 0.48 pp).",
+      "caveats": [
+        "Table relies on an UNPUBLISHED demographer update (Closure Report p.35: 'that report has not yet been published'), projecting 2028-29 K-5 at 3,953 \u2014 which is -323 below published FLO Dec 2025 Middle (4,276) and -215 below FLO Low (4,168).",
+        "Bridgeport (421 -> 373*) and Metzger (578 -> 526*) exhibit sudden -48/-52 step-downs in 2034-35 via an unparameterized '88% and 90% TWI retention' adjustment."
+      ]
+    },
+    {
+      "claim_id": "fin_01_annual_closure_savings",
+      "category": "financial_and_bond_claims",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 40,
+      "report_page": 38,
+      "claim_summary": "Estimated annual operational efficiencies from closing a 250-450 student school total $1,094,975 ('approximately $1 million annually' on p. 3): Site-Specific Roles $522,575 + Ratio-Based Positions $374,000 + Facility Operating Expenses $198,400.",
+      "quoted_text": "Based on TTSD's estimates for a school serving 250\u2013450 students, these potential efficiencies total approximately $1,094,975.",
+      "verdict": "unverifiable_publicly",
+      "claimed_values": {
+        "school_size_band_min": 250,
+        "school_size_band_max": 450,
+        "staffing_site_specific_usd": 522575,
+        "staffing_ratio_based_usd": 374000,
+        "facility_operating_expenses_usd": 198400,
+        "total_estimated_savings_usd": 1094975,
+        "summary_approx_usd": 1000000
+      },
+      "computed_values": {
+        "component_sum_usd": 1094975,
+        "reported_total_usd": 1094975,
+        "arithmetic_exact_match": true,
+        "non_guaranteed_ratio_staffing_share_pct": 34.16
+      },
+      "datasets_checked": [
+        "closure_report_claims.json"
+      ],
+      "explanation": "Component arithmetic checks out ($1,094,975); however, district salary/utility cost assumptions are internal budget estimates outside public ODE/OHA/PSU datasets.",
+      "caveats": [
+        "Report itself cautions that not all costs represent immediate/guaranteed savings; $374,000 (34.2%) is ratio-based staffing that typically moves with reassigned students."
+      ]
+    },
+    {
+      "claim_id": "fin_02_swing_site_bond_savings",
+      "category": "financial_and_bond_claims",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 50,
+      "report_page": 48,
+      "claim_summary": "Using vacated Alberta Rider as a swing site for Durham (2028-29) and Bridgeport (2029-30) saves approximately $2.5 million in bond funds by avoiding temporary portables.",
+      "quoted_text": "This approach also saves approximately $2.5 million in bond funds, by avoiding the installation of temporary portables",
+      "verdict": "unverifiable_publicly",
+      "claimed_values": {
+        "durham_swing_year": "2028-29",
+        "bridgeport_swing_year": "2029-30",
+        "swing_duration_years": 2,
+        "bond_savings_approx_usd": 2500000
+      },
+      "computed_values": {
+        "swing_uses_documented": [
+          {
+            "school": "Bridgeport",
+            "rule_2028_29": "Alberta Rider facility hosts Durham; Bridgeport completes English-strand phase-out (Gr 2-4).",
+            "rule_2029_30": "2029-30 Bridgeport Swing Space: Bridgeport Elementary students attend school at the Alberta Rider building for 1 year while Bridgeport undergoes its 2025 bond remodel (~$25M promised). Post-2030: TTSD retains ownership and explores community/leasing partnerships."
+          },
+          {
+            "school": "Durham",
+            "rule_2028_29": "2028-29 Durham Swing Space: Durham Elementary students attend school at the vacated Alberta Rider building for 1 year while Durham undergoes its 2025 bond remodel (~$25M promised). Avoids portable installation (~$2.5M combined bond savings across Durham & Bridgeport).",
+            "rule_2029_30": "Durham students return to remodeled Durham Elementary campus."
+          }
+        ],
+        "claimed_bond_savings_usd": 2500000
+      },
+      "datasets_checked": [
+        "closure_proposal_mapping.parquet",
+        "school_capacities.parquet"
+      ],
+      "explanation": "The 2-year swing schedule (Durham 2028-29, Bridgeport 2029-30) aligns with closure_proposal_mapping and planned bond construction, but the ~$2.5M portable-avoidance cost estimate cannot be verified from public ODE/OHA/PSU files.",
+      "caveats": []
+    },
+    {
+      "claim_id": "fin_03_2016_and_2025_bond_investments",
+      "category": "financial_and_bond_claims",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 41,
+      "report_page": 39,
+      "claim_summary": "2016 & 2025 Bond table across all 11 schools: $99.25M spent (2016), $9.885M spent to date (2025), $109.135M spent over 10 years, $131.9M promised in 2025 bond, $231.15M total planned; Alberta Rider has $7.7M planned ($2.7M 2016 + $5.0M 2025 promised, $1.1M spent to date) vs >$26M at Bridgeport/Byrom/Durham/Woodward.",
+      "quoted_text": "2016 and 2025 Bond Funds Facility Investments (table)",
+      "verdict": "verified_with_caveat",
+      "claimed_values": {
+        "schools_and_total": [
+          {
+            "school": "Alberta Rider",
+            "bond_2016_spent": 2700000,
+            "bond_2025_spent_to_date": 1100000,
+            "total_spent_10yr": 3800000,
+            "bond_2025_promised": 5000000,
+            "total_planned": 7700000
+          },
+          {
+            "school": "Art Rutkin",
+            "bond_2016_spent": 50000000,
+            "bond_2025_spent_to_date": null,
+            "total_spent_10yr": 50000000,
+            "bond_2025_promised": null,
+            "total_planned": 50000000
+          },
+          {
+            "school": "Bridgeport",
+            "bond_2016_spent": 3800000,
+            "bond_2025_spent_to_date": 100000,
+            "total_spent_10yr": 3900000,
+            "bond_2025_promised": 25000000,
+            "total_planned": 28800000
+          },
+          {
+            "school": "Byrom",
+            "bond_2016_spent": 4200000,
+            "bond_2025_spent_to_date": 850000,
+            "total_spent_10yr": 5050000,
+            "bond_2025_promised": 25000000,
+            "total_planned": 29200000
+          },
+          {
+            "school": "CFT",
+            "bond_2016_spent": 400000,
+            "bond_2025_spent_to_date": 800000,
+            "total_spent_10yr": 1200000,
+            "bond_2025_promised": 6600000,
+            "total_planned": 7000000
+          },
+          {
+            "school": "Deer Creek",
+            "bond_2016_spent": 1400000,
+            "bond_2025_spent_to_date": 2500000,
+            "total_spent_10yr": 3900000,
+            "bond_2025_promised": 5800000,
+            "total_planned": 7200000
+          },
+          {
+            "school": "Durham",
+            "bond_2016_spent": 1700000,
+            "bond_2025_spent_to_date": 100000,
+            "total_spent_10yr": 1800000,
+            "bond_2025_promised": 25000000,
+            "total_planned": 26700000
+          },
+          {
+            "school": "Templeton",
+            "bond_2016_spent": 30000000,
+            "bond_2025_spent_to_date": 15000,
+            "total_spent_10yr": 30015000,
+            "bond_2025_promised": 600000,
+            "total_planned": 30600000
+          },
+          {
+            "school": "Mary Woodward",
+            "bond_2016_spent": 4000000,
+            "bond_2025_spent_to_date": 850000,
+            "total_spent_10yr": 4850000,
+            "bond_2025_promised": 25000000,
+            "total_planned": 29000000
+          },
+          {
+            "school": "Metzger",
+            "bond_2016_spent": 450000,
+            "bond_2025_spent_to_date": 770000,
+            "total_spent_10yr": 1220000,
+            "bond_2025_promised": 7400000,
+            "total_planned": 7850000
+          },
+          {
+            "school": "Tualatin",
+            "bond_2016_spent": 600000,
+            "bond_2025_spent_to_date": 2800000,
+            "total_spent_10yr": 3400000,
+            "bond_2025_promised": 6500000,
+            "total_planned": 7100000
+          },
+          {
+            "school": "Total",
+            "bond_2016_spent": 99250000,
+            "bond_2025_spent_to_date": 9885000,
+            "total_spent_10yr": 109135000,
+            "bond_2025_promised": 131900000,
+            "total_planned": 231150000
+          }
+        ]
+      },
+      "computed_values": {
+        "sum_bond_2016_spent": 99250000,
+        "sum_bond_2025_spent_to_date": 9885000,
+        "sum_total_spent_10yr": 109135000,
+        "sum_bond_2025_promised": 131900000,
+        "sum_total_planned": 231150000,
+        "equals_2016_plus_2025_promised": true,
+        "schools_with_25m_promised": [
+          "Bridgeport",
+          "Byrom",
+          "Durham",
+          "Mary Woodward"
+        ],
+        "planned_construction_schools_in_capacities": [
+          "Bridgeport",
+          "Durham",
+          "Edward Byrom",
+          "Mary Woodward"
+        ]
+      },
+      "datasets_checked": [
+        "school_capacities.parquet"
+      ],
+      "explanation": "All 11-school column totals match printed table sums exactly ($99.25M + $131.9M = $231.15M planned; $109.135M spent), and the four $25M 2025-bond recipients match the four planned-construction schools in school_capacities.",
+      "caveats": [
+        "Underlying district bond expenditure ledgers are not audited in ODE/OHA/PSU datasets.",
+        "Note Total Planned ($231.15M) = 2016 Spent ($99.25M) + 2025 Promised ($131.9M), because 2025 Spent-to-Date ($9.885M) is already part of 2025 Promised."
+      ]
+    },
+    {
+      "claim_id": "hist_01_2016_bond_and_river_terrace_context",
+      "category": "historical_context",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 43,
+      "report_page": 41,
+      "claim_summary": "TTSD purchased Art Rutkin site in 2010; Tigard annexed River Terrace Aug 2011; 2015-16 committee projected >600 new elementary students in River Terrace by 2026; Oct 1, 2015 Alberta Rider had 587 (98%) & Deer Creek 600 (100%); Nov 2016 voters approved $291.3M bond.",
+      "quoted_text": "demographers projected over 600 additional elementary students in River Terrace by 2026. As of October 1, 2015, Alberta Rider served 587 students (98% utilization) and Deer Creek served 600 students (100% utilization)... voters approved a $291.3 million bond measure.",
+      "verdict": "verified",
+      "claimed_values": {
+        "site_purchase_year": 2010,
+        "river_terrace_annex_date": "2011-08",
+        "projected_river_terrace_students_gt": 600,
+        "oct_2015_alberta_rider_enroll": 587,
+        "oct_2015_alberta_rider_util_pct": 98,
+        "oct_2015_deer_creek_enroll": 600,
+        "oct_2015_deer_creek_util_pct": 100,
+        "bond_2016_amount_usd": 291300000
+      },
+      "computed_values": {
+        "ode_2015_16_alberta_rider": 587,
+        "ode_2015_16_deer_creek": 600,
+        "implied_2015_utilization_at_600_cap": {
+          "Alberta Rider": 97.83,
+          "Deer Creek": 100.0
+        },
+        "psu_2015_16_forecast_2025_26_alberta_rider": 905,
+        "psu_2015_16_forecast_2025_26_deer_creek": 656,
+        "actual_west_side_super_zone_2015_to_2025": {
+          "2015-16": 1692,
+          "2025-26": 1390,
+          "change": -302
+        }
+      },
+      "datasets_checked": [
+        "observed_enrollment.parquet",
+        "psu_vintages.parquet",
+        "super_zones.parquet"
+      ],
+      "explanation": "Exact match: ODE 2015-16 audited enrollment was 587 at Alberta Rider (97.8% ~ 98% of 600 design capacity) and 600 at Deer Creek (100.0%). PSU 2015-16 projections indeed anticipated surging growth (Alberta Rider 587 -> 905, Deer Creek 600 -> 656), whereas actual West-Side Super-Zone enrollment declined 1,692 -> 1,390 (-302).",
+      "caveats": []
+    },
+    {
+      "claim_id": "class_01_split_grade_and_class_size_qualitative",
+      "category": "class_sizes_and_split_grades",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 3,
+      "report_page": 1,
+      "claim_summary": "Closure Report asserts small/underutilized schools face higher likelihood of split-grade classes, class-size fluctuations, midyear hiring/classroom changes, and shared specialists/WHAM limitations, WITHOUT reporting numeric class-size averages or split-grade counts.",
+      "quoted_text": "Smaller schools are more impacted by enrollment fluctuations, which can lead to split grade-level classrooms, less consistent access to teacher specialists, and staff sharing their time between multiple schools.",
+      "verdict": "unverifiable_publicly",
+      "claimed_values": {
+        "numeric_class_size_reported_in_closure_report": false,
+        "numeric_split_grade_count_reported_in_closure_report": false,
+        "district_target_k5_students_per_station_lrfp": 25,
+        "art_rutkin_2025_26_median_class_size_ode_profile": 22,
+        "oregon_median_class_size_ode_profile": 23
+      },
+      "computed_values": {
+        "numeric_class_size_reported_in_closure_report": false,
+        "alberta_rider_2025_26_grade_counts": {
+          "K": 43,
+          "1": 36,
+          "2": 48,
+          "3": 60,
+          "4": 59,
+          "5": 72
+        },
+        "alberta_rider_2025_26_mean_students_per_grade": 53.0,
+        "alberta_rider_2026_27_mean_students_per_grade": 48.33,
+        "mary_woodward_2026_27_mean_students_per_grade": 47.5
+      },
+      "datasets_checked": [
+        "observed_enrollment.parquet",
+        "prelim_2026_27_enrollment.parquet",
+        "school_capacities.parquet"
+      ],
+      "explanation": "Closure Report supplies zero numeric class-size or split-grade counts, and ODE Fall Membership records grade headcounts rather than classroom sections or teacher FTE, leaving school-level split-grade claims unverifiable from public datasets.",
+      "caveats": [
+        "Alberta Rider's small 2025-26 grades (36-72, mean 53.0) and 2026-27 mean (48.3/grade, or ~2 sections of 24) make split-grade risk plausible, though Mary Woodward (47.5/grade) is slightly smaller."
+      ]
+    },
+    {
+      "claim_id": "timeline_01_transition_and_board_vote",
+      "category": "timeline_and_governance",
+      "source_file": "ClosureBoundaryReport11526.pdf",
+      "pdf_page": 55,
+      "report_page": 53,
+      "claim_summary": "Timeline provides ~2 years planning: early outreach Nov 2026, campus tours Dec 2026 & May 2028, Board vote likely early 2027, K redirect & TWI phase-in 2027-28, full closure & boundary shifts 2028-29 (4 grades impacted instead of 5), 30-day check-in Oct 2028.",
+      "quoted_text": "Instead of affecting five grade levels of students, it will only impact four, since next years\u2019 kindergarteners will go directly to their new school... The school board will vote on boundary changes and closure in the coming months, likely early in 2027.",
+      "verdict": "verified",
+      "claimed_values": {
+        "planning_horizon_years_approx": 2,
+        "impacted_grade_levels_waiting_to_2028_29": 4,
+        "impacted_grade_levels_if_closed_2027_28": 5,
+        "post_opening_checkin_days": 30,
+        "board_vote_expected": "early 2027"
+      },
+      "computed_values": {
+        "timeline_milestones_count": 2,
+        "k_redirect_year": "2027-28",
+        "full_closure_year": "2028-29",
+        "impacted_current_k3_movers": 154,
+        "impacted_grade_count_2028_29": 4,
+        "swing_site_years": {
+          "Durham": "2028-29",
+          "Bridgeport": "2029-30"
+        }
+      },
+      "datasets_checked": [
+        "closure_proposal_mapping.parquet"
+      ],
+      "explanation": "Matches closure_proposal_mapping.parquet: 2027-28 K redirect means current Nov 2026 K-3 (4 grades, 154 students) move in Fall 2028-29 (as grades 2-5, while incoming K-1 start directly at receiving schools), vs 5 grades if closed immediately.",
+      "caveats": []
+    }
+  ],
+  "alberta_rider_organic_vs_split": {
+    "annual_trajectory": [
+      {
+        "school_year": "2015-16",
+        "fall_year": 2015,
+        "data_status": "audited_ode",
+        "alberta_rider": 587,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 587,
+        "deer_creek": 600,
+        "mary_woodward": 505,
+        "west_side_super_zone": 1692,
+        "neighborhood_11_sum": 5632
+      },
+      {
+        "school_year": "2016-17",
+        "fall_year": 2016,
+        "data_status": "audited_ode",
+        "alberta_rider": 594,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 594,
+        "deer_creek": 621,
+        "mary_woodward": 515,
+        "west_side_super_zone": 1730,
+        "neighborhood_11_sum": 5617
+      },
+      {
+        "school_year": "2017-18",
+        "fall_year": 2017,
+        "data_status": "audited_ode",
+        "alberta_rider": 558,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 558,
+        "deer_creek": 613,
+        "mary_woodward": 534,
+        "west_side_super_zone": 1705,
+        "neighborhood_11_sum": 5635
+      },
+      {
+        "school_year": "2018-19",
+        "fall_year": 2018,
+        "data_status": "audited_ode",
+        "alberta_rider": 557,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 557,
+        "deer_creek": 605,
+        "mary_woodward": 569,
+        "west_side_super_zone": 1731,
+        "neighborhood_11_sum": 5535
+      },
+      {
+        "school_year": "2019-20",
+        "fall_year": 2019,
+        "data_status": "audited_ode",
+        "alberta_rider": 537,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 537,
+        "deer_creek": 572,
+        "mary_woodward": 584,
+        "west_side_super_zone": 1693,
+        "neighborhood_11_sum": 5478
+      },
+      {
+        "school_year": "2020-21",
+        "fall_year": 2020,
+        "data_status": "audited_ode",
+        "alberta_rider": 501,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 501,
+        "deer_creek": 538,
+        "mary_woodward": 524,
+        "west_side_super_zone": 1563,
+        "neighborhood_11_sum": 4952
+      },
+      {
+        "school_year": "2021-22",
+        "fall_year": 2021,
+        "data_status": "audited_ode",
+        "alberta_rider": 488,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 488,
+        "deer_creek": 536,
+        "mary_woodward": 472,
+        "west_side_super_zone": 1496,
+        "neighborhood_11_sum": 4680
+      },
+      {
+        "school_year": "2022-23",
+        "fall_year": 2022,
+        "data_status": "audited_ode",
+        "alberta_rider": 504,
+        "art_rutkin": 0,
+        "alberta_art_rutkin_pair": 504,
+        "deer_creek": 565,
+        "mary_woodward": 481,
+        "west_side_super_zone": 1550,
+        "neighborhood_11_sum": 4907
+      },
+      {
+        "school_year": "2023-24",
+        "fall_year": 2023,
+        "data_status": "audited_ode",
+        "alberta_rider": 387,
+        "art_rutkin": 109,
+        "alberta_art_rutkin_pair": 496,
+        "deer_creek": 539,
+        "mary_woodward": 451,
+        "west_side_super_zone": 1486,
+        "neighborhood_11_sum": 4877
+      },
+      {
+        "school_year": "2024-25",
+        "fall_year": 2024,
+        "data_status": "audited_ode",
+        "alberta_rider": 367,
+        "art_rutkin": 131,
+        "alberta_art_rutkin_pair": 498,
+        "deer_creek": 534,
+        "mary_woodward": 417,
+        "west_side_super_zone": 1449,
+        "neighborhood_11_sum": 4801
+      },
+      {
+        "school_year": "2025-26",
+        "fall_year": 2025,
+        "data_status": "audited_ode",
+        "alberta_rider": 318,
+        "art_rutkin": 363,
+        "alberta_art_rutkin_pair": 681,
+        "deer_creek": 399,
+        "mary_woodward": 310,
+        "west_side_super_zone": 1390,
+        "neighborhood_11_sum": 4595
+      },
+      {
+        "school_year": "2026-27",
+        "fall_year": 2026,
+        "data_status": "preliminary_district_reported",
+        "alberta_rider": 290,
+        "art_rutkin": 419,
+        "alberta_art_rutkin_pair": 709,
+        "deer_creek": 332,
+        "mary_woodward": 285,
+        "west_side_super_zone": 1326,
+        "neighborhood_11_sum": 4338
+      }
+    ],
+    "period_2019_20_to_2025_26_audited": {
+      "start_school_year": "2019-20",
+      "end_school_year": "2025-26",
+      "end_data_status": "audited_ode",
+      "alberta_rider_start": 537,
+      "alberta_rider_end": 318,
+      "raw_change": -219,
+      "raw_pct_change": -40.78,
+      "split_2023_art_rutkin_opening_students": 109,
+      "split_share_of_raw_drop_pct": 49.77,
+      "split_year_raw_1yr_drop_2022_to_2023": 117,
+      "organic_change_ex_split": -110,
+      "organic_share_of_raw_drop_pct": 50.23,
+      "organic_pct_of_2019_20_baseline": -20.48,
+      "organic_subcomponents": {
+        "pre_split_2019_20_to_2022_23": -33,
+        "split_year_pair_net_2022_23_to_2023_24": -8,
+        "post_split_2023_24_to_end": -69,
+        "post_split_pct_change": -17.83
+      },
+      "benchmarks": {
+        "west_side_super_zone_change": -303,
+        "west_side_super_zone_pct_change": -17.9,
+        "neighborhood_11_change": -883,
+        "neighborhood_11_pct_change": -16.12
+      }
+    },
+    "period_2019_20_to_2026_27_prelim": {
+      "start_school_year": "2019-20",
+      "end_school_year": "2026-27",
+      "end_data_status": "preliminary_district_reported",
+      "alberta_rider_start": 537,
+      "alberta_rider_end": 290,
+      "raw_change": -247,
+      "raw_pct_change": -46.0,
+      "split_2023_art_rutkin_opening_students": 109,
+      "split_share_of_raw_drop_pct": 44.13,
+      "split_year_raw_1yr_drop_2022_to_2023": 117,
+      "organic_change_ex_split": -138,
+      "organic_share_of_raw_drop_pct": 55.87,
+      "organic_pct_of_2019_20_baseline": -25.7,
+      "organic_subcomponents": {
+        "pre_split_2019_20_to_2022_23": -33,
+        "split_year_pair_net_2022_23_to_2023_24": -8,
+        "post_split_2023_24_to_end": -97,
+        "post_split_pct_change": -25.06
+      },
+      "benchmarks": {
+        "west_side_super_zone_change": -367,
+        "west_side_super_zone_pct_change": -21.68,
+        "neighborhood_11_change": -1140,
+        "neighborhood_11_pct_change": -20.81
+      }
+    },
+    "alberta_art_rutkin_pre_2025_redraw_2019_to_2024": {
+      "start_2019_20": 537,
+      "end_2024_25": 498,
+      "change": -39,
+      "pct_change": -7.26
+    },
+    "post_split_trend_2023_24_to_2026_27": {
+      "cumulative_2023_24_to_2025_26_audited": -69,
+      "cumulative_2023_24_to_2025_26_pct": -17.83,
+      "cumulative_2023_24_to_2026_27_prelim": -97,
+      "cumulative_2023_24_to_2026_27_pct": -25.06,
+      "annual_grade_accounting": [
+        {
+          "transition": "2023-24->2024-25",
+          "data_status": "audited_ode",
+          "start_total": 387,
+          "end_total": 367,
+          "total_change": -20,
+          "pct_change": -5.17,
+          "incoming_k": 38,
+          "outgoing_grade5": 76,
+          "k_minus_grade5_replacement_deficit": -38,
+          "continuing_k4_to_15_net_change": 18,
+          "exact_accounting_check": true
+        },
+        {
+          "transition": "2024-25->2025-26",
+          "data_status": "audited_ode",
+          "start_total": 367,
+          "end_total": 318,
+          "total_change": -49,
+          "pct_change": -13.35,
+          "incoming_k": 43,
+          "outgoing_grade5": 77,
+          "k_minus_grade5_replacement_deficit": -34,
+          "continuing_k4_to_15_net_change": -15,
+          "exact_accounting_check": true
+        },
+        {
+          "transition": "2025-26->2026-27",
+          "data_status": "preliminary_district_reported",
+          "start_total": 318,
+          "end_total": 290,
+          "total_change": -28,
+          "pct_change": -8.81,
+          "outgoing_grade5_2025_26": 72,
+          "implied_k_plus_net_cohort_gain": 44
+        }
+      ]
+    },
+    "flo_2025_26_resident_capture_and_transfers": {
+      "Alberta Rider": {
+        "aa_resident_k5_students": 306.0,
+        "attended_school_k5_total": 318.0,
+        "capture_rate": 92.5,
+        "out_of_district_enrollment": 10.0,
+        "transfer_in_count": 35.0,
+        "transfer_in_rate": 11.0,
+        "transfer_out_count": 23.0,
+        "transfer_out_rate": 7.5
+      },
+      "Art Rutkin": {
+        "aa_resident_k5_students": 434.0,
+        "attended_school_k5_total": 363.0,
+        "capture_rate": 82.0,
+        "out_of_district_enrollment": 1.0,
+        "transfer_in_count": 7.0,
+        "transfer_in_rate": 1.9,
+        "transfer_out_count": 78.0,
+        "transfer_out_rate": 18.0
+      },
+      "District Total": {
+        "aa_resident_k5_students": null,
+        "attended_school_k5_total": null,
+        "capture_rate": 90.2,
+        "out_of_district_enrollment": null,
+        "transfer_in_count": null,
+        "transfer_in_rate": null,
+        "transfer_out_count": 444.0,
+        "transfer_out_rate": 9.8
+      }
+    }
+  },
+  "grade_progression_profile": {
+    "methodology_note": "Weighted Grade Progression Ratio sum(grade_{g+1, t}) / sum(grade_{g, t-1}) across transition years. GPR > 1.0 indicates net cohort in-migration/capture gain; GPR < 1.0 indicates net cohort outflow.",
+    "alberta_rider_summary": {
+      "post_split_2023_24_to_2025_26": {
+        "K->1": 0.9773,
+        "1->2": 1.0189,
+        "2->3": 1.069,
+        "3->4": 0.9786,
+        "4->5": 0.9868,
+        "K4->15": 1.005,
+        "continuing_cohort_numerator": 604,
+        "continuing_cohort_denominator": 601
+      },
+      "post_split_2023_24_to_2024_25_yoy": {
+        "K->1": 1.0,
+        "1->2": 1.0714,
+        "2->3": 1.1429,
+        "3->4": 1.0263,
+        "4->5": 1.0548,
+        "K4->15": 1.0579,
+        "continuing_cohort_numerator": 329,
+        "continuing_cohort_denominator": 311
+      },
+      "post_split_2024_25_to_2025_26_yoy": {
+        "K->1": 0.9474,
+        "1->2": 0.96,
+        "2->3": 1.0,
+        "3->4": 0.9219,
+        "4->5": 0.9231,
+        "K4->15": 0.9483,
+        "continuing_cohort_numerator": 275,
+        "continuing_cohort_denominator": 290
+      },
+      "pre_split_2015_16_to_2022_23_all": {
+        "K->1": 1.0869,
+        "1->2": 0.9967,
+        "2->3": 1.0016,
+        "3->4": 1.0121,
+        "4->5": 0.9697,
+        "K4->15": 1.0111,
+        "continuing_cohort_numerator": 3188,
+        "continuing_cohort_denominator": 3153
+      },
+      "pre_split_2015_16_to_2022_23_ex_covid": {
+        "K->1": 1.1015,
+        "1->2": 1.0046,
+        "2->3": 1.0384,
+        "3->4": 1.0184,
+        "4->5": 1.0019,
+        "K4->15": 1.0307,
+        "continuing_cohort_numerator": 2351,
+        "continuing_cohort_denominator": 2281
+      },
+      "net_inmigration_flag_post_split": true,
+      "net_inmigration_flag_pre_split": true,
+      "interpretation": "Alberta Rider exhibits net cohort retention/in-migration ABOVE 1.0 in both pre-split (K4->15=1.0111; ex-COVID=1.0307) and post-split (K4->15=1.0050: 1.0579 in 2023->24, 0.9483 in 2024->25). Its post-split enrollment decline (-69 in 2023-24->2025-26) is driven by small incoming K cohorts (38-50) replacing large pre-split 5th-grade classes (72-77), rather than chronic family outflow."
+    },
+    "post_split_2023_24_to_2025_26": {
+      "schools": {
+        "Alberta Rider": {
+          "K->1": 0.9773,
+          "1->2": 1.0189,
+          "2->3": 1.069,
+          "3->4": 0.9786,
+          "4->5": 0.9868,
+          "K4->15": 1.005,
+          "continuing_cohort_numerator": 604,
+          "continuing_cohort_denominator": 601,
+          "boundary_status_2023_2025": "split_donor_2023_stable_thereafter"
+        },
+        "Art Rutkin": {
+          "K->1": 2.1538,
+          "1->2": 2.0714,
+          "2->3": 2.0435,
+          "3->4": 2.225,
+          "4->5": 1.3333,
+          "K4->15": 1.9709,
+          "continuing_cohort_numerator": 406,
+          "continuing_cohort_denominator": 206,
+          "boundary_status_2023_2025": "opened_2023_expanded_recipient_2025"
+        },
+        "Bridgeport": {
+          "K->1": 1.0316,
+          "1->2": 1.0823,
+          "2->3": 1.0419,
+          "3->4": 1.1548,
+          "4->5": 1.0109,
+          "K4->15": 1.0635,
+          "continuing_cohort_numerator": 887,
+          "continuing_cohort_denominator": 834,
+          "boundary_status_2023_2025": "recipient_2024"
+        },
+        "Charles F. Tigard": {
+          "K->1": 0.9767,
+          "1->2": 1.0576,
+          "2->3": 1.0331,
+          "3->4": 1.012,
+          "4->5": 1.0059,
+          "K4->15": 1.0172,
+          "continuing_cohort_numerator": 768,
+          "continuing_cohort_denominator": 755,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "Deer Creek": {
+          "K->1": 0.858,
+          "1->2": 0.9545,
+          "2->3": 0.9091,
+          "3->4": 0.8608,
+          "4->5": 0.9016,
+          "K4->15": 0.8955,
+          "continuing_cohort_numerator": 788,
+          "continuing_cohort_denominator": 880,
+          "boundary_status_2023_2025": "donor_2025"
+        },
+        "Durham": {
+          "K->1": 0.9623,
+          "1->2": 0.9045,
+          "2->3": 1.0364,
+          "3->4": 0.9181,
+          "4->5": 0.9591,
+          "K4->15": 0.955,
+          "continuing_cohort_numerator": 806,
+          "continuing_cohort_denominator": 844,
+          "boundary_status_2023_2025": "donor_2024"
+        },
+        "Edward Byrom": {
+          "K->1": 0.949,
+          "1->2": 0.9804,
+          "2->3": 1.0231,
+          "3->4": 1.0,
+          "4->5": 0.9931,
+          "K4->15": 0.9918,
+          "continuing_cohort_numerator": 608,
+          "continuing_cohort_denominator": 613,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "James Templeton": {
+          "K->1": 0.9415,
+          "1->2": 1.0062,
+          "2->3": 0.984,
+          "3->4": 1.03,
+          "4->5": 1.0,
+          "K4->15": 0.9934,
+          "continuing_cohort_numerator": 897,
+          "continuing_cohort_denominator": 903,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "Mary Woodward": {
+          "K->1": 0.8346,
+          "1->2": 0.9077,
+          "2->3": 0.8425,
+          "3->4": 0.8951,
+          "4->5": 0.9608,
+          "K4->15": 0.8898,
+          "continuing_cohort_numerator": 622,
+          "continuing_cohort_denominator": 699,
+          "boundary_status_2023_2025": "donor_2025"
+        },
+        "Metzger": {
+          "K->1": 1.1288,
+          "1->2": 1.0647,
+          "2->3": 0.9847,
+          "3->4": 1.0212,
+          "4->5": 1.05,
+          "K4->15": 1.0468,
+          "continuing_cohort_numerator": 961,
+          "continuing_cohort_denominator": 918,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "Tualatin": {
+          "K->1": 1.0472,
+          "1->2": 0.9933,
+          "2->3": 1.0142,
+          "3->4": 1.0084,
+          "4->5": 1.0072,
+          "K4->15": 1.0133,
+          "continuing_cohort_numerator": 685,
+          "continuing_cohort_denominator": 676,
+          "boundary_status_2023_2025": "boundary_stable"
+        }
+      },
+      "aggregates": {
+        "district_neighborhood_all": {
+          "K->1": 1.0049,
+          "1->2": 1.0275,
+          "2->3": 1.0202,
+          "3->4": 1.0174,
+          "4->5": 0.9959,
+          "K4->15": 1.013,
+          "continuing_cohort_numerator": 8032,
+          "continuing_cohort_denominator": 7929
+        },
+        "non_alberta_10_peers": {
+          "K->1": 1.0068,
+          "1->2": 1.0282,
+          "2->3": 1.0165,
+          "3->4": 1.0209,
+          "4->5": 0.9968,
+          "K4->15": 1.0136,
+          "continuing_cohort_numerator": 7428,
+          "continuing_cohort_denominator": 7328
+        },
+        "boundary_stable_5_schools": {
+          "K->1": 1.0131,
+          "1->2": 1.0235,
+          "2->3": 1.005,
+          "3->4": 1.016,
+          "4->5": 1.0132,
+          "K4->15": 1.014,
+          "continuing_cohort_numerator": 3919,
+          "continuing_cohort_denominator": 3865
+        }
+      }
+    },
+    "pre_split_2015_16_to_2022_23": {
+      "schools": {
+        "Alberta Rider": {
+          "K->1": 1.0869,
+          "1->2": 0.9967,
+          "2->3": 1.0016,
+          "3->4": 1.0121,
+          "4->5": 0.9697,
+          "K4->15": 1.0111,
+          "continuing_cohort_numerator": 3188,
+          "continuing_cohort_denominator": 3153,
+          "boundary_status_2023_2025": "split_donor_2023_stable_thereafter"
+        },
+        "Bridgeport": {
+          "K->1": 1.0133,
+          "1->2": 0.9968,
+          "2->3": 1.0081,
+          "3->4": 0.9806,
+          "4->5": 0.995,
+          "K4->15": 0.9987,
+          "continuing_cohort_numerator": 3052,
+          "continuing_cohort_denominator": 3056,
+          "boundary_status_2023_2025": "recipient_2024"
+        },
+        "Charles F. Tigard": {
+          "K->1": 0.9911,
+          "1->2": 1.0,
+          "2->3": 0.9363,
+          "3->4": 1.0204,
+          "4->5": 0.984,
+          "K4->15": 0.9861,
+          "continuing_cohort_numerator": 2760,
+          "continuing_cohort_denominator": 2799,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "Deer Creek": {
+          "K->1": 1.0274,
+          "1->2": 0.985,
+          "2->3": 0.9911,
+          "3->4": 1.0302,
+          "4->5": 1.0187,
+          "K4->15": 1.0104,
+          "continuing_cohort_numerator": 3394,
+          "continuing_cohort_denominator": 3359,
+          "boundary_status_2023_2025": "donor_2025"
+        },
+        "Durham": {
+          "K->1": 1.0502,
+          "1->2": 0.9522,
+          "2->3": 1.0,
+          "3->4": 0.9845,
+          "4->5": 0.9936,
+          "K4->15": 0.9956,
+          "continuing_cohort_numerator": 3164,
+          "continuing_cohort_denominator": 3178,
+          "boundary_status_2023_2025": "donor_2024"
+        },
+        "Edward Byrom": {
+          "K->1": 1.0331,
+          "1->2": 1.0158,
+          "2->3": 0.9691,
+          "3->4": 0.9786,
+          "4->5": 0.9951,
+          "K4->15": 0.9973,
+          "continuing_cohort_numerator": 2937,
+          "continuing_cohort_denominator": 2945,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "James Templeton": {
+          "K->1": 1.0296,
+          "1->2": 0.9935,
+          "2->3": 1.0063,
+          "3->4": 0.9849,
+          "4->5": 1.0,
+          "K4->15": 1.0025,
+          "continuing_cohort_numerator": 3202,
+          "continuing_cohort_denominator": 3194,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "Mary Woodward": {
+          "K->1": 1.0392,
+          "1->2": 1.0137,
+          "2->3": 1.0408,
+          "3->4": 1.0375,
+          "4->5": 0.9821,
+          "K4->15": 1.0218,
+          "continuing_cohort_numerator": 3134,
+          "continuing_cohort_denominator": 3067,
+          "boundary_status_2023_2025": "donor_2025"
+        },
+        "Metzger": {
+          "K->1": 1.0075,
+          "1->2": 0.9829,
+          "2->3": 0.979,
+          "3->4": 0.9807,
+          "4->5": 0.9807,
+          "K4->15": 0.9859,
+          "continuing_cohort_numerator": 3488,
+          "continuing_cohort_denominator": 3538,
+          "boundary_status_2023_2025": "boundary_stable"
+        },
+        "Tualatin": {
+          "K->1": 0.9825,
+          "1->2": 0.9668,
+          "2->3": 0.9691,
+          "3->4": 1.0217,
+          "4->5": 0.9787,
+          "K4->15": 0.9837,
+          "continuing_cohort_numerator": 2724,
+          "continuing_cohort_denominator": 2769,
+          "boundary_status_2023_2025": "boundary_stable"
+        }
+      },
+      "aggregates": {
+        "district_neighborhood_all": {
+          "K->1": 1.0263,
+          "1->2": 0.9899,
+          "2->3": 0.9907,
+          "3->4": 1.0025,
+          "4->5": 0.9898,
+          "K4->15": 0.9995,
+          "continuing_cohort_numerator": 31043,
+          "continuing_cohort_denominator": 31058
+        },
+        "non_alberta_9_peers": {
+          "K->1": 1.0199,
+          "1->2": 0.9891,
+          "2->3": 0.9895,
+          "3->4": 1.0014,
+          "4->5": 0.9922,
+          "K4->15": 0.9982,
+          "continuing_cohort_numerator": 27855,
+          "continuing_cohort_denominator": 27905
+        },
+        "boundary_stable_5_schools": {
+          "K->1": 1.0093,
+          "1->2": 0.9917,
+          "2->3": 0.973,
+          "3->4": 0.9955,
+          "4->5": 0.9877,
+          "K4->15": 0.9912,
+          "continuing_cohort_numerator": 15111,
+          "continuing_cohort_denominator": 15245
+        },
+        "district_neighborhood_ex_covid": {
+          "K->1": 1.0414,
+          "1->2": 1.0107,
+          "2->3": 1.0157,
+          "3->4": 1.0242,
+          "4->5": 1.0077,
+          "K4->15": 1.0197,
+          "continuing_cohort_numerator": 22871,
+          "continuing_cohort_denominator": 22430
+        }
+      }
+    }
+  }
+}

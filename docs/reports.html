@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports, Figures &amp; CSV/JSON Evidence Hub · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="reports" data-mode="brief">
+  <header id="site-header"></header>
+  <main>
+    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Evidence &amp; Downloads Hub · 9 Reports · 15 Figures · 17 Data Files · 103 Public Sources</span>
+        <h1>Full Audit Reports, 15 High-Res Charts, CSV/JSON Data Pack &amp; Provenance</h1>
+        <p class="standfirst">
+          Read all 9 rendered HTML audit reports (including the Nov. 19 legal/bond/crosswalk audit and 1-page Board Q&amp;A handout), inspect all 15 publication figures at full resolution, download the 17-file CSV/JSON evidence pack, or audit every SHA-256 verified file in <code>data/manifest.json</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <h2 style="margin-bottom:14px;">9 Published Audit Reports + Standalone 1-File Workbench</h2>
+        <div id="ev-reports-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>15 Publication Figures (300-DPI Lightbox Gallery)</h2>
+            <p style="margin:0;font-size:13.5px;">Click any figure to open full-screen zoom inspection or download PNG.</p>
+          </div>
+          <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div id="ev-fig-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="datapack">
+      <div class="container">
+        <h2 style="margin-bottom:6px;">Downloadable Processed CSV &amp; JSON Data Pack (17 Files)</h2>
+        <p style="font-size:13.5px;margin-bottom:14px;">All summary datasets driving the charts, causal backtest vs. PSU/FLO, policy options, walk-zone lookup, and 20-claim fact check.</p>
+        <div class="table-wrap"><table id="ev-datapack-table"></table></div>
+      </div>
+    </section>
+
+    <section class="band" id="glossary">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>Key Terms Explained (Plain-English Glossary)</h2>
+            <p style="margin:0;font-size:13.5px;">Clear definitions of ODE, OHA, ORS 327.043, ORS 327.013, FLO, TWI, GPR, FCI, SGR, and capacity definitions.</p>
+          </div>
+          <input id="ev-glossary-search" type="search" placeholder="Filter terms (e.g. ORS, TWI, FCI, SGR)..." style="min-width:250px;" />
+        </div>
+        <div id="ev-glossary-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="provenance">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2>103-File Official Public Source Provenance (<code>data/manifest.json</code>)</h2>
+            <p style="margin:0;font-size:13.5px;">Filter by agency or search file IDs, publishers, and checksums.</p>
+          </div>
+          <span id="ev-manifest-badge" class="badge badge-ok"></span>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div id="ev-manifest-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            <input id="ev-manifest-search" type="search" placeholder="Search 103 raw source files (e.g. RLIS, ODE, OHA, FLO)..." style="min-width:260px;flex:1;" />
+          </div>
+        </div>
+        <div class="table-wrap"><table id="ev-manifest-table"></table></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/site_data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

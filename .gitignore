@@ -1,0 +1,44 @@
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.ipynb_checkpoints/
+
+# Packaging & build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+
+# Large raw public downloads (356 MB) & regenerated processed datasets (23 MB)
+# Track only the SHA-256 source registry in data/manifest.json
+data/raw/
+data/processed/
+!data/manifest.json
+
+# Obsolete pre-Milestone-5 website prototype (superseded by docs/)
+site-mockup/

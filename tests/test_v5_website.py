@@ -1,0 +1,345 @@
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from bs4 import BeautifulSoup
+
+from ttsd_forecast import pipeline_v5
+from ttsd_forecast.config import DATA_DIR, FIGURES_DIR, PROCESSED_DIR, RAW_DIR, REPORTS_DIR, REPO_ROOT
+from ttsd_forecast.report import build_website_v5
+
+DOCS_DIR = REPO_ROOT / "docs"
+LEAK_PATTERN = re.compile(r"\b(NaN|nan|None|<NA>|inf|-inf)\b")
+REPORT_PROSE_LEAK_PATTERN = re.compile(r"\b(NaN|nan|<NA>|inf|-inf)\b|<td>\s*None\s*</td>")
+
+EXPECTED_ROOT_HTML = (
+    "index.html",
+    "options.html",
+    "map.html",
+    "forecast.html",
+    "factcheck.html",
+    "action.html",
+    "reports.html",
+    "workbench.html",
+)
+
+EXPECTED_REPORT_STEMS = (
+    "01_executive_briefing_memo",
+    "02_presentation_deck_outline",
+    "03_public_comment_and_qa_guide",
+    "04_technical_questions_for_ttsd",
+    "v1_audit_and_baseline",
+    "v2_housing_gis_report",
+    "v4_boundaries_and_transportation",
+    "nov19_legal_bond_rhetoric_analysis",
+    "nov19_board_qa_one_pager",
+)
+
+EXPECTED_DATA_PACK = (
+    "manifest.json",
+    "v4_spatial_transport_scorecard.json",
+    "v4_transportation_and_walkzone.csv",
+    "v4_proposed_shifts_summary.csv",
+    "v4_per_shift_transport.csv",
+    "v4_street_transport_lookup.csv",
+    "v3_options_executive_scorecard.json",
+    "v3_policy_options_comparison.csv",
+    "v3_split_grade_and_finance.csv",
+    "v3_long_range_2036_outlook.csv",
+    "closure_factcheck_results.json",
+    "v1_backtest_comparison.csv",
+    "psu_vintages.csv",
+    "v2_forecast_k5_summary.csv",
+    "v2_source_decomposition.csv",
+    "housing_stock_and_turnover.csv",
+    "school_capacities.csv",
+)
+
+
+def test_docs_deliverables_exist_and_nonempty() -> None:
+    """Verify every required HTML, CSS, JS, PNG, CSV, JSON, .nojekyll & DEPLOY.md file exists."""
+    assert DOCS_DIR.is_dir(), "Missing docs/ directory"
+    assert (DOCS_DIR / ".nojekyll").exists(), "Missing docs/.nojekyll"
+    assert (DOCS_DIR / "DEPLOY.md").exists() and (DOCS_DIR / "DEPLOY.md").stat().st_size > 200
+
+    for fname in EXPECTED_ROOT_HTML:
+        p = DOCS_DIR / fname
+        assert p.exists(), f"Missing top-level HTML page: {p}"
+        assert p.stat().st_size > 1_000, f"Empty/too small HTML page: {p}"
+
+    for asset in ("styles.css", "site.js", "site_data.js"):
+        p = DOCS_DIR / "assets" / asset
+        assert p.exists() and p.stat().st_size > 5_000, f"Missing/empty asset: {p}"
+
+    for stem in EXPECTED_REPORT_STEMS:
+        hp = DOCS_DIR / "reports" / f"{stem}.html"
+        mp = DOCS_DIR / "reports" / f"{stem}.md"
+        assert hp.exists() and hp.stat().st_size > 5_000, f"Missing rendered report HTML: {hp}"
+        assert mp.exists() and mp.stat().st_size > 2_000, f"Missing copied raw Markdown: {mp}"
+
+    pngs = sorted((DOCS_DIR / "figures").glob("*.png"))
+    assert len(pngs) == 15, f"Expected 15 PNG figures in docs/figures/, found {len(pngs)}"
+    for i in range(1, 16):
+        matches = [p for p in pngs if p.name.startswith(f"{i:02d}_")]
+        assert len(matches) == 1 and matches[0].stat().st_size > 50_000
+
+    for fname in EXPECTED_DATA_PACK:
+        dp = DOCS_DIR / "data" / fname
+        assert dp.exists() and dp.stat().st_size > 500, f"Missing data pack file: {dp}"
+
+
+def test_docs_html_link_crawler_and_zero_external_cdns() -> None:
+    """Crawl every HTML file in docs/ for zero broken relative links/anchors and zero external CDNs."""
+    docs_root = DOCS_DIR.resolve()
+    html_files = sorted(docs_root.rglob("*.html"))
+    assert len(html_files) == 17
+
+    broken: list[tuple[str, str, str]] = []
+    ext_cdns: list[tuple[str, str]] = []
+    leaks_found: list[tuple[str, list[str]]] = []
+
+    for hf in html_files:
+        raw = hf.read_text(encoding="utf-8")
+        pattern = REPORT_PROSE_LEAK_PATTERN if hf.parent.name == "reports" else LEAK_PATTERN
+        leaks = pattern.findall(raw)
+        if leaks:
+            leaks_found.append((str(hf.relative_to(docs_root)), leaks))
+        assert "file:///" not in raw, f"file:/// link leaked in {hf.relative_to(docs_root)}"
+        if hf.parent == docs_root:
+            assert "Coming Next" not in raw, f"Placeholder 'Coming Next' found in {hf.relative_to(docs_root)}"
+
+        for m in re.finditer(r"<(?:script|link)[^>]*(?:src|href)=['\"](https?://[^'\"]+)['\"]", raw, flags=re.I):
+            ext_cdns.append((str(hf.relative_to(docs_root)), m.group(1)))
+
+        soup = BeautifulSoup(raw, "lxml")
+        local_ids = {el.get("id") for el in soup.find_all(attrs={"id": True})}
+        for tag in soup.find_all(["a", "link", "script", "img"]):
+            for attr in ("href", "src"):
+                val = tag.get(attr)
+                if not val or val == "#" or val.startswith(("http://", "https://", "mailto:", "javascript:", "data:")):
+                    continue
+                if val.startswith("#"):
+                    if val[1:] not in local_ids:
+                        broken.append((str(hf.relative_to(docs_root)), val, "missing same-page #anchor"))
+                    continue
+                path_part, _, frag = val.partition("#")
+                clean_part = path_part.split("?")[0]
+                target = (hf.parent / clean_part).resolve()
+                if not target.exists() or not str(target).startswith(str(docs_root)):
+                    broken.append((str(hf.relative_to(docs_root)), val, "target missing inside docs/"))
+                elif frag and target.suffix == ".html":
+                    t_soup = BeautifulSoup(target.read_text(encoding="utf-8"), "lxml")
+                    t_ids = {el.get("id") for el in t_soup.find_all(attrs={"id": True})}
+                    if frag not in t_ids:
+                        broken.append((str(hf.relative_to(docs_root)), val, f"missing #{frag} in {target.name}"))
+
+    assert not ext_cdns, f"External HTTP/HTTPS CDN tags found: {ext_cdns}"
+    assert not broken, f"Broken relative href/src links found: {broken}"
+    assert not leaks_found, f"NaN/None/inf leaks found in HTML: {leaks_found}"
+
+
+def test_site_data_js_syntax_schema_projection_and_zero_pii() -> None:
+    """Validate site.js + site_data.js syntax, strict JSON schema, unified SVG coords, and zero PII."""
+    site_js = DOCS_DIR / "assets" / "site.js"
+    site_data_js = DOCS_DIR / "assets" / "site_data.js"
+    raw_data = site_data_js.read_text(encoding="utf-8")
+
+    assert not LEAK_PATTERN.findall(raw_data), f"Leaks in site_data.js: {LEAK_PATTERN.findall(raw_data)}"
+    assert "OWNER1" not in raw_data and "SITEADDR" not in raw_data
+
+    node_bin = shutil.which("node")
+    if node_bin:
+        subprocess.run([node_bin, "--check", str(site_js)], check=True)
+        subprocess.run([node_bin, "--check", str(site_data_js)], check=True)
+
+    assert raw_data.startswith("window.TTSD_DATA = ")
+    payload = json.loads(raw_data.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))
+
+    assert len(payload["schools"]) == 11
+    assert len(payload["options"]) == 10
+    assert len(payload["shifts"]) == 8
+    assert len(payload["option1_boundaries"]) == 11
+    assert len(payload["street_lookup"]["rows"]) == 1696
+    assert len(payload["claims"]) == 20
+    assert len(payload["technical_questions"]) == 8
+    assert len(payload["figures"]) == 15
+    assert len(payload["reports_catalog"]) == 9
+    assert len(payload["data_pack"]) == 17
+    assert len(payload["manifest_summary"]["files"]) == 103
+    assert len(payload["slides_12"]) == 12
+
+    fa = payload["forecast_audit"]
+    assert len(fa["methodology_steps"]) == 5
+    assert len(fa["method_comparison_matrix"]) == 6
+    assert len(fa["school_vs_flo_table"]) == 12
+    h2h = fa["backtest_head_to_head"]
+    assert len(h2h["by_horizon_district_all_years"]) >= 4
+    assert len(h2h["all_years_all_h"]) >= 2
+    assert len(h2h["ex_covid_all_h"]) >= 2
+    assert len(h2h["live_2025_to_2026"]) >= 2
+    assert h2h["summary"]["mae_reduction_district_all_pct"] == pytest.approx(40.7, abs=0.2)
+    assert h2h["summary"]["our_district_all_mae"] == pytest.approx(300.9, abs=0.5)
+    assert h2h["summary"]["psu_district_all_mae"] == pytest.approx(507.1, abs=0.5)
+
+    # Unified 760x520 SVG projection + walk circle radius checks
+    assert payload["map_meta"]["viewBox"] == "0 0 760 520"
+    assert 45.0 <= payload["map_meta"]["walk_circle_svg_r"] <= 60.0
+    for s in payload["schools"]:
+        assert 0.0 <= s["map"]["pin_x"] <= 760.0
+        assert 0.0 <= s["map"]["pin_y"] <= 520.0
+        assert s["map"]["svg_path"].startswith("M")
+
+    # Zero PII on all 1,696 street rows & valid SVG centroids
+    for row in payload["street_lookup"]["rows"]:
+        street_name = row[0]
+        assert not re.match(r"^\d", street_name), f"Street starts with house number: {street_name}"
+        assert 0.0 <= row[12] <= 760.0 and 0.0 <= row[13] <= 520.0
+
+    # Verify v4 transport enrichment on Option 0 & Option 1
+    opt0 = next(o for o in payload["options"] if o["option_id"] == "Option_0_TTSD_Proposed_B2")
+    opt1 = next(o for o in payload["options"] if o["option_id"] == "Option_1_Keep_AR_West_Redraw")
+    assert opt0["v4_transport"]["walk_zone_pct_base"] == pytest.approx(47.8, abs=0.1)
+    assert opt0["v4_transport"]["net_10yr_after_transport_local_usd"] == pytest.approx(1_837_956.0, abs=10.0)
+    assert opt0["v4_transport"]["net_10yr_after_transport_gross_usd"] == pytest.approx(-11_238_087.0, abs=10.0)
+    assert opt1["v4_transport"]["walk_zone_pct_base"] == pytest.approx(65.28, abs=0.1)
+    assert opt1["v4_transport"]["perm_total_routes_base"] == pytest.approx(0.73, abs=0.05)
+
+
+def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
+    """Verify rendered HTML reports (TOC, print, .md download, figure paths) & interactive page controls."""
+    v4_html = (DOCS_DIR / "reports" / "v4_boundaries_and_transportation.html").read_text(encoding="utf-8")
+    assert "report-toc" in v4_html
+    assert "window.print()" in v4_html
+    assert 'href="v4_boundaries_and_transportation.md"' in v4_html
+    assert '../figures/14_proposed_2028_29_boundaries_and_shifts.png' in v4_html
+    assert '../figures/15_walk_zone_and_transportation_impact.png' in v4_html
+
+    nov19_html = (DOCS_DIR / "reports" / "nov19_legal_bond_rhetoric_analysis.html").read_text(encoding="utf-8")
+    assert "report-toc" in nov19_html
+    assert 'href="nov19_legal_bond_rhetoric_analysis.md"' in nov19_html
+    assert "file:///" not in nov19_html
+
+    nov19_qa_html = (DOCS_DIR / "reports" / "nov19_board_qa_one_pager.html").read_text(encoding="utf-8")
+    assert 'href="nov19_board_qa_one_pager.md"' in nov19_qa_html
+
+    index_html = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    for tok in (
+        "02_art_rutkin_superzone_decomposition.png",
+        "11_v2_housing_adjusted_capacity_stress_test.png",
+        "12_policy_options_scorecard_2031_36.png",
+        "15_walk_zone_and_transportation_impact.png",
+        "home-facility-table",
+        "home-transport-table",
+        "term-chip",
+    ):
+        assert tok in index_html, f"Missing {tok!r} in index.html"
+
+    forecast_html = (DOCS_DIR / "forecast.html").read_text(encoding="utf-8")
+    for tok in (
+        'id="methodology"',
+        'id="flo-comparison"',
+        'id="fc-bt-mode-pills"',
+        'id="fc-bt-svg"',
+        'id="fc-flo-school-table"',
+    ):
+        assert tok in forecast_html, f"Missing {tok!r} in forecast.html"
+
+    factcheck_html = (DOCS_DIR / "factcheck.html").read_text(encoding="utf-8")
+    assert "fc-m-verdict-pills" in factcheck_html
+
+    options_html = (DOCS_DIR / "options.html").read_text(encoding="utf-8")
+    assert "sim-trans-btns" in options_html
+    assert "sim-walk-card" in options_html
+
+    map_html = (DOCS_DIR / "map.html").read_text(encoding="utf-8")
+    assert "map-street-search" in map_html
+    assert "map-chk-walk" in map_html
+
+    action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
+    assert "act-timer-start" in action_html
+    assert "act-slide-card" in action_html
+
+
+def test_readme_includes_v4_and_v5_without_leaks() -> None:
+    """Verify README.md appends Milestone 4 & Milestone 5 summaries cleanly with zero leaks."""
+    text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert not LEAK_PATTERN.findall(text)
+    for token in (
+        "Milestone 4 (v4) Summary",
+        "Milestone 5 (v5) Website Summary",
+        "pipeline_v4.py",
+        "pipeline_v5.py",
+        "transportation_v4.py",
+        "proposed_boundaries.py",
+        "figures_v4.py",
+        "build_v4.py",
+        "build_website_v5.py",
+        "docs/index.html",
+        "reports/v4_boundaries_and_transportation.md",
+    ):
+        assert token in text, f"Missing {token!r} in README.md"
+
+
+def test_pipeline_v5_cli_and_isolated_build(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Verify pipeline_v5 --skip-fetch CLI, orchestration order, and isolated build_website execution."""
+    assert pipeline_v5._parse_args([]).skip_fetch is False
+    assert pipeline_v5._parse_args(["--skip-fetch"]).skip_fetch is True
+    proc = subprocess.run(
+        [sys.executable, "-m", "ttsd_forecast.pipeline_v5", "--help"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "--skip-fetch" in proc.stdout
+
+    # Isolated real build into tmp_path
+    out_docs = tmp_path / "docs_out"
+    res = build_website_v5.build_website(
+        processed_dir=PROCESSED_DIR,
+        raw_dir=RAW_DIR,
+        data_dir=DATA_DIR,
+        figures_dir=FIGURES_DIR,
+        reports_dir=REPORTS_DIR,
+        docs_dir=out_docs,
+    )
+    assert res["figures_count"] == 15
+    assert res["data_files_count"] == 17
+    assert len(res["pages"]) == 8
+    assert len(res["reports"]) == 9
+    assert (out_docs / ".nojekyll").exists()
+
+    # Orchestration order check
+    calls: list[str] = []
+    monkeypatch.setattr(
+        pipeline_v5.build_website_v5,
+        "build_site_payload",
+        lambda **kw: (calls.append("payload"), {"meta": {"n_streets": 1696, "n_shifts": 8, "n_manifest_files": 103}})[1],
+    )
+    monkeypatch.setattr(
+        pipeline_v5.build_website_v5,
+        "sync_static_assets",
+        lambda **kw: (calls.append("sync"), {"figures": 15, "data_files": 17})[1],
+    )
+    monkeypatch.setattr(
+        pipeline_v5.build_website_v5,
+        "render_all_reports",
+        lambda **kw: (calls.append("reports"), [tmp_path / "r.html"])[1],
+    )
+
+    def _mock_pages(**kw):
+        calls.append("pages")
+        (tmp_path / "assets").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "assets" / "site_data.js").write_text("window.TTSD_DATA={};", encoding="utf-8")
+        return [tmp_path / "index.html"]
+
+    monkeypatch.setattr(pipeline_v5.build_website_v5, "write_website_pages", _mock_pages)
+    summary = pipeline_v5.run_pipeline(skip_fetch=True, docs_dir=tmp_path)
+    assert summary["skip_fetch"] is True
+    assert calls == ["payload", "sync", "reports", "pages"]

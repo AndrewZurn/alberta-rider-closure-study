@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Map &amp; Street Lookup · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="map" data-mode="brief">
+  <header id="site-header"></header>
+  <main>
+    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Georeferenced GIS · 8 Proposed Shifts (#1–#9) · 1,696 Streets (26,881 Parcels, Zero PII)</span>
+        <h1>Neighborhood Map, 2028–29 Shifts &amp; Live Street Walk-Zone Lookup</h1>
+        <p class="standfirst">
+          Switch between 2026–27 attendance zones, digitized 2028–29 Option 0 shifts (<code>#1–#9</code>), and Option 1 West Redraw—with exact NCES school pins and <code>1.0-mile</code> estimated road walk circles (<code>1.28x</code> circuity, <code>ORS 327.043</code>). Search any street below to inspect Current vs. Option 0 vs. Option 1.
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface" style="padding:24px 0 38px;">
+      <div class="container">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-layer="option0">Option 0: 2028–29 Shifts (#1–#9)</button>
+              <button type="button" class="pill-btn" data-layer="option1">Option 1: West Redraw Concept</button>
+              <button type="button" class="pill-btn" data-layer="current">2026–27 Choropleth Metrics</button>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;">
+              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-pins" checked /> School Pins (11)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-walk" checked /> 1.0-Mi Walk Circles</label>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div id="map-metric-wrap" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="map-metric-select" style="font-size:12px;font-weight:700;color:var(--muted);">METRIC:</label>
+              <select id="map-metric-select"></select>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-quick-school="Alberta Rider">Alberta Rider</button>
+              <button type="button" class="pill-btn" data-quick-school="Deer Creek">Deer Creek</button>
+              <button type="button" class="pill-btn" data-quick-school="Art Rutkin">Art Rutkin</button>
+              <button type="button" class="pill-btn" data-quick-school="Mary Woodward">Mary Woodward</button>
+              <button type="button" class="pill-btn" data-quick-school="Metzger">Metzger</button>
+              <button type="button" class="pill-btn" data-quick-school="Bridgeport">Bridgeport</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-map">
+          <div class="card" style="padding:12px;">
+            <svg id="map-svg" viewBox="0 0 760 520" style="width:100%;height:auto;display:block;border-radius:8px;"></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div id="map-school-profile" class="card"></div>
+            <div id="map-shift-card" class="card"></div>
+            <div id="map-submarket-card" class="card"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="street-lookup">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2>Live Street &amp; Walk-Zone Lookup (1,696 Streets · Zero PII)</h2>
+            <p id="map-street-count" class="text-muted" style="margin:0;font-size:13px;"></p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <input id="map-street-search" type="search" placeholder="Search street or city (e.g. MADDIE, GAARDE, GREENFIELD, LOCUST, SEQUOIA, KINGSTON, KING CITY)..." style="min-width:300px;flex:1;" />
+            <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-sf="all">All 1,696</button>
+              <button type="button" class="pill-btn" data-sf="loses_walk">Loses &le;1 Mi Walk (215)</button>
+              <button type="button" class="pill-btn" data-sf="shift_1">#1 Metzger&rarr;CFT</button>
+              <button type="button" class="pill-btn" data-sf="shift_3">#3 AR&rarr;Art</button>
+              <button type="button" class="pill-btn" data-sf="shift_4">#4 AR&rarr;DC</button>
+              <button type="button" class="pill-btn" data-sf="shift_7_8">#7/#8 Bridgeport</button>
+              <button type="button" class="pill-btn" data-sf="opt1_changed">Changed in Opt 1</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="map-street-selected-card" class="card card-featured hidden" style="margin-bottom:14px;"></div>
+        <div class="table-wrap"><table id="map-street-table"></table></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/site_data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

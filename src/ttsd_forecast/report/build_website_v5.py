@@ -1,0 +1,5760 @@
+from __future__ import annotations
+
+import csv
+import html
+import json
+import logging
+import math
+import re
+import shutil
+import time
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, Final
+
+import geopandas as gpd
+import pandas as pd
+from pyproj import Transformer
+
+from ttsd_forecast.config import (
+    CANONICAL_11_SCHOOLS,
+    DATA_DIR,
+    FIGURES_DIR,
+    PROCESSED_DIR,
+    RAW_DIR,
+    REPO_ROOT,
+    REPORTS_DIR,
+)
+from ttsd_forecast.policy.transportation_v4 import load_nces_elementary_coords_2913
+from ttsd_forecast.report.dashboard_v3 import _sanitize_json, build_dashboard_payload
+
+logger = logging.getLogger(__name__)
+
+DOCS_DIR: Final[Path] = REPO_ROOT / "docs"
+
+CLOSURE_PDF_URL: Final[str] = (
+    "https://resources.finalsite.net/images/v1794009225/ttsdschoolsorg/"
+    "paorceobyflqbta0wge2/ClosureBoundaryReport11526.pdf"
+)
+FLO_2025_PDF_URL: Final[str] = (
+    "https://www.ttsdschools.org/fs/resource-manager/view/45cd4661-d8e8-41b8-9f38-9aea17614b77"
+)
+FCA_2024_PDF_URL: Final[str] = (
+    "https://www.ttsdschools.org/fs/resource-manager/view/57cc16ff-036f-4c99-b7d0-59e72bd14ce0"
+)
+EAR_2024_PDF_URL: Final[str] = (
+    "https://www.ttsdschools.org/fs/resource-manager/view/5eb40f98-1738-414d-b541-7e3f51a0df87"
+)
+LRFP_2024_PDF_URL: Final[str] = (
+    "https://www.ttsdschools.org/fs/resource-manager/view/29d672c3-ca2b-4392-b21d-e67fdf466c23"
+)
+
+LOCAL_PDF_TO_PUBLIC: Final[dict[str, str]] = {
+    "ClosureBoundaryReport11526.pdf": CLOSURE_PDF_URL,
+    "ttsd_Enrollment_Forecast_2026-2027_to_2035-2036.pdf": FLO_2025_PDF_URL,
+    "ttsd_2024_Facility_Condition_Assessment.pdf": FCA_2024_PDF_URL,
+    "ttsd_2024_Educational_Adequacy_Report.pdf": EAR_2024_PDF_URL,
+    "ttsd_2024_Long_Range_Facility_Plan.pdf": LRFP_2024_PDF_URL,
+}
+
+SHIFT_COLORS: Final[dict[int, str]] = {
+    1: "#D97706",
+    2: "#DB2777",
+    3: "#0891B2",
+    4: "#2563EB",
+    6: "#DC2626",
+    7: "#EA580C",
+    8: "#7C3AED",
+    9: "#65A30D",
+}
+
+FIGURE_CATALOG: Final[list[dict[str, str]]] = [
+    {
+        "id": "fig01",
+        "filename": "01_district_k5_and_births.png",
+        "topic": "Enrollment & Forecast Audit",
+        "title": "District K–5 Enrollment & Resident Births (2009–2025)",
+        "takeaway": "District neighborhood K–5 fell -16.1% from 5,478 (2019-20) to 4,595 (2025-26) and prelim 4,338 (2026-27), tracking earlier birth declines—with births stabilizing in 2024–25 (891 TTSD / 5,949–6,000 WashCo).",
+    },
+    {
+        "id": "fig02",
+        "filename": "02_art_rutkin_superzone_decomposition.png",
+        "topic": "Enrollment & Forecast Audit",
+        "title": "Art Rutkin Carve-Out & West-Side Super-Zone Decomposition",
+        "takeaway": "Nearly half (49.8% / 109 students) of Alberta Rider's audited 2019–25 drop came directly from carving out Art Rutkin Elementary in 2023-24; the rest matched districtwide trends.",
+    },
+    {
+        "id": "fig03",
+        "filename": "03_psu_vintage_spaghetti_and_bias.png",
+        "topic": "Enrollment & Forecast Audit",
+        "title": "Historical Demographer Vintages (11 PSU/FLO Reports, 2015–2025)",
+        "takeaway": "40 of 40 historical h=1..5 District K–5 forecasts from PSU and FLO over-predicted actual enrollment (+470.7 mean bias); FLO's Dec 2025 Middle forecast already missed Nov 2026 by +185.",
+    },
+    {
+        "id": "fig04",
+        "filename": "04_alberta_rider_gpr_profile.png",
+        "topic": "Enrollment & Forecast Audit",
+        "title": "Alberta Rider Student Retention (GPR) & Cohort Profile",
+        "takeaway": "Alberta Rider's post-split continuing retention (K4->15 GPR) is 1.0050 (>1.0) with 92.5% capture—refuting claims that families are fleeing the school.",
+    },
+    {
+        "id": "fig05",
+        "filename": "05_v1_forecast_11_schools.png",
+        "topic": "Enrollment & Forecast Audit",
+        "title": "Demographics-Only Baseline Forecast Across All 11 Schools",
+        "takeaway": "On demographics alone (before new subdivisions), District K–5 settles near 4,071.2 in 2031-32 with 50% and 80% empirically calibrated prediction intervals.",
+    },
+    {
+        "id": "fig06",
+        "filename": "06_capacity_stress_test.png",
+        "topic": "Enrollment & Forecast Audit",
+        "title": "Demographics-Only Capacity Stress-Test (Before Housing Pipeline)",
+        "takeaway": "Even before new subdivisions, direct closure pushes Deer Creek toward 91.6% Base (106% p90), while cascade shifts pressure onto Byrom, Tualatin, and Charles F. Tigard.",
+    },
+    {
+        "id": "fig07",
+        "filename": "07_attendance_boundaries_and_acs_aging.png",
+        "topic": "Housing & Neighborhoods",
+        "title": "2026-27 Georeferenced Boundaries, ACS 65+ Share & 1990–2009 Stock",
+        "takeaway": "Georeferenced at 59.9m RMSE: Alberta Rider ranks #1 in 65+ householders (47.25%) and #11 in households with kids <18 (18.39%); 1990–2009 housing stock strongly predicts K decline (r=-0.806).",
+    },
+    {
+        "id": "fig08",
+        "filename": "08_housing_turnover_and_prices_by_school.png",
+        "topic": "Housing & Neighborhoods",
+        "title": "5-Year Resale Turnover & Home Prices (Refuting 'Frozen Homes')",
+        "takeaway": "Alberta Rider ranks #1 in 5-year existing-home turnover (23.47%) because it splits into King City 55+ (29.8%–38.8% resale, ~0 kids) and $760k Bull Mountain SFR.",
+    },
+    {
+        "id": "fig09",
+        "filename": "09_approved_housing_pipeline_and_sgr_yield.png",
+        "topic": "Housing & Neighborhoods",
+        "title": "FLO Active Housing Pipeline & Student Generation Rates (SGR)",
+        "takeaway": "Applying FLO's empirical absorption (36.9%/yr UC, 12.2%/yr approved) and 2025-26 SGRs (0.18 SF, 0.03 market MF) concentrates 1,577 active units inside Deer Creek.",
+    },
+    {
+        "id": "fig10",
+        "filename": "10_v2_source_decomposition_2031_32.png",
+        "topic": "Housing & Neighborhoods",
+        "title": "Non-Double-Counted Enrollment Drivers (2026-27 to 2031-32)",
+        "takeaway": "Subtracting each zone's 2016–2025 RLIS SFR completion baseline adds +211.6 net K–5 students districtwide (+176.6 at Deer Creek, +24.8 at Art Rutkin, 0.0 at Alberta Rider).",
+    },
+    {
+        "id": "fig11",
+        "filename": "11_v2_housing_adjusted_capacity_stress_test.png",
+        "topic": "Housing & Neighborhoods",
+        "title": "Housing-Adjusted Capacity Stress-Test (Deer Creek Breach)",
+        "takeaway": "Active Kingston Terrace growth drives Deer Creek to 93.3% in Status Quo, 125.2% in Direct Reassignment, and 102.7% under TTSD's Option 0 B2 Cascade (110.7% Aggressive).",
+    },
+    {
+        "id": "fig12",
+        "filename": "12_policy_options_scorecard_2031_36.png",
+        "topic": "Policy Options & Costs",
+        "title": "Policy Options 0–5 Scorecard (2031-32 Utilization, Financials & 2036-37)",
+        "takeaway": "Option 1b eliminates all >=95% schools districtwide; Option 2 captures $2.50M swing-site savings and reopens AR in 2030-31; Option 0 leaves West Side short -74 to -401 seats in 2036-37.",
+    },
+    {
+        "id": "fig13",
+        "filename": "13_split_grade_and_long_range_2036.png",
+        "topic": "Policy Options & Costs",
+        "title": "Split-Grade Classroom Efficiency (2031-32) & West-Side 2036-37 Outlook",
+        "takeaway": "Zero grade cohorts fall below 38 students in any option in 2031-32; Option 1b matches Option 0's class size (~21.4) while preserving +426 seats of 2036-37 West-Side headroom.",
+    },
+    {
+        "id": "fig14",
+        "filename": "14_proposed_2028_29_boundaries_and_shifts.png",
+        "topic": "Boundaries & Transportation",
+        "title": "Digitized 2028-29 Boundary Shifts (#1–#9) & Option 1 West Redraw",
+        "takeaway": "All 8 elementary shifts georeferenced at 27.9–40.2 m RMSE across 8,841 residential parcels (7,917 family-eligible), vs. Option 1 keeping all 11 schools via targeted western KT/MW redraw.",
+    },
+    {
+        "id": "fig15",
+        "filename": "15_walk_zone_and_transportation_impact.png",
+        "topic": "Boundaries & Transportation",
+        "title": "ORS 327.043 Walk-Zone Loss, Busing Routes & ORS 327.013 Net 10-Yr Value",
+        "takeaway": "Option 0 cuts <=1.0 mi walk-zone access from 66.1% to 47.8% (-785 students) and adds 20.29 permanent routes + 14 swing route-years ($5.60M local / $18.68M gross), reducing net savings to +$1.84M local (-$11.24M gross).",
+    },
+]
+
+REPORTS_CATALOG: Final[list[dict[str, str]]] = [
+    {
+        "title": "Executive Briefing Memo (Options 0–5)",
+        "tag": "Board Lead",
+        "summary": "Core policy brief weighing Option 0 closure against Options 1, 1b, 2, 3a/3b, 4, and 5A/5B through 2036-37.",
+        "src_rel": "board_package/01_executive_briefing_memo.md",
+        "path": "reports/01_executive_briefing_memo.html",
+        "raw_path": "reports/01_executive_briefing_memo.md",
+    },
+    {
+        "title": "Boundaries, Walk Zones & Busing Audit (v4)",
+        "tag": "Milestone 4 Spatial & Fiscal",
+        "summary": "Digitizes 2028-29 shifts #1–#9, models ORS 327.043 1.0-mi walk zones across 26,881 parcels, swing shuttles, and ORS 327.013 net busing costs.",
+        "src_rel": "v4_boundaries_and_transportation.md",
+        "path": "reports/v4_boundaries_and_transportation.html",
+        "raw_path": "reports/v4_boundaries_and_transportation.md",
+    },
+    {
+        "title": "Nov. 19 Legal, Bond & Rhetoric Audit",
+        "tag": "Public-Record Verification",
+        "summary": "Deep dive on 1994/2001 land deeds & NRHP cabin, Measure 34-342 $25M Woodward bond law, Bull Mountain crosswalk quote, and 9 public claims.",
+        "src_rel": "nov19_legal_bond_rhetoric_analysis.md",
+        "path": "reports/nov19_legal_bond_rhetoric_analysis.html",
+        "raw_path": "reports/nov19_legal_bond_rhetoric_analysis.md",
+    },
+    {
+        "title": "Nov. 19 1-Page Summary & Q&A",
+        "tag": "Printable Handout",
+        "summary": "Concise 1-page fact sheet with Alberta Rider vs. Mary Woodward comparison and 6 key board questions.",
+        "src_rel": "nov19_board_qa_one_pager.md",
+        "path": "reports/nov19_board_qa_one_pager.html",
+        "raw_path": "reports/nov19_board_qa_one_pager.md",
+    },
+    {
+        "title": "Housing, GIS & Neighborhood Turnover Report (v2)",
+        "tag": "Housing & GIS",
+        "summary": "2024 ACS profiles, 31,375 Metro RLIS taxlot audit, King City 55+ vs. Bull Mountain split, and Deer Creek 102.7% capacity model.",
+        "src_rel": "v2_housing_gis_report.md",
+        "path": "reports/v2_housing_gis_report.html",
+        "raw_path": "reports/v2_housing_gis_report.md",
+    },
+    {
+        "title": "Enrollment Audit & Baseline Forecast (v1)",
+        "tag": "Enrollment Audit",
+        "summary": "17 audited ODE Fall Membership years, 11 historical PSU/FLO forecast accuracy audit, Art Rutkin 50/50 split, and 20-claim fact-check.",
+        "src_rel": "v1_audit_and_baseline.md",
+        "path": "reports/v1_audit_and_baseline.html",
+        "raw_path": "reports/v1_audit_and_baseline.md",
+    },
+    {
+        "title": "12-Slide Board Presentation Outline",
+        "tag": "Presentation Deck",
+        "summary": "Plain-language slide-by-slide briefing outline with speaker notes and figure pairings.",
+        "src_rel": "board_package/02_presentation_deck_outline.md",
+        "path": "reports/02_presentation_deck_outline.html",
+        "raw_path": "reports/02_presentation_deck_outline.md",
+    },
+    {
+        "title": "Public Comment Scripts & 10-Q Guide",
+        "tag": "Public Comment Toolkit",
+        "summary": "Word-counted 3-min and 1-min Board testimony scripts plus 10 evidence-backed rebuttal answers.",
+        "src_rel": "board_package/03_public_comment_and_qa_guide.md",
+        "path": "reports/03_public_comment_and_qa_guide.html",
+        "raw_path": "reports/03_public_comment_and_qa_guide.md",
+    },
+    {
+        "title": "8-Point Technical Questions for TTSD",
+        "tag": "Board Questions",
+        "summary": "Constructive audit questions on the unpublished 3,953 forecast, OHA birth chart gap, GIS files, and TWI 88%/90% retention.",
+        "src_rel": "board_package/04_technical_questions_for_ttsd.md",
+        "path": "reports/04_technical_questions_for_ttsd.html",
+        "raw_path": "reports/04_technical_questions_for_ttsd.md",
+    },
+]
+
+DATA_PACK_SPECS: Final[list[tuple[str, str, str, str]]] = [
+    ("manifest.json", "manifest", "Provenance Registry", "SHA-256 checksums, byte sizes, publishers & URLs for all 103 public raw files."),
+    ("v4_spatial_transport_scorecard.json", "processed", "Boundaries & Busing (v4)", "Complete Milestone 4 scorecard JSON: walk zones, swing shuttles, ORS 327.013 financials & shifts."),
+    ("v4_transportation_and_walkzone.csv", "processed", "Boundaries & Busing (v4)", "10 option summaries + 110 school-level walk-zone rows under 1.28x/1.20x/1.35x circuity."),
+    ("v4_proposed_shifts_summary.csv", "processed", "Boundaries & Busing (v4)", "Digitized 2028-29 shifts #1–#4, #6–#9 with parcel counts, 2020 DHC children, prices & top streets."),
+    ("v4_per_shift_transport.csv", "processed", "Boundaries & Busing (v4)", "Per-shift road-mile deltas & walk-zone parcel/student losses across shifts #1–#9."),
+    ("v4_street_transport_lookup.csv", "processed", "Boundaries & Busing (v4)", "Privacy-clean 1,696-street lookup (26,881 parcels, zero PII) showing Current -> Option 0 vs Option 1."),
+    ("v3_options_executive_scorecard.json", "processed", "Policy Options (v3)", "Executive scorecard across Status Quo and Options 0–5 with capacity, 2036 & fiscal summaries."),
+    ("v3_policy_options_comparison.csv", "processed", "Policy Options (v3)", "Year-by-year (2026–2031) headcount & utilization across all 12 policy variants and forecast regimes."),
+    ("v3_split_grade_and_finance.csv", "processed", "Policy Options (v3)", "2031-32 grade section counts, split-grade pressure index & 10-year site+bond cashflows."),
+    ("v3_long_range_2036_outlook.csv", "processed", "Policy Options (v3)", "2031–2037 West-Side growth outlook (River Terrace 2.0 + Kingston Terrace) Low/Base/High."),
+    ("closure_factcheck_results.json", "processed", "Fact-Check Audit (v1)", "Programmatic verification of all 20 quantitative claims in ClosureBoundaryReport11526.pdf."),
+    ("v1_backtest_comparison.csv", "processed", "Forecast Audit (v1)", "Strictly causal rolling & head-to-head backtest metrics comparing gpr_empirical_bayes vs. 11 PSU/FLO vintages and naive baselines."),
+    ("psu_vintages.csv", "processed", "Forecast Audit (v1)", "Digitized historical forecasts across 11 PSU PRC and FLO Analytics reports (2015–2025) by school, grade, scenario & horizon."),
+    ("v2_forecast_k5_summary.csv", "processed", "Forecast Model (v2)", "Non-double-counted 2026–2031 K–5 enrollment forecasts with empirical 50% and 80% PIs."),
+    ("v2_source_decomposition.csv", "processed", "Forecast Model (v2)", "Exact 4-component additive attribution (aging, births, retention, housing) 2026->2031."),
+    ("housing_stock_and_turnover.csv", "processed", "Housing & Parcels (v2)", "Metro RLIS stock, 5-year resale turnover, prices & King City 55+ vs Bull Mountain split."),
+    ("school_capacities.csv", "processed", "Capacities (v1/v3)", "School-by-school Closure functional capacity (5,850) vs 2024 LRFP main (6,425) & portables (6,825)."),
+]
+
+GLOSSARY_TERMS: Final[list[dict[str, str]]] = [
+    {
+        "id": "ode",
+        "term": "ODE (Oregon Department of Education)",
+        "short": "Official state enrollment counts",
+        "plain_english": "Oregon's state education agency. Every school district reports audited Fall Membership headcounts each October. Those 17 annual workbooks (2009–10 through 2025–26) are the gold-standard historical record used here.",
+        "ttsd_example": "Audited ODE data confirms neighborhood K–5 fell -16.12% (5,478 to 4,595) from 2019–20 to 2025–26. Fall 2026–27 counts (4,338) are still preliminary district figures until ODE publishes its Spring 2027 audit.",
+        "external_url": "https://www.oregon.gov/ode/reports-and-data/students/Pages/Student-Enrollment-Reports.aspx",
+        "external_label": "ODE Student Enrollment Reports ↗",
+    },
+    {
+        "id": "oha",
+        "term": "OHA (Oregon Health Authority)",
+        "short": "Official county & ZIP birth records",
+        "plain_english": "Oregon's public health agency. Annual resident birth counts predict incoming Kindergarten classes five years later.",
+        "ttsd_example": "Audited OHA Washington County births rebounded in 2021 (6,265) and plateaued near 5,949–6,000 in 2024–25—roughly +300 births/yr higher than depicted on page 5 of TTSD's Closure Report.",
+        "external_url": "https://www.oregon.gov/oha/PH/BIRTHDEATHCERTIFICATES/Pages/index.aspx",
+        "external_label": "OHA Vital Statistics ↗",
+    },
+    {
+        "id": "ors_327_043",
+        "term": "ORS 327.043 Walk Zone (1.0-Mile Rule)",
+        "short": "Oregon elementary busing eligibility rule",
+        "plain_english": "Under Oregon statute ORS 327.043 and TTSD Policy EEA, school districts must provide bus transportation for elementary students living more than 1.0 mile from their assigned school (estimated here using EPSG:2913 feet scaled by 1.28x road circuity).",
+        "ttsd_example": "Under Status Quo, 66.1% of K–5 students (2,832) live within <= 1.0 mi (85.7% at Alberta Rider). Option 0 drops districtwide walk-zone coverage to 47.8% (-785 students), led by Metzger (#1) and Bridgeport (#7/#8) becoming TWI-only magnets.",
+        "external_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors327.html",
+        "external_label": "Oregon ORS Chapter 327 ↗",
+    },
+    {
+        "id": "ors_327_013",
+        "term": "ORS 327.013 (70% State Transport Grant)",
+        "short": "How Oregon splits busing costs (70% State / 30% Local)",
+        "plain_english": "Oregon's State School Fund Transportation Grant reimburses districts for 70% of approved pupil transportation expenses, leaving 30% as the local district operating share—though taxpayers fund 100% of the gross bill across state and local budgets.",
+        "ttsd_example": "Option 0 adds $18.68M in 10-year gross busing ($5.60M TTSD 30% local share), cutting pre-transport net savings from +$7.44M down to +$1.84M Local (and -$11.24M Gross taxpayer net).",
+        "external_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors327.html",
+        "external_label": "ORS 327.013 Text ↗",
+    },
+    {
+        "id": "flo_psu",
+        "term": "FLO Analytics & PSU PRC",
+        "short": "TTSD's hired enrollment demographers",
+        "plain_english": "Portland State University's Population Research Center (PSU PRC) and private GIS/demographics firm FLO Analytics prepared TTSD's annual 10-year enrollment forecasts.",
+        "ttsd_example": "40 out of 40 historical 1–5 year District projections by PSU/FLO over-predicted actual ODE enrollment, while TTSD's Nov. 2026 Closure Report cites a new unpublished forecast (3,953 in 2028–29) whose methodology has not been released.",
+        "external_url": FLO_2025_PDF_URL,
+        "external_label": "FLO Dec. 2025 Forecast PDF ↗",
+    },
+    {
+        "id": "twi",
+        "term": "TWI (Two-Way Immersion)",
+        "short": "Spanish–English dual-language schools",
+        "plain_english": "TTSD's bilingual elementary program where native Spanish and English speakers learn together in both languages, hosted at Bridgeport and Metzger.",
+        "ttsd_example": "Under Option 0 (B2 cascade), Bridgeport and Metzger become TWI-only districtwide magnets, stripping 2,439 local walk-zone parcels of neighborhood English-strand schools while requiring cross-district TWI hub shuttles (92%–97% riders >1.0 mi).",
+        "external_url": f"{CLOSURE_PDF_URL}#page=23",
+        "external_label": "TTSD Boundary Changes (p. 23) ↗",
+    },
+    {
+        "id": "gpr",
+        "term": "Student Retention Rate (GPR / Grade Progression Ratio)",
+        "short": "Whether students stay once enrolled",
+        "plain_english": "Measures how many students advance from one grade to the next the following fall (e.g., Kindergarten–4th graders advancing to 1st–5th grade). Above 1.00 means more kids move in than leave.",
+        "ttsd_example": "Alberta Rider's post-split GPR is 1.0050 (>1.0) with 92.5% neighborhood capture—proving families stay once enrolled rather than fleeing.",
+        "external_url": f"{FLO_2025_PDF_URL}#page=25",
+        "external_label": "FLO Capture Matrix (p. 25) ↗",
+    },
+    {
+        "id": "capacity_basis",
+        "term": "Closure Functional vs. 2024 LRFP Capacity",
+        "short": "Two different ways TTSD counts building seats",
+        "plain_english": "TTSD's Nov. 2026 Closure Report sets functional capacity lower (5,850 seats across 11 schools) by excluding portables and deducting 4 specialty rooms per school—whereas TTSD's 2024 Long-Range Facility Plan (LRFP) rated those same main buildings at 6,425 seats (6,825 with portables).",
+        "ttsd_example": "Mary Woodward (285 students) actually serves 5 fewer kids than Alberta Rider (290), yet prints higher utilization (63% vs. 58%) because Closure rules cut Woodward to 450 seats vs. Alberta Rider's 500.",
+        "external_url": f"{CLOSURE_PDF_URL}#page=7",
+        "external_label": "TTSD Capacity Rules (p. 7–8) ↗",
+    },
+    {
+        "id": "fci_ea",
+        "term": "FCI & Educational Adequacy (EA)",
+        "short": "Building repair backlog & classroom quality scores",
+        "plain_english": "Facility Condition Index (FCI) compares 10-year repair needs against replacement cost (lower is healthier). Educational Adequacy (EA, 0–5) scores layout, acoustics, air quality, and safety.",
+        "ttsd_example": "2005 Alberta Rider scores 0.116 FCI ($7.33M repairs) and 4.61/5.0 EA (5/5 acoustics/IAQ), beating 1979 Mary Woodward (0.180 FCI, $11.44M repairs, 3.90/5.0 EA, 1/5 acoustics).",
+        "external_url": FCA_2024_PDF_URL,
+        "external_label": "TTSD 2024 Facility Assessment PDF ↗",
+    },
+    {
+        "id": "sgr",
+        "term": "SGR (Student Generation Rate)",
+        "short": "Average elementary kids per new home",
+        "plain_english": "How many K–5 students each newly built home or apartment typically adds to local schools.",
+        "ttsd_example": "FLO's 2025–26 audit of recent TTSD builds shows detached houses yield 0.18 K–5 students each, townhomes 0.12, market-rate apartments 0.03, and 2+ bedroom income-restricted apartments 0.36.",
+        "external_url": f"{FLO_2025_PDF_URL}#page=4",
+        "external_label": "FLO Empirical SGRs (p. 4) ↗",
+    },
+    {
+        "id": "rlis_acs",
+        "term": "Metro RLIS & U.S. Census ACS",
+        "short": "Parcel home-sale records & age demographics",
+        "plain_english": "Oregon Metro's Regional Land Information System (RLIS) tracks every property parcel, build year, and sale price; the U.S. Census American Community Survey (ACS) measures resident age and households with children.",
+        "ttsd_example": "Joining 31,375 parcels shows Alberta Rider ranks #1 in 65+ householders (47.25%) AND #1 in 5-year home sales (23.47%) because it spans both King City 55+ retirement homes and Bull Mountain 1990–2009 family homes.",
+        "external_url": "https://rlisdiscovery.oregonmetro.gov/",
+        "external_label": "Oregon Metro RLIS Portal ↗",
+    },
+    {
+        "id": "swing_split",
+        "term": "Swing Site & Split-Grade Class",
+        "short": "Temporary host campus & blended classrooms",
+        "plain_english": "A 'swing site' temporarily houses students from another school while their own campus is remodeled with bond funds. A 'split-grade' classroom combines two grade levels (like 2nd/3rd) when a cohort is small.",
+        "ttsd_example": "Option 2 uses Alberta Rider as a 2-year swing site for Durham (2028–29, 2.99 mi) and Bridgeport (2029–30, 4.59 mi)—requiring 14 shuttle route-years ($1.33M gross / $0.40M local) against $2.50M bond avoidance—before reopening AR in 2030–31. Zero grades fall under 38 in 2031–32.",
+        "external_url": f"{CLOSURE_PDF_URL}#page=50",
+        "external_label": "TTSD Swing Site Plan (p. 50) ↗",
+    },
+    {
+        "id": "bond_nrhp",
+        "term": "Measure 34-342 & NRHP Goal 5",
+        "short": "May 2025 $421.3M bond & 1925 cabin historic rule",
+        "plain_english": "Measure 34-342 is TTSD's May 2025 school construction bond (naming Mary Woodward for $25M renovation, with $24.15M unspent). NRHP #08000554 is the National Register listing for the 1925 Doriot-Rider log cabin on campus.",
+        "ttsd_example": "Oregon Goal 5 protects the 1925 cabin with a public hearing before demolition/relocation—not the 2005 school building—while Options 1, 1b, and 5A keep all 11 schools open so Woodward's bond and AR's $50M+ building are both preserved.",
+        "external_url": "https://npgallery.nps.gov/AssetDetail/NRIS/08000554",
+        "external_label": "NPS National Register File #08000554 ↗",
+    },
+]
+
+MEETING_EVENTS: Final[list[dict[str, str]]] = [
+    {
+        "date": "Nov. 5, 2026",
+        "title": "TTSD Closure Announcement & 62-Page Report",
+        "type": "District Release",
+        "status": "Verified Record",
+        "summary": "TTSD publicly named Alberta Rider Elementary for proposed 2028-29 closure and published the 62-page Closure and Boundary Report (ClosureBoundaryReport11526.pdf).",
+        "source_label": "ClosureBoundaryReport11526.pdf",
+        "source_kind": "external",
+        "url": CLOSURE_PDF_URL,
+    },
+    {
+        "date": "Nov. 9, 2026",
+        "title": "TTSD Board Presentation & First Public Comment",
+        "type": "School Board Meeting",
+        "status": "Verified Record",
+        "summary": "District staff presented the 62-page report four days (including a weekend) after the Nov. 5 notice; parents raised process, facility-age, and growth concerns.",
+        "source_label": "Parent Petition & Meeting Timeline",
+        "source_kind": "external",
+        "url": "https://www.change.org/p/save-alberta-rider-from-permanent-closure",
+    },
+    {
+        "date": "Nov. 10, 2026",
+        "title": "Tigard City Council Bull Mountain Crosswalk Briefing",
+        "type": "City Council",
+        "status": "Verified Record",
+        "summary": "Councilor Faraz Ghoddusi warned infrastructure lags River Terrace 2.0 & Kingston Terrace growth; CIP 95089 adds an RRFB crosswalk at SW Bull Mountain & SW Foran Terrace in 2027 regardless of closure.",
+        "source_label": "Tigard Agenda & Sept. 17 Staff Memo",
+        "source_kind": "external",
+        "url": "https://public.destinyhosted.com/agenda_publish.cfm?id=84427",
+    },
+    {
+        "date": "Nov. 19, 2026",
+        "title": "Community Discussion Notes & Public-Record Follow-Up",
+        "type": "Community Meeting Notes",
+        "status": "Audited (9 Claims)",
+        "summary": "Follow-up audit testing community & TTSD claims from Nov. 19 discussions: 1994/2001 land sale & NRHP cabin, $25M Mary Woodward Measure 34-342 bond, Bull Mountain growth, and busing/savings.",
+        "source_label": "Read Full Nov. 19 Audit Report",
+        "source_kind": "internal",
+        "url": "reports/nov19_legal_bond_rhetoric_analysis.html",
+    },
+]
+
+MEETING_CLAIMS: Final[list[dict[str, Any]]] = [
+    {
+        "id": "mc_land_cabin_naming",
+        "stakeholder": "Community",
+        "meeting_ref": "Nov. 19 Community Discussion",
+        "claim_quote": "The land sale from Alberta Rider required the 1925 cabin to stay, the school to be named Alberta Rider, and the site to remain a school.",
+        "verdict_group": "partially_true",
+        "verdict_label": "Partially True / Overstated",
+        "plain_english_summary": "No public record blocks closing the 2005 school building. Alberta Rider's personal right to live in the cabin ended upon her death in 2009, while the 1925 cabin itself has historic public-hearing protection.",
+        "verified_facts": [
+            "1994 and May 2001 land sales included a life estate allowing Alberta Rider to live in the c. 1925 log cabin until her death (Aug. 12, 2009), which has expired.",
+            "School and cabin share one consolidated 9.24-acre TTSD parcel (Tax Lot 2S109AC02100, Account R2108513, 2026 RMV $17.02M).",
+            "Doriot-Rider Log House (NRHP #08000554) triggers Oregon Goal 5 public-hearing rules (OAR 660-023-0200(8)(a)) before cabin demolition or relocation—not for the separate 2005 school.",
+            "Oregon ORS 332.155(5) and TTSD Policy FL permit the Board to close, lease, or sell surplus school property; no perpetual naming or school-use deed restriction appears in public online records.",
+        ],
+        "technical_detail": "Caveat: WashCo A&T leaves online Sales/Deed fields blank for tax-exempt Account R2108513. Inspecting the offline recorded 1994 and May 2001 deeds directly is the final check against an unindexed reverter clause.",
+        "sources": [
+            {"label": "NRHP #08000554 (NPS)", "kind": "external", "url": "https://npgallery.nps.gov/AssetDetail/NRIS/08000554"},
+            {"label": "WashCo A&T R2108513", "kind": "external", "url": "https://washcotax.co.washington.or.us/Property-Detail/PropertyQuickRefID/R2108513/PartyQuickRefID/O306033"},
+            {"label": "ORS 332.155", "kind": "external", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors332.html"},
+            {"label": "TTSD Who is Alberta Rider", "kind": "external", "url": "https://rider.ttsdschools.org/about-us/who-is-alberta-rider"},
+            {"label": "Nov. 19 Audit Report", "kind": "internal", "url": "reports/nov19_legal_bond_rhetoric_analysis.html"},
+        ],
+    },
+    {
+        "id": "mc_woodward_bond_promise",
+        "stakeholder": "TTSD",
+        "meeting_ref": "Closure Report FAQ Q32 (p. 62) & Board Framing",
+        "claim_quote": "We have a responsibility to fulfill the Measure 34-342 promise at Mary Woodward ($25M) and cannot simply transfer those bond funds to another school.",
+        "verdict_group": "caveated",
+        "verdict_label": "Partially True / Policy Choice",
+        "plain_english_summary": "Voters explicitly approved renovating Mary Woodward in the May 2025 ballot summary, making skipping it politically tough—but Oregon law treats a bond vote as a borrowing ceiling, not a mandate to spend unissued dollars.",
+        "verified_facts": [
+            "Measure 34-342 ($421.3M) passed narrowly on May 20, 2025 (52.79% Yes: 10,599 vs. 9,480) with a Ballot Summary naming 'Renovating Bridgeport, Byrom, Durham, and Mary Woodward Elementary Schools.'",
+            "Oregon Constitution Art. XI & ORS 287A.145 strictly bar diverting bond proceeds to general operations or unapproved projects (Hansen v. Malheur County).",
+            "However, ~$224.18M of the $421.3M bond remains unissued, and $24.15M (96.6%) of Woodward's $25M allocation is unspent ($850k spent; construction not set until summer 2027).",
+            "Inconsistency in TTSD's report: FAQ Q33 shifts Alberta Rider's $3.9M unspent bond work via Bond Oversight review while FAQ Q32 treats Woodward's unissued scope as untouchable.",
+        ],
+        "technical_detail": "Crucially, Option 1, Option 1b, and Option 5A avoid this conflict entirely: keeping all 11 schools open preserves Woodward's voter-approved renovation while avoiding stranded capital or closure disruption.",
+        "sources": [
+            {"label": "ORS 287A.145", "kind": "external", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors287A.html"},
+            {"label": "WashCo Elections Archive", "kind": "external", "url": "https://www.washingtoncountyor.gov/elections/elections-archive"},
+            {"label": "Closure Report pp. 41, 62", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=62"},
+        ],
+    },
+    {
+        "id": "mc_annual_and_swing_savings",
+        "stakeholder": "TTSD",
+        "meeting_ref": "Closure Report pp. 3, 40, 50",
+        "claim_quote": "Closing Alberta Rider yields $1,094,975/yr ('about $1M/yr') in operational efficiencies plus ~$2.5M in swing-site portable savings.",
+        "verdict_group": "caveated",
+        "verdict_label": "Partially True / Overstated Net",
+        "plain_english_summary": "A third of TTSD's $1.095M/yr figure ($374K/yr) is classroom staffing that moves with the kids, and Milestone 4 busing modeling shows added permanent & TWI busing eats 75% of local savings ($7.44M -> $1.84M Local, or -$11.24M Gross).",
+        "verified_facts": [
+            "Closure Report p. 40 splits $1,094,975/yr into $522,575 site-specific roles + $198,400 facility/utilities = $720,975/yr true site+facility savings, plus $374,000 (34.2%) in ratio-based staffing.",
+            "During 2028-29 (Durham) and 2029-30 (Bridgeport), Alberta Rider stays open as swing space, deferring facility savings until 2030-31 while requiring 14 swing shuttle route-years ($1.33M Gross / $0.40M Local).",
+            "Adding 20.29 permanent bus routes ($17.35M Gross / $5.21M Local) reduces Option 0's 10-yr net ex-replacement from +$7.44M to +$1.84M Local (-$11.24M Gross)—before risking a $50.0M+ replacement school.",
+        ],
+        "technical_detail": "See the Boundaries & Transportation v4 audit report for full Low/Base/High circuity and route-cost sensitivity matrices.",
+        "sources": [
+            {"label": "Closure Report p. 40", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=40"},
+            {"label": "Closure Report p. 50", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=50"},
+            {"label": "v4 Boundaries & Busing Report", "kind": "internal", "url": "reports/v4_boundaries_and_transportation.html"},
+            {"label": "Nov. 19 Audit Report", "kind": "internal", "url": "reports/nov19_legal_bond_rhetoric_analysis.html"},
+        ],
+    },
+    {
+        "id": "mc_most_underutilized_fewest_disrupted",
+        "stakeholder": "TTSD",
+        "meeting_ref": "Closure Report pp. 8, 17–21",
+        "claim_quote": "Alberta Rider (58% utilization, 290 students) is the most underutilized elementary school and closing it disrupts the fewest students.",
+        "verdict_group": "caveated",
+        "verdict_label": "Verified with Caveat",
+        "plain_english_summary": "Alberta Rider actually has 5 MORE students than Mary Woodward (290 vs. 285). It prints a lower percentage (58% vs. 63%) only because TTSD lowered Woodward's capacity rating to 450 vs. Alberta Rider's 500.",
+        "verified_facts": [
+            "Nov. 2026 prelim headcount: Alberta Rider = 290 vs. Mary Woodward = 285 (-5 fewer at Woodward).",
+            "Under 2024 LRFP main capacity (575 at AR vs. 525 at MW), AR is 50.4% and MW is 54.3%; Closure methodology cut both by -75 seats (to 500 and 450) while raising Art Rutkin +25 (600 -> 625).",
+            "TTSD's Option 0 cascade also strips 2,439 walk-zone parcels at Metzger (#1) and Bridgeport (#7/#8) when converting them to TWI-only magnets (-785 net walk-zone students districtwide).",
+        ],
+        "technical_detail": "Step 1 table on p. 15 omits Art Rutkin and James Templeton entirely, and lists Charles F. Tigard (427 prelim) in the '500–699 disrupted' cascade bucket.",
+        "sources": [
+            {"label": "Closure Report p. 8", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=8"},
+            {"label": "2024 LRFP PDF", "kind": "external", "url": LRFP_2024_PDF_URL},
+        ],
+    },
+    {
+        "id": "mc_newer_2005_vs_1979_woodward",
+        "stakeholder": "Community",
+        "meeting_ref": "Nov. 9 Public Comment & Nov. 19 Notes",
+        "claim_quote": "TTSD proposes closing a newer 2005 building while sinking $25M into 1979-built Mary Woodward despite worse condition and adequacy scores.",
+        "verdict_group": "verified",
+        "verdict_label": "Verified Asset Facts",
+        "plain_english_summary": "Confirmed by TTSD's own 2024 engineering audits: Alberta Rider (built 2005) beats Mary Woodward (built 1979) on every building condition, safety, and learning-environment metric.",
+        "verified_facts": [
+            "Alberta Rider (2005): Facility Condition Index (FCI) 0.116, $7.33M 10-yr repairs ($279k Priority I safety), Educational Adequacy 4.61/5.0 (Acoustics 5/5, IAQ 5/5).",
+            "Mary Woodward (1979): FCI 0.180 (55% higher backlog ratio), $11.44M 10-yr repairs ($1.05M Priority I), Educational Adequacy 3.90/5.0 (Acoustics 1/5, obsolete 40-yr switchboards, un-AC gym).",
+            "$25M renovation equals $87,719 per current Woodward student ($24.15M remaining unspent); TTSD published no 20-year lifecycle NPV comparing the two buildings.",
+        ],
+        "technical_detail": "Counter-tradeoff: Woodward sits in a neighborhood with 37.69% households with children <18 (vs. 18.39% at AR) and preserves Fowler MS feeders, which is why Option 1 & Option 1b keep BOTH open.",
+        "sources": [
+            {"label": "2024 Facility Assessment PDF", "kind": "external", "url": FCA_2024_PDF_URL},
+            {"label": "2024 Ed. Adequacy Report PDF", "kind": "external", "url": EAR_2024_PDF_URL},
+            {"label": "Nov. 19 1-Page Summary", "kind": "internal", "url": "reports/nov19_board_qa_one_pager.html"},
+        ],
+    },
+    {
+        "id": "mc_split_grade_claim",
+        "stakeholder": "TTSD",
+        "meeting_ref": "Closure Report p. 3 & FAQ Q1, Q4",
+        "claim_quote": "Schools below 400 students face higher risk of split-grade blended classrooms and shared specialists.",
+        "verdict_group": "unverifiable",
+        "verdict_label": "Unverifiable in Report / Refuted for 2031–32",
+        "plain_english_summary": "TTSD's report prints zero actual split-grade class counts. Modeling grade-by-grade projections shows ZERO grade cohorts under 38 students at any school in 2031-32—even with Alberta Rider open.",
+        "verified_facts": [
+            "Closure Report supplies zero school-by-grade rosters or current split-grade section counts anywhere in its 62 pages.",
+            "Even at TTSD's own 70% target utilization, 6 of 11 TTSD elementary buildings hold fewer than 400 students (AR=350, MW=315, Bridgeport=315, Byrom=298, Durham=333, Deer Creek=368).",
+            "In 2031-32 modeling, Option 1b (all 11 open) runs 200 single-grade sections at 21.41 students/class—practically identical to Option 0's 198 sections at 21.63 students/class—with fewer schools over functional classrooms (1 vs. 2).",
+        ],
+        "technical_detail": "Mary Woodward (285) and Alberta Rider (290) average ~48 students per grade today. Note that grade-level K..5 counts for Fall 2026-27 were omitted from p. 8.",
+        "sources": [
+            {"label": "Closure Report pp. 3, 51", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=51"},
+            {"label": "Executive Briefing Memo", "kind": "internal", "url": "reports/01_executive_briefing_memo.html"},
+        ],
+    },
+    {
+        "id": "mc_tigard_crosswalk_boom",
+        "stakeholder": "Tigard Council",
+        "meeting_ref": "Nov. 10 Tigard Council & Nov. 19 Notes",
+        "claim_quote": "Tigard Councilors noted 'we don't have the infrastructure for the growth in that location' around the new Bull Mountain crosswalk—proving a booming area will fill Alberta Rider.",
+        "verdict_group": "partially_true",
+        "verdict_label": "Half-True / Geographic Split",
+        "plain_english_summary": "Both sides are looking at real data—just on opposite sides of the boundary line. Thousands of new homes ARE rising directly west in Art Rutkin and Deer Creek, pushing Deer Creek past 100% if Alberta Rider closes.",
+        "verified_facts": [
+            "On Nov. 10, 2026, Tigard Councilor Faraz Ghoddusi warned infrastructure lags growth in River Terrace, River Terrace 2.0 (3,000–4,500 homes), and Kingston Terrace (3,300–3,600 homes).",
+            "Tigard CIP 95089 builds a flashing RRFB crosswalk at SW Bull Mountain & SW Foran Terrace in summer 2027 regardless of closure due to 8,077–12,230 cars/day corridor traffic.",
+            "Why AR's own zone looks flat: AR splits into King City 55+ (47.25% 65+ districtwide #1) and $760k Bull Mountain SFR (63.9% built 1990–2009), adding 0.0 excess pipeline students under frozen borders.",
+            "Why closing AR still breaks the West Side: Kingston Terrace's 1,577 active units sit in neighboring Deer Creek, pushing receiving Deer Creek to 102.7% by 2031-32 and leaving West Side -74 to -401 seats short by 2036-37.",
+        ],
+        "technical_detail": "Note: 'Booming' was a meeting paraphrase of the Nov. 14 Valley Times article ('rapid growth'). New detached homes generate ~0.18 K-5 students vs. 0.03 for market apartments.",
+        "sources": [
+            {"label": "Tigard Council Agenda Nov. 10", "kind": "external", "url": "https://public.destinyhosted.com/agenda_publish.cfm?id=84427"},
+            {"label": "Tigard CIP 95089 Staff Memo", "kind": "external", "url": "https://public.destinyhosted.com/tigardocs/2026/CCBSNS/20261110_2733/6303%5FSafety%20%26%20Connectivity%20of%20Bull%20Mountain%20Rd%20Memo%20to%20Council%2Epdf"},
+            {"label": "River Terrace 2.0 Plan", "kind": "external", "url": "https://www.tigard-or.gov/your-government/departments/community-development/planning/projects/river-terrace-2-0"},
+        ],
+    },
+    {
+        "id": "mc_families_fleeing_attrition",
+        "stakeholder": "Community",
+        "meeting_ref": "Nov. 9 & Nov. 19 Public Discussions",
+        "claim_quote": "Families are fleeing Alberta Rider, or closing it will trigger mass private/charter attrition out of TTSD.",
+        "verdict_group": "partially_true",
+        "verdict_label": "Outflow Refuted / Attrition Risk Plausible",
+        "plain_english_summary": "Data refutes the idea that current families are leaving Alberta Rider—retention is over 100% once enrolled. However, forcing families to switch schools does carry real transfer attrition risk that TTSD never modeled.",
+        "verified_facts": [
+            "Alberta Rider's post-split continuing grade progression (K4->15 GPR) is 1.0050 (>1.0), beating Byrom (0.9918), Templeton (0.9934), Durham (0.9550), Deer Creek (0.8955), and Mary Woodward (0.8898).",
+            "FLO Dec 2025 reports 92.5% resident student capture at Alberta Rider (above District 90.2% and Art Rutkin 82.0%).",
+            "Enrollment dropped because incoming Kindergarten classes (38–50) are smaller than departing 5th-grade classes (72–77), plus 109 students shifted to Art Rutkin.",
+        ],
+        "technical_detail": "Post-closure attrition of ~5%–10% among reassigned families is a credible risk noted in public comments, and TTSD's p. 54 projections do not publish a transfer-attrition sensitivity.",
+        "sources": [
+            {"label": "FLO Dec. 2025 Forecast p. 25", "kind": "external", "url": f"{FLO_2025_PDF_URL}#page=25"},
+            {"label": "v1 Enrollment Audit Report", "kind": "internal", "url": "reports/v1_audit_and_baseline.html"},
+        ],
+    },
+    {
+        "id": "mc_four_day_notice",
+        "stakeholder": "Community",
+        "meeting_ref": "Nov. 9 Board Meeting & Change.org Petition",
+        "claim_quote": "Families were given only four days' notice, including a weekend, between naming Alberta Rider and the Nov. 9 School Board presentation.",
+        "verdict_group": "verified",
+        "verdict_label": "Verified Timeline",
+        "plain_english_summary": "Verified: TTSD announced Alberta Rider's proposed closure on Thursday, Nov. 5 and presented to the Board on Monday, Nov. 9—while noting the final Board vote is set for early 2027.",
+        "verified_facts": [
+            "Closure report filename (ClosureBoundaryReport11526.pdf) and press reports confirm public release on Thursday afternoon, Nov. 5, 2026.",
+            "Board presentation occurred Monday, Nov. 9, 2026 (4 calendar days including the weekend).",
+            "Report p. 55 schedules community outreach Nov–Dec 2026, a Board vote in early 2027, Kindergarten redirect Fall 2027, and full closure Fall 2028.",
+        ],
+        "technical_detail": "The petition criticizing the single-option rollout and four-day advance notice has drawn broad parent engagement ahead of the early-2027 vote.",
+        "sources": [
+            {"label": "Closure Report p. 55", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=55"},
+            {"label": "Parent Petition", "kind": "external", "url": "https://www.change.org/p/save-alberta-rider-from-permanent-closure"},
+        ],
+    },
+]
+
+FACILITY_COMPARISON: Final[list[dict[str, str]]] = [
+    {"metric": "Year Built (Remodels)", "ar": "2005 (2020) — 21 yrs old", "mw": "1979 (1991, 2019) — 47 yrs old", "dc": "1997 (2020) — 29 yrs old", "cite": "2024 FCA pp. 11, 35, 57, 67", "url": FCA_2024_PDF_URL},
+    {"metric": "Building Size / Acreage", "ar": "67,000 SF / 9.24 ac (0 portables)", "mw": "68,330 SF / 10.67 ac (4 portables)", "dc": "61,380 SF / 17.40 ac (2 portables)", "cite": "2024 FCA; Ed. Adq p. 135", "url": FCA_2024_PDF_URL},
+    {"metric": "Facility Condition Index (FCI)", "ar": "0.116 (Best pre-2019 ES)", "mw": "0.180 (+55% higher backlog)", "dc": "0.209", "cite": "2024 FCA pp. 29, 39, 61, 71", "url": FCA_2024_PDF_URL},
+    {"metric": "10-Yr FCA Repair Backlog", "ar": "$7.33M ($279k Priority I)", "mw": "$11.44M ($1.05M Priority I)", "dc": "$11.75M ($2.99M Priority I)", "cite": "2024 FCA pp. 32, 39, 61, 71", "url": FCA_2024_PDF_URL},
+    {"metric": "Educational Adequacy (0–5)", "ar": "4.61 / 5.0 (Acoustics 5/5, IAQ 5/5)", "mw": "3.90 / 5.0 (Acoustics 1/5, no pods)", "dc": "4.18 / 5.0 (Acoustics 1/5)", "cite": "2024 EAR pp. 13–14, 25–70", "url": EAR_2024_PDF_URL},
+    {"metric": "Nov. 2026 Prelim Enrollment", "ar": "290 students (58% Closure / 50.4% LRFP)", "mw": "285 students (63% Closure / 54.3% LRFP)", "dc": "332 students (63% Closure / 60.4% LRFP)", "cite": "Closure Report p. 8", "url": f"{CLOSURE_PDF_URL}#page=8"},
+    {"metric": "2024 ACS Kids <18 / Age 65+", "ar": "18.39% w/ kids / 47.25% 65+", "mw": "37.69% w/ kids / 20.96% 65+", "dc": "34.11% w/ kids / 32.75% 65+", "cite": "U.S. Census 2024 ACS / 2020 DHC", "url": "https://www.census.gov/programs-surveys/acs"},
+    {"metric": "2025 Bond Promised / Unspent", "ar": "$5.00M promised ($3.90M unspent)", "mw": "$25.00M promised ($24.15M unspent)", "dc": "$5.80M promised ($3.30M unspent)", "cite": "Closure Report p. 41", "url": f"{CLOSURE_PDF_URL}#page=41"},
+    {"metric": "Walk-Zone <= 1.0 Mi (Status Quo)", "ar": "85.7% (0.58 mi mean)", "mw": "27.0% (1.78 mi mean)", "dc": "77.5% (0.78 mi mean)", "cite": "v4 Boundaries & Busing Audit", "url": ""},
+]
+
+CITATIONS: Final[dict[str, dict[str, str]]] = {
+    "ode_panel": {
+        "title": "Audited ODE Fall Membership (2009-10 to 2025-26)",
+        "source": "Oregon Department of Education · 17 annual workbooks (0 suppressed K-5 cells, diff = 0.0)",
+        "summary": "Neighborhood K-5 fell from 5,478 (2019-20) to 4,595 (2025-26, -16.12%). Preliminary Nov. 2026 district counts (4,338) are strictly separated from audited ODE data.",
+        "link": "forecast.html",
+        "internal_label": "Explore Forecast →",
+        "external_url": "https://www.oregon.gov/ode/reports-and-data/students/Pages/Student-Enrollment-Reports.aspx",
+        "external_label": "ODE Fall Membership Portal ↗",
+    },
+    "flo_pipeline": {
+        "title": "FLO Analytics 2025-26 Active Housing Pipeline",
+        "source": "ttsd_Enrollment_Forecast_2026-2027_to_2035-2036.pdf pp. 4, 8, 20–21",
+        "summary": "Lists 3,784 active district units (ex-Sears), including 1,577 active units inside Deer Creek (1,186 Kingston Terrace Town Center UC + 366 approved SF). Empirical 2025-26 SGRs: 0.18 detached SF, 0.03 market MF, 0.36 2+BR income-restricted.",
+        "link": "options.html",
+        "internal_label": "Test in Policy Simulator →",
+        "external_url": f"{FLO_2025_PDF_URL}#page=20",
+        "external_label": "FLO Dec. 2025 PDF (p. 20) ↗",
+    },
+    "v4_transport": {
+        "title": "ORS 327.043 Walk Zones & ORS 327.013 Transportation Audit (v4)",
+        "source": "ClosureBoundaryReport11526.pdf pp. 28–34 · 26,881 Metro RLIS Parcels · 1,696 Streets",
+        "summary": "Option 0 reduces <=1.0 mi walk-zone access from 66.1% to 47.8% (-785 students) and adds 20.29 permanent routes + 14 swing route-years ($5.60M local / $18.68M gross), cutting net 10-yr savings to +$1.84M local (-$11.24M gross). Option 1 preserves 65.3% walk access with 0.73 extra routes ($0.17M local).",
+        "link": "reports/v4_boundaries_and_transportation.html",
+        "internal_label": "Read v4 Transport Report →",
+        "external_url": f"{CLOSURE_PDF_URL}#page=28",
+        "external_label": "TTSD Shift Maps (pp. 28–34) ↗",
+    },
+    "closure_p40": {
+        "title": "TTSD Annual Cost Breakdown (Closure Report p. 40)",
+        "source": "ClosureBoundaryReport11526.pdf p. 40",
+        "summary": "Headline $1,094,975/yr blends $522,575 site roles + $198,400 facility/utilities ($720,975/yr true site savings) with $374,000/yr (34.2%) in student-following ratio staffing—before subtracting added busing.",
+        "link": "factcheck.html",
+        "internal_label": "View Fact-Check →",
+        "external_url": f"{CLOSURE_PDF_URL}#page=40",
+        "external_label": "TTSD Closure Report (p. 40) ↗",
+    },
+    "closure_p50": {
+        "title": "2028–30 Swing-Site Portable Avoidance ($2.50M)",
+        "source": "ClosureBoundaryReport11526.pdf p. 50",
+        "summary": "Using vacated Alberta Rider for Durham (2028-29) and Bridgeport (2029-30) bond remodels avoids ~$2.5M in temporary portable costs—offset by 14 swing shuttle route-years ($1.33M gross / $0.40M local) and deferred facility savings.",
+        "link": "options.html?opt=Option_2_Mothball_Swing_Reopen",
+        "internal_label": "Simulate Option 2 →",
+        "external_url": f"{CLOSURE_PDF_URL}#page=50",
+        "external_label": "TTSD Closure Report (p. 50) ↗",
+    },
+    "closure_p54": {
+        "title": "Unpublished Nov. 2026 Demographer Model (pp. 35, 54)",
+        "source": "ClosureBoundaryReport11526.pdf pp. 35, 54",
+        "summary": "Projects 3,953 district K-5 in 2028-29 (-323 below FLO Dec 2025 Middle 4,276) and keeps Deer Creek at 456 (87%) in 2036-37 without releasing assumptions.",
+        "link": "factcheck.html",
+        "internal_label": "Inspect Fact-Check →",
+        "external_url": f"{CLOSURE_PDF_URL}#page=54",
+        "external_label": "TTSD Closure Report (p. 54) ↗",
+    },
+    "closure_p5_births": {
+        "title": "Confirmed Discrepancy: OHA Birth Chart (p. 5)",
+        "source": "ClosureBoundaryReport11526.pdf p. 5 vs. OHA Resident Birth Tables",
+        "summary": "Report p. 5 shows ~5.9k (2021) -> ~5.7k (2024) -> ~5.65k Est. (2025), omitting audited OHA 2021 rebound (6,265) and understating 2024–25 (6,000 / 5,949) by ~300 births/yr (+5.3%).",
+        "link": "factcheck.html",
+        "internal_label": "Inspect Discrepancy →",
+        "external_url": f"{CLOSURE_PDF_URL}#page=5",
+        "external_label": "TTSD Closure Report (p. 5) ↗",
+    },
+    "forecast_vs_flo": {
+        "title": "Causal Forecast Methodology & Head-to-Head vs. PSU/FLO",
+        "source": "11 PSU/FLO Vintages (2015–2025) · v1 Backtest · FLO Dec. 2025 PDF",
+        "summary": "Empirical Bayes GPR + Birth-Lagged K + non-double-counted RLIS housing cuts matched 2015–25 District MAE by 40.7% (300.9 vs. 507.1) across all 40/40 PSU/FLO over-predictions, while converging closely with FLO Dec. 2025 on 2028–30 District & Deer Creek growth.",
+        "link": "forecast.html#methodology",
+        "internal_label": "Explore Forecast & FLO Comparison →",
+        "external_url": FLO_2025_PDF_URL,
+        "external_label": "FLO Dec. 2025 Forecast PDF ↗",
+    },
+    "rlis_turnover": {
+        "title": "Metro RLIS Parcel Turnover (31,375 Taxlots)",
+        "source": "Oregon Metro RLIS Taxlots + 2020–2025 Sales Audit",
+        "summary": "Refutes 'frozen turnover': Alberta Rider ranks #1 of 11 in 5-year existing-home resale turnover (23.47%) because King City 55+ turns over at 29.8%–38.8% while Bull Mountain is 63.9% built 1990–2009.",
+        "link": "map.html",
+        "internal_label": "Explore Map & Streets →",
+        "external_url": "https://rlisdiscovery.oregonmetro.gov/",
+        "external_label": "Oregon Metro RLIS Portal ↗",
+    },
+    "acs_2024": {
+        "title": "2024 ACS 5-Year & 2020 DHC Block Profiles",
+        "source": "U.S. Census Bureau · Georeferenced 2026-27 Boundaries (59.9m RMSE)",
+        "summary": "Alberta Rider ranks #1 in 65+ householders (47.25%) and #11 in households with children <18 (18.39%); Mary Woodward is 37.69% with kids <18.",
+        "link": "map.html",
+        "internal_label": "Explore ACS Map →",
+        "external_url": "https://www.census.gov/programs-surveys/acs",
+        "external_label": "U.S. Census 2024 ACS ↗",
+    },
+    "fca_ear_2024": {
+        "title": "TTSD 2024 Facility Condition & Ed. Adequacy Audits",
+        "source": "ttsd_2024_Facility_Condition_Assessment.pdf & Educational_Adequacy_Report.pdf",
+        "summary": "2005 Alberta Rider (0.116 FCI, $7.33M repairs, 4.61 EA) outperforms 1979 Mary Woodward (0.180 FCI, $11.44M repairs, 3.90 EA, 1/5 acoustics).",
+        "link": "reports/nov19_legal_bond_rhetoric_analysis.html",
+        "internal_label": "Read Facility & Bond Audit →",
+        "external_url": FCA_2024_PDF_URL,
+        "external_label": "TTSD 2024 FCA PDF ↗",
+    },
+    "bond_34_342": {
+        "title": "May 2025 Measure 34-342 ($421.3M GO Bond)",
+        "source": "WashCo Elections Archive; ORS 287A.145; Closure Report p. 41",
+        "summary": "Passed 52.79%. Explicitly names Mary Woodward ($25M scope; $24.15M unspent). ORS 287A.145 bars diverting bond money to operations, while ~$224.18M authorized debt remains unissued.",
+        "link": "factcheck.html",
+        "internal_label": "See Bond Check →",
+        "external_url": "https://www.washingtoncountyor.gov/elections/elections-archive",
+        "external_label": "WashCo Elections Archive ↗",
+    },
+    "nrhp_cabin": {
+        "title": "Doriot-Rider Log House (NRHP #08000554) & WashCo R2108513",
+        "source": "NPS NPGallery; OAR 660-023-0200(8); ORS 332.155(5)",
+        "summary": "1994/2001 life estate expired in 2009. Oregon Goal 5 protects the 1925 cabin with a public hearing before demolition/relocation, while ORS 332.155(5) lets the Board close or lease the 2005 school.",
+        "link": "reports/nov19_legal_bond_rhetoric_analysis.html",
+        "internal_label": "Read Deed & Cabin Audit →",
+        "external_url": "https://npgallery.nps.gov/AssetDetail/NRIS/08000554",
+        "external_label": "NPS NRHP #08000554 ↗",
+    },
+    "tigard_cip_95089": {
+        "title": "Tigard Bull Mountain Crosswalk (CIP 95089) & RT 2.0",
+        "source": "Tigard City Council Nov. 10, 2026 Briefing; Valley Times Nov. 14, 2026",
+        "summary": "Summer 2027 RRFB crosswalk at SW Bull Mountain & SW Foran Terrace serves 8,077–12,230 cars/day corridor traffic from River Terrace 2.0 & Kingston Terrace regardless of school closure.",
+        "link": "factcheck.html",
+        "internal_label": "See Crosswalk Check →",
+        "external_url": "https://public.destinyhosted.com/agenda_publish.cfm?id=84427",
+        "external_label": "Tigard Council Nov. 10 ↗",
+    },
+    "v3_options": {
+        "title": "Options 0–5 Policy Engine (Exact Headcount Conservation)",
+        "source": "TTSD Closure Report p. 8 & Independent Options 0–5 Model",
+        "summary": "Option 1 keeps all 11 open with 0.73 extra bus routes ($0.17M local) and 65.3% walk access; Option 1b eliminates all >=95% schools; Option 2 captures $2.50M swing savings and reopens AR at 77.6%.",
+        "link": "options.html",
+        "internal_label": "Simulate Options →",
+        "external_url": f"{CLOSURE_PDF_URL}#page=8",
+        "external_label": "TTSD Capacity Table (p. 8) ↗",
+    },
+    "v3_2036": {
+        "title": "2036-37 Long-Range West-Side Outlook (RT 2.0 + KT)",
+        "source": "River Terrace 2.0 & Kingston Terrace Concept Plans vs. TTSD p. 54",
+        "summary": "Phased River Terrace 2.0 (3,000–4,500 units) + Kingston Terrace (2,000–2,500) push West-Side K-5 to 1,521–2,001 by 2036-37 (-74 to -401 seats short without Alberta Rider).",
+        "link": "forecast.html",
+        "internal_label": "Inspect 2036 Outlook →",
+        "external_url": f"{CLOSURE_PDF_URL}#page=54",
+        "external_label": "TTSD 2036 Table (p. 54) ↗",
+    },
+}
+
+SOURCE_DIRECTORY: Final[list[dict[str, str]]] = [
+    {"category": "District Reports", "kind": "external", "title": "TTSD School Closure and Boundary Change Report (Nov. 5, 2026)", "ref": "62 pages · ClosureBoundaryReport11526.pdf", "url": CLOSURE_PDF_URL},
+    {"category": "District Reports", "kind": "external", "title": "FLO Analytics Dec. 2025 Enrollment Forecast (2026–2036)", "ref": "SGRs (p. 4), RT 2.0 (p. 8), Pipeline (pp. 20–21)", "url": FLO_2025_PDF_URL},
+    {"category": "District Reports", "kind": "external", "title": "TTSD 2024 Facility Condition Assessment (FCA)", "ref": "FCI, Priority I–IV costs, parcel 2S109AC02100", "url": FCA_2024_PDF_URL},
+    {"category": "District Reports", "kind": "external", "title": "TTSD 2024 Educational Adequacy Report (EAR)", "ref": "Campus scoring tables & classroom matrix", "url": EAR_2024_PDF_URL},
+    {"category": "District Reports", "kind": "external", "title": "TTSD 2024 Long-Range Facility Plan (LRFP)", "ref": "Main & portable capacities (6,425 / 6,825)", "url": LRFP_2024_PDF_URL},
+    {"category": "Legal & Property", "kind": "external", "title": "Oregon Revised Statutes Ch. 327 (ORS 327.043 Walk Zones & 327.013 70% Grant)", "ref": "1.0-mi elementary busing threshold & 70% SSF grant", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors327.html"},
+    {"category": "Legal & Property", "kind": "external", "title": "Doriot-Rider Log House National Register File (#08000554)", "ref": "NPS Asset Detail · 1994 sale & life-estate facts", "url": "https://npgallery.nps.gov/AssetDetail/NRIS/08000554"},
+    {"category": "Legal & Property", "kind": "external", "title": "Oregon Historic Sites Database Record #647849", "ref": "SHPO summary · 0 Section 106 federal triggers", "url": "https://heritagedata.prd.state.or.us/historic/index.cfm?do=v.dsp_siteSummary&resultDisplay=647849"},
+    {"category": "Legal & Property", "kind": "external", "title": "Washington County Assessment & Taxation Account R2108513", "ref": "Tax Lot 2S109AC02100 · 9.24 ac · $17.02M RMV", "url": "https://washcotax.co.washington.or.us/Property-Detail/PropertyQuickRefID/R2108513/PartyQuickRefID/O306033"},
+    {"category": "Legal & Property", "kind": "external", "title": "TTSD Official History: Who is Alberta Rider?", "ref": "May 2001 sale & life estate (Jan. 7, 1913 – Aug. 12, 2009)", "url": "https://rider.ttsdschools.org/about-us/who-is-alberta-rider"},
+    {"category": "Legal & Property", "kind": "external", "title": "Oregon Revised Statutes Ch. 332 (ORS 332.155 School Property)", "ref": "Board authority to close, lease, or convey property", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors332.html"},
+    {"category": "Legal & Property", "kind": "external", "title": "Oregon Revised Statutes Ch. 287A (ORS 287A.145 GO Bonds)", "ref": "Anti-diversion rules on voter-approved bond proceeds", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors287A.html"},
+    {"category": "City & Elections", "kind": "external", "title": "Tigard City Council Agenda (Nov. 10, 2026) & CIP 95089 Memo", "ref": "SW Bull Mountain Rd crosswalk & 8,077–12,230 ADT", "url": "https://public.destinyhosted.com/agenda_publish.cfm?id=84427"},
+    {"category": "City & Elections", "kind": "external", "title": "Tigard River Terrace 2.0 Community Plan", "ref": "490.6 UGB acres · 3,000–4,500 future homes", "url": "https://www.tigard-or.gov/your-government/departments/community-development/planning/projects/river-terrace-2-0"},
+    {"category": "City & Elections", "kind": "external", "title": "Washington County Elections Archive (May 20, 2025 Measure 34-342)", "ref": "10,599 Yes (52.79%) / 9,480 No ($421.3M bond)", "url": "https://www.washingtoncountyor.gov/elections/elections-archive"},
+    {"category": "City & Elections", "kind": "external", "title": "Parent Petition: Save Alberta Rider from Permanent Closure", "ref": "Nov. 5–9 timeline & parent outreach", "url": "https://www.change.org/p/save-alberta-rider-from-permanent-closure"},
+    {"category": "Audit Reports", "kind": "internal", "title": "Executive Briefing Memo: Options 0–5 Evaluation", "ref": "Board policy brief & recommendations", "url": "reports/01_executive_briefing_memo.html"},
+    {"category": "Audit Reports", "kind": "internal", "title": "Boundaries, ORS 327.043 Walk Zones & Busing Audit (v4)", "ref": "8 digitized shifts, 1,696 streets & ORS 327.013 net busing", "url": "reports/v4_boundaries_and_transportation.html"},
+    {"category": "Audit Reports", "kind": "internal", "title": "Nov. 19 Legal, Bond, Crosswalk & Rhetoric Audit", "ref": "Full public-record verification & 9-claim matrix", "url": "reports/nov19_legal_bond_rhetoric_analysis.html"},
+    {"category": "Audit Reports", "kind": "internal", "title": "Nov. 19 1-Page Board Q&A Summary", "ref": "Side-by-side asset table & 6 board questions", "url": "reports/nov19_board_qa_one_pager.html"},
+    {"category": "Audit Reports", "kind": "internal", "title": "Housing, GIS & Neighborhood Turnover Report (v2)", "ref": "31,375 parcels, King City 55+ split & Deer Creek stress-test", "url": "reports/v2_housing_gis_report.html"},
+    {"category": "Audit Reports", "kind": "internal", "title": "Enrollment Audit & Baseline Forecast Report (v1)", "ref": "17 ODE workbooks, 11 PSU/FLO vintages, backtest & 20-claim check", "url": "reports/v1_audit_and_baseline.html"},
+]
+
+SPANISH_SUMMARY: Final[dict[str, Any]] = {
+    "title": "Resumen en Español — Auditoría Escolar de TTSD K–5",
+    "subtitle": "Información clara e independiente basada en datos públicos antes de la votación de principios de 2027",
+    "shared_ground": "Es cierto que la matrícula de primaria K–5 en el distrito TTSD bajó un 16.1% desde 2019 (de 5,478 a 4,595 en 2025-26, y 4,338 preliminar en nov. 2026) y que dejar los límites iguales dejaría a Alberta Rider al 51% en 2031-32.",
+    "core_problem": "Sin embargo, cerrar permanentemente Alberta Rider (2005) en 2028-29 bajo la Opción 0 empujaría a Deer Creek al 102.7% en 2031-32 por 1,577 viviendas activas en Kingston Terrace, dejaría un déficit de 74 a 401 asientos en el oeste en 2036-37, reduciría el acceso caminable <=1.0 milla del 66.1% al 47.8% (-785 estudiantes) y sumaría $18.68M en transporte bruto ($5.60M locales), dejando solo +$1.84M locales netos (-$11.24M brutos).",
+    "recommendations": [
+        {
+            "badge": "Menor Transporte y Disrupción · Opción 1",
+            "title": "Mantener las 11 escuelas abiertas + Redibujo en el oeste",
+            "detail": "Mueve solo 142 estudiantes, equilibra las 4 escuelas del oeste entre 65.1% y 70.7%, preserva el 65.3% de acceso caminable (<=1.0 mi) y añade apenas 0.73 rutas de autobús ($0.17M locales en 10 años).",
+        },
+        {
+            "badge": "Cero Escuelas >=95% · Opción 1b",
+            "title": "Redibujo oeste + Alivio TWI en el este (sin cerrar Alberta Rider)",
+            "detail": "Equilibra el oeste entre 68.1% y 83.5%, logra CERO escuelas >=95% en todo el distrito, mantiene clases de ~21.4 estudiantes y protege una escuela de 2005 valorada en más de $50M.",
+        },
+        {
+            "badge": "Híbrida o Pausa · Opción 2 / 5A",
+            "title": "Uso temporal 2 años (2028–30) o aplazar el voto hasta publicar los datos",
+            "detail": "La Opción 2 captura $2.50M de ahorro en aulas portátiles (neto de $1.33M brutos / $0.40M locales en autobuses temporales) y reabre Alberta Rider en 2030-31. La Opción 5A exige publicar primero el pronóstico de 3,953 estudiantes y mapas de parcelas.",
+        },
+    ],
+    "twi_note": "Impacto en programas de Doble Inmersión (TWI — Bridgeport y Metzger): En la propuesta Opción 0 (cascada B2), Bridgeport y Metzger se vuelven escuelas exclusivas de TWI y eliminan el acceso caminable local a escuelas en inglés para 2,439 lotes residenciales (#1 Metzger y #7/#8 Bridgeport), además de caer en 2034-35 bajo supuestos no publicados de 'retención del 88% y 90%'.",
+    "key_facts": [
+        "La mitad (49.8%) de la caída de Alberta Rider provino de abrir Art Rutkin en 2023; la retención de familias inscritas supera el 100% (GPR 1.005).",
+        "Alberta Rider (290 estudiantes) atiende a 5 niños MÁS que Mary Woodward (285), aunque aparece como 58% vs. 63% por un reajuste de capacidad.",
+        "Bajo ORS 327.013 (70% reembolso estatal / 30% local), el transporte adicional consume 75% de los supuestos ahorros locales de la Opción 0 (+$7.44M -> +$1.84M locales; -$11.24M brutos para contribuyentes).",
+    ],
+    "cta": "Busque su calle en el Mapa Interactivo, compare los escenarios con costos de transporte o copie las 8 preguntas técnicas antes de la votación de principios de 2027.",
+}
+
+QUESTION_EXTERNAL_LINKS: Final[dict[str, dict[str, str]]] = {
+    "1": {"url": f"{CLOSURE_PDF_URL}#page=54", "label": "TTSD Closure Report (pp. 35, 54) ↗"},
+    "2": {"url": f"{CLOSURE_PDF_URL}#page=5", "label": "TTSD Closure Report (p. 5) ↗"},
+    "3": {"url": f"{FLO_2025_PDF_URL}#page=20", "label": "FLO Dec. 2025 Pipeline (p. 20) ↗"},
+    "4": {"url": f"{CLOSURE_PDF_URL}#page=8", "label": "TTSD Closure Report (pp. 7–8) ↗"},
+    "5": {"url": f"{CLOSURE_PDF_URL}#page=54", "label": "TTSD Closure Report (p. 54) ↗"},
+    "6": {"url": f"{CLOSURE_PDF_URL}#page=23", "label": "TTSD Closure Report (p. 23) ↗"},
+    "7": {"url": f"{CLOSURE_PDF_URL}#page=40", "label": "TTSD Closure Report (p. 40) ↗"},
+    "8": {"url": f"{CLOSURE_PDF_URL}#page=50", "label": "TTSD Closure Report (p. 50) ↗"},
+}
+
+SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
+    "three_min": {
+        "title": "3-Minute Public Testimony Script",
+        "word_count": 423,
+        "duration_sec": 180,
+        "delivery_note": "Paced for ~140 WPM with natural pauses between the three numbered points.",
+        "paragraphs": [
+            "Good evening Chair, Superintendent, and members of the Board. Thank you for the hard work you are putting into Tigard-Tualatin's budget and facility planning.",
+            "We all agree districtwide elementary enrollment has dropped since 2019, and that standing still leaves seats unevenly distributed. Tonight, I want to share three verified facts from our independent audit of ODE enrollment, Washington County taxlots, and FLO Analytics' housing pipeline that show why permanently closing Alberta Rider in 2028-29 solves yesterday's problem while creating a costly capacity crisis just three years later.",
+            "First, Alberta Rider's decline is not families leaving the school. Nearly half of its post-2019 drop came from opening Art Rutkin in 2023. Since that split, continuing student retention at Alberta Rider has stayed above 100 percent, with 92.5 percent resident capture. Nor is housing turnover frozen: Alberta Rider actually ranks number one in the district for 5-year existing-home resales at 23.5 percent—because one-third of its zone sits in King City 55-plus communities, while Bull Mountain's 1990s-2000s homes are only now turning over.",
+            "Second, the growth TTSD says is 'five-plus years away' is already under construction right next door in Deer Creek. FLO's 2025-26 pipeline lists 1,577 active units in Deer Creek, including 1,186 units under construction at Kingston Terrace Town Center. Even after subtracting historical baseline building to avoid double-counting, Deer Creek adds 177 net new K-5 students by 2031-32. Under Option 0, closing Alberta Rider pushes Deer Creek to 102.7 percent capacity by 2031-32—and up to 111 percent under faster absorption—forcing portables or another boundary upheaval within four years. By 2036-37, as River Terrace 2.0 and Kingston Terrace build out, closing Alberta Rider leaves the West Side 74 to 401 seats short of capacity, before 4,200 remaining concept homes are even built.",
+            "Third, there are far better options that protect taxpayers and students alike. Keeping all 11 schools open under Option 1b—pairing a targeted west-side boundary redraw with east-side TWI relief—balances all four west-side schools between 68 and 84 percent, eliminates every 95-plus-percent crowded school districtwide, and achieves virtually the same 21.4-student average class size as closure, with zero grades under 38 students. Or, if the Board needs the $2.5 million swing-site portable savings for Durham and Bridgeport, Option 2 uses Alberta Rider as temporary swing space for two years, retains ownership of our 2005 building worth $50 million-plus to replace, and reopens it in 2030-31.",
+            "Before voting in early 2027, please release the unpublished 3,953-student forecast and parcel maps, and choose Option 1b, Option 5A, or Option 2 over irreversible closure. Thank you.",
+        ],
+    },
+    "one_min": {
+        "title": "Rapid 1-Minute Version",
+        "word_count": 144,
+        "duration_sec": 60,
+        "delivery_note": "Designed for 60-second time limits while preserving core capacity, financial, and solution numbers.",
+        "paragraphs": [
+            "Good evening Board members. Using ODE data, 31,000 county taxlots, and FLO's own 2025-26 housing pipeline, our independent audit found a critical flaw in closing Alberta Rider permanently. FLO tracks 1,577 active units in neighboring Deer Creek—including 1,186 under construction at Kingston Terrace Town Center. Under Option 0, Deer Creek reaches 102.7 percent capacity by 2031-32, and closing Alberta Rider leaves the West Side 74 to 401 seats short by 2036-37 as River Terrace 2.0 builds out. Meanwhile, closing a 2005 school worth $50 million-plus nets only $7.4 million over 10 years after excluding staffing that follows students. You have better choices: Option 1b keeps all 11 schools open with zero buildings over 95 percent, and Option 2 captures the $2.5 million Durham/Bridgeport swing savings while reopening Alberta Rider in 2030-31. Please release the unpublished forecast and protect our 2005 west-side school. Thank you.",
+        ],
+    },
+    "qa_rebuttals": [
+        {
+            "num": "Q1",
+            "question": "Alberta Rider is only at 58% (290 students) — how can we justify keeping a half-empty building open?",
+            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below 2024 LRFP 575 at both schools). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (West Redraw) moves just 141.8 students (routing 75% of Kingston Terrace growth to AR) to bring all 4 West-Side schools to 65.1%–70.7% (Option 1b: 68.1%–83.5%) with only 0.73 extra bus routes ($0.17M 10-yr local).",
+        },
+        {
+            "num": "Q2",
+            "question": "Don't schools below 400 students force split-grade classrooms and inconsistent specialists?",
+            "answer": "In 2031-32 Base (With New Housing), 0 grade cohorts across ALL 11 schools fall below 38 students under any option (Current Borders or Options 0–5). Moreover, Option 1b (200 single-grade sections, 21.41 avg class size) requires virtually the exact same section count and class size as Option 0 (198 sections, 21.63 avg)—while cutting the number of schools exceeding functional classroom counts from 2 (Option 0: Deer Creek +3, Byrom +1) down to 1 (Byrom +1, fitting inside Byrom's 525 LRFP capacity).",
+        },
+        {
+            "num": "Q3",
+            "question": "Doesn't closing Alberta Rider save ~$1.095M every year plus $2.5M in swing portables?",
+            "answer": "TTSD's own p. 40 breakdown ($1,094,975/yr) includes $374,000/yr (34.2%) in ratio-based staffing that moves with students. True site+facility savings are $720,975/yr ($522,575 site + $198,400 facility), deferred during the 2 swing years (2028–30). Before busing, Option 0 nets +$7.44M ex-replacement—but adding 20.29 permanent bus routes + 14 swing route-years costs $5.60M Local ($18.68M Gross), dropping Option 0's 10-year net to just +$1.84M Local (-$11.24M Gross) while risking a $50.0M+ replacement school.",
+        },
+        {
+            "num": "Q4",
+            "question": "Why not close older 1979 Mary Woodward instead and skip its $25M bond remodel?",
+            "answer": "While 1979 Mary Woodward (285 students, 0.180 FCI, 3.90 EA) is older and slightly smaller than 2005 Alberta Rider (290 students, 0.116 FCI, 4.61 EA), closing Woodward (Option 4) splits +2 middle-school feeders and strands $25.0M ($24.15M unspent) explicitly named in Measure 34-342's voter-approved Ballot Summary (-$18.51M pre-transport; -$19.26M Local after busing). Keeping all 11 open (Option 1 or 1b) preserves both.",
+        },
+        {
+            "num": "Q5",
+            "question": "TTSD's p. 54 table projects Deer Creek at only 456 (87%) in 2036-37—why does your model show 102.7% by 2031-32?",
+            "answer": "TTSD's p. 54 table relies on an unpublished forecast projecting 3,953 district K-5 in 2028-29—already -323 students below FLO Dec 2025 Middle (4,276) and -215 below FLO Low (4,168). Meanwhile, FLO's own 2025-26 housing table puts 1,577 active units in Deer Creek (1,186 Kingston Terrace Town Center UC + 366 approved SF) against a 9.5 SFR/yr historical baseline—adding +176.6 excess K-5 (539.3 = 102.7% under Option 0).",
+        },
+        {
+            "num": "Q6",
+            "question": "Won't families aging in place in Bull Mountain keep shrinking Alberta Rider anyway?",
+            "answer": "Two independent datasets refute both 'outflow' and 'frozen homes': AR's post-split continuing retention (GPR) is 1.0050 (92.5% capture), and AR ranks #1 of 11 in 5-year existing-home resale turnover (23.47%). Its low K-intake reflected King City 55+ (36.3% AR SFR, ~0 kids) plus 1990–2009 Bull Mountain cohort maturation (63.9% built 1990–2009, priced at $760k). Rebalancing boundaries to absorb neighboring Kingston Terrace growth solves the small-K issue directly.",
+        },
+        {
+            "num": "Q7",
+            "question": "Can't TTSD close AR 50/50 and just keep Deer Creek's 3 portables (Option 3)?",
+            "answer": "Option 3a (50/50 + 75 DC portables + B2 east cascade) still fails: it pushes Art Rutkin to 91.2% (98.2% Faster Housing, 102.5% p90), leaves Deer Creek at 95.1% of permanent capacity (83.3% with portables), triggers $5.66M Local ($18.87M Gross) in busing leaving +$2.93M Local (-$10.28M Gross), and still sacrifices $50M+ in permanent capacity before River Terrace 2.0. Without east B2 shifts (Option 3b), Deer Creek still hits 102.9% even with portables (117.6% perm).",
+        },
+        {
+            "num": "Q8",
+            "question": "What if Kingston Terrace stalls or builds mostly low-yield market apartments?",
+            "answer": "Our housing-adjusted model already applies FLO's empirical 2025-26 SGRs—just 0.03 K-5/unit for market-rate MF (vs. 0.18 detached SF, 0.18 income-restricted MF, 0.36 2+BR income-restricted)—and discounts approved permits to 12.2%/yr and pre-application to 0.7%/yr. Even under Slower Housing (-25% pace, 0 pre-app), Option 0 pushes Deer Creek to 100.5%, while Option 5 (Delay Vote to 2029-30) makes the decision conditional on observed 2026–28 KT closings.",
+        },
+        {
+            "num": "Q9",
+            "question": "Why consider Option 2 (2-Year Swing + Reopen) vs. Option 5 (Delay Vote)?",
+            "answer": "Option 2 helps if TTSD needs the $2.50M portable bond avoidance while remodeling Durham (2028-29, 2.99 mi) and Bridgeport (2029-30, 4.59 mi)—note 14 swing shuttle route-years cost $1.33M Gross ($0.40M Local)—then reopens AR in 2030-31 (76.9%–77.6%) while keeping the $50M building. Option 5A avoids all 2028-29 disruption until ODE 2026-27 and KT closings confirm growth.",
+        },
+        {
+            "num": "Q10",
+            "question": "Did Alberta Rider's land sale or historic cabin legally prevent TTSD from closing the school?",
+            "answer": "Public records show Alberta Rider's 1994 and May 2001 sales included a personal life estate letting her live in her c. 1925 cabin until her death (Aug. 12, 2009), which has expired. The Doriot-Rider Log House (NRHP #08000554, on consolidated parcel 2S109AC02100) is protected under Oregon Goal 5 (OAR 660-023-0200(8)), requiring a public hearing before demolishing or moving the cabin—not the separate 2005 school building. TTSD should retrieve and publish the offline 1994/2001 recorded deeds before any vote.",
+        },
+    ],
+}
+
+
+def _clean_num(val: Any, decimals: int | None = 2) -> int | float | None:
+    """Convert numeric scalars to finite JSON-safe ints/floats."""
+    if val is None or pd.isna(val):
+        return None
+    if isinstance(val, bool):
+        return bool(val)
+    fval = float(val)
+    if not math.isfinite(fval):
+        return None
+    if decimals == 0:
+        return int(round(fval))
+    return round(fval, decimals) if decimals is not None else fval
+
+
+def _projection_context(
+    processed_dir: Path,
+    width: float = 760.0,
+    height: float = 520.0,
+    pad: float = 24.0,
+) -> dict[str, Any]:
+    """Compute unified EPSG:2913 -> 760x520 SVG projection matching dashboard_v3.py."""
+    gdf = gpd.read_file(processed_dir / "attendance_boundaries_2026_27.geojson").to_crs("EPSG:2913")
+    minx, miny, maxx, maxy = gdf.total_bounds
+    scale = min((width - 2.0 * pad) / (maxx - minx), (height - 2.0 * pad) / (maxy - miny))
+    x_off = (width - (maxx - minx) * scale) / 2.0
+    y_off = (height - (maxy - miny) * scale) / 2.0
+
+    def proj(x: float, y: float) -> tuple[float, float]:
+        sx = x_off + (x - minx) * scale
+        sy = height - (y_off + (y - miny) * scale)
+        return round(sx, 1), round(sy, 1)
+
+    def geom_to_svg_path(geom: Any) -> str:
+        if geom is None or geom.is_empty:
+            return ""
+        parts: list[str] = []
+        polys = [geom] if geom.geom_type == "Polygon" else list(geom.geoms)
+        for poly in polys:
+            if poly.geom_type != "Polygon":
+                continue
+            for ring in (poly.exterior, *poly.interiors):
+                coords = list(ring.coords)
+                if len(coords) < 3:
+                    continue
+                pts = [proj(float(x), float(y)) for x, y in coords[:-1]]
+                cmd = f"M{pts[0][0]},{pts[0][1]}" + "".join(f"L{x},{y}" for x, y in pts[1:]) + "Z"
+                parts.append(cmd)
+        return "".join(parts)
+
+    walk_circle_svg_r = round((5280.0 / 1.28) * scale, 1)
+    return {
+        "width": width,
+        "height": height,
+        "pad": pad,
+        "scale": scale,
+        "walk_circle_svg_r": walk_circle_svg_r,
+        "proj": proj,
+        "geom_to_svg_path": geom_to_svg_path,
+    }
+
+
+def _project_geom_with_label(
+    geom: Any,
+    tolerance_ft: float,
+    proj: Any,
+    geom_to_svg_path: Any,
+) -> tuple[str, float, float]:
+    """Simplify polygonal geometry cleanly and return (svg_path, label_x, label_y)."""
+    if geom is None or geom.is_empty:
+        return "", 0.0, 0.0
+    if geom.geom_type == "Point":
+        lx, ly = proj(float(geom.x), float(geom.y))
+        return "", lx, ly
+    simp = geom.simplify(tolerance_ft, preserve_topology=True)
+    if simp.geom_type == "Polygon":
+        main_poly = simp
+    elif hasattr(simp, "geoms"):
+        poly_parts = [g for g in simp.geoms if g.geom_type == "Polygon"]
+        main_poly = max(poly_parts, key=lambda g: g.area) if poly_parts else simp
+    else:
+        main_poly = simp
+    rep = main_poly.representative_point()
+    lx, ly = proj(float(rep.x), float(rep.y))
+    return geom_to_svg_path(simp), lx, ly
+
+
+def _build_unified_svg_layers(
+    processed_dir: Path,
+    raw_dir: Path,
+) -> dict[str, Any]:
+    """Project NCES school pins, 1.0-mi walk radius, 8 Option 0 shifts, and Option 0/1 polygons."""
+    ctx = _projection_context(processed_dir)
+    proj = ctx["proj"]
+    geom_to_svg_path = ctx["geom_to_svg_path"]
+
+    # 1. NCES elementary school pins in 760x520 SVG space
+    nces_coords = load_nces_elementary_coords_2913(raw_dir / "gis_housing" / "nces_ttsd_schools.geojson")
+    school_pins: dict[str, dict[str, float]] = {}
+    for canon, (x, y) in nces_coords.items():
+        px, py = proj(x, y)
+        school_pins[canon] = {"pin_x": px, "pin_y": py}
+
+    # 2. Option 0 8 shift polygons (#1,#2,#3,#4,#6,#7,#8,#9) + v4 shift metrics
+    shifts_gdf = gpd.read_file(processed_dir / "proposed_shift_polygons_2028_29.geojson").to_crs("EPSG:2913")
+    ps_df = pd.read_csv(processed_dir / "v4_proposed_shifts_summary.csv").set_index("shift_change_num")
+    pt_df = pd.read_csv(processed_dir / "v4_per_shift_transport.csv").set_index("shift_change_num")
+
+    shifts_out: list[dict[str, Any]] = []
+    for _, row in shifts_gdf.sort_values("shift_change_num").iterrows():
+        snum = int(row["shift_change_num"])
+        svg_path, lx, ly = _project_geom_with_label(row.geometry, 55.0, proj, geom_to_svg_path)
+        ps_r = ps_df.loc[snum]
+        pt_r = pt_df.loc[snum]
+        shifts_out.append(
+            {
+                "shift_num": snum,
+                "map_ref": str(row["map_ref"]),
+                "sending_school": str(row["sending_school"]),
+                "receiving_school": str(row["receiving_school"]),
+                "reported_movers_k3": int(row["reported_movers_k3"]),
+                "color": SHIFT_COLORS.get(snum, "#2563EB"),
+                "svg_path": svg_path,
+                "label_x": lx,
+                "label_y": ly,
+                "area_sq_km": _clean_num(ps_r.get("area_sq_km"), 2),
+                "area_sq_mi": _clean_num(ps_r.get("area_sq_mi"), 2),
+                "n_res_parcels": int(ps_r["n_res_parcels"]),
+                "n_king_city_55_plus": int(ps_r["n_king_city_55_plus"]),
+                "n_family_eligible_res": int(ps_r["n_family_eligible_res"]),
+                "dhc_2020_age_0_9": _clean_num(ps_r.get("dhc_2020_age_0_9"), 1),
+                "median_sale_price_2022_25": _clean_num(ps_r.get("median_sale_price_2022_25"), 0),
+                "top_streets": str(ps_r.get("top_streets", "")),
+                "neighborhood_desc": str(ps_r.get("geographic_neighborhood_description", "")),
+                "mean_current_road_mi": _clean_num(pt_r.get("mean_current_road_mi"), 2),
+                "mean_option0_road_mi": _clean_num(pt_r.get("mean_option0_road_mi"), 2),
+                "mean_delta_road_mi": _clean_num(pt_r.get("mean_delta_road_mi"), 2),
+                "parcels_walk_zone_current": int(pt_r["parcels_walk_zone_current"]),
+                "parcels_walk_zone_option0": int(pt_r["parcels_walk_zone_option0"]),
+                "parcels_losing_walk_zone": int(pt_r["parcels_losing_walk_zone"]),
+                "parcels_gaining_walk_zone": int(pt_r["parcels_gaining_walk_zone"]),
+                "net_walk_zone_parcels_delta": int(pt_r["net_walk_zone_parcels_delta"]),
+                "weighted_students_losing_walk_zone": _clean_num(pt_r.get("weighted_students_losing_walk_zone"), 1),
+                "english_strand_share_moved": _clean_num(pt_r.get("english_strand_share_moved"), 3),
+                "weighted_english_movers_losing_walk_zone": _clean_num(
+                    pt_r.get("weighted_english_movers_losing_walk_zone"), 1
+                ),
+            }
+        )
+
+    # 3. Option 1 West Redraw polygons
+    opt1_gdf = gpd.read_file(processed_dir / "proposed_boundaries_option1_west_redraw.geojson").to_crs("EPSG:2913")
+    opt1_out: list[dict[str, Any]] = []
+    for _, row in opt1_gdf.iterrows():
+        svg_path, lx, ly = _project_geom_with_label(row.geometry, 65.0, proj, geom_to_svg_path)
+        opt1_out.append(
+            {
+                "name": str(row["canonical_school_name"]),
+                "boundary_modified": bool(row["boundary_modified"]),
+                "redraw_notes": str(row["redraw_notes"]),
+                "area_sq_km": _clean_num(row.get("area_sq_km"), 2),
+                "area_sq_mi": _clean_num(row.get("area_sq_mi"), 2),
+                "svg_path": svg_path,
+                "label_x": lx,
+                "label_y": ly,
+            }
+        )
+
+    # 4. Option 0 2028-29 boundaries (8 geographic + 2 TWI-only)
+    opt0_gdf = gpd.read_file(processed_dir / "proposed_boundaries_option0_2028_29.geojson").to_crs("EPSG:2913")
+    opt0_out: list[dict[str, Any]] = []
+    for _, row in opt0_gdf.iterrows():
+        svg_path, lx, ly = _project_geom_with_label(row.geometry, 65.0, proj, geom_to_svg_path)
+        opt0_out.append(
+            {
+                "name": str(row["canonical_school_name"]),
+                "zone_role": str(row["zone_role"]),
+                "twi_only_districtwide": bool(row["twi_only_districtwide"]),
+                "is_geographic_partition": bool(row["is_geographic_partition"]),
+                "absorbed_or_shifted_zones": str(row.get("absorbed_or_shifted_zones", "")),
+                "svg_path": svg_path,
+                "label_x": lx,
+                "label_y": ly,
+            }
+        )
+
+    # 5. Georef QC summary
+    qc = json.loads((processed_dir / "proposed_boundary_georef_qc.json").read_text(encoding="utf-8"))
+    georef_views = {}
+    for v_name, v_obj in qc.get("views", {}).items():
+        georef_views[v_name] = {
+            "n_gcps": len(v_obj.get("gcps", [])),
+            "rmse_m": _clean_num(v_obj.get("rmse_m"), 2),
+            "max_residual_m": _clean_num(v_obj.get("max_residual_m"), 2),
+        }
+
+    return {
+        "map_meta": {
+            "viewBox": "0 0 760 520",
+            "scale": _clean_num(ctx["scale"], 8),
+            "walk_circle_svg_r": ctx["walk_circle_svg_r"],
+            "circuity_base": 1.28,
+            "walk_zone_miles": 1.0,
+            "georef_views": georef_views,
+            "shift_5_note": "Shift #5 (Map D, Twality -> Hazelbrook) is a middle-school feeder change inside southern Deer Creek and is tracked as non-elementary metadata.",
+        },
+        "school_pins": school_pins,
+        "shifts": shifts_out,
+        "option1_boundaries": opt1_out,
+        "option0_boundaries": opt0_out,
+        "proj": proj,
+    }
+
+
+def _build_compact_street_lookup(
+    processed_dir: Path,
+    proj: Any,
+) -> dict[str, Any]:
+    """Encode 1,696 privacy-clean street summaries compactly with SVG coordinates."""
+    df = pd.read_csv(processed_dir / "v4_street_transport_lookup.csv")
+    transformer = Transformer.from_crs("EPSG:4326", "EPSG:2913", always_xy=True)
+    xs_2913, ys_2913 = transformer.transform(
+        df["centroid_lon"].to_numpy(dtype=float),
+        df["centroid_lat"].to_numpy(dtype=float),
+    )
+
+    rows: list[list[Any]] = []
+    for idx, r in enumerate(df.itertuples(index=False)):
+        sx, sy = proj(float(xs_2913[idx]), float(ys_2913[idx]))
+        rows.append(
+            [
+                str(r.normalized_street),
+                str(r.site_city),
+                str(r.current_school_2026_27),
+                int(r.shift_change_num),
+                str(r.option0_school_2028_29),
+                str(r.option1_school_2028_29),
+                int(r.n_res_parcels),
+                round(float(r.current_road_mi), 2),
+                round(float(r.option0_road_mi), 2),
+                round(float(r.option0_delta_mi), 2),
+                1 if bool(r.loses_walk_zone_opt0) else 0,
+                round(float(r.option1_road_mi), 2),
+                sx,
+                sy,
+            ]
+        )
+    return {
+        "cols": [
+            "street",
+            "city",
+            "cur",
+            "shift",
+            "opt0",
+            "opt1",
+            "parcels",
+            "cur_mi",
+            "opt0_mi",
+            "delta_mi",
+            "loses_walk",
+            "opt1_mi",
+            "sx",
+            "sy",
+        ],
+        "rows": rows,
+    }
+
+
+def _parse_12_slides(reports_dir: Path) -> list[dict[str, Any]]:
+    """Extract the 12 presentation slides from reports/board_package/02_presentation_deck_outline.md."""
+    deck_path = reports_dir / "board_package" / "02_presentation_deck_outline.md"
+    if not deck_path.exists():
+        return []
+    text = deck_path.read_text(encoding="utf-8")
+    parts = re.split(r"^## Slide (\d+):\s*", text, flags=re.MULTILINE)
+    slides: list[dict[str, Any]] = []
+    for i in range(1, len(parts), 2):
+        num = int(parts[i])
+        block = parts[i + 1]
+        lines = block.splitlines()
+        title = lines[0].strip().replace("`", "")
+        figs = sorted(set(re.findall(r"([0-9]{2}_[0-9a-zA-Z_]+\.png)", block)))
+        if num == 1 and not figs:
+            figs = ["01_district_k5_and_births.png"]
+        if num == 12 and not figs:
+            figs = ["14_proposed_2028_29_boundaries_and_shifts.png", "15_walk_zone_and_transportation_impact.png"]
+
+        visual_desc = ""
+        m_vis = re.search(r"\*\*Recommended Visual / Table:\*\*\s*(.+)", block)
+        if m_vis:
+            visual_desc = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", m_vis.group(1)).replace("`", "").strip()
+
+        notes = ""
+        m_notes = re.search(r"\*\*Speaker Notes:\*\*\s*(.+)", block)
+        if m_notes:
+            notes = m_notes.group(1).replace("`", "").strip()
+
+        takeaways: list[str] = []
+        in_tk = False
+        for ln in lines[1:]:
+            s = ln.strip()
+            if s.startswith("* **Key Takeaways:**"):
+                in_tk = True
+                continue
+            if in_tk:
+                if s.startswith("* **Speaker Notes:**") or s.startswith("---"):
+                    break
+                if s.startswith("* "):
+                    tk = s[2:].strip().replace("**", "").replace("`", "")
+                    takeaways.append(tk)
+
+        slides.append(
+            {
+                "num": num,
+                "title": title,
+                "visual_desc": visual_desc,
+                "figures": figs,
+                "takeaways": takeaways,
+                "speaker_notes": notes,
+            }
+        )
+    return slides
+
+
+def _summarize_manifest(data_dir: Path) -> dict[str, Any]:
+    """Summarize all 103 SHA-256 tracked raw files from data/manifest.json."""
+    manifest = json.loads((data_dir / "manifest.json").read_text(encoding="utf-8"))
+    raw_files = manifest.get("files", [])
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    all_rows: list[dict[str, Any]] = []
+
+    items = raw_files if isinstance(raw_files, list) else list(raw_files.values())
+    for meta in items:
+        cat = str(meta.get("category", "other"))
+        sha = str(meta.get("sha256", ""))
+        rec = {
+            "id": str(meta.get("id", "")),
+            "category": cat,
+            "publisher": str(meta.get("source_publisher", "")),
+            "url": str(meta.get("source_url", "")),
+            "local_path": str(meta.get("local_path", "")),
+            "bytes": int(meta.get("bytes", 0) or 0),
+            "sha256_short": sha[:12] if sha else "",
+            "sha256_ok": bool(sha),
+            "notes": str(meta.get("notes", "")),
+        }
+        groups[cat].append(rec)
+        all_rows.append(rec)
+
+    cat_labels = {
+        "ode": "Oregon Department of Education (ODE)",
+        "ttsd": "Tigard-Tualatin School District (TTSD)",
+        "census": "U.S. Census Bureau (2024 ACS & 2020 DHC)",
+        "psu_forecasts": "PSU Population Research Center & FLO Analytics",
+        "gis_housing": "Oregon Metro RLIS GIS & Taxlots",
+        "oha": "Oregon Health Authority (OHA Births)",
+    }
+
+    agencies = []
+    for cat in ("ode", "ttsd", "census", "psu_forecasts", "gis_housing", "oha"):
+        recs = groups.get(cat, [])
+        agencies.append(
+            {
+                "category": cat,
+                "agency_label": cat_labels.get(cat, cat),
+                "file_count": len(recs),
+                "verified_count": sum(1 for r in recs if r["sha256_ok"]),
+            }
+        )
+
+    return {
+        "total_files": len(all_rows),
+        "total_verified": sum(1 for r in all_rows if r["sha256_ok"]),
+        "updated_at_utc": str(manifest.get("updated_at_utc", "")),
+        "agencies": agencies,
+        "files": all_rows,
+    }
+
+
+def _build_data_pack_catalog(data_dir: Path, processed_dir: Path) -> list[dict[str, Any]]:
+    """Collect metadata and row counts for the 15 downloadable CSV/JSON files."""
+    out: list[dict[str, Any]] = []
+    for fname, source_kind, category, desc in DATA_PACK_SPECS:
+        src = (data_dir / fname) if source_kind == "manifest" else (processed_dir / fname)
+        if not src.exists():
+            raise FileNotFoundError(f"Expected data pack input missing: {src}")
+        size_kb = round(src.stat().st_size / 1024.0, 1)
+        fmt = "JSON" if fname.endswith(".json") else "CSV"
+        row_info = ""
+        if fmt == "CSV":
+            with src.open("r", encoding="utf-8") as fh:
+                n_rows = max(0, sum(1 for _ in fh) - 1)
+            row_info = f"{n_rows:,} rows"
+        elif fname == "manifest.json":
+            n_files = len(json.loads(src.read_text(encoding="utf-8")).get("files", []))
+            row_info = f"{n_files} files"
+        elif fname == "closure_factcheck_results.json":
+            row_info = "20 claims"
+        elif fname == "v4_spatial_transport_scorecard.json":
+            row_info = "10 options + 8 shifts"
+        elif fname == "v3_options_executive_scorecard.json":
+            row_info = "10 options + 2036"
+
+        out.append(
+            {
+                "filename": fname,
+                "href": f"data/{fname}",
+                "format": fmt,
+                "category": category,
+                "size_kb": size_kb,
+                "row_info": row_info,
+                "description": desc,
+            }
+        )
+    return out
+
+
+def _build_forecast_audit_vs_flo(processed_dir: Path) -> dict[str, Any]:
+    """Assemble methodology overview, causal backtest vs. PSU/FLO & school-by-school FLO Dec 2025 table."""
+    bt = pd.read_csv(processed_dir / "v1_backtest_comparison.csv")
+    pv = pd.read_csv(processed_dir / "psu_vintages.csv")
+    v2 = pd.read_csv(processed_dir / "v2_forecast_k5_summary.csv")
+
+    model_labels = {
+        "gpr_empirical_bayes": "Our Model (Empirical Bayes GPR)",
+        "psu_flo_published": "PSU / FLO Published (11 Vintages)",
+        "flo_published_middle": "FLO Dec. 2025 Middle",
+        "gpr_ex_covid_5yr": "5-Yr Ex-COVID GPR",
+        "gpr_recent_3yr": "3-Yr Recent GPR",
+        "naive_district_gpr": "Unshrunk District GPR",
+        "naive_flat": "Naive Flat Roll-Forward",
+    }
+
+    def row_dict(r: pd.Series) -> dict[str, Any]:
+        m = str(r["model"])
+        return {
+            "level": str(r["level"]),
+            "horizon_h": str(r["horizon_h"]),
+            "model": m,
+            "model_label": model_labels.get(m, m),
+            "n_obs": int(r["n_obs"]),
+            "signed_bias": _clean_num(r["signed_bias"], 1),
+            "mae": _clean_num(r["mae"], 1),
+            "rmse": _clean_num(r["rmse"], 1),
+            "wape_pct": _clean_num(r["wape_pct"], 2),
+        }
+
+    h2h_all = bt[
+        (bt["evaluation_scope"] == "head_to_head_vs_psu_flo_2015_2025")
+        & (bt["regime"] == "all_years")
+        & (bt["horizon_h"] == "all_h")
+        & (bt["model"].isin(["gpr_empirical_bayes", "psu_flo_published", "gpr_ex_covid_5yr", "naive_district_gpr", "naive_flat"]))
+    ]
+    h2h_ex = bt[
+        (bt["evaluation_scope"] == "head_to_head_vs_psu_flo_2015_2025")
+        & (bt["regime"] == "ex_covid")
+        & (bt["horizon_h"] == "all_h")
+        & (bt["model"].isin(["gpr_empirical_bayes", "psu_flo_published", "gpr_ex_covid_5yr", "naive_district_gpr", "naive_flat"]))
+    ]
+    h2h_horizons = bt[
+        (bt["evaluation_scope"] == "head_to_head_vs_psu_flo_2015_2025")
+        & (bt["regime"] == "all_years")
+        & (bt["level"] == "district_neighborhood")
+        & (bt["model"].isin(["gpr_empirical_bayes", "psu_flo_published"]))
+    ]
+    live_rows = bt[
+        (bt["evaluation_scope"] == "live_2025_to_2026_prelim")
+        & (bt["model"].isin(["gpr_empirical_bayes", "flo_published_middle", "naive_flat", "naive_district_gpr"]))
+    ]
+
+    def find_row(df_sub: pd.DataFrame, level: str, horizon: str, model: str) -> pd.Series:
+        hit = df_sub[(df_sub["level"] == level) & (df_sub["horizon_h"] == horizon) & (df_sub["model"] == model)]
+        return hit.iloc[0]
+
+    d_our = find_row(h2h_horizons, "district_neighborhood", "all_h", "gpr_empirical_bayes")
+    d_psu = find_row(h2h_horizons, "district_neighborhood", "all_h", "psu_flo_published")
+    h5_our = find_row(h2h_horizons, "district_neighborhood", "5", "gpr_empirical_bayes")
+    h5_psu = find_row(h2h_horizons, "district_neighborhood", "5", "psu_flo_published")
+    ex_our = find_row(h2h_ex, "district_neighborhood", "all_h", "gpr_empirical_bayes")
+    ex_psu = find_row(h2h_ex, "district_neighborhood", "all_h", "psu_flo_published")
+    sch_our = find_row(h2h_all, "school", "all_h", "gpr_empirical_bayes")
+    sch_psu = find_row(h2h_all, "school", "all_h", "psu_flo_published")
+    sz_our = find_row(h2h_all, "super_zone", "all_h", "gpr_empirical_bayes")
+    sz_psu = find_row(h2h_all, "super_zone", "all_h", "psu_flo_published")
+    live_our = find_row(live_rows, "district_neighborhood", "1", "gpr_empirical_bayes")
+    live_flo = find_row(live_rows, "district_neighborhood", "1", "flo_published_middle")
+
+    summary = {
+        "n_vintages": int(pv["vintage_fall_year"].nunique()),
+        "n_district_matched_obs": int(d_psu["n_obs"]),
+        "psu_flo_positive_bias_eq_mae": abs(float(d_psu["signed_bias"]) - float(d_psu["mae"])) < 1e-6,
+        "our_district_all_mae": _clean_num(d_our["mae"], 1),
+        "psu_district_all_mae": _clean_num(d_psu["mae"], 1),
+        "mae_reduction_district_all_pct": _clean_num(100.0 * (1.0 - float(d_our["mae"]) / float(d_psu["mae"])), 1),
+        "bias_reduction_district_all_pct": _clean_num(100.0 * (1.0 - float(d_our["signed_bias"]) / float(d_psu["signed_bias"])), 1),
+        "our_district_ex_covid_mae": _clean_num(ex_our["mae"], 1),
+        "psu_district_ex_covid_mae": _clean_num(ex_psu["mae"], 1),
+        "mae_reduction_ex_covid_pct": _clean_num(100.0 * (1.0 - float(ex_our["mae"]) / float(ex_psu["mae"])), 1),
+        "our_h5_mae": _clean_num(h5_our["mae"], 1),
+        "psu_h5_mae": _clean_num(h5_psu["mae"], 1),
+        "mae_reduction_h5_pct": _clean_num(100.0 * (1.0 - float(h5_our["mae"]) / float(h5_psu["mae"])), 1),
+        "our_school_mae": _clean_num(sch_our["mae"], 1),
+        "psu_school_mae": _clean_num(sch_psu["mae"], 1),
+        "mae_reduction_school_pct": _clean_num(100.0 * (1.0 - float(sch_our["mae"]) / float(sch_psu["mae"])), 1),
+        "our_superzone_mae": _clean_num(sz_our["mae"], 1),
+        "psu_superzone_mae": _clean_num(sz_psu["mae"], 1),
+        "mae_reduction_superzone_pct": _clean_num(100.0 * (1.0 - float(sz_our["mae"]) / float(sz_psu["mae"])), 1),
+        "live_2026_our_bias": _clean_num(live_our["signed_bias"], 1),
+        "live_2026_flo_bias": _clean_num(live_flo["signed_bias"], 1),
+    }
+
+    # School-by-school + District side-by-side comparison vs FLO Dec. 2025 Middle
+    flo25 = pv[(pv["vintage_fall_year"] == 2025) & (pv["grade"] == "K5_TOTAL") & (pv["scenario"] == "Middle")]
+    flo_map: dict[tuple[str, int], float] = {}
+    for _, r in flo25.iterrows():
+        val = r["predicted_enrollment"]
+        if pd.notna(val):
+            cname = str(r["canonical_school_name"])
+            if cname == "District Total":
+                cname = "District Neighborhood K-5"
+            flo_map[(cname, int(r["target_fall_year"]))] = float(val)
+
+    v2_sub = v2[v2["anchor"] == "prelim_2026_27_anchor"]
+    v1_map: dict[tuple[str, int], float] = {}
+    v2_map: dict[tuple[str, int], float] = {}
+    for _, r in v2_sub.iterrows():
+        key = (str(r["canonical_school_name"]), int(r["fall_year"]))
+        if str(r["variant"]) == "v1_Base":
+            v1_map[key] = float(r["point_forecast"])
+        elif str(r["variant"]) == "v2_Base":
+            v2_map[key] = float(r["point_forecast"])
+
+    school_vs_flo: list[dict[str, Any]] = []
+    for name in ["District Neighborhood K-5", *CANONICAL_11_SCHOOLS]:
+        p26 = v2_map.get((name, 2026))
+        f26 = flo_map.get((name, 2026))
+        o28 = v2_map.get((name, 2028))
+        f28 = flo_map.get((name, 2028))
+        o30 = v2_map.get((name, 2030))
+        f30 = flo_map.get((name, 2030))
+        o31_v1 = v1_map.get((name, 2031))
+        o31_v2 = v2_map.get((name, 2031))
+        f31 = flo_map.get((name, 2031))
+        f35 = flo_map.get((name, 2035))
+        school_vs_flo.append(
+            {
+                "name": name,
+                "is_district": name == "District Neighborhood K-5",
+                "prelim_2026": _clean_num(p26, 0),
+                "flo_2026": _clean_num(f26, 0),
+                "flo_2026_miss": _clean_num(f26 - p26, 0) if (f26 is not None and p26 is not None) else None,
+                "our_v2_2028": _clean_num(o28, 1),
+                "flo_2028": _clean_num(f28, 0),
+                "our_v2_2030": _clean_num(o30, 1),
+                "flo_2030": _clean_num(f30, 0),
+                "diff_2030": _clean_num(o30 - f30, 1) if (o30 is not None and f30 is not None) else None,
+                "our_v1_2031": _clean_num(o31_v1, 1),
+                "our_v2_2031": _clean_num(o31_v2, 1),
+                "flo_2031": _clean_num(f31, 0),
+                "flo_2035": _clean_num(f35, 0),
+            }
+        )
+
+    methodology_steps = [
+        {
+            "step": "1",
+            "title": "Audited ODE & OHA Ground Truth (Strict Separation)",
+            "summary": "Starts from 17 audited ODE Fall Membership workbooks (2009–2025, diff = 0.0) and OHA resident births, keeping Nov. 2026 preliminary district figures (4,338) tagged and separate from non-neighborhood charters (MITCH 217, Lifeworks 9).",
+            "tech": "Every historical model parameter is estimated strictly from Fall <= origin_year (zero future leakage), avoiding synthetic smoothing across pre/post boundary splits.",
+        },
+        {
+            "step": "2",
+            "title": "Empirical Bayes Grade Progression (K->1 through 4->5)",
+            "summary": "Estimates how many students advance to the next grade at each school—shrinking noisy small-school ratios partially toward the super-zone and district priors instead of overfitting a single weird year.",
+            "tech": "Excludes 2020 COVID shock, weights recent transitions (exponential decay=0.75), enforces 2023–24 post-split guards for Art Rutkin & Alberta Rider, and pools variance (tau0^2=0.0004 District, tau_c^2=0.0003 Super-Zone).",
+        },
+        {
+            "step": "3",
+            "title": "Birth-Lagged Kindergarten Entry (t - 5)",
+            "summary": "Ties future Kindergarten classes directly to OHA resident births 5 years earlier, adapting smoothly to recent Kindergarten capture instead of assuming permanent post-COVID rebound.",
+            "tech": "Applies decay=0.55 on ex-COVID district K-capture (reaching 0.753) paired with damped post-split school K-shares (decay=0.65), capturing WashCo's 2021 birth bump (6,265) and 2024–25 stabilization (5,949–6,000).",
+        },
+        {
+            "step": "4",
+            "title": "Non-Double-Counted Housing Pipeline (v2)",
+            "summary": "Adds expected children from FLO's 68-project active pipeline (1,577 active units in Deer Creek)—but subtracts each school's historical 2016–25 homebuilding pace first so normal turnover is never counted twice.",
+            "tech": "Uses FLO's empirical absorption (36.9%/yr UC, 12.2%/yr approved, 0.7%/yr pre-app) and 2025–26 SGRs (0.18 SF, 0.12 TH, 0.03 market MF, 0.36 2+BR affordable) minus 2016–25 Metro RLIS SFR baseline (225.2/yr districtwide; 9.5/yr Deer Creek) = +211.6 net excess K–5 (+176.6 Deer Creek, 0.0 Alberta Rider).",
+        },
+        {
+            "step": "5",
+            "title": "Causal Rolling Backtest & Empirical Uncertainty",
+            "summary": "Tests the model blindly across 2012–2025 history against PSU/FLO's actual published reports, then sets realistic 50% and 80% uncertainty bands directly from past forecast errors.",
+            "tech": "LOO empirical interval calibration hits 49.1% realized 50% coverage and 81.8% realized 80% coverage districtwide (47.7% / 78.1% school-level) without fragile parametric normality assumptions.",
+        },
+    ]
+
+    method_comparison_matrix = [
+        {
+            "dimension": "2026–27 Starting Anchor",
+            "ours": "Prelim Nov. 2026 (4,338 K–5 across 11 schools); audited 2025–26 kept separate (4,595)",
+            "flo": "2025–26 ODE/District base (missed Fall 2026 by +185 Middle / +131 Low)",
+            "ttsd_unpub": "Nov. 2026 prelim (4,338 in p.8 table vs 4,343 p.6 chart)",
+        },
+        {
+            "dimension": "Progression & Shrinkage",
+            "ours": "Hierarchical Empirical Bayes GPRs (decay=0.75, ex-COVID, post-split 2023–24 guards)",
+            "flo": "Cohort-component grade progression + spatial allocation; scenario bands",
+            "ttsd_unpub": "Undisclosed in Nov. 2026 Closure Report (only summary outputs printed)",
+        },
+        {
+            "dimension": "Housing & Double-Counting",
+            "ours": "Explicitly subtracts 2016–25 Metro RLIS baseline (9.5/yr DC) from FLO's active pipeline -> +176.6 net excess in DC",
+            "flo": "Tracks 3,784 pipeline units + 2025–26 SGRs (0.18 SF / 0.03 MF), projecting DC -> 457 (2030) & 543 (2035)",
+            "ttsd_unpub": "Assumes DC grows to only 416 (2031–32) and 456 (2036–37) despite 1,577 active units",
+        },
+        {
+            "dimension": "Matched Historical Error (n=40)",
+            "ours": "300.9 District MAE (6.03% WAPE) · +223.6 signed bias (40.7% lower MAE)",
+            "flo": "507.1 PSU/FLO District MAE (10.17% WAPE) · 40/40 over-predictions (FLO sub-era 2.63% WAPE)",
+            "ttsd_unpub": "No historical backtest or error metrics published in Closure Report",
+        },
+        {
+            "dimension": "2028–29 District K–5",
+            "ours": "4,223.4 (v2 Base w/ housing; v1 Demog-Only = 4,132.4)",
+            "flo": "4,276 Middle (Low 4,168 · High 4,405)",
+            "ttsd_unpub": "3,953 (-270 below Our v2, -323 below FLO Middle, -215 below FLO Low!)",
+        },
+        {
+            "dimension": "Uncertainty & Reproducibility",
+            "ours": "Calibrated 50%/80% PIs (49.1%/81.8% cov) · 100% open code & 103 SHA-256 public files",
+            "flo": "Published Low/Middle/High scenarios (4/25 matched observations inside PSU/FLO bands)",
+            "ttsd_unpub": "Single point series (pp. 35, 54); model inputs & parcel allocations unpublished",
+        },
+    ]
+
+    return {
+        "methodology_steps": methodology_steps,
+        "method_comparison_matrix": method_comparison_matrix,
+        "backtest_head_to_head": {
+            "summary": summary,
+            "all_years_all_h": [row_dict(r) for _, r in h2h_all.iterrows()],
+            "ex_covid_all_h": [row_dict(r) for _, r in h2h_ex.iterrows()],
+            "by_horizon_district_all_years": [row_dict(r) for _, r in h2h_horizons.iterrows()],
+            "live_2025_to_2026": [row_dict(r) for _, r in live_rows.iterrows()],
+        },
+        "school_vs_flo_table": school_vs_flo,
+    }
+
+
+def build_site_payload(
+    *,
+    processed_dir: Path = PROCESSED_DIR,
+    raw_dir: Path = RAW_DIR,
+    data_dir: Path = DATA_DIR,
+    reports_dir: Path = REPORTS_DIR,
+) -> dict[str, Any]:
+    """Assemble and validate window.TTSD_DATA payload combining v1, v2, v3, and v4 findings."""
+    payload = build_dashboard_payload(processed_dir)
+    v4_sc = json.loads((processed_dir / "v4_spatial_transport_scorecard.json").read_text(encoding="utf-8"))
+    wz_df = pd.read_parquet(processed_dir / "v4_transportation_and_walkzone.parquet")
+
+    opt_wz_summary = wz_df[wz_df["record_type"] == "option_summary"].set_index("option_id")
+    sch_wz_df = wz_df[wz_df["record_type"] == "school_walkzone"]
+
+    svg_layers = _build_unified_svg_layers(processed_dir, raw_dir)
+    street_lookup = _build_compact_street_lookup(processed_dir, svg_layers["proj"])
+    forecast_audit = _build_forecast_audit_vs_flo(processed_dir)
+
+    # Enrich 11 schools with exact NCES pin_x, pin_y
+    for s in payload["schools"]:
+        pin = svg_layers["school_pins"][s["name"]]
+        s["map"]["pin_x"] = pin["pin_x"]
+        s["map"]["pin_y"] = pin["pin_y"]
+
+    # Enrich 10 options with v4 transportation & school walkzone breakdown
+    transport_cols = [
+        "mean_road_miles_base",
+        "median_road_miles_base",
+        "walk_zone_students_base",
+        "bus_eligible_students_base",
+        "walk_zone_pct_base",
+        "walk_zone_pct_low_circ",
+        "walk_zone_pct_high_circ",
+        "delta_walk_students_vs_sq",
+        "delta_bus_students_vs_sq",
+        "twi_only_schools_count",
+        "twi_only_students_total",
+        "twi_out_of_zone_bus_students",
+        "perm_corridor_delta_routes_base",
+        "perm_twi_hub_shuttle_routes_base",
+        "perm_total_routes_base",
+        "perm_total_routes_rounded_base",
+        "active_operating_years",
+        "swing_years",
+        "annual_perm_transport_gross_usd",
+        "annual_perm_transport_local_usd",
+        "perm_10yr_transport_local_usd",
+        "perm_10yr_transport_gross_usd",
+        "swing_durham_2028_hc",
+        "swing_durham_road_mi",
+        "swing_durham_routes_base",
+        "swing_bridgeport_2029_hc",
+        "swing_bridgeport_road_mi",
+        "swing_bridgeport_routes_base",
+        "swing_total_route_years_base",
+        "swing_10yr_transport_local_usd",
+        "swing_10yr_transport_gross_usd",
+        "swing_net_bond_offset_local_usd",
+        "swing_net_bond_offset_gross_usd",
+        "total_10yr_transport_local_usd",
+        "total_10yr_transport_gross_usd",
+        "total_10yr_transport_local_low_usd",
+        "total_10yr_transport_local_high_usd",
+        "total_10yr_transport_gross_low_usd",
+        "total_10yr_transport_gross_high_usd",
+        "net_10yr_after_transport_local_usd",
+        "net_10yr_after_transport_gross_usd",
+        "net_10yr_after_transport_local_incl_repl_usd",
+        "net_10yr_after_transport_gross_incl_repl_usd",
+    ]
+    for opt in payload["options"]:
+        oid = opt["option_id"]
+        wr = opt_wz_summary.loc[oid]
+        t_obj = {col: _clean_num(wr[col], 2 if "usd" not in col else 0) for col in transport_cols}
+        sw_sub = sch_wz_df[sch_wz_df["option_id"] == oid]
+        t_obj["schools_walkzone"] = {
+            str(r["canonical_school_name"]): {
+                "status": str(r["school_status"]),
+                "hc": _clean_num(r["headcount_2031_v2_base"], 1),
+                "mean_mi": _clean_num(r["mean_road_miles_base"], 2),
+                "walk_pct": _clean_num(r["walk_zone_pct_base"], 1),
+                "walk_hc": _clean_num(r["walk_zone_students_base"], 1),
+                "bus_hc": _clean_num(r["bus_eligible_students_base"], 1),
+            }
+            for _, r in sw_sub.iterrows()
+        }
+        opt["v4_transport"] = t_obj
+
+    for q in payload["technical_questions"]:
+        ext = QUESTION_EXTERNAL_LINKS.get(str(q["num"]), {})
+        q["external_url"] = ext.get("url", CLOSURE_PDF_URL)
+        q["external_label"] = ext.get("label", "TTSD Closure Report ↗")
+
+    manifest_summary = _summarize_manifest(data_dir)
+    data_pack = _build_data_pack_catalog(data_dir, processed_dir)
+    slides_12 = _parse_12_slides(reports_dir)
+
+    figures = [{**item, "src": f"figures/{item['filename']}"} for item in FIGURE_CATALOG]
+    reports_cat = [{k: v for k, v in item.items() if k != "src_rel"} for item in REPORTS_CATALOG]
+
+    site_data = {
+        **payload,
+        "meta": {
+            **payload["meta"],
+            "title": "TTSD K–5 Enrollment, Housing, Policy, Boundaries & Busing Audit (v5)",
+            "closure_report_pdf_url": CLOSURE_PDF_URL,
+            "n_figures": len(figures),
+            "n_reports": len(reports_cat),
+            "n_shifts": len(svg_layers["shifts"]),
+            "n_streets": len(street_lookup["rows"]),
+            "n_manifest_files": manifest_summary["total_files"],
+            "n_slides": len(slides_12),
+        },
+        "v4_scorecard": {
+            "parameters": v4_sc["parameters"],
+            "status_quo_baseline": v4_sc["status_quo_baseline"],
+            "swing_site_distance_geometry": v4_sc["swing_site_distance_geometry"],
+            "street_lookup_summary": v4_sc["street_lookup_summary"],
+        },
+        "map_meta": svg_layers["map_meta"],
+        "shifts": svg_layers["shifts"],
+        "option1_boundaries": svg_layers["option1_boundaries"],
+        "option0_boundaries": svg_layers["option0_boundaries"],
+        "street_lookup": street_lookup,
+        "slides_12": slides_12,
+        "forecast_audit": forecast_audit,
+        "figures": figures,
+        "reports_catalog": reports_cat,
+        "data_pack": data_pack,
+        "manifest_summary": manifest_summary,
+        "glossary": GLOSSARY_TERMS,
+        "meeting_events": MEETING_EVENTS,
+        "meeting_claims": MEETING_CLAIMS,
+        "facility_comparison": FACILITY_COMPARISON,
+        "scripts": SCRIPTS_FALLBACK,
+        "citations": CITATIONS,
+        "source_directory": SOURCE_DIRECTORY,
+        "spanish_summary": SPANISH_SUMMARY,
+    }
+
+    clean = _sanitize_json(site_data)
+    assert len(clean["schools"]) == 11
+    assert len(clean["options"]) == 10
+    assert len(clean["shifts"]) == 8
+    assert len(clean["street_lookup"]["rows"]) == 1696
+    assert len(clean["claims"]) == 20
+    assert len(clean["technical_questions"]) == 8
+    assert len(clean["figures"]) == 15
+    assert len(clean["reports_catalog"]) == 9
+    assert len(clean["data_pack"]) == 17
+    assert len(clean["forecast_audit"]["school_vs_flo_table"]) == 12
+    assert len(clean["forecast_audit"]["methodology_steps"]) == 5
+    assert len(clean["manifest_summary"]["files"]) == 103
+    assert len(clean["slides_12"]) == 12
+    return clean
+
+
+# ---------------------------------------------------------------------------
+# Stdlib Markdown -> HTML Report Converter (with TOC, XSS escaping, Print)
+# ---------------------------------------------------------------------------
+
+_LOCAL_MD_STEMS: Final[set[str]] = {Path(r["src_rel"]).name for r in REPORTS_CATALOG}
+_DATA_PACK_FILENAMES: Final[set[str]] = {spec[0] for spec in DATA_PACK_SPECS}
+
+
+def _rewrite_report_url(raw_url: str) -> str:
+    """Rewrite report Markdown relative URLs cleanly to docs/ targets or public URLs."""
+    u = raw_url.strip()
+    if u.startswith(("http://", "https://", "#")):
+        return u
+    clean, _, frag = u.partition("#")
+    frag_suffix = f"#{frag}" if (frag and not re.match(r"^L\d+(?:-L?\d+)?$", frag)) else ""
+    fname = Path(clean).name
+    if fname in LOCAL_PDF_TO_PUBLIC:
+        pdf_frag = f"#{frag}" if (frag and frag.startswith("page=")) else ""
+        return f"{LOCAL_PDF_TO_PUBLIC[fname]}{pdf_frag}"
+    if fname in _LOCAL_MD_STEMS:
+        return f"{Path(fname).stem}.html{frag_suffix}"
+    if fname.endswith(".png"):
+        return f"../figures/{fname}"
+    if fname in _DATA_PACK_FILENAMES:
+        return f"../data/{fname}"
+    if u.startswith("file:///") or "data/" in clean:
+        return "../reports.html#datapack"
+    return u
+
+
+def _format_inline_md(text: str) -> str:
+    """Escape HTML and format inline markdown spans (images, links, code, bold, italic)."""
+    code_tokens: list[str] = []
+
+    def stash_code(m: re.Match[str]) -> str:
+        idx = len(code_tokens)
+        code_tokens.append(f"<code>{html.escape(m.group(1))}</code>")
+        return f"@@CODE{idx}@@"
+
+    s = re.sub(r"`([^`]+)`", stash_code, text)
+    link_tokens: list[str] = []
+
+    def stash_img(m: re.Match[str]) -> str:
+        alt = html.escape(m.group(1))
+        src = html.escape(_rewrite_report_url(m.group(2)))
+        idx = len(link_tokens)
+        link_tokens.append(
+            f'<figure class="figure-box" style="margin:18px 0;">'
+            f'<img src="{src}" alt="{alt}" />'
+            f'<figcaption class="figure-caption">{alt}</figcaption>'
+            f"</figure>"
+        )
+        return f"@@LINK{idx}@@"
+
+    def stash_link(m: re.Match[str]) -> str:
+        label = m.group(1)
+        url = _rewrite_report_url(m.group(2))
+        ext = url.startswith(("http://", "https://"))
+        attrs = ' target="_blank" rel="noopener noreferrer"' if ext else ""
+        label_html = html.escape(label)
+        label_html = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", label_html)
+        label_html = re.sub(r"@@CODE(\d+)@@", lambda cm: code_tokens[int(cm.group(1))], label_html)
+        idx = len(link_tokens)
+        link_tokens.append(f'<a href="{html.escape(url)}"{attrs}>{label_html}</a>')
+        return f"@@LINK{idx}@@"
+
+    s = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", stash_img, s)
+    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", stash_link, s)
+    s = html.escape(s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", s)
+
+    for idx, tok in enumerate(link_tokens):
+        s = s.replace(f"@@LINK{idx}@@", tok)
+    for idx, tok in enumerate(code_tokens):
+        s = s.replace(f"@@CODE{idx}@@", tok)
+    return s
+
+
+def _slugify(text: str, seen: dict[str, int]) -> str:
+    """Create unique deterministic anchor IDs for report headings."""
+    plain = re.sub(r"[`*_]", "", text)
+    plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", plain)
+    slug = re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-") or "section"
+    cnt = seen.get(slug, 0)
+    seen[slug] = cnt + 1
+    return f"sec-{slug}" if cnt == 0 else f"sec-{slug}-{cnt}"
+
+
+def _parse_table_alignments(sep_line: str) -> list[str]:
+    """Parse GitHub pipe-table separator alignment markers (:---, :---:, ---:)."""
+    aligns: list[str] = []
+    for cell in sep_line.strip().strip("|").split("|"):
+        c = cell.strip()
+        if c.startswith(":") and c.endswith(":"):
+            aligns.append("center")
+        elif c.endswith(":"):
+            aligns.append("right")
+        else:
+            aligns.append("left")
+    return aligns
+
+
+def render_markdown_to_report_html(md_text: str, title: str, tag: str, raw_filename: str) -> str:
+    """Convert a Markdown report into a styled HTML document with sticky TOC, print & back-nav."""
+    lines = md_text.splitlines()
+    out: list[str] = []
+    toc_items: list[tuple[int, str, str]] = []
+    seen_slugs: dict[str, int] = {}
+    i = 0
+    n = len(lines)
+
+    def is_table_sep(line: str) -> bool:
+        stripped = line.strip()
+        return stripped.startswith("|") and set(stripped.replace("|", "").replace(":", "").replace("-", "").strip()) == set()
+
+    def split_pipe_row(line: str) -> list[str]:
+        # Handle escaped \| inside markdown tables cleanly
+        raw = line.strip().strip("|")
+        cells = re.split(r"(?<!\\)\|", raw)
+        return [c.replace(r"\|", "|").strip() for c in cells]
+
+    def parse_list(start_idx: int) -> tuple[str, int]:
+        """Parse possibly nested unordered/ordered lists by indentation depth."""
+        list_items: list[tuple[int, str, str]] = []
+        idx = start_idx
+        while idx < n:
+            raw_ln = lines[idx]
+            st = raw_ln.strip()
+            if not st:
+                # Allow single blank lines between items of the same list (e.g. 1. ... [blank] 2. ...)
+                if idx + 1 < n and list_items:
+                    nxt = lines[idx + 1]
+                    root_tag = list_items[0][1]
+                    continues_same = (
+                        bool(re.match(r"^\s{2,}[-*]\s+", nxt))
+                        or (root_tag == "ol" and bool(re.match(r"^\d+\.\s+", nxt)))
+                        or (root_tag == "ul" and bool(re.match(r"^[-*]\s+", nxt)))
+                    )
+                    if continues_same:
+                        idx += 1
+                        continue
+                break
+            m_ul = re.match(r"^(\s*)[-*]\s+(.*)$", raw_ln)
+            m_ol = re.match(r"^(\s*)(\d+)\.\s+(.*)$", raw_ln)
+            if m_ul:
+                list_items.append((len(m_ul.group(1)), "ul", m_ul.group(2).strip()))
+                idx += 1
+            elif m_ol:
+                list_items.append((len(m_ol.group(1)), "ol", m_ol.group(3).strip()))
+                idx += 1
+            elif raw_ln.startswith("  ") and list_items:
+                prev_ind, prev_tag, prev_txt = list_items[-1]
+                list_items[-1] = (prev_ind, prev_tag, f"{prev_txt} {st}")
+                idx += 1
+            else:
+                break
+
+        stack: list[tuple[int, str]] = []
+        buf: list[str] = []
+        for indent, tag_name, item_text in list_items:
+            if not stack:
+                buf.append(f"<{tag_name}>")
+                stack.append((indent, tag_name))
+            elif indent > stack[-1][0]:
+                buf.append(f"<{tag_name}>")
+                stack.append((indent, tag_name))
+            else:
+                while stack and indent < stack[-1][0]:
+                    _, closed_tag = stack.pop()
+                    buf.append(f"</li></{closed_tag}>")
+                if stack and stack[-1][1] != tag_name:
+                    _, closed_tag = stack.pop()
+                    buf.append(f"</li></{closed_tag}><{tag_name}>")
+                    stack.append((indent, tag_name))
+                elif stack:
+                    buf.append("</li>")
+                else:
+                    buf.append(f"<{tag_name}>")
+                    stack.append((indent, tag_name))
+            buf.append(f"<li>{_format_inline_md(item_text)}")
+
+        while stack:
+            _, closed_tag = stack.pop()
+            buf.append(f"</li></{closed_tag}>")
+        return "".join(buf), idx
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            i += 1
+            continue
+
+        if stripped.startswith("```"):
+            code_lines: list[str] = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(html.escape(lines[i]))
+                i += 1
+            i += 1
+            out.append("<pre><code>" + "\n".join(code_lines) + "</code></pre>")
+            continue
+
+        if stripped in ("---", "***", "___"):
+            out.append("<hr />")
+            i += 1
+            continue
+
+        hm = re.match(r"^(#{1,4})\s+(.*)$", stripped)
+        if hm:
+            lvl = min(4, len(hm.group(1)))
+            h_text = hm.group(2).strip()
+            slug = _slugify(h_text, seen_slugs)
+            if lvl in (2, 3):
+                plain_toc = re.sub(r"[`*_]", "", re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", h_text))
+                toc_items.append((lvl, slug, plain_toc))
+            out.append(f'<h{lvl} id="{slug}">{_format_inline_md(h_text)}</h{lvl}>')
+            i += 1
+            continue
+
+        if stripped.startswith(">"):
+            bq_lines: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                bq_lines.append(re.sub(r"^>\s?", "", lines[i].strip()))
+                i += 1
+            joined = " ".join(x for x in bq_lines if x).strip()
+            joined = re.sub(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*", r"**\1:** ", joined)
+            out.append(f'<blockquote class="pull-quote">{_format_inline_md(joined)}</blockquote>')
+            continue
+
+        if stripped.startswith("|") and i + 1 < n and is_table_sep(lines[i + 1]):
+            headers = split_pipe_row(stripped)
+            aligns = _parse_table_alignments(lines[i + 1])
+            i += 2
+            rows_html: list[str] = []
+            while i < n and lines[i].strip().startswith("|"):
+                cells = split_pipe_row(lines[i])
+                tds = []
+                for c_idx, c_val in enumerate(cells):
+                    al = aligns[c_idx] if c_idx < len(aligns) else "left"
+                    cls = ' class="num"' if al == "right" else (' style="text-align:center;"' if al == "center" else "")
+                    tds.append(f"<td{cls}>{_format_inline_md(c_val)}</td>")
+                rows_html.append(f"<tr>{''.join(tds)}</tr>")
+                i += 1
+            ths = []
+            for c_idx, h_val in enumerate(headers):
+                al = aligns[c_idx] if c_idx < len(aligns) else "left"
+                cls = ' class="num"' if al == "right" else (' style="text-align:center;"' if al == "center" else "")
+                ths.append(f"<th{cls}>{_format_inline_md(h_val)}</th>")
+            out.append(
+                f'<div class="table-wrap" style="margin:16px 0;">'
+                f'<table><thead><tr>{"".join(ths)}</tr></thead>'
+                f'<tbody>{"".join(rows_html)}</tbody></table></div>'
+            )
+            continue
+
+        if re.match(r"^\s*[-*]\s+", line) or re.match(r"^\s*\d+\.\s+", line):
+            list_html, i = parse_list(i)
+            out.append(list_html)
+            continue
+
+        para_lines: list[str] = []
+        while i < n:
+            cur_raw = lines[i]
+            cur_s = cur_raw.strip()
+            if (
+                not cur_s
+                or cur_s.startswith(("#", ">", "```", "|"))
+                or cur_s in ("---", "***", "___")
+                or re.match(r"^\s*[-*]\s+", cur_raw)
+                or re.match(r"^\s*\d+\.\s+", cur_raw)
+            ):
+                break
+            para_lines.append(cur_s)
+            i += 1
+        out.append(f'<p>{_format_inline_md(" ".join(para_lines))}</p>')
+
+    toc_links = "".join(
+        f'<a class="toc-link toc-l{lvl}" href="#{slug}">{html.escape(label)}</a>'
+        for lvl, slug, label in toc_items
+    )
+    toc_sidebar = (
+        '<aside class="report-toc no-print">'
+        '  <div class="card">'
+        '    <div class="eyebrow" style="margin-bottom:8px;">Contents</div>'
+        f'    <nav aria-label="Table of contents">{toc_links}</nav>'
+        "  </div>"
+        "</aside>"
+        if toc_items
+        else ""
+    )
+
+    body_html = "\n".join(out)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{html.escape(title)} · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AR</span>
+        <span>TTSD K–5 Audit<span class="brand-sub">Published Audit Report</span></span>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="no-print">
+        <a class="btn btn-sm" href="../reports.html">&larr; Back to Evidence &amp; Data</a>
+        <a class="btn btn-sm" href="../index.html">Executive Overview</a>
+        <a class="btn btn-sm" href="{html.escape(raw_filename)}" download>Download Raw .md</a>
+        <button type="button" class="btn btn-sm" id="report-theme-btn">Dark Mode</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Print Report</button>
+      </div>
+    </div>
+  </header>
+  <main class="band">
+    <div class="container report-shell">
+      {toc_sidebar}
+      <article class="card report-article">
+        <span class="badge badge-info" style="margin-bottom:10px;">{html.escape(tag)}</span>
+        {body_html}
+      </article>
+    </div>
+  </main>
+  <script>
+    (function () {{
+      var t = "light";
+      try {{ t = localStorage.getItem("ttsd_theme") || "light"; }} catch (e) {{}}
+      document.documentElement.setAttribute("data-theme", t);
+      var btn = document.getElementById("report-theme-btn");
+      if (btn) {{
+        btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        btn.addEventListener("click", function () {{
+          t = t === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", t);
+          try {{ localStorage.setItem("ttsd_theme", t); }} catch (e) {{}}
+          btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        }});
+      }}
+    }})();
+  </script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------------------
+# Static Assets, CSS, JS & HTML Builders (Zero External CDNs)
+# ---------------------------------------------------------------------------
+
+def _build_styles_css() -> str:
+    """Return zero-CDN responsive editorial design system with light/dark theme tokens."""
+    return r""":root {
+  --bg: #ffffff;
+  --surface: #f8f9fa;
+  --surface-2: #f1f3f4;
+  --surface-blue: #f4f8fe;
+  --card-bg: #ffffff;
+  --header-bg: rgba(255, 255, 255, 0.96);
+  --input-bg: #ffffff;
+  --hero-bg: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  --map-bg: #f8f9fa;
+  --map-label-halo: rgba(255, 255, 255, 0.92);
+  --featured-bg: linear-gradient(180deg, #f4f8fe 0%, #ffffff 42%);
+  --danger-bg: linear-gradient(180deg, #fef5f4 0%, #ffffff 44%);
+  --ink: #202124;
+  --ink-2: #3c4043;
+  --muted: #5f6368;
+  --border: #dadce0;
+  --border-light: #e8eaed;
+  --blue: #1a73e8;
+  --blue-hover: #1557b0;
+  --blue-tint: #e8f0fe;
+  --blue-border: #aecbfa;
+  --blue-ink: #174ea6;
+  --green: #137333;
+  --green-tint: #e6f4ea;
+  --amber: #b06000;
+  --amber-tint: #fef7e0;
+  --red: #c5221f;
+  --red-tint: #fce8e6;
+  --red-border: #f28b82;
+  --slate: #3c4043;
+  --slate-tint: #f1f3f4;
+  --chart-blue: #1a73e8;
+  --chart-cyan: #0097a7;
+  --chart-green: #188038;
+  --chart-amber: #e37400;
+  --chart-red: #d93025;
+  --chart-purple: #8430ce;
+  --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.05);
+  --shadow-md: 0 4px 12px rgba(60, 64, 67, 0.14), 0 1px 3px rgba(60, 64, 67, 0.08);
+  --shadow-lg: 0 12px 32px rgba(32, 33, 36, 0.18), 0 2px 6px rgba(32, 33, 36, 0.08);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Charter, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #162033;
+  --surface-2: #1e293b;
+  --surface-blue: #172554;
+  --card-bg: #131c31;
+  --header-bg: rgba(15, 23, 42, 0.96);
+  --input-bg: #1e293b;
+  --hero-bg: linear-gradient(180deg, #162033 0%, #0f172a 100%);
+  --map-bg: #0b1220;
+  --map-label-halo: rgba(15, 23, 42, 0.92);
+  --featured-bg: linear-gradient(180deg, #172554 0%, #131c31 45%);
+  --danger-bg: linear-gradient(180deg, #3b171b 0%, #131c31 45%);
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --border: #334155;
+  --border-light: #243044;
+  --blue: #60a5fa;
+  --blue-hover: #3b82f6;
+  --blue-tint: #1e3a5f;
+  --blue-border: #3b82f6;
+  --blue-ink: #93c5fd;
+  --green: #4ade80;
+  --green-tint: #143624;
+  --amber: #fbbf24;
+  --amber-tint: #3b2a12;
+  --red: #f87171;
+  --red-tint: #3f181a;
+  --red-border: #b91c1c;
+  --slate: #cbd5e1;
+  --slate-tint: #1e293b;
+  --chart-blue: #60a5fa;
+  --chart-cyan: #22d3ee;
+  --chart-green: #4ade80;
+  --chart-amber: #fbbf24;
+  --chart-red: #f87171;
+  --chart-purple: #c084fc;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.24;
+}
+h1 { font-size: clamp(1.7rem, 2.9vw, 2.4rem); font-weight: 700; }
+h2 { font-size: clamp(1.25rem, 2.1vw, 1.65rem); font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0 0 0.85rem; color: var(--ink-2); }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.band { padding: 38px 0; border-bottom: 1px solid var(--border-light); }
+.band-surface { background: var(--surface); }
+.band-hero { padding: 34px 0 38px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blue-ink);
+  margin-bottom: 8px;
+}
+.standfirst {
+  font-family: var(--font-serif);
+  font-size: clamp(1.04rem, 1.4vw, 1.2rem);
+  line-height: 1.58;
+  color: var(--ink-2);
+  max-width: 80ch;
+}
+.pull-quote {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--ink);
+  border-left: 3px solid var(--blue);
+  background: var(--surface);
+  padding: 12px 16px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 12px 0;
+}
+
+/* Sticky Navigation */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--header-bg);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 12px;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--blue);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.brand-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  display: block;
+  line-height: 1.1;
+}
+.nav-links { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+.nav-link {
+  padding: 19px 4px 17px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 2.5px solid transparent;
+  white-space: nowrap;
+}
+.nav-link:hover { color: var(--ink); text-decoration: none; }
+.nav-link.active { color: var(--blue); border-bottom-color: var(--blue); }
+.nav-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+.mode-toggle {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+}
+.mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mode-btn.active { background: var(--card-bg); color: var(--blue-ink); box-shadow: var(--shadow-sm); }
+
+.btn-es, .btn-terms {
+  border: 1px solid var(--blue-border);
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-terms { background: var(--card-bg); border-color: var(--border); color: var(--ink-2); }
+.btn-terms:hover { background: var(--surface-2); }
+
+.mobile-menu-btn {
+  display: none;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* Progressive Detail Toggle */
+body[data-mode="brief"] .tech-detail,
+body[data-mode="brief"] .tech-inline { display: none; }
+body[data-mode="detail"] .tech-detail {
+  display: block;
+  margin-top: 10px;
+  padding: 10px 13px;
+  background: var(--surface-blue);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Grids & Cards */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.split-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.split-map { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); gap: 20px; align-items: start; }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.card-subtle {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.card-interactive { transition: box-shadow 0.16s ease, border-color 0.16s ease, transform 0.16s ease; }
+.card-interactive:hover { box-shadow: var(--shadow-md); border-color: var(--blue-border); transform: translateY(-1px); }
+.card-featured { border-color: var(--blue); background: var(--featured-bg); }
+.card-danger { border-color: var(--red-border); background: var(--danger-bg); }
+
+/* Buttons & Pills */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--surface-2); text-decoration: none; }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+.btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); color: #ffffff; }
+.btn-sm { font-size: 12px; padding: 5px 10px; }
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pill-btn:hover { background: var(--surface-2); }
+.pill-btn.active { background: var(--blue-tint); border-color: var(--blue-border); color: var(--blue-ink); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.badge-ok { background: var(--green-tint); color: var(--green); }
+.badge-warn { background: var(--amber-tint); color: var(--amber); }
+.badge-err { background: var(--red-tint); color: var(--red); }
+.badge-info { background: var(--blue-tint); color: var(--blue-ink); }
+.badge-neutral { background: var(--slate-tint); color: var(--slate); }
+
+.cite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--blue-border);
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin: 0 2px;
+  line-height: 1.5;
+}
+.cite-chip::before { content: "§"; font-weight: 800; opacity: 0.78; }
+
+.callout-v4 {
+  background: var(--surface-blue);
+  border: 1px solid var(--blue-border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.kpi-val {
+  font-size: clamp(1.5rem, 2.3vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0 4px;
+}
+.text-ok { color: var(--green); }
+.text-warn { color: var(--amber); }
+.text-err { color: var(--red); }
+.text-blue { color: var(--blue); }
+.text-muted { color: var(--muted); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 11px; border-bottom: 1px solid var(--border-light); text-align: left; vertical-align: top; }
+th { background: var(--surface); color: var(--ink); font-weight: 700; font-size: 12px; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.clickable-row { cursor: pointer; }
+tbody tr.clickable-row:hover { background: var(--surface-blue); }
+tbody tr.row-selected { background: var(--blue-tint); }
+
+/* Inputs */
+select, input[type="text"], input[type="search"] {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+
+/* Tabs */
+.tabs-bar { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
+.tab-btn {
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 13px;
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab-panel.hidden { display: none; }
+
+/* Figures */
+.figure-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow-sm); margin: 0; }
+.figure-box img { display: block; width: 100%; height: auto; border-radius: 6px; cursor: zoom-in; background: #ffffff; }
+.figure-caption { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+/* Overlays */
+.cite-popover {
+  position: fixed;
+  z-index: 120;
+  width: min(370px, calc(100vw - 24px));
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 14px 16px;
+  font-size: 13px;
+}
+.cite-popover.hidden { display: none; }
+
+.hover-tooltip {
+  position: fixed;
+  z-index: 130;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  padding: 8px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  max-width: 290px;
+  box-shadow: var(--shadow-md);
+}
+.hover-tooltip.hidden { display: none; }
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  justify-content: flex-end;
+}
+.drawer-backdrop.hidden { display: none; }
+.drawer-panel { width: min(540px, 100vw); height: 100%; background: var(--card-bg); box-shadow: var(--shadow-lg); overflow-y: auto; padding: 24px; }
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(15, 23, 42, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.lightbox-backdrop.hidden { display: none; }
+.lightbox-card { background: var(--card-bg); border-radius: var(--radius); max-width: 1080px; width: 100%; max-height: 92vh; overflow: auto; padding: 18px 20px; box-shadow: var(--shadow-lg); }
+.lightbox-card img { width: 100%; height: auto; border-radius: 6px; background: #ffffff; }
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 160;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+}
+.toast.hidden { display: none; }
+
+/* Accordion & Timer */
+.accordion-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+.accordion-trigger {
+  width: 100%;
+  text-align: left;
+  background: var(--card-bg);
+  border: 0;
+  padding: 13px 16px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.accordion-trigger:hover { background: var(--surface); }
+.accordion-body { padding: 12px 16px 14px; border-top: 1px solid var(--border-light); color: var(--ink-2); font-size: 14px; }
+.accordion-body.hidden { display: none; }
+
+.timer-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.timer-digits { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.timer-bar-bg { height: 7px; border-radius: 999px; background: var(--border-light); overflow: hidden; margin-top: 10px; }
+.timer-bar-fill { height: 100%; background: var(--blue); transition: width 0.25s linear, background 0.2s ease; }
+
+.ext-badge, .int-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ext-badge { background: var(--blue-tint); color: var(--blue-ink); border: 1px solid var(--blue-border); }
+.int-badge { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+
+.how-to-box {
+  background: var(--card-bg);
+  border: 1px solid var(--blue-border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.try-btn {
+  border: 1px solid var(--blue-border);
+  background: var(--surface-blue);
+  color: var(--blue-ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.term-chip {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--blue-ink);
+  border-bottom: 1.5px dotted var(--blue);
+  cursor: pointer;
+}
+
+/* Rendered Report Shell + Sticky TOC */
+.report-shell {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.report-toc { position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; }
+.toc-link {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 4px 0;
+  border-left: 2px solid transparent;
+  padding-left: 8px;
+  line-height: 1.35;
+}
+.toc-link:hover { color: var(--ink); border-left-color: var(--blue); text-decoration: none; }
+.toc-l3 { padding-left: 18px; font-size: 12px; }
+.report-article { padding: 28px 32px; min-width: 0; }
+.report-article h1 { font-size: 1.8rem; margin-bottom: 0.75rem; }
+.report-article h2 { font-size: 1.32rem; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--border-light); }
+.report-article h3 { font-size: 1.06rem; margin-top: 1.2rem; }
+.report-article ul, .report-article ol { padding-left: 22px; color: var(--ink-2); margin: 0.5rem 0 0.9rem; }
+.report-article li { margin-bottom: 0.35rem; }
+.report-article pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; overflow-x: auto; font-size: 12.5px; }
+.report-article hr { border: 0; border-top: 1px solid var(--border-light); margin: 1.4rem 0; }
+
+.site-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 28px 0; font-size: 13px; color: var(--muted); }
+.footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
+.hidden { display: none !important; }
+
+@media (max-width: 1180px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-layout, .split-map, .report-shell { grid-template-columns: 1fr; }
+  .report-toc { position: static; max-height: none; }
+  .mobile-menu-btn { display: inline-flex; }
+  .nav-links { display: none; width: 100%; padding-bottom: 10px; }
+  .nav-links.open { display: flex; flex-direction: column; align-items: stretch; }
+  .nav-inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  .nav-link { padding: 9px 10px; border-bottom: 0; border-left: 3px solid transparent; }
+  .nav-link.active { border-left-color: var(--blue); background: var(--blue-tint); border-radius: 6px; }
+}
+
+@media (max-width: 640px) {
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .band { padding: 26px 0; }
+}
+
+@media print {
+  .site-header, .nav-actions, .mode-toggle, .btn-es, .cite-popover,
+  .hover-tooltip, .drawer-backdrop, .lightbox-backdrop, .toast,
+  .report-toc, .no-print { display: none !important; }
+  body { font-size: 11pt; color: #000000; background: #ffffff; }
+  .report-shell { grid-template-columns: 1fr; }
+  .band { padding: 12px 0; border-bottom: 1px solid #cccccc; }
+  .card { box-shadow: none; border: 1px solid #cccccc; background: #ffffff; }
+}
+"""
+
+
+def _build_site_js() -> str:
+    """Return shared UI chrome, theme persistence, and scoped page controllers."""
+    return r"""/* TTSD K-5 Audit Website Controller (Zero CDN / Offline Safe) */
+(function () {
+  var NAV_PAGES = [
+    { href: "index.html", label: "Overview" },
+    { href: "options.html", label: "Scenario Lab" },
+    { href: "map.html", label: "Map & Streets" },
+    { href: "forecast.html", label: "Forecast & FLO" },
+    { href: "factcheck.html", label: "Fact-Check" },
+    { href: "action.html", label: "Board Q&A" },
+    { href: "reports.html", label: "Evidence & Data" },
+    { href: "workbench.html", label: "Workbench" }
+  ];
+
+  var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function esc(str) {
+    return String(str == null ? "" : str).replace(/[&<>"']/g, function (ch) {
+      return ESC_MAP[ch];
+    });
+  }
+
+  function fmtUsdM(v) {
+    var n = Number(v || 0);
+    var m = n / 1e6;
+    if (m > 0.004) return "+$" + Math.abs(m).toFixed(2) + "M";
+    if (m < -0.004) return "-$" + Math.abs(m).toFixed(2) + "M";
+    return "$0.00M";
+  }
+
+  function fmtUsd(v) {
+    var n = Number(v || 0);
+    var abs = Math.abs(Math.round(n));
+    return (n < 0 ? "-$" : "$") + abs.toLocaleString("en-US");
+  }
+
+  function utilBadgeClass(u) {
+    if (u >= 100) return "badge badge-err";
+    if (u >= 95) return "badge badge-warn";
+    if (u >= 85) return "badge badge-info";
+    return "badge badge-ok";
+  }
+
+  function utilColor(u) {
+    if (u >= 100) return "var(--chart-red)";
+    if (u >= 95) return "var(--chart-amber)";
+    if (u >= 85) return "var(--chart-cyan)";
+    return "var(--chart-blue)";
+  }
+
+  function verdictBadgeClass(verdict) {
+    if (verdict === "verified") return "badge badge-ok";
+    if (verdict === "discrepancy") return "badge badge-err";
+    if (verdict === "unverifiable_publicly" || verdict === "unverifiable") return "badge badge-neutral";
+    return "badge badge-warn";
+  }
+
+  function verdictLabel(verdict) {
+    var map = {
+      verified: "Verified",
+      verified_with_caveat: "Verified w/ Caveat",
+      discrepancy: "Discrepancy",
+      unverifiable_publicly: "Unverifiable Publicly"
+    };
+    return map[verdict] || verdict;
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("site-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "site-toast";
+      el.className = "toast hidden";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function () { el.classList.add("hidden"); }, 2200);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function copyText(text, btnEl) {
+    var done = function () {
+      showToast("Copied to clipboard");
+      if (btnEl) {
+        var orig = btnEl.getAttribute("data-orig-text") || btnEl.textContent;
+        btnEl.setAttribute("data-orig-text", orig);
+        btnEl.textContent = "Copied!";
+        clearTimeout(btnEl._copyTimer);
+        btnEl._copyTimer = setTimeout(function () { btnEl.textContent = orig; }, 1600);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+
+  function currentFileName() {
+    var parts = (window.location.pathname || "").split("/");
+    return parts[parts.length - 1] || "index.html";
+  }
+
+  function setMode(mode) {
+    var m = mode === "detail" ? "detail" : "brief";
+    document.body.setAttribute("data-mode", m);
+    try { localStorage.setItem("ttsd_reading_mode", m); } catch (e) {}
+    document.querySelectorAll(".mode-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-mode-val") === m);
+    });
+  }
+
+  function setTheme(theme) {
+    var t = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem("ttsd_theme", t); } catch (e) {}
+    var btn = document.getElementById("theme-toggle-btn");
+    if (btn) btn.textContent = t === "dark" ? "Light" : "Dark";
+  }
+
+  function renderHeaderFooter() {
+    var active = currentFileName();
+    var header = document.getElementById("site-header");
+    if (header) {
+      header.className = "site-header";
+      header.innerHTML =
+        '<div class="nav-inner">' +
+        '  <a class="brand" href="index.html">' +
+        '    <span class="brand-mark">AR</span>' +
+        '    <span>TTSD K–5 Audit<span class="brand-sub">Public-Data Review · Early-2027 Vote</span></span>' +
+        "  </a>" +
+        '  <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false">Menu</button>' +
+        '  <nav class="nav-links" id="nav-links" aria-label="Primary navigation">' +
+        NAV_PAGES.map(function (p) {
+          return '<a class="nav-link' + (active === p.href ? " active" : "") + '" href="' + p.href + '">' + esc(p.label) + "</a>";
+        }).join("") +
+        "  </nav>" +
+        '  <div class="nav-actions">' +
+        '    <div class="mode-toggle" role="group" aria-label="Reading depth">' +
+        '      <button type="button" class="mode-btn" data-mode-val="brief">Brief</button>' +
+        '      <button type="button" class="mode-btn" data-mode-val="detail">Detail</button>' +
+        "    </div>" +
+        '    <button type="button" class="btn-terms" id="theme-toggle-btn" title="Toggle light/dark theme">Dark</button>' +
+        '    <button type="button" class="btn-terms" id="open-glossary-btn">Terms</button>' +
+        '    <button type="button" class="btn-es" id="open-es-btn">Español</button>' +
+        "  </div>" +
+        "</div>";
+
+      var mBtn = document.getElementById("mobile-menu-btn");
+      var nLinks = document.getElementById("nav-links");
+      if (mBtn && nLinks) {
+        mBtn.addEventListener("click", function () {
+          var open = nLinks.classList.toggle("open");
+          mBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+      }
+
+      header.querySelectorAll(".mode-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var val = btn.getAttribute("data-mode-val");
+          setMode(val);
+          showToast(val === "detail" ? "Full Technical Detail enabled" : "Quick Brief mode enabled");
+        });
+      });
+
+      var tBtn = document.getElementById("theme-toggle-btn");
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme") || "light";
+          setTheme(cur === "dark" ? "light" : "dark");
+        });
+      }
+      var esBtn = document.getElementById("open-es-btn");
+      if (esBtn) esBtn.addEventListener("click", openSpanishDrawer);
+      var glBtn = document.getElementById("open-glossary-btn");
+      if (glBtn) glBtn.addEventListener("click", function () { openGlossaryDrawer(""); });
+    }
+
+    var footer = document.getElementById("site-footer");
+    if (footer) {
+      footer.className = "site-footer";
+      var nFiles = window.TTSD_DATA && window.TTSD_DATA.manifest_summary ? window.TTSD_DATA.manifest_summary.total_files : 103;
+      footer.innerHTML =
+        '<div class="container footer-grid">' +
+        "  <div>" +
+        "    <strong>Independent Public-Data Audit — Tigard-Tualatin School District 23J</strong><br>" +
+        "    <span>" + nFiles + " SHA-256 verified public files · 26,881 parcels · 1,696 privacy-clean streets · Zero external CDNs.</span>" +
+        "  </div>" +
+        '  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' +
+        '    <a href="options.html">Policy Simulator</a>' +
+        '    <a href="map.html">Street Lookup</a>' +
+        '    <a href="factcheck.html">20-Claim Audit</a>' +
+        '    <a href="reports.html">Reports &amp; CSV/JSON</a>' +
+        '    <a href="workbench.html">1-File Workbench</a>' +
+        "  </div>" +
+        "</div>";
+    }
+  }
+
+  function ensureOverlays() {
+    if (!document.getElementById("cite-popover")) {
+      var pop = document.createElement("div");
+      pop.id = "cite-popover";
+      pop.className = "cite-popover hidden";
+      document.body.appendChild(pop);
+    }
+    if (!document.getElementById("hover-tooltip")) {
+      var tip = document.createElement("div");
+      tip.id = "hover-tooltip";
+      tip.className = "hover-tooltip hidden";
+      document.body.appendChild(tip);
+    }
+    if (!document.getElementById("glossary-drawer")) {
+      var gl = document.createElement("div");
+      gl.id = "glossary-drawer";
+      gl.className = "drawer-backdrop hidden";
+      gl.innerHTML =
+        '<div class="drawer-panel" role="dialog" aria-label="Key Terms Explained">' +
+        '  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">' +
+        '    <div><span class="badge badge-info">Plain-English Glossary</span><h2 style="margin-top:6px;">Key Terms Explained</h2><p class="text-muted" style="font-size:13px;margin:0;">Every statute, agency acronym, and forecast term in plain English.</p></div>' +
+        '    <button type="button" class="btn btn-sm" id="close-glossary-btn">Close</button>' +
+        "  </div>" +
+        '  <input id="glossary-search" type="search" placeholder="Search terms (e.g. ORS, TWI, FCI, SGR)..." style="width:100%;margin-bottom:14px;" />' +
+        '  <div id="glossary-drawer-list" style="display:flex;flex-direction:column;gap:10px;"></div>' +
+        '  <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;">' +
+        '    <a href="reports.html#glossary">Open full Key Terms section on Reports &amp; Data &rarr;</a>' +
+        "  </div>" +
+        "</div>";
+      document.body.appendChild(gl);
+      gl.addEventListener("click", function (e) { if (e.target === gl) gl.classList.add("hidden"); });
+      document.getElementById("close-glossary-btn").addEventListener("click", function () { gl.classList.add("hidden"); });
+      document.getElementById("glossary-search").addEventListener("input", function (e) { renderGlossaryList(e.target.value); });
+    }
+    if (!document.getElementById("es-drawer")) {
+      var es = document.createElement("div");
+      es.id = "es-drawer";
+      es.className = "drawer-backdrop hidden";
+      es.innerHTML =
+        '<div class="drawer-panel" role="dialog" aria-label="Resumen en Español">' +
+        '  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">' +
+        '    <div><span class="badge badge-info">Resumen en Español</span><h2 id="es-title" style="margin-top:6px;"></h2><p id="es-sub" class="text-muted" style="font-size:13px;margin:0;"></p></div>' +
+        '    <button type="button" class="btn btn-sm" id="close-es-btn">Cerrar</button>' +
+        "  </div>" +
+        '  <div id="es-body"></div>' +
+        '  <div style="display:flex;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">' +
+        '    <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Imprimir</button>' +
+        '    <a class="btn btn-sm" href="options.html">Abrir Simulador</a>' +
+        '    <a class="btn btn-sm" href="map.html">Buscar Calle</a>' +
+        '    <a class="btn btn-sm" href="action.html">Preguntas</a>' +
+        "  </div>" +
+        "</div>";
+      document.body.appendChild(es);
+      es.addEventListener("click", function (e) { if (e.target === es) es.classList.add("hidden"); });
+      document.getElementById("close-es-btn").addEventListener("click", function () { es.classList.add("hidden"); });
+    }
+    if (!document.getElementById("global-lightbox")) {
+      var lb = document.createElement("div");
+      lb.id = "global-lightbox";
+      lb.className = "lightbox-backdrop hidden";
+      lb.innerHTML =
+        '<div class="lightbox-card">' +
+        '  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">' +
+        '    <div><span id="lb-ms" class="badge badge-info"></span> <strong id="lb-title" style="margin-left:6px;"></strong></div>' +
+        '    <div style="display:flex;gap:8px;align-items:center;">' +
+        '      <a id="lb-download" class="btn btn-sm" href="#" download>Download PNG</a>' +
+        '      <button type="button" class="btn btn-sm" id="lb-close">Close</button>' +
+        "    </div>" +
+        "  </div>" +
+        '  <img id="lb-img" src="" alt="" />' +
+        '  <p id="lb-caption" style="margin:10px 0 0;font-size:13.5px;color:var(--ink-2);"></p>' +
+        "</div>";
+      document.body.appendChild(lb);
+      lb.addEventListener("click", function (e) { if (e.target === lb) lb.classList.add("hidden"); });
+      document.getElementById("lb-close").addEventListener("click", function () { lb.classList.add("hidden"); });
+    }
+  }
+
+  function renderGlossaryList(filterText) {
+    var listEl = document.getElementById("glossary-drawer-list");
+    var terms = (window.TTSD_DATA && window.TTSD_DATA.glossary) || [];
+    if (!listEl) return;
+    var q = String(filterText || "").trim().toLowerCase();
+    var filtered = terms.filter(function (t) {
+      return !q || (t.term + " " + t.short + " " + t.plain_english + " " + t.ttsd_example).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="card-subtle text-muted">No terms match your search.</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(function (t) {
+      return (
+        '<div class="card-subtle">' +
+        '  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">' +
+        '    <strong style="font-size:14px;">' + esc(t.term) + "</strong>" +
+        '    <span class="text-muted" style="font-size:11.5px;">' + esc(t.short) + "</span>" +
+        "  </div>" +
+        '  <p style="margin:6px 0;font-size:13px;">' + esc(t.plain_english) + "</p>" +
+        '  <div style="font-size:12.5px;color:var(--blue-ink);background:var(--surface-blue);padding:7px 9px;border-radius:6px;">' +
+        "    <strong>In TTSD:</strong> " + esc(t.ttsd_example) +
+        "  </div>" +
+        (t.external_url ? '<div style="margin-top:6px;"><a href="' + esc(t.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;">' + esc(t.external_label || "Official Source ↗") + "</a></div>" : "") +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function openGlossaryDrawer(initialQuery) {
+    var gl = document.getElementById("glossary-drawer");
+    if (!gl) return;
+    var inp = document.getElementById("glossary-search");
+    if (inp) { inp.value = initialQuery || ""; renderGlossaryList(inp.value); }
+    gl.classList.remove("hidden");
+  }
+
+  function openSpanishDrawer() {
+    var drawer = document.getElementById("es-drawer");
+    var d = window.TTSD_DATA && window.TTSD_DATA.spanish_summary;
+    if (!drawer || !d) return;
+    document.getElementById("es-title").textContent = d.title;
+    document.getElementById("es-sub").textContent = d.subtitle;
+    document.getElementById("es-body").innerHTML =
+      '<div class="pull-quote">' + esc(d.shared_ground) + "</div>" +
+      '<p style="font-size:14px;">' + esc(d.core_problem) + "</p>" +
+      '<h3 style="margin-top:14px;">Alternativas Recomendadas</h3>' +
+      d.recommendations.map(function (r) {
+        return '<div class="card-subtle" style="margin-bottom:10px;"><span class="badge badge-ok">' + esc(r.badge) + '</span><div style="font-weight:700;margin:6px 0 4px;">' + esc(r.title) + '</div><p style="margin:0;font-size:13.5px;">' + esc(r.detail) + "</p></div>";
+      }).join("") +
+      '<div class="callout-v4" style="margin:12px 0;">' + esc(d.twi_note) + "</div>" +
+      '<h3 style="margin-top:14px;">Datos Verificados Clave</h3><ul style="padding-left:18px;font-size:13.5px;">' +
+      d.key_facts.map(function (f) { return '<li style="margin-bottom:6px;">' + esc(f) + "</li>"; }).join("") +
+      '</ul><p style="font-size:13.5px;font-weight:600;color:var(--blue-ink);">' + esc(d.cta) + "</p>";
+    drawer.classList.remove("hidden");
+  }
+
+  function openLightbox(src, title, caption, topic) {
+    var lb = document.getElementById("global-lightbox");
+    if (!lb) return;
+    document.getElementById("lb-img").src = src;
+    document.getElementById("lb-img").alt = title || "Figure";
+    document.getElementById("lb-title").textContent = title || "";
+    document.getElementById("lb-caption").textContent = caption || "";
+    document.getElementById("lb-ms").textContent = topic || "Figure";
+    document.getElementById("lb-download").href = src;
+    lb.classList.remove("hidden");
+  }
+
+  function openCitePopover(btnEl, key) {
+    var pop = document.getElementById("cite-popover");
+    var citations = window.TTSD_DATA && window.TTSD_DATA.citations;
+    if (!pop || !citations || !citations[key]) return;
+    var c = citations[key];
+    pop.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">' +
+      '  <strong style="font-size:13.5px;">' + esc(c.title) + "</strong>" +
+      '  <button type="button" id="close-cite-pop" style="border:0;background:transparent;font-size:16px;cursor:pointer;color:var(--muted);line-height:1;">&times;</button>' +
+      "</div>" +
+      '<div style="font-size:11.5px;font-weight:700;color:var(--blue-ink);margin:4px 0 7px;">' + esc(c.source) + "</div>" +
+      '<p style="margin:0 0 11px;font-size:13px;line-height:1.48;">' + esc(c.summary) + "</p>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+      (c.external_url ? '<a class="btn btn-sm btn-primary" href="' + esc(c.external_url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.external_label || "Open Source ↗") + "</a>" : "") +
+      '<a class="btn btn-sm" href="' + esc(c.link) + '">' + esc(c.internal_label || "Explore →") + "</a>" +
+      "</div>";
+    pop.classList.remove("hidden");
+    var rect = btnEl.getBoundingClientRect();
+    var popW = Math.min(370, window.innerWidth - 24);
+    var left = Math.min(rect.left, Math.max(12, window.innerWidth - popW - 12));
+    var top = rect.bottom + 8;
+    if (top + 220 > window.innerHeight - 12) top = Math.max(12, rect.top - 220);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+    document.getElementById("close-cite-pop").addEventListener("click", function () { pop.classList.add("hidden"); });
+  }
+
+  function showTip(evt, htmlStr) {
+    var tip = document.getElementById("hover-tooltip");
+    if (!tip) return;
+    tip.innerHTML = htmlStr;
+    tip.classList.remove("hidden");
+    var x = evt.clientX + 12, y = evt.clientY + 12;
+    if (x + 295 > window.innerWidth) x = Math.max(8, evt.clientX - 290);
+    if (y + 160 > window.innerHeight) y = Math.max(8, evt.clientY - 150);
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+
+  function hideTip() {
+    var tip = document.getElementById("hover-tooltip");
+    if (tip) tip.classList.add("hidden");
+  }
+
+  function initGlobalDelegation() {
+    document.addEventListener("click", function (e) {
+      var chip = e.target.closest(".cite-chip");
+      if (chip) { e.stopPropagation(); openCitePopover(chip, chip.getAttribute("data-cite")); return; }
+      var termBtn = e.target.closest("[data-term]");
+      if (termBtn) { e.stopPropagation(); openGlossaryDrawer(termBtn.getAttribute("data-term")); return; }
+      var zoomImg = e.target.closest("[data-fig-zoom]");
+      if (zoomImg) {
+        openLightbox(
+          zoomImg.getAttribute("src") || zoomImg.getAttribute("data-fig-src"),
+          zoomImg.getAttribute("data-fig-title") || zoomImg.getAttribute("alt"),
+          zoomImg.getAttribute("data-fig-caption") || "",
+          zoomImg.getAttribute("data-fig-ms") || ""
+        );
+        return;
+      }
+      var pop = document.getElementById("cite-popover");
+      if (pop && !pop.classList.contains("hidden") && !pop.contains(e.target)) pop.classList.add("hidden");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        var pop = document.getElementById("cite-popover");
+        if (pop) pop.classList.add("hidden");
+        ["es-drawer", "glossary-drawer", "global-lightbox"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+      }
+    });
+  }
+
+  /* ================= PAGE 1: INDEX ================= */
+  function initIndexPage() {
+    var data = window.TTSD_DATA;
+    var tbl = document.getElementById("home-facility-table");
+    if (tbl && data.facility_comparison) {
+      tbl.innerHTML =
+        "<thead><tr><th>Facility &amp; Capital Metric</th><th>Alberta Rider (Proposed Closure)</th><th>Mary Woodward ($25M Remodel)</th><th>Deer Creek (West Receiver)</th><th>Source</th></tr></thead><tbody>" +
+        data.facility_comparison.map(function (r) {
+          var s = r.url
+            ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;white-space:nowrap;">' + esc(r.cite) + " &#8599;</a>"
+            : '<a href="reports/v4_boundaries_and_transportation.html" style="font-size:12px;font-weight:700;white-space:nowrap;">' + esc(r.cite) + " &rarr;</a>";
+          return "<tr><td><strong>" + esc(r.metric) + "</strong></td><td>" + esc(r.ar) + "</td><td>" + esc(r.mw) + "</td><td>" + esc(r.dc) + "</td><td>" + s + "</td></tr>";
+        }).join("") +
+        "</tbody>";
+    }
+
+    var tTbl = document.getElementById("home-transport-table");
+    if (tTbl && data.options) {
+      var pick = [
+        "Status_Quo_Baseline",
+        "Option_0_TTSD_Proposed_B2",
+        "Option_1_Keep_AR_West_Redraw",
+        "Option_1b_West_Redraw_Plus_TWI",
+        "Option_2_Mothball_Swing_Reopen"
+      ];
+      tTbl.innerHTML =
+        '<thead><tr><th>Option</th><th class="num">2028–29 Moves</th><th class="num">Walk &le;1.0 Mi (Mean)</th><th class="num">Extra Bus Routes (Perm + Swing)</th><th class="num">10-Yr Net Ex-Trans.</th><th class="num">After 30% Local Bus</th><th class="num">After 100% Gross Bus</th></tr></thead><tbody>' +
+        pick.map(function (oid) {
+          var o = data.options.find(function (x) { return x.option_id === oid; });
+          var vt = o.v4_transport;
+          var netPre = o.finance_10yr.net_10yr_true_savings_ex_replacement;
+          var netLoc = vt.net_10yr_after_transport_local_usd;
+          var netGrs = vt.net_10yr_after_transport_gross_usd;
+          return (
+            "<tr>" +
+            '<td><a href="options.html?opt=' + esc(oid) + '"><strong>' + esc(o.short_label) + "</strong></a></td>" +
+            '<td class="num">' + o.reassigned_2028_29.toFixed(0) + "</td>" +
+            '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "% (" + vt.mean_road_miles_base.toFixed(2) + " mi)</td>" +
+            '<td class="num">' + vt.perm_total_routes_base.toFixed(2) + (vt.swing_total_route_years_base > 0 ? " + " + vt.swing_total_route_years_base + " swing rt-yrs" : "") + "</td>" +
+            '<td class="num">' + fmtUsdM(netPre) + "</td>" +
+            '<td class="num"><strong class="' + (netLoc < 0 ? "text-err" : (netLoc > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netLoc) + "</strong></td>" +
+            '<td class="num"><strong class="' + (netGrs < 0 ? "text-err" : (netGrs > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netGrs) + "</strong></td>" +
+            "</tr>"
+          );
+        }).join("") +
+        "</tbody>";
+    }
+  }
+
+  /* ================= PAGE 2: OPTIONS & COST SIMULATOR ================= */
+  function initOptionsPage() {
+    var data = window.TTSD_DATA;
+    var PRESETS = [
+      "Option_0_TTSD_Proposed_B2",
+      "Option_1_Keep_AR_West_Redraw",
+      "Option_1b_West_Redraw_Plus_TWI",
+      "Option_2_Mothball_Swing_Reopen",
+      "Option_5A_Trigger_West_Redraw",
+      "Option_3a_With_B2_Cascade",
+      "Option_4_Alt_Closure_Mary_Woodward",
+      "Status_Quo_Baseline"
+    ];
+    var TABLE_SCENS = [
+      { id: "v2_Base", label: "With Housing (Base)" },
+      { id: "v2_Conservative", label: "Slower Housing" },
+      { id: "v2_Aggressive", label: "Faster Housing" },
+      { id: "v1_Base", label: "Demographics Only" },
+      { id: "2036-37 Base", label: "2036–37 Outlook" }
+    ];
+    var TRANS_BASES = [
+      { id: "local", label: "Net Local 30% (ORS 327.013 70% Grant)" },
+      { id: "gross", label: "Gross Taxpayer 100%" },
+      { id: "exclude", label: "Exclude Transport (v3)" }
+    ];
+    var STATE = {
+      optionId: "Option_0_TTSD_Proposed_B2",
+      ktPct: 100,
+      arArtPct: 34.4,
+      capBasis: "closure",
+      transBasis: "local",
+      lrPacing: "Base",
+      tableScenario: "v2_Base"
+    };
+
+    var qOpt = new URLSearchParams(window.location.search || "").get("opt");
+    if (qOpt && data.options.some(function (o) { return o.option_id === qOpt; })) STATE.optionId = qOpt;
+
+    function schoolCap(s, opt, basis) {
+      if (basis === "lrfp_main") return s.capacities.lrfp_main;
+      if (basis === "lrfp_portables") return s.capacities.lrfp_portables;
+      if (opt.sim.dc_portables_retained && s.name === "Deer Creek") return s.capacities.lrfp_portables;
+      return s.capacities.closure;
+    }
+
+    function syncSplit() {
+      var opt = data.options.find(function (o) { return o.option_id === STATE.optionId; });
+      STATE.arArtPct = Number((opt.sim.default_ar_art_share * 100).toFixed(1));
+      document.getElementById("sim-split-slider").value = String(STATE.arArtPct);
+    }
+
+    function applyPreset(oid, kt, cap, tb) {
+      STATE.optionId = oid;
+      STATE.ktPct = kt;
+      STATE.capBasis = cap;
+      if (tb) STATE.transBasis = tb;
+      document.getElementById("sim-opt-select").value = oid;
+      document.getElementById("sim-kt-slider").value = String(kt);
+      syncSplit();
+      render();
+    }
+
+    syncSplit();
+    var howBtn = document.getElementById("sim-howto-toggle");
+    var howBody = document.getElementById("sim-howto-body");
+    howBtn.addEventListener("click", function () {
+      var h = howBody.classList.toggle("hidden");
+      howBtn.textContent = h ? "Show Guide" : "Hide Guide";
+    });
+    document.getElementById("try-slow-kt").addEventListener("click", function () {
+      applyPreset("Option_0_TTSD_Proposed_B2", 75, "closure");
+      showToast("Loaded Option 0 with 25% slower Kingston Terrace");
+    });
+    document.getElementById("try-opt1").addEventListener("click", function () {
+      applyPreset("Option_1_Keep_AR_West_Redraw", 100, "closure");
+      showToast("Loaded Option 1 (lowest busing & moves)");
+    });
+    document.getElementById("try-opt1b").addEventListener("click", function () {
+      applyPreset("Option_1b_West_Redraw_Plus_TWI", 100, "closure");
+      showToast("Loaded Option 1b (zero schools >=95%)");
+    });
+    document.getElementById("try-lrfp").addEventListener("click", function () {
+      applyPreset("Option_0_TTSD_Proposed_B2", 100, "lrfp_main");
+      showToast("Loaded Option 0 vs. 2024 LRFP capacity (6,425)");
+    });
+    document.getElementById("sim-reset-btn").addEventListener("click", function () {
+      STATE.lrPacing = "Base";
+      applyPreset("Option_0_TTSD_Proposed_B2", 100, "closure", "local");
+    });
+
+    var sel = document.getElementById("sim-opt-select");
+    sel.innerHTML = data.options.map(function (o) {
+      return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
+    }).join("");
+    sel.value = STATE.optionId;
+    sel.addEventListener("change", function () {
+      STATE.optionId = sel.value;
+      syncSplit();
+      render();
+    });
+
+    var FRIENDLY_PRESETS = { Status_Quo_Baseline: "Do Nothing (Current Borders)" };
+    var presetWrap = document.getElementById("sim-preset-pills");
+    presetWrap.innerHTML = PRESETS.map(function (id) {
+      var o = data.options.find(function (x) { return x.option_id === id; });
+      var lbl = FRIENDLY_PRESETS[id] || o.short_label;
+      return '<button type="button" class="pill-btn" data-opt="' + esc(id) + '">' + esc(lbl) + "</button>";
+    }).join("");
+    presetWrap.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        STATE.optionId = b.getAttribute("data-opt");
+        sel.value = STATE.optionId;
+        syncSplit();
+        render();
+      });
+    });
+
+    document.getElementById("sim-cap-btns").innerHTML = [
+      { id: "closure", lbl: "Closure (5,850)" },
+      { id: "lrfp_main", lbl: "LRFP Main (6,425)" },
+      { id: "lrfp_portables", lbl: "LRFP + Port. (6,825)" }
+    ].map(function (b) {
+      return '<button type="button" class="pill-btn" data-cap="' + b.id + '">' + esc(b.lbl) + "</button>";
+    }).join("");
+    document.querySelectorAll("#sim-cap-btns button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.capBasis = b.getAttribute("data-cap"); render(); });
+    });
+
+    document.getElementById("sim-trans-btns").innerHTML = TRANS_BASES.map(function (t) {
+      return '<button type="button" class="pill-btn" data-tb="' + t.id + '">' + esc(t.label) + "</button>";
+    }).join("");
+    document.querySelectorAll("#sim-trans-btns button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.transBasis = b.getAttribute("data-tb"); render(); });
+    });
+
+    document.getElementById("sim-lr-btns").innerHTML = ["Low", "Base", "High"].map(function (p) {
+      return '<button type="button" class="pill-btn" data-lr="' + p + '">' + p + " Pacing</button>";
+    }).join("");
+    document.querySelectorAll("#sim-lr-btns button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.lrPacing = b.getAttribute("data-lr"); render(); });
+    });
+
+    document.getElementById("sim-kt-slider").addEventListener("input", function (e) {
+      STATE.ktPct = parseInt(e.target.value, 10);
+      render();
+    });
+    document.getElementById("sim-split-slider").addEventListener("input", function (e) {
+      STATE.arArtPct = parseFloat(e.target.value);
+      render();
+    });
+
+    document.getElementById("sim-table-scen-btns").innerHTML = TABLE_SCENS.map(function (s) {
+      return '<button type="button" class="pill-btn" data-scen="' + esc(s.id) + '">' + esc(s.label) + "</button>";
+    }).join("");
+    document.querySelectorAll("#sim-table-scen-btns button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.tableScenario = b.getAttribute("data-scen"); renderScorecard(); });
+    });
+
+    function render() {
+      var opt = data.options.find(function (o) { return o.option_id === STATE.optionId; });
+      var vt = opt.v4_transport;
+      document.querySelectorAll("#sim-preset-pills button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-opt") === STATE.optionId); });
+      document.querySelectorAll("#sim-cap-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-cap") === STATE.capBasis); });
+      document.querySelectorAll("#sim-trans-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tb") === STATE.transBasis); });
+      document.querySelectorAll("#sim-lr-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lr") === STATE.lrPacing); });
+
+      var ktMult = STATE.ktPct / 100.0;
+      var ktYield = ktMult * data.sim_globals.dc_kt_base_excess_2031;
+      var deltaKt = (ktMult - 1.0) * data.sim_globals.dc_kt_base_excess_2031;
+      document.getElementById("sim-kt-label").textContent = STATE.ktPct + "% (" + ktYield.toFixed(1) + " K-5)";
+
+      var arArtFrac = STATE.arArtPct / 100.0;
+      document.getElementById("sim-split-label").textContent = STATE.arArtPct.toFixed(1) + "% Art / " + (100 - STATE.arArtPct).toFixed(1) + "% DC";
+      var shiftStudents = (arArtFrac - opt.sim.default_ar_art_share) * data.sim_globals.ar_sq_v2b_2031;
+      document.getElementById("sim-split-note").textContent = opt.sim.ar_closes
+        ? "Shifting " + (shiftStudents >= 0 ? "+" : "") + shiftStudents.toFixed(1) + " AR students vs. default."
+        : "Alberta Rider stays open in this option.";
+
+      var simHc = {};
+      var baseHc = opt.variants.v2_Base.schools_hc;
+      data.schools.forEach(function (s) { simHc[s.name] = baseHc[s.name]; });
+      simHc["Alberta Rider"] += deltaKt * (opt.sim.kt_routing["Alberta Rider"] || 0);
+      simHc["Deer Creek"] += deltaKt * (opt.sim.kt_routing["Deer Creek"] || 0);
+      if (opt.sim.ar_closes) { simHc["Art Rutkin"] += shiftStudents; simHc["Deer Creek"] -= shiftStudents; }
+
+      var totalHc = 0, totalCap = 0, ge95 = 0, ge100 = 0;
+      var totalSections = 0, totalOptSections = 0, totalSmall = 0, totalAwk = 0, overRooms = 0;
+      var rows = data.schools.map(function (s) {
+        var closed = (s.name === "Alberta Rider" && opt.sim.ar_closes) || (s.name === "Mary Woodward" && opt.sim.mw_closes);
+        var hc = closed ? 0 : Math.max(0, simHc[s.name]);
+        var cap = schoolCap(s, opt, STATE.capBasis);
+        var util = closed ? 0 : (100.0 * hc / cap);
+        if (!closed) {
+          totalHc += hc; totalCap += cap;
+          if (util >= 95) ge95++;
+          if (util >= 100) ge100++;
+          var secsSingle = 0, smallLt38 = 0, awk = 0;
+          s.grades_2031_shares.forEach(function (sh) {
+            var g = hc * sh;
+            if (g > 0) secsSingle += Math.ceil(g / 25.0);
+            if (g < 38.0) smallLt38++;
+            if (g > 50.0 && g < 63.0) awk++;
+          });
+          totalSections += secsSingle;
+          totalOptSections += hc > 0 ? Math.ceil(hc / 25.0) : 0;
+          totalSmall += smallLt38; totalAwk += awk;
+          if (secsSingle > Math.round(cap / 25.0)) overRooms++;
+        }
+        return { school: s, closed: closed, hc: hc, cap: cap, util: util };
+      });
+
+      var dcRow = rows.find(function (r) { return r.school.name === "Deer Creek"; });
+      var artRow = rows.find(function (r) { return r.school.name === "Art Rutkin"; });
+      var arRow = rows.find(function (r) { return r.school.name === "Alberta Rider"; });
+
+      var dcRiskTriggered = dcRow.util >= 100.0;
+      var dcRiskUsd = dcRiskTriggered ? data.sim_globals.dc_portable_risk_mid_usd : 0.0;
+      var fin = opt.finance_10yr;
+      var preTransNet = fin.true_10yr_site_facility_savings + fin.swing_site_portable_bond_avoidance - fin.reopening_transition_friction_cost - fin.bond_2025_stranded_exposure - dcRiskUsd;
+      var permTransUsd = STATE.transBasis === "exclude" ? 0 : (STATE.transBasis === "gross" ? vt.perm_10yr_transport_gross_usd : vt.perm_10yr_transport_local_usd);
+      var swingTransUsd = STATE.transBasis === "exclude" ? 0 : (STATE.transBasis === "gross" ? vt.swing_10yr_transport_gross_usd : vt.swing_10yr_transport_local_usd);
+      var totalTransUsd = permTransUsd + swingTransUsd;
+      var netAfterTrans = preTransNet - totalTransUsd;
+      var netInclRepl = netAfterTrans - fin.replacement_school_capital_risk_if_disposed;
+
+      var lrScen = data.sim_globals.long_range_2036.scenarios[STATE.lrPacing];
+      var west36Base = lrScen["West-Side Total"].projected[5];
+      var dcExc36 = lrScen["Deer Creek"].housing_excess[5];
+      var west36Sim = west36Base + (ktMult - 1.0) * Math.min(dcExc36, data.sim_globals.dc_kt_base_excess_2031);
+      var westCap = opt.sim.ar_closes ? (opt.sim.dc_portables_retained ? 1675 : 1600) : (opt.sim.mw_closes ? 1650 : 2100);
+      var west36Util = 100.0 * west36Sim / westCap;
+      var west36Headroom = westCap - west36Sim;
+
+      var basisTitle = STATE.transBasis === "exclude" ? "Excl. Transport" : (STATE.transBasis === "gross" ? "After 100% Gross Bus" : "After 30% Local Bus");
+      var vBadge = ge100 > 0 || west36Util >= 100 ? "badge badge-err" : (ge95 > 0 || west36Util >= 95 ? "badge badge-warn" : "badge badge-ok");
+      var vText = ge100 > 0 ? "Capacity Breach (" + ge100 + " >=100%)" : (ge95 > 0 ? "Tight Capacity (" + ge95 + " >=95%)" : "Balanced (0 >=95%)");
+
+      var banner = document.getElementById("sim-verdict-banner");
+      banner.style.borderLeft = "4px solid " + (ge100 > 0 ? "var(--red)" : (ge95 > 0 ? "var(--amber)" : "var(--green)"));
+      banner.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">' +
+        '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
+        '  <span class="' + vBadge + '">' + esc(vText) + "</span>" +
+        "</div>" +
+        '<p style="margin:0;font-size:14px;">' + esc(opt.description) + " Deer Creek: " + dcRow.util.toFixed(1) + "%, Art Rutkin: " + artRow.util.toFixed(1) + "%" +
+        (arRow.closed ? " (AR closed)" : ", AR: " + arRow.util.toFixed(1) + "%") +
+        ". Walk &le;1.0 mi: " + vt.walk_zone_pct_base.toFixed(1) + "% (+" + vt.perm_total_routes_base.toFixed(2) + " perm routes). Net 10-Yr (" + esc(basisTitle) + "): <strong>" + fmtUsdM(netAfterTrans) + "</strong>.</p>" +
+        '<div class="tech-detail">2028–29 Moves: ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Incl. $50M Replacement Risk: " + fmtUsdM(netInclRepl) + ".</div>";
+
+      var distUtil = totalCap > 0 ? (100.0 * totalHc / totalCap) : 0;
+      document.getElementById("sim-dist-badge").innerHTML =
+        totalHc.toFixed(1) + " / " + totalCap.toLocaleString() + " (" + distUtil.toFixed(1) + '%) · <span class="' + (ge100 > 0 ? "text-err" : (ge95 > 0 ? "text-warn" : "text-ok")) + '">&ge;95%: ' + ge95 + " | &ge;100%: " + ge100 + "</span>";
+
+      var svg = document.getElementById("sim-bars-svg");
+      var padL = 110, padR = 148, padT = 24, padB = 26, W = 680, H = 390;
+      var plotW = W - padL - padR, rowH = (H - padT - padB) / 11;
+      var xPx = function (u) { return padL + (Math.min(130, Math.max(0, u)) / 130) * plotW; };
+      var bHtml = '<rect x="' + xPx(70).toFixed(1) + '" y="' + padT + '" width="' + (xPx(90) - xPx(70)).toFixed(1) + '" height="' + (H - padT - padB) + '" fill="var(--green-tint)" opacity="0.7" />';
+      [0, 50, 70, 90, 95, 100, 120].forEach(function (t) {
+        var x = xPx(t).toFixed(1), isD = t === 95 || t === 100;
+        var col = t === 100 ? "var(--red)" : (t === 95 ? "var(--amber)" : "var(--border)");
+        bHtml += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (H - padB) + '" stroke="' + col + '" stroke-width="' + (isD ? "1.6" : "1") + '" ' + (isD ? 'stroke-dasharray="4 3"' : "") + " />";
+        bHtml += t === 95
+          ? '<text x="' + x + '" y="15" text-anchor="middle" fill="var(--amber)" font-size="11" font-weight="700">95%</text>'
+          : '<text x="' + x + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + (t === 100 ? "var(--red)" : "var(--muted)") + '" font-size="11.5" font-weight="' + (t === 100 ? "700" : "500") + '">' + t + "%</text>";
+      });
+      rows.forEach(function (r, idx) {
+        var y = padT + idx * rowH, bh = rowH - 8;
+        bHtml += '<text x="' + (padL - 8) + '" y="' + (y + bh * 0.72).toFixed(1) + '" text-anchor="end" fill="' + (r.closed ? "var(--muted)" : "var(--ink)") + '" font-size="12" font-weight="' + (r.school.west_side ? "700" : "500") + '">' + esc(r.school.short_name) + "</text>";
+        bHtml += '<rect x="' + padL + '" y="' + (y + 2) + '" width="' + plotW + '" height="' + bh + '" rx="4" fill="var(--surface-2)" opacity="0.75" />';
+        if (r.closed) {
+          bHtml += '<text x="' + (padL + 8) + '" y="' + (y + bh * 0.72).toFixed(1) + '" fill="var(--muted)" font-size="11.5" font-style="italic">Closed / Swing Space</text>';
+        } else {
+          var w = Math.max(2, xPx(r.util) - padL), c = utilColor(r.util);
+          bHtml += '<rect class="sim-bar" data-name="' + esc(r.school.name) + '" data-hc="' + r.hc.toFixed(1) + '" data-cap="' + r.cap + '" data-util="' + r.util.toFixed(1) + '" x="' + padL + '" y="' + (y + 2) + '" width="' + w.toFixed(1) + '" height="' + bh + '" rx="4" fill="' + c + '" />';
+          var flag = r.util >= 100 ? " OVER" : (r.util >= 95 ? " HIGH" : "");
+          bHtml += '<text x="' + (W - padR + 8) + '" y="' + (y + bh * 0.72).toFixed(1) + '" fill="' + (r.util >= 95 ? c : "var(--ink)") + '" font-size="12" font-weight="700">' + r.hc.toFixed(0) + "/" + r.cap + " (" + r.util.toFixed(1) + "%)" + flag + "</text>";
+        }
+      });
+      svg.innerHTML = bHtml;
+      svg.querySelectorAll(".sim-bar").forEach(function (el) {
+        el.addEventListener("mousemove", function (e) {
+          showTip(e, "<strong>" + esc(el.getAttribute("data-name")) + "</strong><br>" + el.getAttribute("data-hc") + " / " + el.getAttribute("data-cap") + " seats (<strong>" + el.getAttribute("data-util") + "%</strong>)");
+        });
+        el.addEventListener("mouseleave", hideTip);
+      });
+
+      // Walk-Zone & Busing Card (v4)
+      var dBus = vt.delta_bus_students_vs_sq;
+      document.getElementById("sim-walk-card").innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>ORS 327.043 Walk Zone &amp; Busing</h3><span class="badge ' + (vt.walk_zone_pct_base < 55 ? "badge-err" : "badge-ok") + '">' + vt.walk_zone_pct_base.toFixed(1) + "% Walk</span></div>" +
+        '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Mean Road Miles</div><strong class="tabular" style="font-size:1.1rem;">' + vt.mean_road_miles_base.toFixed(2) + ' mi</strong><div class="text-muted" style="font-size:11px;">Range ' + vt.walk_zone_pct_high_circ.toFixed(1) + "%–" + vt.walk_zone_pct_low_circ.toFixed(1) + "%</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Delta Bus Riders</div><strong class="tabular ' + (dBus > 100 ? "text-err" : "") + '" style="font-size:1.1rem;">' + (dBus >= 0 ? "+" : "") + dBus.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">Total ' + vt.bus_eligible_students_base.toFixed(0) + " riders</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Perm. Bus Routes</div><strong class="tabular" style="font-size:1.1rem;">+' + vt.perm_total_routes_base.toFixed(2) + '</strong><div class="text-muted" style="font-size:11px;">' + vt.perm_corridor_delta_routes_base.toFixed(2) + " corr + " + vt.perm_twi_hub_shuttle_routes_base.toFixed(2) + " TWI</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2-Yr Swing Shuttles</div><strong class="tabular" style="font-size:1.1rem;">' + vt.swing_total_route_years_base + ' rt-yrs</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "Dur " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base : "No swing busing") + "</div></div>" +
+        "</div>";
+
+      // 10-Yr Net Financial Card (responsive to Transport Basis + DC portable risk!)
+      document.getElementById("sim-finance-card").innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>10-Year Net Value (2027–2036)</h3><span class="badge badge-info">' + esc(basisTitle) + "</span></div>" +
+        '<div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;">' +
+        '  <div style="display:flex;justify-content:space-between;"><span>Site+Facility Savings (' + fin.closure_operating_years + ' yrs):</span><strong class="tabular">' + fmtUsdM(fin.true_10yr_site_facility_savings) + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;"><span>Swing Portable Bond Avoidance:</span><strong class="tabular">' + fmtUsdM(fin.swing_site_portable_bond_avoidance) + "</strong></div>" +
+        (fin.reopening_transition_friction_cost > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-warn"><span>2030 Reopening Friction:</span><strong class="tabular">-' + fmtUsdM(fin.reopening_transition_friction_cost).replace("+$", "$") + "</strong></div>" : "") +
+        (fin.bond_2025_stranded_exposure > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-err"><span>2025 Stranded Bond (Woodward):</span><strong class="tabular">-' + fmtUsdM(fin.bond_2025_stranded_exposure).replace("+$", "$") + "</strong></div>" : "") +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (dcRiskTriggered ? "text-err" : "text-muted") + '"><span>DC Portable Risk (' + dcRow.util.toFixed(1) + '%):</span><strong class="tabular">' + (dcRiskTriggered ? "-$1.15M" : "$0.00M") + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (permTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Perm. Bus Routes (' + vt.active_operating_years + ' yrs):</span><strong class="tabular">-' + fmtUsdM(permTransUsd).replace("+$", "$") + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (swingTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Swing Shuttles (' + vt.swing_total_route_years_base + ' rt-yrs):</span><strong class="tabular">-' + fmtUsdM(swingTransUsd).replace("+$", "$") + "</strong></div>" +
+        '  <div style="border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;"><span>Net 10-Yr (' + esc(basisTitle) + '):</span><span class="tabular ' + (netAfterTrans < 0 ? "text-err" : (netAfterTrans > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netAfterTrans) + "</span></div>" +
+        '  <div style="display:flex;justify-content:space-between;font-size:12px;"><span>$50M Asset Risk (Net Incl. Repl):</span><strong class="tabular ' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "text-err" : "text-ok") + '">' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "Exposed (" + fmtUsdM(netInclRepl) + ")" : "Retained (+$50M)") + "</strong></div>" +
+        "</div>";
+
+      var splitGap = Math.max(0, totalSections - totalOptSections);
+      var livePressure = 2.0 * totalSmall + 1.0 * totalAwk + 0.5 * splitGap;
+      var meanClass = totalSections > 0 ? (totalHc / totalSections) : 0;
+      document.getElementById("sim-split-card").innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Split-Grade &amp; 2036–37 Outlook</h3><span class="badge ' + (totalSmall === 0 ? "badge-ok" : "badge-warn") + '">' + totalSmall + " grades &lt;38</span></div>" +
+        '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Single-Grade Sections</div><strong class="tabular" style="font-size:1.1rem;">' + totalSections + " (" + meanClass.toFixed(2) + " avg)</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Rooms Over / Split Idx</div><strong class="tabular" style="font-size:1.1rem;">' + overRooms + " / " + livePressure.toFixed(1) + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036 West K–5 (' + esc(STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.1rem;">' + west36Sim.toFixed(0) + " (" + west36Util.toFixed(1) + "%)</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036 Seat Balance</div><strong class="tabular ' + (west36Headroom < 0 ? "text-err" : "text-ok") + '" style="font-size:1.1rem;">' + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " / " + westCap + "</strong></div>" +
+        "</div>";
+
+      renderScorecard();
+    }
+
+    function renderScorecard() {
+      var scen = STATE.tableScenario;
+      var is2036 = scen === "2036-37 Base";
+      document.querySelectorAll("#sim-table-scen-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-scen") === scen); });
+      var tbLabel = STATE.transBasis === "exclude" ? "Net (Ex-Trans)" : (STATE.transBasis === "gross" ? "Net (100% Gross)" : "Net (30% Local)");
+      var head =
+        '<thead><tr><th>Policy Option</th><th class="num">Moves</th><th class="num">AR</th><th class="num">Art</th><th class="num">Deer Creek</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Routes</th><th class="num">&ge;95 / &ge;100</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
+      var rowsHtml = data.options.map(function (opt) {
+        var vt = opt.v4_transport;
+        var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
+        var ge = is2036 ? (opt.outlook_2036_base.west_ge_95 + " / " + opt.outlook_2036_base.west_ge_100) : (opt.variants[scen].schools_ge_95 + " / " + opt.variants[scen].schools_ge_100);
+        var netVal = STATE.transBasis === "exclude" ? opt.finance_10yr.net_10yr_true_savings_ex_replacement : (STATE.transBasis === "gross" ? vt.net_10yr_after_transport_gross_usd : vt.net_10yr_after_transport_local_usd);
+        var shortLbl = FRIENDLY_PRESETS[opt.option_id] || opt.short_label;
+        return (
+          '<tr class="clickable-row ' + (opt.option_id === STATE.optionId ? "row-selected" : "") + '" data-opt-id="' + esc(opt.option_id) + '">' +
+          "<td><strong>" + esc(shortLbl) + '</strong><div class="text-muted" style="font-size:11.5px;">' + esc(opt.option_label) + "</div></td>" +
+          '<td class="num">' + opt.reassigned_2028_29.toFixed(0) + "</td>" +
+          '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
+          '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
+          '<td class="num"><span class="' + utilBadgeClass(u["Deer Creek"]) + '">' + u["Deer Creek"].toFixed(1) + "%</span></td>" +
+          '<td class="num">' + (opt.sim.mw_closes ? '<span class="text-muted">Closed</span>' : u["Mary Woodward"].toFixed(1) + "%") + "</td>" +
+          '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "%</td>" +
+          '<td class="num">' + vt.perm_total_routes_base.toFixed(1) + "</td>" +
+          '<td class="num">' + ge + "</td>" +
+          '<td class="num"><strong class="' + (netVal < 0 ? "text-err" : (netVal > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netVal) + "</strong></td>" +
+          "</tr>"
+        );
+      }).join("");
+      var tbl = document.getElementById("sim-scorecard-table");
+      tbl.innerHTML = head + "<tbody>" + rowsHtml + "</tbody>";
+      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+        tr.addEventListener("click", function () {
+          STATE.optionId = tr.getAttribute("data-opt-id");
+          document.getElementById("sim-opt-select").value = STATE.optionId;
+          syncSplit();
+          render();
+          window.scrollTo({ top: 120, behavior: "smooth" });
+        });
+      });
+    }
+
+    render();
+  }
+
+  /* ================= PAGE 3: MAP & LIVE STREET LOOKUP ================= */
+  function initMapPage() {
+    var data = window.TTSD_DATA;
+    var METRICS = [
+      { key: "util_2026_27_pct", label: "Nov 2026 Utilization %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "risk" },
+      { key: "incremental_k5_2027_31", label: "2027–31 New Housing K–5", fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1); }, tone: "risk" },
+      { key: "acs_65_plus_pct", label: "ACS 65+ Householders %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
+      { key: "acs_kids_lt18_pct", label: "ACS Households w/ Kids <18 %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "good" },
+      { key: "sfr_1990_2009_pct", label: "1990–2009 Built SFR %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
+      { key: "sfr_resale_5yr_pct", label: "5-Yr Existing Home Resale %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "blue" },
+      { key: "sale_price_2022_25", label: "2022–25 Median Sale Price", fmt: function (v) { return "$" + Math.round(v / 1000) + "k"; }, tone: "blue" }
+    ];
+    var STATE = {
+      layer: "option0",
+      metric: "util_2026_27_pct",
+      selectedSchool: "Alberta Rider",
+      selectedShift: 4,
+      showPins: true,
+      showWalkCircles: true,
+      streetQuery: "",
+      streetFilter: "all",
+      selectedStreetIdx: null
+    };
+
+    function fillColor(val, minV, maxV, tone) {
+      var t = maxV > minV ? Math.max(0, Math.min(1, (val - minV) / (maxV - minV))) : 0.5;
+      var pct = Math.round(18 + t * 66);
+      var base = "#1a73e8";
+      if (tone === "risk") base = t > 0.7 ? "#d93025" : (t > 0.42 ? "#e37400" : "#1a73e8");
+      else if (tone === "good") base = "#188038";
+      else if (tone === "warn") base = "#e37400";
+      return "color-mix(in srgb, " + base + " " + pct + "%, var(--card-bg))";
+    }
+
+    function renderMap() {
+      document.querySelectorAll("#map-layer-pills button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-layer") === STATE.layer); });
+      document.getElementById("map-metric-wrap").classList.toggle("hidden", STATE.layer !== "current");
+      document.querySelectorAll("[data-quick-school]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-quick-school") === STATE.selectedSchool); });
+
+      var mDef = METRICS.find(function (m) { return m.key === STATE.metric; });
+      var vals = data.schools.map(function (s) { return Number(s.metrics[mDef.key] || 0); });
+      var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+
+      var svg = document.getElementById("map-svg");
+      var html = '<rect x="0" y="0" width="760" height="520" fill="var(--map-bg)" />';
+
+      if (STATE.layer === "option1") {
+        data.option1_boundaries.forEach(function (b) {
+          var isSel = b.name === STATE.selectedSchool;
+          var fill = b.boundary_modified ? "color-mix(in srgb, #188038 28%, var(--card-bg))" : "var(--surface)";
+          html += '<path class="map-zone" data-school="' + esc(b.name) + '" d="' + esc(b.svg_path) + '" fill="' + fill + '" fill-rule="evenodd" stroke="' + (isSel ? "var(--ink)" : "#64748b") + '" stroke-width="' + (isSel ? "3.2" : "1.3") + '" style="cursor:pointer;" />';
+        });
+      } else {
+        data.schools.forEach(function (s) {
+          var isSel = s.name === STATE.selectedSchool;
+          var fill = STATE.layer === "current" ? fillColor(Number(s.metrics[mDef.key] || 0), minV, maxV, mDef.tone) : "var(--surface)";
+          html += '<path class="map-zone" data-school="' + esc(s.name) + '" d="' + esc(s.map.svg_path) + '" fill="' + fill + '" fill-rule="evenodd" stroke="' + (isSel ? "var(--ink)" : "#64748b") + '" stroke-width="' + (isSel ? "3" : "1.2") + '" style="cursor:pointer;" />';
+        });
+      }
+
+      if (STATE.layer === "option0") {
+        data.shifts.forEach(function (sh) {
+          var isSelSh = sh.shift_num === STATE.selectedShift;
+          html += '<path class="map-shift-poly" data-shift="' + sh.shift_num + '" d="' + esc(sh.svg_path) + '" fill="' + esc(sh.color) + '" fill-opacity="' + (isSelSh ? "0.52" : "0.28") + '" fill-rule="evenodd" stroke="' + esc(sh.color) + '" stroke-width="' + (isSelSh ? "2.6" : "1.3") + '" style="cursor:pointer;" />';
+        });
+      }
+
+      var walkR = data.map_meta.walk_circle_svg_r || 51.8;
+      if (STATE.showWalkCircles) {
+        data.schools.forEach(function (s) {
+          var isSel = s.name === STATE.selectedSchool;
+          html += '<circle cx="' + s.map.pin_x + '" cy="' + s.map.pin_y + '" r="' + walkR + '" fill="none" stroke="' + (isSel ? "var(--blue)" : "#64748b") + '" stroke-width="' + (isSel ? "2" : "1") + '" stroke-dasharray="4 3" opacity="' + (isSel ? "0.95" : "0.42") + '" style="pointer-events:none;" />';
+        });
+      }
+
+      if (STATE.layer === "option0") {
+        var SH_OFF = { 1: { dx: 24, dy: -16 }, 2: { dx: 18, dy: 6 }, 4: { dx: 24, dy: 24 }, 7: { dx: -22, dy: -18 } };
+        data.shifts.forEach(function (sh) {
+          var so = SH_OFF[sh.shift_num] || { dx: 0, dy: 0 };
+          var bx = sh.label_x + so.dx, by = sh.label_y + so.dy;
+          html += '<g class="map-shift-poly" data-shift="' + sh.shift_num + '" style="cursor:pointer;"><circle cx="' + bx + '" cy="' + by + '" r="8.5" fill="' + esc(sh.color) + '" stroke="#ffffff" stroke-width="1.5" />' +
+            '<text x="' + bx + '" y="' + (by + 3.2) + '" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">#' + sh.shift_num + "</text></g>";
+        });
+      }
+
+      var OFF = { "Alberta Rider": { dx: 2, dy: -12 }, "Deer Creek": { dx: -14, dy: 8 }, "Bridgeport": { dx: 12, dy: 8 }, "Metzger": { dx: -14, dy: 12 }, "Mary Woodward": { dx: -16, dy: -6 } };
+      data.schools.forEach(function (s) {
+        var off = OFF[s.name] || { dx: 0, dy: 0 };
+        var lx = s.map.label_x + off.dx, ly = s.map.label_y + off.dy;
+        var isSel = s.name === STATE.selectedSchool;
+        var subTxt = STATE.layer === "current"
+          ? mDef.fmt(Number(s.metrics[mDef.key] || 0))
+          : (STATE.layer === "option0" && (s.name === "Alberta Rider" || s.name === "Metzger" || s.name === "Bridgeport")
+              ? (s.name === "Alberta Rider" ? "Closed (Opt 0)" : "TWI Magnet")
+              : (s.metrics.util_2026_27_pct + "%"));
+        html += '<g style="pointer-events:none;paint-order:stroke fill;stroke:var(--map-label-halo);stroke-width:3.5px;stroke-linejoin:round;">' +
+          '<text x="' + lx + '" y="' + (ly - 4) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="' + (isSel ? "800" : "600") + '">' + esc(s.short_name) + "</text>" +
+          '<text x="' + lx + '" y="' + (ly + 9) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">' + esc(subTxt) + "</text>" +
+          "</g>";
+      });
+
+      if (STATE.showPins) {
+        data.schools.forEach(function (s) {
+          var isSel = s.name === STATE.selectedSchool;
+          html += '<circle cx="' + s.map.pin_x + '" cy="' + s.map.pin_y + '" r="' + (isSel ? "5.5" : "4") + '" fill="' + (isSel ? "var(--blue)" : "var(--ink)") + '" stroke="#ffffff" stroke-width="1.5" style="pointer-events:none;" />';
+        });
+      }
+
+      if (STATE.selectedStreetIdx !== null && data.street_lookup.rows[STATE.selectedStreetIdx]) {
+        var sr = data.street_lookup.rows[STATE.selectedStreetIdx];
+        var sx = sr[12], sy = sr[13];
+        html += '<g style="pointer-events:none;"><circle cx="' + sx + '" cy="' + sy + '" r="11" fill="var(--red)" fill-opacity="0.22" stroke="var(--red)" stroke-width="2" />' +
+          '<circle cx="' + sx + '" cy="' + sy + '" r="4.5" fill="var(--red)" stroke="#ffffff" stroke-width="1.5" />' +
+          '<text x="' + sx + '" y="' + (sy - 13) + '" text-anchor="middle" fill="var(--red)" font-size="10.5" font-weight="800" style="paint-order:stroke fill;stroke:var(--map-label-halo);stroke-width:3px;">' + esc(sr[0]) + "</text></g>";
+      }
+
+      // Legend bottom-left
+      var legTitle = STATE.layer === "current" ? mDef.label : (STATE.layer === "option0" ? "Option 0 (2028–29 Shifts #1–#9)" : "Option 1 (West Redraw Concept)");
+      var legSub = STATE.layer === "current" ? ("Low " + mDef.fmt(minV) + " · High " + mDef.fmt(maxV)) : (STATE.showWalkCircles ? "Dashed circles = 1.0-mi road walk zone" : "Click zone or shift # to inspect");
+      html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="232" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
+        '<text x="11" y="21" fill="var(--ink)" font-size="11" font-weight="700">' + esc(legTitle) + "</text>" +
+        '<text x="11" y="39" fill="var(--muted)" font-size="10.5">' + esc(legSub) + "</text>" +
+        '<text x="11" y="53" fill="var(--muted)" font-size="10">EPSG:2913 · 1.28x road circuity</text></g>';
+
+      svg.innerHTML = html;
+      svg.querySelectorAll(".map-zone").forEach(function (el) {
+        var sName = el.getAttribute("data-school");
+        var s = data.schools.find(function (x) { return x.name === sName; });
+        el.addEventListener("click", function () { STATE.selectedSchool = sName; renderMap(); });
+        el.addEventListener("mousemove", function (e) {
+          showTip(e, "<strong>" + esc(s.name) + "</strong><br>Nov 2026: " + s.prelim_2026_27 + " / " + s.capacities.closure + " (" + s.metrics.util_2026_27_pct + "%)<br>" + esc(mDef.label) + ": " + esc(mDef.fmt(Number(s.metrics[mDef.key] || 0))));
+        });
+        el.addEventListener("mouseleave", hideTip);
+      });
+      svg.querySelectorAll(".map-shift-poly").forEach(function (el) {
+        var snum = parseInt(el.getAttribute("data-shift"), 10);
+        var sh = data.shifts.find(function (x) { return x.shift_num === snum; });
+        el.addEventListener("click", function (e) { e.stopPropagation(); STATE.selectedShift = snum; renderMap(); });
+        el.addEventListener("mousemove", function (e) {
+          showTip(e, "<strong>Shift #" + sh.shift_num + " (" + esc(sh.map_ref) + ")</strong><br>" + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "<br>" + sh.n_res_parcels.toLocaleString() + " parcels · " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
+        });
+        el.addEventListener("mouseleave", hideTip);
+      });
+
+      renderProfile();
+      renderShiftCard();
+    }
+
+    function renderProfile() {
+      var s = data.schools.find(function (x) { return x.name === STATE.selectedSchool; });
+      var m = s.metrics, cap = s.capacities;
+      var sqWz = data.options.find(function (o) { return o.option_id === "Status_Quo_Baseline"; }).v4_transport.schools_walkzone[s.name];
+      var o0Wz = data.options.find(function (o) { return o.option_id === "Option_0_TTSD_Proposed_B2"; }).v4_transport.schools_walkzone[s.name];
+      var o1Wz = data.options.find(function (o) { return o.option_id === "Option_1_Keep_AR_West_Redraw"; }).v4_transport.schools_walkzone[s.name];
+      document.getElementById("map-school-profile").innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">' +
+        '  <div><h2 style="margin:0;font-size:1.15rem;">' + esc(s.name) + ' Elementary</h2><div class="text-muted" style="font-size:12px;">Built ' + cap.year_built + " · " + (s.west_side ? "West-Side Super-Zone" : "Central / East TTSD") + "</div></div>" +
+        '  <span class="' + utilBadgeClass(m.util_2026_27_pct) + '">' + m.util_2026_27_pct + "% Util</span>" +
+        "</div>" +
+        '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Nov 2026 / Cap</div><strong class="tabular">' + s.prelim_2026_27 + " / " + cap.closure + " (LRFP " + cap.lrfp_main + ")</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2031–32 v1 &rarr; v2</div><strong class="tabular">' + m.v1_base_2031_32 + " &rarr; " + m.v2_base_2031_32 + " (+" + m.incremental_k5_2027_31 + ")</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Walk &le;1 Mi (SQ / Opt 1)</div><strong class="tabular">' + sqWz.walk_pct.toFixed(1) + "% / " + o1Wz.walk_pct.toFixed(1) + "%</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Opt 0 Walk % (Mean Mi)</div><strong class="tabular">' + (o0Wz.status === "closed" ? "Closed" : o0Wz.walk_pct.toFixed(1) + "% (" + o0Wz.mean_mi.toFixed(2) + " mi)") + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">ACS 65+ / Kids &lt;18</div><strong class="tabular">' + m.acs_65_plus_pct + "% (#" + m.rank_65_plus + ") / " + m.acs_kids_lt18_pct + "% (#" + m.rank_kids_lt18 + ")</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">5-Yr Resale / Price</div><strong class="tabular">' + m.sfr_resale_5yr_pct + "% (#" + m.rank_resale_5yr + ") · " + fmtUsd(m.sale_price_2022_25) + "</strong></div>" +
+        "</div>";
+    }
+
+    function renderShiftCard() {
+      var sh = data.shifts.find(function (x) { return x.shift_num === STATE.selectedShift; }) || data.shifts[0];
+      document.getElementById("map-shift-card").innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+        '  <h3 style="margin:0;">Shift #' + sh.shift_num + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</h3>" +
+        '  <span class="badge badge-info">' + esc(sh.map_ref) + " · " + sh.reported_movers_k3 + " K–3 movers</span>" +
+        "</div>" +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
+        data.shifts.map(function (x) {
+          return '<button type="button" class="pill-btn map-pick-shift' + (x.shift_num === sh.shift_num ? " active" : "") + '" data-sh="' + x.shift_num + '" style="padding:3px 9px;font-size:11.5px;">#' + x.shift_num + "</button>";
+        }).join("") +
+        "</div>" +
+        '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Res. Parcels (Fam-Elig)</div><strong class="tabular">' + sh.n_res_parcels.toLocaleString() + " (" + sh.n_family_eligible_res.toLocaleString() + ")</strong></div>" +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Road Mi (Cur &rarr; Opt 0)</div><strong class="tabular">' + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " (" + (sh.mean_delta_road_mi >= 0 ? "+" : "") + sh.mean_delta_road_mi.toFixed(2) + ")</strong></div>" +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Lose / Gain &le;1 Mi Lots</div><strong class="tabular text-err">' + sh.parcels_losing_walk_zone.toLocaleString() + ' lost</strong> / <strong class="text-ok">' + sh.parcels_gaining_walk_zone.toLocaleString() + " gained</strong></div>" +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2020 DHC Age 0–9</div><strong class="tabular">' + sh.dhc_2020_age_0_9.toFixed(0) + " children</strong></div>" +
+        "</div>" +
+        '<div class="tech-detail">' + esc(sh.neighborhood_desc) + " Top streets: " + esc(sh.top_streets) + ". " + esc(data.map_meta.shift_5_note) + "</div>";
+
+      document.querySelectorAll(".map-pick-shift").forEach(function (b) {
+        b.addEventListener("click", function () {
+          STATE.selectedShift = parseInt(b.getAttribute("data-sh"), 10);
+          STATE.layer = "option0";
+          renderMap();
+        });
+      });
+    }
+
+    function renderSubmarkets() {
+      var sub = data.alberta_rider_submarkets;
+      var bm = sub.submarkets[0], kc = sub.submarkets[1];
+      document.getElementById("map-submarket-card").innerHTML =
+        '<h3 style="margin-bottom:4px;">Alberta Rider Paradox: Two Sub-Markets</h3>' +
+        '<div class="grid-2" style="gap:8px;font-size:12px;">' +
+        '  <div class="card-subtle" style="padding:9px;border-left:3px solid var(--amber);"><strong class="text-warn">King City 55+</strong><div class="tabular">' + kc.n_sfr_parcels + " SFR + " + kc.n_mfr_102_condos + " condos</div><div class=\"tabular\">" + fmtUsd(kc.sfr_median_sale_price_2022_2025) + " · " + kc.sfr_pct_resale_turnover_5yr_2021_2025 + "% resale · ~0 kids</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;border-left:3px solid var(--blue);"><strong class="text-blue">Bull Mountain</strong><div class="tabular">' + bm.n_sfr_parcels + " SFR · " + bm.sfr_pct_built_1990_2009 + '% 1990–09</div><div class="tabular">' + fmtUsd(bm.sfr_median_sale_price_2022_2025) + " · " + bm.sfr_pct_resale_turnover_5yr_2021_2025 + "% resale · GPR 1.005</div></div>" +
+        "</div>";
+    }
+
+    function renderStreetLookup() {
+      var rows = data.street_lookup.rows;
+      var q = STATE.streetQuery.trim().toUpperCase();
+      var matches = [];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var st = r[0], city = r[1], cur = r[2], sh = r[3], opt0 = r[4], opt1 = r[5], loses = r[10];
+        if (STATE.streetFilter === "loses_walk" && !loses) continue;
+        if (STATE.streetFilter === "shift_1" && sh !== 1) continue;
+        if (STATE.streetFilter === "shift_3" && sh !== 3) continue;
+        if (STATE.streetFilter === "shift_4" && sh !== 4) continue;
+        if (STATE.streetFilter === "shift_7_8" && sh !== 7 && sh !== 8) continue;
+        if (STATE.streetFilter === "opt1_changed" && cur === opt1) continue;
+        if (q && (st + " " + city + " " + cur + " " + opt0 + " " + opt1).toUpperCase().indexOf(q) === -1) continue;
+        matches.push({ idx: i, r: r });
+      }
+      var shown = matches.slice(0, 40);
+      document.getElementById("map-street-count").textContent = matches.length.toLocaleString() + " matching street segments (showing " + shown.length + " of 1,696 total across 26,881 parcels, zero PII)";
+
+      var selCard = document.getElementById("map-street-selected-card");
+      if (STATE.selectedStreetIdx !== null && rows[STATE.selectedStreetIdx]) {
+        var sr = rows[STATE.selectedStreetIdx];
+        var dMi = sr[9];
+        selCard.classList.remove("hidden");
+        selCard.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '  <div><strong style="font-size:1.05rem;">' + esc(sr[0]) + "</strong> <span class=\"badge badge-info\">" + esc(sr[1]) + "</span> <span class=\"text-muted\" style=\"font-size:12px;\">" + sr[6] + " residential parcels</span></div>" +
+          (sr[10] ? '<span class="badge badge-err">Loses &le;1.0 Mi Walk Zone in Opt 0</span>' : (sr[8] <= 1.0 ? '<span class="badge badge-ok">Inside &le;1.0 Mi Walk Zone</span>' : '<span class="badge badge-neutral">&gt;1.0 Mi Bus Eligible</span>')) +
+          "</div>" +
+          '<div class="grid-3" style="gap:10px;font-size:13px;">' +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Current (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " mi road proxy</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 0 (2028–29' + (sr[3] > 0 ? " · Shift #" + sr[3] : "") + ')</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi)</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (West Redraw)</div><strong>' + esc(sr[5]) + '</strong><div class="tabular">' + sr[11].toFixed(2) + " mi road proxy</div></div>" +
+          "</div>";
+      } else {
+        selCard.classList.add("hidden");
+      }
+
+      var tbl = document.getElementById("map-street-table");
+      tbl.innerHTML =
+        '<thead><tr><th>Normalized Street (Zero PII)</th><th>City</th><th>Current School</th><th>Opt 0 (Shift)</th><th>Opt 1</th><th class="num">Parcels</th><th class="num">Cur Mi</th><th class="num">Opt 0 Mi (Delta)</th><th class="num">Opt 1 Mi</th><th>Walk Zone</th></tr></thead><tbody>' +
+        shown.map(function (m) {
+          var r = m.r;
+          var isSel = m.idx === STATE.selectedStreetIdx;
+          var badge = r[10] ? '<span class="badge badge-err">Loses Walk</span>' : (r[8] <= 1.0 ? '<span class="badge badge-ok">&le;1.0 Mi</span>' : '<span class="badge badge-neutral">Bus</span>');
+          return (
+            '<tr class="clickable-row' + (isSel ? " row-selected" : "") + '" data-st-idx="' + m.idx + '">' +
+            "<td><strong>" + esc(r[0]) + "</strong></td>" +
+            "<td>" + esc(r[1]) + "</td>" +
+            "<td>" + esc(r[2]) + "</td>" +
+            "<td>" + esc(r[4]) + (r[3] > 0 ? ' <span class="badge badge-info">#' + r[3] + "</span>" : "") + "</td>" +
+            "<td>" + esc(r[5]) + "</td>" +
+            '<td class="num">' + r[6] + "</td>" +
+            '<td class="num">' + r[7].toFixed(2) + "</td>" +
+            '<td class="num">' + r[8].toFixed(2) + " (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + ")</td>" +
+            '<td class="num">' + r[11].toFixed(2) + "</td>" +
+            "<td>" + badge + "</td>" +
+            "</tr>"
+          );
+        }).join("") +
+        "</tbody>";
+
+      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+        tr.addEventListener("click", function () {
+          STATE.selectedStreetIdx = parseInt(tr.getAttribute("data-st-idx"), 10);
+          var sr = rows[STATE.selectedStreetIdx];
+          if (sr[3] > 0) STATE.selectedShift = sr[3];
+          STATE.selectedSchool = sr[2];
+          renderStreetLookup();
+          renderMap();
+        });
+      });
+    }
+
+    var mSel = document.getElementById("map-metric-select");
+    mSel.innerHTML = METRICS.map(function (m) { return '<option value="' + m.key + '">' + esc(m.label) + "</option>"; }).join("");
+    mSel.value = STATE.metric;
+    mSel.addEventListener("change", function () { STATE.metric = mSel.value; renderMap(); });
+
+    document.querySelectorAll("#map-layer-pills button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.layer = b.getAttribute("data-layer"); renderMap(); });
+    });
+    document.querySelectorAll("[data-quick-school]").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.selectedSchool = b.getAttribute("data-quick-school"); renderMap(); });
+    });
+    document.getElementById("map-chk-pins").addEventListener("change", function (e) { STATE.showPins = e.target.checked; renderMap(); });
+    document.getElementById("map-chk-walk").addEventListener("change", function (e) { STATE.showWalkCircles = e.target.checked; renderMap(); });
+
+    document.getElementById("map-street-search").addEventListener("input", function (e) {
+      STATE.streetQuery = e.target.value;
+      renderStreetLookup();
+    });
+    document.querySelectorAll("#map-street-filter-pills button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        STATE.streetFilter = b.getAttribute("data-sf");
+        document.querySelectorAll("#map-street-filter-pills button").forEach(function (x) { x.classList.toggle("active", x === b); });
+        renderStreetLookup();
+      });
+    });
+
+    renderMap();
+    renderSubmarkets();
+    renderStreetLookup();
+  }
+
+  /* ================= PAGE 4: FORECAST (2015-2037) ================= */
+  function initForecastPage() {
+    var data = window.TTSD_DATA;
+    var STATE = { entity: "District Neighborhood K-5", showPi: true, showV1: true, showFlo: true, showVintages: false, lrPacing: "Base", lrKeepAr: true, btMode: "horizon" };
+
+    function buildLinePath(pts, xPx, yPx) {
+      var d = "", pen = false;
+      pts.forEach(function (p) {
+        if (p.value == null) { pen = false; return; }
+        d += (pen ? "L" : "M") + xPx(p.year).toFixed(1) + "," + yPx(p.value).toFixed(1);
+        pen = true;
+      });
+      return d;
+    }
+
+    function renderForecast() {
+      var ent = data.forecast_entities[STATE.entity];
+      if (!ent) return;
+      document.getElementById("ev-chart-title").textContent = ent.label + " (2015–2031)";
+      var flo35 = ent.flo_dec_2025.find(function (p) { return p.year === 2035; });
+      document.getElementById("ev-flo-badge").textContent = flo35
+        ? "FLO Dec 2025 (2035-36): " + flo35.value.toFixed(0) + " vs v2 Base (2031-32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1)
+        : "v2 Base (2031-32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1);
+
+      var allY = [ent.prelim_2026_27];
+      ent.ode_2015_2025.forEach(function (p) { if (p.value != null) allY.push(p.value); });
+      ent.v2_base.forEach(function (v) { allY.push(v); });
+      if (STATE.showV1) ent.v1_base.forEach(function (v) { allY.push(v); });
+      if (STATE.showPi) { ent.p10.forEach(function (v) { allY.push(v); }); ent.p90.forEach(function (v) { allY.push(v); }); }
+      if (STATE.showFlo) ent.flo_dec_2025.filter(function (p) { return p.year <= 2031; }).forEach(function (p) { allY.push(p.value); });
+      if (STATE.showVintages) ent.historical_vintages.forEach(function (hv) { hv.points.forEach(function (p) { allY.push(p.value); }); });
+
+      var rawMin = Math.min.apply(null, allY), rawMax = Math.max.apply(null, allY), span = Math.max(40, rawMax - rawMin);
+      var yMin = Math.max(0, Math.floor((rawMin - span * 0.12) / 10) * 10);
+      var yMax = Math.ceil((rawMax + span * 0.12) / 10) * 10;
+      var padL = 54, padR = 26, padT = 32, padB = 40, W = 760, H = 360, plotW = W - padL - padR, plotH = H - padT - padB;
+      var xPx = function (yr) { return padL + ((yr - 2015) / 16) * plotW; };
+      var yPx = function (val) { return padT + plotH - ((val - yMin) / Math.max(1, yMax - yMin)) * plotH; };
+
+      var html = "";
+      for (var i = 0; i <= 5; i++) {
+        var val = yMin + ((yMax - yMin) * i) / 5, y = yPx(val).toFixed(1);
+        html += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border-light)" stroke-width="1" />';
+        html += '<text x="' + (padL - 8) + '" y="' + (parseFloat(y) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11.5">' + Math.round(val).toLocaleString() + "</text>";
+      }
+      for (var yr = 2015; yr <= 2031; yr += 2) {
+        html += '<text x="' + xPx(yr).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="var(--muted)" font-size="11.5">' + yr + "-" + String(yr + 1).slice(-2) + "</text>";
+      }
+      html += '<line x1="' + xPx(2026).toFixed(1) + '" y1="' + padT + '" x2="' + xPx(2026).toFixed(1) + '" y2="' + (H - padB) + '" stroke="var(--border)" stroke-dasharray="4 3" />';
+
+      if (STATE.showVintages) {
+        ent.historical_vintages.forEach(function (hv) {
+          var d = buildLinePath(hv.points, xPx, yPx);
+          if (d) html += '<path d="' + d + '" fill="none" stroke="var(--muted)" stroke-width="1.2" opacity="0.3" />';
+        });
+      }
+      if (STATE.showPi) {
+        var yrs = ent.forecast_years;
+        var poly80 = yrs.map(function (y, idx) { return xPx(y).toFixed(1) + "," + yPx(ent.p90[idx]).toFixed(1); }).concat(yrs.slice().reverse().map(function (y, idx) { return xPx(y).toFixed(1) + "," + yPx(ent.p10[yrs.length - 1 - idx]).toFixed(1); })).join(" ");
+        var poly50 = yrs.map(function (y, idx) { return xPx(y).toFixed(1) + "," + yPx(ent.p75[idx]).toFixed(1); }).concat(yrs.slice().reverse().map(function (y, idx) { return xPx(y).toFixed(1) + "," + yPx(ent.p25[yrs.length - 1 - idx]).toFixed(1); })).join(" ");
+        html += '<polygon points="' + poly80 + '" fill="var(--chart-blue)" opacity="0.14" /><polygon points="' + poly50 + '" fill="var(--chart-blue)" opacity="0.24" />';
+      }
+      var odeD = buildLinePath(ent.ode_2015_2025, xPx, yPx);
+      if (odeD) html += '<path d="' + odeD + '" fill="none" stroke="var(--ink)" stroke-width="2.5" />';
+      var ode25 = ent.ode_2015_2025.find(function (p) { return p.year === 2025; });
+      if (ode25 && ode25.value != null) html += '<line x1="' + xPx(2025).toFixed(1) + '" y1="' + yPx(ode25.value).toFixed(1) + '" x2="' + xPx(2026).toFixed(1) + '" y2="' + yPx(ent.prelim_2026_27).toFixed(1) + '" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2" />';
+      if (STATE.showV1) html += '<path d="' + buildLinePath(ent.forecast_years.map(function (y, idx) { return { year: y, value: ent.v1_base[idx] }; }), xPx, yPx) + '" fill="none" stroke="var(--chart-cyan)" stroke-width="2.2" stroke-dasharray="6 4" />';
+      html += '<path d="' + buildLinePath(ent.forecast_years.map(function (y, idx) { return { year: y, value: ent.v2_base[idx] }; }), xPx, yPx) + '" fill="none" stroke="var(--chart-blue)" stroke-width="2.8" />';
+      if (STATE.showFlo) {
+        var floPts = ent.flo_dec_2025.filter(function (p) { return p.year <= 2031; });
+        if (floPts.length > 1) {
+          html += '<path d="' + buildLinePath(floPts, xPx, yPx) + '" fill="none" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="2 3" />';
+          floPts.forEach(function (p) { html += '<circle cx="' + xPx(p.year).toFixed(1) + '" cy="' + yPx(p.value).toFixed(1) + '" r="3.2" fill="var(--chart-amber)" />'; });
+        }
+      }
+      html += '<circle cx="' + xPx(2026).toFixed(1) + '" cy="' + yPx(ent.prelim_2026_27).toFixed(1) + '" r="4.5" fill="var(--ink)" stroke="#ffffff" stroke-width="1.5" />';
+      for (var ycol = 2015; ycol <= 2031; ycol++) {
+        html += '<rect class="ev-hover-col" data-yr="' + ycol + '" x="' + (xPx(ycol) - plotW / 32).toFixed(1) + '" y="' + padT + '" width="' + (plotW / 16).toFixed(1) + '" height="' + plotH + '" fill="transparent" />';
+      }
+      html += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><line x1="0" y1="6" x2="15" y2="6" stroke="var(--ink)" stroke-width="2.5" /><text x="19" y="10" fill="var(--ink)">ODE / Prelim</text><line x1="108" y1="6" x2="123" y2="6" stroke="var(--chart-blue)" stroke-width="2.8" /><text x="127" y="10" fill="var(--ink)">With Housing (v2)</text><line x1="238" y1="6" x2="253" y2="6" stroke="var(--chart-cyan)" stroke-width="2.2" stroke-dasharray="5 3" /><text x="257" y="10" fill="var(--ink)">Demog. Only (v1)</text><line x1="366" y1="6" x2="381" y2="6" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="2 2" /><text x="385" y="10" fill="var(--ink)">FLO Dec 2025</text></g>';
+
+      var svg = document.getElementById("ev-traj-svg");
+      svg.innerHTML = html;
+      svg.querySelectorAll(".ev-hover-col").forEach(function (col) {
+        col.addEventListener("mousemove", function (e) {
+          var yr = parseInt(col.getAttribute("data-yr"), 10), sy = yr + "-" + String(yr + 1).slice(-2);
+          var lines = ["<strong>" + esc(sy) + "</strong>"];
+          var odeP = ent.ode_2015_2025.find(function (p) { return p.year === yr; });
+          if (odeP && odeP.value != null) lines.push("ODE Audited: <strong>" + odeP.value.toFixed(0) + "</strong>");
+          if (yr === 2026) lines.push("Prelim 26-27: <strong>" + ent.prelim_2026_27.toFixed(0) + "</strong>");
+          var fIdx = ent.forecast_years.indexOf(yr);
+          if (fIdx >= 0) {
+            lines.push("v2 w/ Housing: <strong>" + ent.v2_base[fIdx].toFixed(1) + "</strong> (80% PI: " + ent.p10[fIdx].toFixed(0) + "&ndash;" + ent.p90[fIdx].toFixed(0) + ")");
+            lines.push("v1 Demog Only: " + ent.v1_base[fIdx].toFixed(1));
+          }
+          var floP = ent.flo_dec_2025.find(function (p) { return p.year === yr; });
+          if (floP) lines.push("FLO Dec 2025: " + floP.value.toFixed(0));
+          showTip(e, lines.join("<br>"));
+        });
+        col.addEventListener("mouseleave", hideTip);
+      });
+
+      var dc = ent.decomposition;
+      var comps = [
+        { label: "Cohort Aging", val: dc.cohort_aging, color: "var(--chart-red)" },
+        { label: "Birth Trend", val: dc.birth_trend, color: "var(--chart-amber)" },
+        { label: "Baseline Retention", val: dc.baseline_gpr_migration, color: "var(--chart-cyan)" },
+        { label: "Housing Yield", val: dc.incremental_housing_yield, color: "var(--chart-green)" }
+      ];
+      var maxAbs = Math.max(15, Math.max.apply(null, comps.map(function (c) { return Math.abs(c.val); })));
+      var zX = 282, halfW = 116;
+      var dHtml = '<line x1="' + zX + '" y1="10" x2="' + zX + '" y2="188" stroke="var(--border)" stroke-width="1.5" />';
+      comps.forEach(function (c, idx) {
+        var y = 20 + idx * 42, bw = (Math.abs(c.val) / maxAbs) * halfW, bx = c.val >= 0 ? zX : zX - bw;
+        dHtml += '<text x="114" y="' + (y + 15) + '" text-anchor="end" fill="var(--ink)" font-size="11.5">' + esc(c.label) + "</text>";
+        dHtml += '<rect x="' + bx.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, bw).toFixed(1) + '" height="22" rx="3" fill="' + c.color + '" />';
+        dHtml += '<text x="' + (c.val >= 0 ? zX + bw + 6 : zX - bw - 6).toFixed(1) + '" y="' + (y + 15) + '" text-anchor="' + (c.val >= 0 ? "start" : "end") + '" fill="var(--ink)" font-size="11.5" font-weight="700">' + (c.val >= 0 ? "+" : "") + c.val.toFixed(1) + "</text>";
+      });
+      document.getElementById("ev-decomp-svg").innerHTML = dHtml;
+      document.getElementById("ev-decomp-cards").innerHTML =
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2026–27 Prelim</div><strong class="tabular">' + dc.prelim_2026_27.toFixed(0) + "</strong></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2031–32 v2 Base</div><strong class="tabular">' + dc.v2_base_2031_32.toFixed(1) + "</strong></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Net Change (26&rarr;31)</div><strong class="tabular ' + (dc.net_change_v2 >= 0 ? "text-ok" : "text-warn") + '">' + (dc.net_change_v2 >= 0 ? "+" : "") + dc.net_change_v2.toFixed(1) + "</strong></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">v1 Demog Only</div><strong class="tabular">' + dc.v1_base_2031_32.toFixed(1) + "</strong></div>";
+    }
+
+    function renderLongRange2036() {
+      var lr = data.sim_globals.long_range_2036;
+      var sc = lr.scenarios[STATE.lrPacing];
+      var yrs = lr.years;
+      var westSeries = sc["West-Side Total"].projected;
+      var ttsdSeries = sc["West-Side Total"].ttsd_p54;
+      var cap = STATE.lrKeepAr ? 2100 : 1600;
+      var endVal = westSeries[westSeries.length - 1];
+      var diff = cap - endVal;
+
+      document.querySelectorAll("#fc-lr-pacing-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lr") === STATE.lrPacing); });
+      document.querySelectorAll("#fc-lr-closure-btns button").forEach(function (b) { b.classList.toggle("active", (b.getAttribute("data-keep") === "1") === STATE.lrKeepAr); });
+
+      document.getElementById("fc-lr-kpis").innerHTML =
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West K–5 (' + esc(STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + endVal.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">vs TTSD p.54: 1,361</div></div>' +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">West-Side Capacity</div><strong class="tabular" style="font-size:1.25rem;">' + cap.toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">' + (STATE.lrKeepAr ? "4 schools (w/ AR)" : "3 schools (AR closed)") + "</div></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Seat Balance</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">' + (100 * endVal / cap).toFixed(1) + "% Util</div></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Unbuilt Post-2036 Units</div><strong class="tabular" style="font-size:1.25rem;">' + Number(sc.unbuilt_concept_units_post_2036 || 0).toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">RT 2.0 + KT remaining</div></div>';
+
+      var padL = 56, padR = 26, padT = 24, padB = 34, W = 720, H = 260, plotW = W - padL - padR, plotH = H - padT - padB;
+      var yMin = 1200, yMax = 2250;
+      var xPx = function (idx) { return padL + (idx / (yrs.length - 1)) * plotW; };
+      var yPx = function (v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; };
+      var lHtml = "";
+      [1200, 1400, 1600, 1800, 2000, 2200].forEach(function (v) {
+        var y = yPx(v).toFixed(1);
+        lHtml += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border-light)" />';
+        lHtml += '<text x="' + (padL - 8) + '" y="' + (parseFloat(y) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11">' + v.toLocaleString() + "</text>";
+      });
+      yrs.forEach(function (yr, idx) { lHtml += '<text x="' + xPx(idx).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="var(--muted)" font-size="11">' + esc(yr) + "</text>"; });
+      lHtml += '<line x1="' + padL + '" y1="' + yPx(1600).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(1600).toFixed(1) + '" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="5 3" />';
+      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(1600) - 5).toFixed(1) + '" fill="var(--red)" font-size="11" font-weight="700">1,600 Seats (AR Closed)</text>';
+      lHtml += '<line x1="' + padL + '" y1="' + yPx(2100).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(2100).toFixed(1) + '" stroke="var(--green)" stroke-width="1.8" stroke-dasharray="5 3" />';
+      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(2100) - 5).toFixed(1) + '" fill="var(--green)" font-size="11" font-weight="700">2,100 Seats (AR Open)</text>';
+
+      var pPath = westSeries.map(function (v, idx) { return (idx === 0 ? "M" : "L") + xPx(idx).toFixed(1) + "," + yPx(v).toFixed(1); }).join("");
+      lHtml += '<path d="' + pPath + '" fill="none" stroke="var(--chart-blue)" stroke-width="3" />';
+      westSeries.forEach(function (v, idx) { lHtml += '<circle cx="' + xPx(idx).toFixed(1) + '" cy="' + yPx(v).toFixed(1) + '" r="4" fill="var(--chart-blue)" />'; });
+      var tPts = ttsdSeries.map(function (v, idx) { return v != null ? (idx === 0 ? "M" : "L") + xPx(idx).toFixed(1) + "," + yPx(v).toFixed(1) : ""; }).join("");
+      if (tPts) lHtml += '<path d="' + tPts + '" fill="none" stroke="var(--chart-amber)" stroke-width="2" stroke-dasharray="3 3" />';
+      document.getElementById("fc-lr-svg").innerHTML = lHtml;
+
+      var schools = ["Alberta Rider", "Art Rutkin", "Deer Creek", "Mary Woodward", "West-Side Total"];
+      document.getElementById("fc-lr-table").innerHTML =
+        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Housing Excess</th><th class="num">TTSD p.54 (2036–37)</th></tr></thead><tbody>' +
+        schools.map(function (s) {
+          var row = sc[s];
+          return "<tr><td><strong>" + esc(s) + '</strong></td><td class="num">' + row.projected[0].toFixed(1) + '</td><td class="num">' + row.projected[2].toFixed(1) + '</td><td class="num"><strong>' + row.projected[5].toFixed(1) + '</strong></td><td class="num">+' + row.housing_excess[5].toFixed(1) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? row.ttsd_p54[5].toFixed(0) : "—") + "</td></tr>";
+        }).join("") +
+        "</tbody>";
+    }
+
+    function renderBacktestView() {
+      var fa = data.forecast_audit;
+      var bt = fa.backtest_head_to_head;
+      document.querySelectorAll("#fc-bt-mode-pills button").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-bm") === STATE.btMode);
+      });
+
+      var svg = document.getElementById("fc-bt-svg");
+      var tbl = document.getElementById("fc-bt-table");
+      var padL = 52, padR = 22, padT = 32, padB = 38, W = 540, H = 260;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      var sHtml = "";
+
+      if (STATE.btMode === "horizon") {
+        var horizons = ["1", "2", "3", "4", "5"];
+        var pairs = horizons.map(function (h) {
+          var o = bt.by_horizon_district_all_years.find(function (r) { return r.horizon_h === h && r.model === "gpr_empirical_bayes"; });
+          var p = bt.by_horizon_district_all_years.find(function (r) { return r.horizon_h === h && r.model === "psu_flo_published"; });
+          return { h: h, ourMae: o.mae, psuMae: p.mae, ourWape: o.wape_pct, psuWape: p.wape_pct, n: o.n_obs };
+        });
+        var maxV = Math.max(1050, Math.ceil(Math.max.apply(null, pairs.map(function (x) { return x.psuMae; })) / 100) * 100);
+        var yPx = function (v) { return padT + plotH - (v / maxV) * plotH; };
+        for (var g = 0; g <= 4; g++) {
+          var gv = (maxV * g) / 4, gy = yPx(gv).toFixed(1);
+          sHtml += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--border-light)" />';
+          sHtml += '<text x="' + (padL - 8) + '" y="' + (parseFloat(gy) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11">' + Math.round(gv) + "</text>";
+        }
+        var gw = plotW / 5, bw = Math.min(34, gw * 0.34);
+        pairs.forEach(function (pr, idx) {
+          var cx = padL + (idx + 0.5) * gw;
+          var x1 = cx - bw - 3, x2 = cx + 3;
+          var y1 = yPx(pr.ourMae), h1 = padT + plotH - y1;
+          var y2 = yPx(pr.psuMae), h2 = padT + plotH - y2;
+          sHtml += '<rect class="fc-bt-bar" data-tip="h=' + pr.h + ' Our Model: ' + pr.ourMae.toFixed(1) + ' MAE (' + pr.ourWape.toFixed(1) + '% WAPE)" x="' + x1.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h1.toFixed(1) + '" rx="3" fill="var(--chart-blue)" />';
+          sHtml += '<text x="' + (x1 + bw / 2).toFixed(1) + '" y="' + (y1 - 5).toFixed(1) + '" text-anchor="middle" fill="var(--chart-blue)" font-size="10.5" font-weight="700">' + Math.round(pr.ourMae) + "</text>";
+          sHtml += '<rect class="fc-bt-bar" data-tip="h=' + pr.h + ' PSU/FLO: ' + pr.psuMae.toFixed(1) + ' MAE (' + pr.psuWape.toFixed(1) + '% WAPE)" x="' + x2.toFixed(1) + '" y="' + y2.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h2.toFixed(1) + '" rx="3" fill="var(--chart-amber)" />';
+          sHtml += '<text x="' + (x2 + bw / 2).toFixed(1) + '" y="' + (y2 - 5).toFixed(1) + '" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="700">' + Math.round(pr.psuMae) + "</text>";
+          sHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">' + pr.h + "-Yr (n=" + pr.n + ")</text>";
+        });
+        sHtml += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><rect x="0" y="0" width="12" height="10" rx="2" fill="var(--chart-blue)" /><text x="17" y="9" fill="var(--ink)" font-weight="600">Our Model District MAE</text><rect x="170" y="0" width="12" height="10" rx="2" fill="var(--chart-amber)" /><text x="187" y="9" fill="var(--ink)" font-weight="600">PSU/FLO Published MAE</text></g>';
+
+        tbl.innerHTML =
+          '<thead><tr><th>Horizon</th><th>Model</th><th class="num">Obs</th><th class="num">Signed Bias</th><th class="num">MAE</th><th class="num">WAPE %</th></tr></thead><tbody>' +
+          bt.by_horizon_district_all_years.map(function (r) {
+            var isOurs = r.model === "gpr_empirical_bayes";
+            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td><strong>' + (r.horizon_h === "all_h" ? "All (h=1..5)" : "h=" + esc(r.horizon_h)) + "</strong></td><td>" + esc(r.model_label) + '</td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num"><strong>' + r.mae.toFixed(1) + '</strong></td><td class="num">' + r.wape_pct.toFixed(2) + "%</td></tr>";
+          }).join("") +
+          "</tbody>";
+      } else {
+        var rows = STATE.btMode === "all_years" ? bt.all_years_all_h : (STATE.btMode === "ex_covid" ? bt.ex_covid_all_h : bt.live_2025_to_2026);
+        var levels = STATE.btMode === "live" ? ["district_neighborhood", "school"] : ["district_neighborhood", "super_zone", "school"];
+        var lvlNames = { district_neighborhood: "District K-5", super_zone: "Super-Zones", school: "11 Schools" };
+        var barModels = STATE.btMode === "live"
+          ? [
+              { key: "gpr_empirical_bayes", label: "Our Model", col: "var(--chart-blue)" },
+              { key: "flo_published_middle", label: "FLO Dec '25", col: "var(--chart-amber)" },
+              { key: "naive_flat", label: "Naive Flat", col: "var(--muted)" }
+            ]
+          : [
+              { key: "gpr_empirical_bayes", label: "Our Model", col: "var(--chart-blue)" },
+              { key: "psu_flo_published", label: "PSU/FLO", col: "var(--chart-amber)" },
+              { key: "naive_flat", label: "Naive Flat", col: "var(--muted)" }
+            ];
+        var maxWape = Math.max(12, Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.wape_pct; }))));
+        var yPxW = function (v) { return padT + plotH - (v / maxWape) * plotH; };
+        for (var g2 = 0; g2 <= 4; g2++) {
+          var gv2 = (maxWape * g2) / 4, gy2 = yPxW(gv2).toFixed(1);
+          sHtml += '<line x1="' + padL + '" y1="' + gy2 + '" x2="' + (W - padR) + '" y2="' + gy2 + '" stroke="var(--border-light)" />';
+          sHtml += '<text x="' + (padL - 8) + '" y="' + (parseFloat(gy2) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11">' + gv2.toFixed(0) + "%</text>";
+        }
+        var gw2 = plotW / levels.length, bw2 = Math.min(30, gw2 / 4.2);
+        levels.forEach(function (lv, lIdx) {
+          var cx = padL + (lIdx + 0.5) * gw2;
+          barModels.forEach(function (bm, mIdx) {
+            var r = rows.find(function (x) { return x.level === lv && x.model === bm.key; });
+            if (!r) return;
+            var x = cx + (mIdx - 1) * (bw2 + 4) - bw2 / 2;
+            var y = yPxW(r.wape_pct), bh = padT + plotH - y;
+            sHtml += '<rect class="fc-bt-bar" data-tip="' + esc(lvlNames[lv]) + " · " + esc(bm.label) + ": " + r.wape_pct.toFixed(2) + "% WAPE (MAE " + r.mae.toFixed(1) + ')" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw2.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + bm.col + '" />';
+            sHtml += '<text x="' + (x + bw2 / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">' + r.wape_pct.toFixed(1) + "%</text>";
+          });
+          sHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">' + esc(lvlNames[lv]) + "</text>";
+        });
+        sHtml += '<g transform="translate(' + padL + ', 8)" font-size="11.5">';
+        barModels.forEach(function (bm, i) {
+          var ox = i * 115;
+          sHtml += '<rect x="' + ox + '" y="0" width="12" height="10" rx="2" fill="' + bm.col + '" /><text x="' + (ox + 16) + '" y="9" fill="var(--ink)" font-weight="600">' + esc(bm.label) + "</text>";
+        });
+        sHtml += "</g>";
+
+        tbl.innerHTML =
+          '<thead><tr><th>Scope</th><th>Model</th><th class="num">Obs</th><th class="num">Bias</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">WAPE %</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            var isOurs = r.model === "gpr_empirical_bayes";
+            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td>' + esc(lvlNames[r.level] || r.level) + "</td><td><strong>" + esc(r.model_label) + '</strong></td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num">' + r.mae.toFixed(1) + '</td><td class="num">' + r.rmse.toFixed(1) + '</td><td class="num"><strong>' + r.wape_pct.toFixed(2) + "%</strong></td></tr>";
+          }).join("") +
+          "</tbody>";
+      }
+
+      svg.innerHTML = sHtml;
+      svg.querySelectorAll(".fc-bt-bar").forEach(function (el) {
+        el.addEventListener("mousemove", function (e) { showTip(e, esc(el.getAttribute("data-tip"))); });
+        el.addEventListener("mouseleave", hideTip);
+      });
+    }
+
+    function renderForecastAudit() {
+      var fa = data.forecast_audit;
+      if (!fa) return;
+      var sm = fa.backtest_head_to_head.summary;
+
+      document.getElementById("fc-method-steps").innerHTML = fa.methodology_steps.map(function (st) {
+        return (
+          '<article class="card">' +
+          '  <span class="badge badge-info">Step ' + esc(st.step) + "</span>" +
+          '  <h3 style="margin-top:8px;">' + esc(st.title) + "</h3>" +
+          '  <p style="font-size:13px;margin:0;">' + esc(st.summary) + "</p>" +
+          '  <div class="tech-detail">' + esc(st.tech) + "</div>" +
+          "</article>"
+        );
+      }).join("");
+
+      document.getElementById("fc-method-matrix").innerHTML =
+        "<thead><tr><th>Modeling Feature</th><th>Our Independent Model (v1 / v2)</th><th>FLO Analytics (Dec. 2025 PDF)</th><th>TTSD Unpublished Nov. 2026 (pp. 35, 54)</th></tr></thead><tbody>" +
+        fa.method_comparison_matrix.map(function (row) {
+          return "<tr><td><strong>" + esc(row.dimension) + "</strong></td><td>" + esc(row.ours) + "</td><td>" + esc(row.flo) + "</td><td>" + esc(row.ttsd_unpub) + "</td></tr>";
+        }).join("") +
+        "</tbody>";
+
+      document.getElementById("fc-bt-kpis").innerHTML = [
+        { lbl: "PSU/FLO OVER-PREDICTION RATE", val: sm.n_district_matched_obs + " / " + sm.n_district_matched_obs, sub: sm.n_vintages + " historical vintages (2015–25); mean bias +" + sm.psu_district_all_mae.toFixed(1), cls: "text-err" },
+        { lbl: "LOWER DISTRICT ERROR (ALL YRS)", val: "-" + sm.mae_reduction_district_all_pct.toFixed(1) + "% MAE", sub: sm.our_district_all_mae.toFixed(1) + " vs " + sm.psu_district_all_mae.toFixed(1) + " PSU/FLO (Ex-COVID -" + sm.mae_reduction_ex_covid_pct.toFixed(1) + "%)", cls: "text-ok" },
+        { lbl: "5-YR HORIZON ERROR (h=5)", val: "-" + sm.mae_reduction_h5_pct.toFixed(1) + "% MAE", sub: sm.our_h5_mae.toFixed(1) + " vs " + sm.psu_h5_mae.toFixed(1) + " PSU/FLO (bias -" + sm.bias_reduction_district_all_pct.toFixed(1) + "%)", cls: "text-ok" },
+        { lbl: "SCHOOL & LIVE 2026–27 EDGE", val: "-" + sm.mae_reduction_school_pct.toFixed(1) + "% School", sub: sm.our_school_mae.toFixed(1) + " vs " + sm.psu_school_mae.toFixed(1) + " school MAE; Live 2026: +" + sm.live_2026_our_bias.toFixed(1) + " vs +" + sm.live_2026_flo_bias.toFixed(1), cls: "text-blue" }
+      ].map(function (c) {
+        return '<div class="card"><div class="text-muted" style="font-size:11.5px;font-weight:700;">' + esc(c.lbl) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
+      }).join("");
+
+      document.querySelectorAll("#fc-bt-mode-pills button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          STATE.btMode = b.getAttribute("data-bm");
+          renderBacktestView();
+        });
+      });
+
+      var fTbl = document.getElementById("fc-flo-school-table");
+      fTbl.innerHTML =
+        '<thead><tr><th>School / District</th><th class="num">Nov 2026 Prelim</th><th class="num">FLO 2026 (Miss)</th><th class="num">Our v2 2028–29</th><th class="num">FLO 2028–29</th><th class="num">Our v2 2030–31</th><th class="num">FLO 2030–31</th><th class="num">Diff \'30</th><th class="num">Our v1 2031–32</th><th class="num">Our v2 2031–32</th><th class="num">FLO \'31 / \'35</th></tr></thead><tbody>' +
+        fa.school_vs_flo_table.map(function (r) {
+          var entKey = r.is_district ? "District Neighborhood K-5" : r.name;
+          var floMiss = r.flo_2026_miss != null ? ((r.flo_2026_miss >= 0 ? "+" : "") + r.flo_2026_miss.toFixed(0)) : "—";
+          var diff30 = r.diff_2030 != null ? ((r.diff_2030 >= 0 ? "+" : "") + r.diff_2030.toFixed(1)) : "—";
+          var floEnd = r.flo_2031 != null ? (r.flo_2031.toFixed(0) + " ('31)") : (r.flo_2035 != null ? (r.flo_2035.toFixed(0) + " ('35)") : "—");
+          return (
+            '<tr class="clickable-row' + (r.is_district ? " row-selected" : "") + '" data-ent="' + esc(entKey) + '">' +
+            "<td><strong>" + esc(r.name) + "</strong></td>" +
+            '<td class="num">' + (r.prelim_2026 != null ? r.prelim_2026.toLocaleString() : "—") + "</td>" +
+            '<td class="num">' + (r.flo_2026 != null ? r.flo_2026.toLocaleString() : "—") + ' <span class="text-muted">(' + esc(floMiss) + ")</span></td>" +
+            '<td class="num">' + r.our_v2_2028.toFixed(1) + "</td>" +
+            '<td class="num">' + (r.flo_2028 != null ? r.flo_2028.toLocaleString() : "—") + "</td>" +
+            '<td class="num"><strong>' + r.our_v2_2030.toFixed(1) + "</strong></td>" +
+            '<td class="num">' + (r.flo_2030 != null ? r.flo_2030.toLocaleString() : "—") + "</td>" +
+            '<td class="num tabular">' + esc(diff30) + "</td>" +
+            '<td class="num text-muted">' + r.our_v1_2031.toFixed(1) + "</td>" +
+            '<td class="num"><strong>' + r.our_v2_2031.toFixed(1) + "</strong></td>" +
+            '<td class="num">' + esc(floEnd) + "</td>" +
+            "</tr>"
+          );
+        }).join("") +
+        "</tbody>";
+
+      fTbl.querySelectorAll("tbody tr").forEach(function (tr) {
+        tr.addEventListener("click", function () {
+          var k = tr.getAttribute("data-ent");
+          if (data.forecast_entities[k]) {
+            STATE.entity = k;
+            document.getElementById("ev-entity-select").value = k;
+            renderForecast();
+            window.scrollTo({ top: 120, behavior: "smooth" });
+          }
+        });
+      });
+
+      renderBacktestView();
+    }
+
+    var sel = document.getElementById("ev-entity-select");
+    sel.innerHTML = Object.keys(data.forecast_entities).map(function (k) {
+      return '<option value="' + esc(k) + '">' + esc(data.forecast_entities[k].label) + "</option>";
+    }).join("");
+    sel.value = STATE.entity;
+    sel.addEventListener("change", function () { STATE.entity = sel.value; renderForecast(); });
+    [["ev-chk-pi", "showPi"], ["ev-chk-v1", "showV1"], ["ev-chk-flo", "showFlo"], ["ev-chk-vint", "showVintages"]].forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener("change", function (e) { STATE[pair[1]] = e.target.checked; renderForecast(); });
+    });
+    document.querySelectorAll("#fc-lr-pacing-btns button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.lrPacing = b.getAttribute("data-lr"); renderLongRange2036(); });
+    });
+    document.querySelectorAll("#fc-lr-closure-btns button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.lrKeepAr = b.getAttribute("data-keep") === "1"; renderLongRange2036(); });
+    });
+
+    renderForecast();
+    renderForecastAudit();
+    renderLongRange2036();
+  }
+
+  /* ================= PAGE 5: FACT-CHECK & QUESTIONS ================= */
+  function initFactCheckPage() {
+    var data = window.TTSD_DATA;
+    var STATE = { tab: "fc-tab-report", rVerdict: "all", rCategory: "all", rQuery: "", mStakeholder: "all", mVerdict: "all", mQuery: "", sCategory: "all", sQuery: "" };
+    var vc = data.meta.verdict_counts;
+
+    document.getElementById("fc-summary-cards").innerHTML = [
+      { label: "Closure Report Claims", val: String(data.claims.length), sub: (vc.verified || 3) + " exact · " + (vc.verified_with_caveat || 12) + " caveated", cls: "text-blue" },
+      { label: "Confirmed Discrepancy", val: String(vc.discrepancy || 1), sub: "Closure p.5 OHA birth chart (~300/yr gap)", cls: "text-err" },
+      { label: "Unverifiable Publicly", val: String(vc.unverifiable_publicly || 4), sub: "Split-grade counts, $2.5M swing, tracts", cls: "text-muted" },
+      { label: "Board Questions & Meetings", val: "8 + 9", sub: "8 technical requests · 9 meeting claims", cls: "text-ok" }
+    ].map(function (c) {
+      return '<div class="card"><div class="text-muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">' + esc(c.label) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
+    }).join("");
+
+    function renderReportClaims() {
+      var pdfBase = data.meta.closure_report_pdf_url || "";
+      var pills = [
+        { id: "all", lbl: "All (" + data.claims.length + ")" },
+        { id: "discrepancy", lbl: "Discrepancy (" + vc.discrepancy + ")" },
+        { id: "unverifiable_publicly", lbl: "Unverifiable (" + vc.unverifiable_publicly + ")" },
+        { id: "verified_with_caveat", lbl: "Caveated (" + vc.verified_with_caveat + ")" },
+        { id: "verified", lbl: "Verified (" + vc.verified + ")" }
+      ];
+      var pWrap = document.getElementById("fc-r-verdict-pills");
+      pWrap.innerHTML = pills.map(function (p) { return '<button type="button" class="pill-btn' + (STATE.rVerdict === p.id ? " active" : "") + '" data-v="' + p.id + '">' + esc(p.lbl) + "</button>"; }).join("");
+      pWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.rVerdict = b.getAttribute("data-v"); renderReportClaims(); }); });
+
+      var q = STATE.rQuery.trim().toLowerCase();
+      var filtered = data.claims.filter(function (c) {
+        if (STATE.rVerdict !== "all" && c.verdict !== STATE.rVerdict) return false;
+        if (STATE.rCategory !== "all" && c.category !== STATE.rCategory) return false;
+        if (q && [c.claim_id, c.claim_summary, c.explanation, c.caveats.join(" ")].join(" ").toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      var list = document.getElementById("fc-report-list");
+      list.innerHTML = filtered.length ? filtered.map(function (c) {
+        var cavs = c.caveats.length ? '<ul style="padding-left:18px;margin:6px 0 0;font-size:13px;">' + c.caveats.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : " <span>No discrepancies flagged.</span>";
+        return (
+          '<article class="card">' +
+          '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+          '      <span class="' + verdictBadgeClass(c.verdict) + '">' + esc(verdictLabel(c.verdict)) + "</span>" +
+          '      <a class="ext-badge" href="' + esc(pdfBase + "#page=" + c.pdf_page) + '" target="_blank" rel="noopener noreferrer">TTSD Report p. ' + esc(c.pdf_page) + " &#8599;</a>" +
+          '      <span class="text-muted" style="font-size:12px;">' + esc(c.category.replace(/_/g, " ")) + "</span>" +
+          "    </div>" +
+          '    <span class="text-muted" style="font-size:11.5px;font-family:var(--font-mono);">' + esc(c.claim_id) + "</span>" +
+          "  </div>" +
+          '  <h3 style="font-size:1rem;">' + esc(c.claim_summary) + "</h3>" +
+          '  <p style="font-size:13.5px;margin-bottom:6px;">' + esc(c.explanation) + "</p>" +
+          '  <div class="tech-detail"><strong>Audit Caveats &amp; Datasets (' + esc(c.datasets_checked.join(", ")) + "):</strong>" + cavs + "</div>" +
+          "</article>"
+        );
+      }).join("") : '<div class="card text-muted">No Closure Report claims match this filter.</div>';
+    }
+
+    function renderTechQuestions() {
+      var wrap = document.getElementById("fc-questions-grid");
+      wrap.innerHTML = data.technical_questions.map(function (q) {
+        return (
+          '<article class="card">' +
+          '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+          '    <span class="badge badge-info">Question ' + esc(q.num) + "</span>" +
+          '    <button type="button" class="btn btn-sm fc-copy-q no-print" data-qnum="' + esc(q.num) + '">Copy</button>' +
+          "  </div>" +
+          '  <h3>' + esc(q.title) + "</h3>" +
+          '  <p style="font-size:13.5px;margin-bottom:8px;">' + esc(q.question) + "</p>" +
+          '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">' +
+          '    <span class="text-muted">Ref: ' + esc(q.citation) + "</span>" +
+          (q.external_url ? '<a href="' + esc(q.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">' + esc(q.external_label) + "</a>" : "") +
+          "  </div>" +
+          "</article>"
+        );
+      }).join("");
+      wrap.querySelectorAll(".fc-copy-q").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var q = data.technical_questions.find(function (x) { return x.num === btn.getAttribute("data-qnum"); });
+          if (q) copyText(q.num + ". " + q.title + "\n" + q.question + " (" + q.citation + ")", btn);
+        });
+      });
+      document.getElementById("fc-copy-all-q").addEventListener("click", function (e) {
+        copyText(data.technical_questions.map(function (q) { return q.num + ". " + q.title + "\n" + q.question + "\n[Source: " + q.citation + "]"; }).join("\n\n"), e.currentTarget);
+      });
+    }
+
+    function renderMeetings() {
+      document.getElementById("fc-events-grid").innerHTML = data.meeting_events.map(function (ev) {
+        var ext = ev.source_kind === "external" || ev.url.indexOf("http") === 0;
+        return '<article class="card"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span class="badge badge-info">' + esc(ev.date) + "</span>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Our Audit</span>') + '</div><h3 style="font-size:0.98rem;">' + esc(ev.title) + '</h3><p style="font-size:12.5px;margin-bottom:8px;">' + esc(ev.summary) + '</p><a href="' + esc(ev.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="font-size:12px;font-weight:700;">' + esc(ev.source_label) + (ext ? " &#8599;" : " &rarr;") + "</a></article>";
+      }).join("");
+
+      var sWrap = document.getElementById("fc-m-stakeholder-pills");
+      sWrap.innerHTML = ["all", "Community", "TTSD", "Tigard Council"].map(function (s) {
+        return '<button type="button" class="pill-btn' + (STATE.mStakeholder === s ? " active" : "") + '" data-stk="' + esc(s) + '">' + (s === "all" ? "All Speakers" : esc(s)) + "</button>";
+      }).join("");
+      sWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.mStakeholder = b.getAttribute("data-stk"); renderMeetings(); }); });
+
+      var vWrap = document.getElementById("fc-m-verdict-pills");
+      if (vWrap) {
+        var mVerds = [
+          { id: "all", lbl: "All Verdicts" },
+          { id: "verified", lbl: "Verified" },
+          { id: "partially_true", lbl: "Partially True" },
+          { id: "caveated", lbl: "Caveated" },
+          { id: "unverifiable", lbl: "Unverifiable" }
+        ];
+        vWrap.innerHTML = mVerds.map(function (v) {
+          return '<button type="button" class="pill-btn' + (STATE.mVerdict === v.id ? " active" : "") + '" data-mv="' + esc(v.id) + '">' + esc(v.lbl) + "</button>";
+        }).join("");
+        vWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.mVerdict = b.getAttribute("data-mv"); renderMeetings(); }); });
+      }
+
+      var q = STATE.mQuery.trim().toLowerCase();
+      var filtered = data.meeting_claims.filter(function (c) {
+        if (STATE.mStakeholder !== "all" && c.stakeholder !== STATE.mStakeholder) return false;
+        if (STATE.mVerdict !== "all" && c.verdict_group !== STATE.mVerdict) return false;
+        if (q && [c.claim_quote, c.plain_english_summary, c.stakeholder, c.meeting_ref, c.verified_facts.join(" ")].join(" ").toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      document.getElementById("fc-meetings-list").innerHTML = filtered.length ? filtered.map(function (c) {
+        var badgeCls = c.verdict_group === "verified" ? "badge badge-ok" : (c.verdict_group === "unverifiable" ? "badge badge-neutral" : "badge badge-warn");
+        return (
+          '<article class="card">' +
+          '  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><span class="' + badgeCls + '">' + esc(c.verdict_label) + '</span><span class="badge badge-info">' + esc(c.stakeholder) + '</span><span class="text-muted" style="font-size:12px;">' + esc(c.meeting_ref) + "</span></div>" +
+          '  <div class="pull-quote">&ldquo;' + esc(c.claim_quote) + "&rdquo;</div>" +
+          '  <p style="font-weight:600;margin-bottom:8px;">' + esc(c.plain_english_summary) + "</p>" +
+          '  <ul style="padding-left:18px;font-size:13.5px;margin:0 0 8px;">' + c.verified_facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
+          '  <div class="tech-detail">' + esc(c.technical_detail) + "</div>" +
+          '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' + c.sources.map(function (src) {
+            var ext = src.kind === "external" || src.url.indexOf("http") === 0;
+            return '<a class="btn btn-sm" href="' + esc(src.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(src.label) + (ext ? " &#8599;" : " &rarr;") + "</a>";
+          }).join("") + "</div>" +
+          "</article>"
+        );
+      }).join("") : '<div class="card text-muted">No meeting claims match your current filter.</div>';
+    }
+
+    function renderSources() {
+      var cats = ["all", "District Reports", "Legal & Property", "City & Elections", "Audit Reports"];
+      var wrap = document.getElementById("fc-s-cat-pills");
+      wrap.innerHTML = cats.map(function (c) { return '<button type="button" class="pill-btn' + (STATE.sCategory === c ? " active" : "") + '" data-sc="' + esc(c) + '">' + (c === "all" ? "All Categories" : esc(c)) + "</button>"; }).join("");
+      wrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.sCategory = b.getAttribute("data-sc"); renderSources(); }); });
+
+      var q = STATE.sQuery.trim().toLowerCase();
+      var rows = data.source_directory.filter(function (s) {
+        if (STATE.sCategory !== "all" && s.category !== STATE.sCategory) return false;
+        if (q && (s.title + " " + s.ref + " " + s.category).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      document.getElementById("fc-sources-table").innerHTML =
+        "<thead><tr><th>Type</th><th>Category</th><th>Record / Document</th><th>Details</th><th>Open</th></tr></thead><tbody>" +
+        rows.map(function (s) {
+          var ext = s.kind === "external" || s.url.indexOf("http") === 0;
+          return "<tr><td>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Audit</span>') + '</td><td><span class="badge badge-info">' + esc(s.category) + "</span></td><td><strong>" + esc(s.title) + '</strong></td><td class="text-muted">' + esc(s.ref) + '</td><td><a href="' + esc(s.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + (ext ? "Open &#8599;" : "Read &rarr;") + "</a></td></tr>";
+        }).join("") + "</tbody>";
+    }
+
+    var catSel = document.getElementById("fc-r-category");
+    var cats = Array.from(new Set(data.claims.map(function (c) { return c.category; })));
+    catSel.innerHTML = '<option value="all">All Categories</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/_/g, " ")) + "</option>"; }).join("");
+    catSel.addEventListener("change", function () { STATE.rCategory = catSel.value; renderReportClaims(); });
+    document.getElementById("fc-r-search").addEventListener("input", function (e) { STATE.rQuery = e.target.value; renderReportClaims(); });
+    document.getElementById("fc-m-search").addEventListener("input", function (e) { STATE.mQuery = e.target.value; renderMeetings(); });
+    document.getElementById("fc-s-search").addEventListener("input", function (e) { STATE.sQuery = e.target.value; renderSources(); });
+
+    document.querySelectorAll("#fc-tabs button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        STATE.tab = btn.getAttribute("data-tab");
+        document.querySelectorAll("#fc-tabs button").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.toggle("hidden", p.id !== STATE.tab); });
+      });
+    });
+
+    renderReportClaims();
+    renderTechQuestions();
+    renderMeetings();
+    renderSources();
+  }
+
+  /* ================= PAGE 6: ACTION TOOLKIT & 12-SLIDE DECK ================= */
+  function initActionPage() {
+    var data = window.TTSD_DATA;
+    var STATE = { scriptKey: "three_min", remainingSec: 180, totalSec: 180, timerId: null, qaQuery: "", allExpanded: false, slideIdx: 0 };
+
+    var qGrid = document.getElementById("act-questions-grid");
+    qGrid.innerHTML = data.technical_questions.map(function (q) {
+      return (
+        '<article class="card">' +
+        '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><span class="badge badge-info">Question ' + esc(q.num) + '</span><button type="button" class="btn btn-sm act-copy-q no-print" data-qnum="' + esc(q.num) + '">Copy</button></div>' +
+        '  <h3>' + esc(q.title) + '</h3><p style="font-size:13.5px;margin-bottom:8px;">' + esc(q.question) + "</p>" +
+        '  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;"><span class="text-muted">Ref: ' + esc(q.citation) + "</span>" +
+        (q.external_url ? '<a href="' + esc(q.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">' + esc(q.external_label) + "</a>" : "") + "</div></article>"
+      );
+    }).join("");
+    qGrid.querySelectorAll(".act-copy-q").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var q = data.technical_questions.find(function (x) { return x.num === b.getAttribute("data-qnum"); });
+        if (q) copyText(q.num + ". " + q.title + "\n" + q.question + " (" + q.citation + ")", b);
+      });
+    });
+    document.getElementById("act-copy-all-q").addEventListener("click", function (e) {
+      copyText(data.technical_questions.map(function (q) { return q.num + ". " + q.title + "\n" + q.question + "\n[Source: " + q.citation + "]"; }).join("\n\n"), e.currentTarget);
+    });
+
+    function renderScript() {
+      var sc = data.scripts[STATE.scriptKey];
+      document.querySelectorAll("[data-script]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-script") === STATE.scriptKey); });
+      document.getElementById("act-script-title").textContent = sc.title + " (" + sc.word_count + " words)";
+      document.getElementById("act-script-note").textContent = sc.delivery_note;
+      document.getElementById("act-script-body").innerHTML = sc.paragraphs.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+    }
+    function updateTimer() {
+      var m = Math.floor(STATE.remainingSec / 60), s = STATE.remainingSec % 60;
+      var dig = document.getElementById("act-timer-digits"), bar = document.getElementById("act-timer-bar"), st = document.getElementById("act-timer-status");
+      dig.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      bar.style.width = (STATE.totalSec > 0 ? (100 * STATE.remainingSec / STATE.totalSec) : 0).toFixed(1) + "%";
+      if (STATE.remainingSec === 0) { dig.className = "timer-digits text-err"; bar.style.background = "var(--red)"; st.textContent = "Time Up"; }
+      else if (STATE.remainingSec <= 20) { dig.className = "timer-digits text-warn"; bar.style.background = "var(--amber)"; st.textContent = "Wrap Up (<20s)"; }
+      else { dig.className = "timer-digits text-blue"; bar.style.background = "var(--blue)"; st.textContent = STATE.timerId ? "Running" : "Ready"; }
+    }
+    function stopTimer() { if (STATE.timerId) { clearInterval(STATE.timerId); STATE.timerId = null; } updateTimer(); }
+    function resetTimer() { stopTimer(); var sc = data.scripts[STATE.scriptKey]; STATE.totalSec = sc.duration_sec; STATE.remainingSec = sc.duration_sec; updateTimer(); }
+
+    document.querySelectorAll("[data-script]").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.scriptKey = b.getAttribute("data-script"); renderScript(); resetTimer(); });
+    });
+    document.getElementById("act-copy-script").addEventListener("click", function (e) { copyText(data.scripts[STATE.scriptKey].paragraphs.join("\n\n"), e.currentTarget); });
+    document.getElementById("act-timer-start").addEventListener("click", function () {
+      if (STATE.timerId) return;
+      if (STATE.remainingSec <= 0) resetTimer();
+      STATE.timerId = setInterval(function () { if (STATE.remainingSec > 0) { STATE.remainingSec -= 1; updateTimer(); } else stopTimer(); }, 1000);
+      updateTimer();
+    });
+    document.getElementById("act-timer-pause").addEventListener("click", stopTimer);
+    document.getElementById("act-timer-reset").addEventListener("click", resetTimer);
+    renderScript(); resetTimer();
+
+    function renderQa() {
+      var q = STATE.qaQuery.trim().toLowerCase();
+      var filtered = data.scripts.qa_rebuttals.filter(function (item) {
+        return !q || (item.num + " " + item.question + " " + item.answer).toLowerCase().indexOf(q) !== -1;
+      });
+      var list = document.getElementById("act-qa-list");
+      list.innerHTML = filtered.length ? filtered.map(function (item, idx) {
+        var open = STATE.allExpanded || idx < 2;
+        return (
+          '<div class="accordion-item">' +
+          '  <button type="button" class="accordion-trigger" aria-expanded="' + (open ? "true" : "false") + '">' +
+          '    <span><span class="badge badge-info" style="margin-right:8px;">' + esc(item.num) + "</span>" + esc(item.question) + "</span>" +
+          '    <span class="text-muted" style="font-size:18px;line-height:1;">' + (open ? "&minus;" : "+") + "</span>" +
+          "  </button>" +
+          '  <div class="accordion-body' + (open ? "" : " hidden") + '"><p style="margin:0;">' + esc(item.answer) + "</p></div>" +
+          "</div>"
+        );
+      }).join("") : '<div class="card text-muted">No Q&amp;A items match your search.</div>';
+      list.querySelectorAll(".accordion-trigger").forEach(function (trig) {
+        trig.addEventListener("click", function () {
+          var isHidden = trig.nextElementSibling.classList.toggle("hidden");
+          trig.setAttribute("aria-expanded", isHidden ? "false" : "true");
+          trig.lastElementChild.innerHTML = isHidden ? "+" : "&minus;";
+        });
+      });
+    }
+    document.getElementById("act-qa-search").addEventListener("input", function (e) { STATE.qaQuery = e.target.value; renderQa(); });
+    document.getElementById("act-qa-toggle-all").addEventListener("click", function (e) {
+      STATE.allExpanded = !STATE.allExpanded;
+      e.currentTarget.textContent = STATE.allExpanded ? "Collapse All" : "Expand All";
+      renderQa();
+    });
+    renderQa();
+
+    function renderSlides() {
+      var slides = data.slides_12 || [];
+      if (!slides.length) return;
+      var s = slides[STATE.slideIdx];
+      document.getElementById("act-slide-pills").innerHTML = slides.map(function (sl, idx) {
+        return '<button type="button" class="pill-btn' + (idx === STATE.slideIdx ? " active" : "") + '" data-sl="' + idx + '">Slide ' + sl.num + "</button>";
+      }).join("");
+      document.querySelectorAll("#act-slide-pills button").forEach(function (b) {
+        b.addEventListener("click", function () { STATE.slideIdx = parseInt(b.getAttribute("data-sl"), 10); renderSlides(); });
+      });
+
+      var figHtml = s.figures.length ? s.figures.map(function (fname) {
+        var fObj = data.figures.find(function (x) { return x.filename === fname; });
+        var title = fObj ? fObj.title : fname;
+        var cap = fObj ? fObj.takeaway : "";
+        return '<figure class="figure-box"><img src="figures/' + esc(fname) + '" alt="' + esc(title) + '" data-fig-zoom="1" data-fig-ms="Slide ' + s.num + '" data-fig-title="' + esc(title) + '" data-fig-caption="' + esc(cap) + '" /><figcaption class="figure-caption">Click chart to enlarge</figcaption></figure>';
+      }).join("") : "";
+
+      document.getElementById("act-slide-card").innerHTML =
+        '<div class="split-layout">' +
+        '  <div>' +
+        '    <span class="badge badge-info">Slide ' + s.num + " of " + slides.length + "</span>" +
+        '    <h3 style="margin-top:8px;font-size:1.2rem;">' + esc(s.title) + "</h3>" +
+        '    <div class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Visual: ' + esc(s.visual_desc) + "</div>" +
+        '    <ul style="padding-left:18px;font-size:14px;margin-bottom:12px;">' + s.takeaways.map(function (t) { return '<li style="margin-bottom:5px;">' + esc(t) + "</li>"; }).join("") + "</ul>" +
+        '    <div class="pull-quote" style="font-size:0.95rem;"><strong>Speaker Notes:</strong> ' + esc(s.speaker_notes) + "</div>" +
+        "  </div>" +
+        '  <div style="display:flex;flex-direction:column;gap:12px;">' + figHtml + "</div>" +
+        "</div>";
+    }
+    document.getElementById("act-slide-prev").addEventListener("click", function () {
+      var n = (data.slides_12 || []).length;
+      if (n) { STATE.slideIdx = (STATE.slideIdx - 1 + n) % n; renderSlides(); }
+    });
+    document.getElementById("act-slide-next").addEventListener("click", function () {
+      var n = (data.slides_12 || []).length;
+      if (n) { STATE.slideIdx = (STATE.slideIdx + 1) % n; renderSlides(); }
+    });
+    renderSlides();
+  }
+
+  /* ================= PAGE 7: REPORTS, 15 FIGURES, DATA PACK & 103 MANIFEST ================= */
+  function initReportsPage() {
+    var data = window.TTSD_DATA;
+    var STATE = { figFilter: "All", glossaryQuery: "", manCat: "all", manQuery: "" };
+
+    document.getElementById("ev-reports-grid").innerHTML = data.reports_catalog.map(function (r) {
+      return (
+        '<article class="card card-interactive">' +
+        '  <span class="badge badge-info">' + esc(r.tag) + '</span><h3 style="margin-top:8px;">' + esc(r.title) + "</h3>" +
+        '  <p style="font-size:13px;margin-bottom:12px;">' + esc(r.summary) + "</p>" +
+        '  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' +
+        '    <a href="' + esc(r.path) + '" style="font-size:12.5px;font-weight:700;">Read HTML Report &rarr;</a>' +
+        '    <a href="' + esc(r.raw_path) + '" download style="font-size:12px;color:var(--muted);">Raw .md</a>' +
+        "  </div>" +
+        "</article>"
+      );
+    }).join("") +
+      '<article class="card card-featured card-interactive"><span class="badge badge-ok">1-File Offline</span><h3 style="margin-top:8px;">Standalone Single-File Workbench</h3><p style="font-size:13px;margin-bottom:12px;">Self-contained 5-tab interactive HTML workbench for email sharing or offline board review.</p><div style="display:flex;gap:12px;"><a href="workbench.html" style="font-size:12.5px;font-weight:700;">Open Workbench &rarr;</a><a href="workbench.html" download style="font-size:12px;color:var(--muted);">Download HTML</a></div></article>';
+
+    function renderFigures() {
+      var filters = ["All", "Enrollment & Forecast Audit", "Housing & Neighborhoods", "Policy Options & Costs", "Boundaries & Transportation"];
+      var pWrap = document.getElementById("ev-fig-pills");
+      pWrap.innerHTML = filters.map(function (f) {
+        return '<button type="button" class="pill-btn' + (STATE.figFilter === f ? " active" : "") + '" data-ff="' + esc(f) + '">' + esc(f === "All" ? "All (" + data.figures.length + ")" : f) + "</button>";
+      }).join("");
+      pWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.figFilter = b.getAttribute("data-ff"); renderFigures(); }); });
+
+      var figs = data.figures.filter(function (f) { return STATE.figFilter === "All" || f.topic === STATE.figFilter; });
+      document.getElementById("ev-fig-grid").innerHTML = figs.map(function (f) {
+        return (
+          '<figure class="figure-box">' +
+          '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="badge badge-info">' + esc(f.topic) + '</span><a href="' + esc(f.src) + '" download style="font-size:12px;font-weight:700;">PNG</a></div>' +
+          '  <img src="' + esc(f.src) + '" alt="' + esc(f.title) + '" data-fig-zoom="1" data-fig-ms="' + esc(f.topic) + '" data-fig-title="' + esc(f.title) + '" data-fig-caption="' + esc(f.takeaway) + '" />' +
+          '  <figcaption class="figure-caption"><strong style="color:var(--ink);">' + esc(f.title) + "</strong><br>" + esc(f.takeaway) + "</figcaption>" +
+          "</figure>"
+        );
+      }).join("");
+    }
+
+    document.getElementById("ev-datapack-table").innerHTML =
+      '<thead><tr><th>Dataset File</th><th>Category</th><th>Format / Size</th><th>Description</th><th>Download</th></tr></thead><tbody>' +
+      data.data_pack.map(function (d) {
+        return "<tr><td><code>" + esc(d.filename) + '</code></td><td><span class="badge badge-info">' + esc(d.category) + '</span></td><td class="tabular">' + esc(d.format) + " · " + d.size_kb.toFixed(1) + " KB (" + esc(d.row_info) + ")</td><td>" + esc(d.description) + '</td><td><a class="btn btn-sm" href="' + esc(d.href) + '" download>Download</a></td></tr>';
+      }).join("") +
+      "</tbody>";
+
+    function renderGlossary() {
+      var q = STATE.glossaryQuery.trim().toLowerCase();
+      var filtered = data.glossary.filter(function (t) { return !q || (t.term + " " + t.short + " " + t.plain_english + " " + t.ttsd_example).toLowerCase().indexOf(q) !== -1; });
+      document.getElementById("ev-glossary-grid").innerHTML = filtered.map(function (t) {
+        return '<article class="card"><span class="badge badge-info">' + esc(t.short) + '</span><h3 style="margin-top:8px;">' + esc(t.term) + '</h3><p style="font-size:13px;margin-bottom:8px;">' + esc(t.plain_english) + '</p><div class="card-subtle" style="padding:8px 10px;font-size:12.5px;background:var(--surface-blue);"><strong>In TTSD:</strong> ' + esc(t.ttsd_example) + "</div>" + (t.external_url ? '<div style="margin-top:8px;"><a href="' + esc(t.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;">' + esc(t.external_label) + "</a></div>" : "") + "</article>";
+      }).join("");
+    }
+
+    function renderManifest() {
+      var ms = data.manifest_summary;
+      document.getElementById("ev-manifest-badge").textContent = ms.total_verified + " / " + ms.total_files + " SHA-256 Verified";
+      var catWrap = document.getElementById("ev-manifest-cat-pills");
+      catWrap.innerHTML = '<button type="button" class="pill-btn' + (STATE.manCat === "all" ? " active" : "") + '" data-mc="all">All (' + ms.total_files + ")</button>" +
+        ms.agencies.map(function (a) {
+          return '<button type="button" class="pill-btn' + (STATE.manCat === a.category ? " active" : "") + '" data-mc="' + esc(a.category) + '">' + esc(a.category.toUpperCase()) + " (" + a.file_count + ")</button>";
+        }).join("");
+      catWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.manCat = b.getAttribute("data-mc"); renderManifest(); }); });
+
+      var q = STATE.manQuery.trim().toLowerCase();
+      var files = ms.files.filter(function (f) {
+        if (STATE.manCat !== "all" && f.category !== STATE.manCat) return false;
+        if (q && (f.id + " " + f.publisher + " " + f.notes + " " + f.local_path).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      document.getElementById("ev-manifest-table").innerHTML =
+        '<thead><tr><th>File ID</th><th>Category</th><th>Publisher</th><th class="num">Size</th><th>SHA-256</th><th>Source</th></tr></thead><tbody>' +
+        files.map(function (f) {
+          return "<tr><td><strong>" + esc(f.id) + '</strong><div class="text-muted" style="font-size:11.5px;">' + esc(f.notes) + '</div></td><td><span class="badge badge-info">' + esc(f.category) + "</span></td><td>" + esc(f.publisher) + '</td><td class="num">' + (f.bytes / 1024).toFixed(1) + ' KB</td><td style="font-family:var(--font-mono);font-size:11.5px;">' + esc(f.sha256_short) + '</td><td><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">Official &#8599;</a></td></tr>';
+        }).join("") +
+        "</tbody>";
+    }
+
+    document.getElementById("ev-glossary-search").addEventListener("input", function (e) { STATE.glossaryQuery = e.target.value; renderGlossary(); });
+    document.getElementById("ev-manifest-search").addEventListener("input", function (e) { STATE.manQuery = e.target.value; renderManifest(); });
+    renderFigures();
+    renderGlossary();
+    renderManifest();
+  }
+
+  function boot() {
+    var savedTheme = "light";
+    var savedMode = "brief";
+    try {
+      savedTheme = localStorage.getItem("ttsd_theme") || "light";
+      savedMode = localStorage.getItem("ttsd_reading_mode") || "brief";
+    } catch (e) {}
+    renderHeaderFooter();
+    ensureOverlays();
+    setTheme(savedTheme);
+    setMode(savedMode);
+    initGlobalDelegation();
+
+    var page = document.body.getAttribute("data-page");
+    if (page === "index") initIndexPage();
+    else if (page === "options") initOptionsPage();
+    else if (page === "map") initMapPage();
+    else if (page === "forecast") initForecastPage();
+    else if (page === "factcheck") initFactCheckPage();
+    else if (page === "action") initActionPage();
+    else if (page === "reports") initReportsPage();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+"""
+
+
+def _page_shell(title: str, page_id: str, body_html: str) -> str:
+    """Wrap page content in a zero-CDN responsive HTML5 shell."""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{html.escape(title)} · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="{html.escape(page_id)}" data-mode="brief">
+  <header id="site-header"></header>
+  <main>
+{body_html}
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/site_data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
+"""
+
+
+def _render_index_html() -> str:
+    body = """    <section class="band-hero">
+      <div class="container">
+        <span class="eyebrow">Independent Public-Data Audit · Early-2027 TTSD Board Vote</span>
+        <h1>Should TTSD Permanently Close Alberta Rider Elementary?</h1>
+        <p class="standfirst">
+          <strong>Shared ground first:</strong> Elementary enrollment across Tigard-Tualatin School District fell 16.1% since 2019
+          <button type="button" class="cite-chip" data-cite="ode_panel">ODE Fall Membership</button>, and leaving boundaries unchanged leaves Alberta Rider at 51% by 2031–32.
+          <strong>The catch:</strong> 1,577 active homes are already approved or under construction next door in Deer Creek’s Kingston Terrace zone
+          <button type="button" class="cite-chip" data-cite="flo_pipeline">FLO Pipeline</button>. Closing Alberta Rider in 2028–29 pushes Deer Creek to <strong>102.7% by 2031–32</strong>, cuts walk-zone access to <strong>47.8%</strong>, adds <strong>$18.68M gross ($5.60M local)</strong> in busing
+          <button type="button" class="cite-chip" data-cite="v4_transport">Boundaries &amp; Busing</button>, and creates a <strong>74–401 seat west-side shortage by 2036–37</strong>
+          <button type="button" class="cite-chip" data-cite="v3_2036">2036 Outlook</button>.
+        </p>
+
+        <div class="tech-detail">
+          <strong>Full Reproducibility Scope:</strong> Audited ODE Fall Membership (2009–10 to 2025–26) and preliminary Nov. 2026 district counts (4,338) are strictly separated. Capacity checks both Closure Functional (5,850) and 2024 LRFP Main (6,425), conserving exact headcounts (4,282.9 in 2031–32; max |diff| = 9.09e-13) across all 10 options, 8 digitized 2028–29 boundary shifts, and 26,881 Metro RLIS residential parcels.
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 24px;">
+          <a class="btn btn-primary" href="options.html">Simulate Options &amp; Busing &rarr;</a>
+          <a class="btn" href="map.html">Look Up Your Street &amp; Walk Zone</a>
+          <a class="btn" href="forecast.html#methodology">How We Built the Forecast vs. FLO</a>
+          <a class="btn" href="factcheck.html">Verify 20 Claims &amp; Meeting Notes</a>
+          <a class="btn" href="action.html">3-Min Testimony &amp; 12-Slide Deck</a>
+          <button type="button" class="btn no-print" data-term="">Unfamiliar with ODE, TWI, or FCI? Open Key Terms</button>
+          <button type="button" class="btn no-print" onclick="window.print()">Print Brief</button>
+        </div>
+
+        <div class="grid-4">
+          <article class="card card-danger">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-err">Not Recommended</span>
+              <span class="text-muted tabular" style="font-size:12px;">864 moves · -785 walk</span>
+            </div>
+            <h3 style="margin-top:8px;">Option 0: TTSD Closure</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              Pushes <strong>Deer Creek to 102.7%</strong>, adds <strong>20.29 perm routes + 14 swing rt-yrs</strong>, and cuts 10-yr net savings from +$7.44M down to <strong>+$1.84M local (-$11.24M gross)</strong> while risking a $50M+ campus.
+            </p>
+            <div class="tech-detail">Walk zone drops 66.1% &rarr; 47.8% (-785 kids); 2,439 Metzger &amp; Bridgeport walk-zone lots lose neighborhood English schools.</div>
+            <a href="options.html?opt=Option_0_TTSD_Proposed_B2" style="font-size:12.5px;font-weight:700;color:var(--red);">Inspect Option 0 &rarr;</a>
+          </article>
+
+          <article class="card card-featured">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-ok">Lowest Busing &amp; Moves</span>
+              <span class="text-muted tabular" style="font-size:12px;">142 moves · 65.3% walk</span>
+            </div>
+            <h3 style="margin-top:8px;">Option 1: Keep Open + Redraw</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              Shifts western Kingston Terrace (75%) to Alberta Rider, balancing all 4 west schools at <strong>65%–71%</strong>, keeping <strong>65.3% walk access</strong>, and adding only <strong>0.73 bus routes ($0.17M local)</strong>.
+            </p>
+            <div class="tech-detail">Preserves $50M+ AR building and +426 west seats in 2036–37 with virtually zero east-side disruption.</div>
+            <a href="options.html?opt=Option_1_Keep_AR_West_Redraw" style="font-size:12.5px;font-weight:700;">Simulate Option 1 &rarr;</a>
+          </article>
+
+          <article class="card card-featured">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-info">Zero &ge;95% Districtwide</span>
+              <span class="text-muted tabular" style="font-size:12px;">0 &ge;95% schools</span>
+            </div>
+            <h3 style="margin-top:8px;">Option 1b: West + East TWI</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              Pairs west redraw with east <button type="button" class="term-chip" data-term="TWI">TWI</button> relief, balancing west schools at <strong>68%–84%</strong> with <strong>0 crowded buildings</strong> and 21.41 avg class size (note: +15.44 routes for east TWI shuttles).
+            </p>
+            <div class="tech-detail">200 single-grade sections @ 21.41 avg vs Opt 0's 198 @ 21.63; 0 grades &lt;38; +426 west seats in 2036–37.</div>
+            <a href="options.html?opt=Option_1b_West_Redraw_Plus_TWI" style="font-size:12.5px;font-weight:700;">Simulate Option 1b &rarr;</a>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-warn">Swing / Verify-First</span>
+              <span class="text-muted tabular" style="font-size:12px;">AR Retained</span>
+            </div>
+            <h3 style="margin-top:8px;">Options 2 &amp; 5A</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              <strong>Opt 2:</strong> 2-yr swing host ($2.50M bond savings minus $0.40M local / $1.33M gross shuttles) + reopen AR in 2030–31. <strong>Opt 5A:</strong> Delay vote until 3,953 model &amp; KT permits verify.
+            </p>
+            <div class="tech-detail">Option 2 requires 14 swing route-years for Durham (2.99 mi) &amp; Bridgeport (4.59 mi) before reopening AR at 77.6%.</div>
+            <a href="options.html?opt=Option_2_Mothball_Swing_Reopen" style="font-size:12.5px;font-weight:700;">Compare Options 2 &amp; 5A &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div class="grid-4">
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">DEER CREEK UNDER OPTION 0 (2031–32)</div>
+            <div class="kpi-val text-err">102.7%</div>
+            <p style="font-size:13px;margin:0;">539.3 students in a 525-seat school—breaches 100% at the 55.4th empirical percentile. <button type="button" class="cite-chip" data-cite="v3_options">Capacity</button></p>
+            <div class="tech-detail">100.5% Slower Housing; 110.7% Faster Housing; 115.5% p90.</div>
+          </div>
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">WALK-ZONE LOSS (OPTION 0)</div>
+            <div class="kpi-val text-err">66.1% &rarr; 47.8%</div>
+            <p style="font-size:13px;margin:0;">-785.0 students lose &le;1.0 mi walk access (215 streets / 3,691 lots cross 1.0 mi). <button type="button" class="cite-chip" data-cite="v4_transport">v4 Audit</button></p>
+            <div class="tech-detail">Shifts #1 (Metzger) &amp; #7/#8 (Bridgeport) strip 2,439 walk-zone lots of local English schools.</div>
+          </div>
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">10-YR NET AFTER BUSING (OPT 0)</div>
+            <div class="kpi-val text-warn">+$1.84M / -$11.24M</div>
+            <p style="font-size:13px;margin:0;">+$1.84M local (30%) or -$11.24M gross taxpayer (100%) after $5.60M/$18.68M busing—risking $50M+. <button type="button" class="cite-chip" data-cite="v4_transport">ORS 327.013</button></p>
+            <div class="tech-detail">20.29 perm routes ($1.93M/yr gross) + 14 swing rt-yrs ($1.33M gross) eat 75% of $7.44M pre-transport net.</div>
+          </div>
+          <div class="card">
+            <div class="text-muted" style="font-size:12px;font-weight:700;">ALBERTA RIDER DIAGNOSIS</div>
+            <div class="kpi-val text-ok">1.005 GPR / 0 &lt;38</div>
+            <p style="font-size:13px;margin:0;">49.8% of drop was opening Art Rutkin; retention &gt;100%, #1 resale (23.5%), 0 grades &lt;38 in 2031–32. <button type="button" class="cite-chip" data-cite="rlis_turnover">RLIS</button></p>
+            <div class="tech-detail">King City 55+ (36.3% SFR, ~0 kids) + 1990–2009 Bull Mountain cohort aging drive small K classes.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container split-layout">
+        <div>
+          <span class="eyebrow">1. Why Enrollment Dropped</span>
+          <h2>Opening Art Rutkin caused half the drop—and King City 55+ masks Bull Mountain turnover</h2>
+          <p>Alberta Rider fell from 537 students in 2019–20 to 318 in 2025–26 (290 in Nov. 2026). Nearly half of that drop (<strong>109 students, 49.8%</strong>) came straight from drawing the new <strong>Art Rutkin Elementary</strong> boundary in 2023–24.</p>
+          <p>Nor are families fleeing or locked into &ldquo;frozen homes.&rdquo; Continuing <button type="button" class="term-chip" data-term="Student Retention">student retention</button> stays above 100% (<code>1.0050</code> GPR, 92.5% capture), and the zone ranks <strong>#1 of 11</strong> in 5-year home resales (<code>23.47%</code>) <button type="button" class="cite-chip" data-cite="rlis_turnover">31,375 Parcels</button>. The paradox happens because 707 SFR + 214 condos sit in <strong>King City 55+</strong> (~0 K–5 kids), while 1,240 Bull Mountain homes built in 1990–2009 ($760k median) are transitioning between cohorts.</p>
+          <div class="tech-detail">2024 ACS + 2020 DHC profiles rank Alberta Rider #1 in 65+ householders (47.25%) and #11 in households with kids &lt;18 (18.39%). Across 10 schools, % SFR built 1990–2009 correlates with 2019–25 K decline at r = -0.806 (p = 0.0049).</div>
+          <a href="map.html" style="font-weight:700;">Explore the King City 55+ vs. Bull Mountain map &rarr;</a>
+        </div>
+        <figure class="figure-box">
+          <img src="figures/02_art_rutkin_superzone_decomposition.png" alt="Art Rutkin carve-out and West-Side Super-Zone decomposition" data-fig-zoom="1" data-fig-ms="Enrollment Audit" data-fig-title="Art Rutkin Carve-Out & West-Side Super-Zone Decomposition" data-fig-caption="Half of Alberta Rider's 2019–2025 drop came directly from carving out Art Rutkin in 2023–24; the remaining decline matches districtwide birth trends." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Nearly half of Alberta Rider's post-2019 drop came from carving out Art Rutkin in 2023–24.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container split-layout">
+        <figure class="figure-box">
+          <img src="figures/11_v2_housing_adjusted_capacity_stress_test.png" alt="Housing-adjusted capacity stress test across Current Borders, Direct, and B2 Cascade" data-fig-zoom="1" data-fig-ms="Housing & Neighborhoods" data-fig-title="Housing-Adjusted Capacity Stress-Test (2031–32)" data-fig-caption="Once 1,577 active Kingston Terrace units are added to Deer Creek's 9.5 SFR/yr baseline, Option 0 pushes Deer Creek to 102.7%." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Active Kingston Terrace homes push Deer Creek to 102.7% under Option 0.</figcaption>
+        </figure>
+        <div>
+          <span class="eyebrow">2. The Growth Next Door &amp; Forecast Comparison vs. FLO</span>
+          <h2>Growth isn’t 5+ years away—and both our causal model and FLO Dec. 2025 refute TTSD’s 3,953 dip</h2>
+          <p>TTSD’s Closure Report relies on an <em>unpublished</em> Nov. 2026 forecast dropping 2028–29 district K–5 to <code>3,953</code> and keeping Deer Creek at 87% through 2036–37 <button type="button" class="cite-chip" data-cite="closure_p54">Closure pp. 35, 54</button>. Yet FLO Analytics’ own Dec. 2025 pipeline tracks <strong>1,577 active units inside Deer Creek</strong>—including 1,186 Town Center units already under construction at Kingston Terrace <button type="button" class="cite-chip" data-cite="flo_pipeline">FLO Pipeline</button>.</p>
+          <p>In a strictly causal backtest across 11 PSU/FLO vintages (<code>2015–2025</code>), our Empirical Bayes <button type="button" class="term-chip" data-term="GPR">GPR</button> model cuts historical District MAE by <strong>40.7%</strong> (<code>300.9 vs. 507.1</code>) <button type="button" class="cite-chip" data-cite="forecast_vs_flo">Backtest vs. FLO</button>. Combined with empirical <button type="button" class="term-chip" data-term="SGR">student yields</button> (<code>0.18</code> SF / <code>0.03</code> market MF) minus baseline construction, our model converges closely with FLO Dec. 2025 (<code>4,223 vs. 4,276</code> in 2028–29)—confirming Deer Creek surges to <strong>102.7% under Option 0</strong> before River Terrace 2.0 even finishes.</p>
+          <div class="tech-detail">Subtracting each zone’s 2016–2025 Metro RLIS SFR baseline (225.2/yr districtwide; 9.5/yr Deer Creek) adds +211.6 net non-double-counted K–5 students by 2031–32 (+176.6 Deer Creek, +24.8 Art Rutkin, 0.0 Alberta Rider).</div>
+          <a href="forecast.html#methodology" style="font-weight:700;">Inspect how we built the forecast &amp; compared it to FLO Analytics &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container split-layout">
+        <div>
+          <span class="eyebrow">3. Walk Zones &amp; Hidden Busing Costs</span>
+          <h2>Option 0 eliminates 785 walk-zone seats and spends 75% of local savings on extra buses</h2>
+          <p>Digitizing all 8 proposed 2028–29 boundary shifts (<code>27.9–40.2 m</code> RMSE) across 26,881 residential parcels shows TTSD’s cascade cuts districtwide <button type="button" class="term-chip" data-term="ORS 327.043">&le;1.0 mi walk-zone</button> access from <strong>66.1% to 47.8%</strong>—driven most sharply by converting Metzger (<code>#1</code>) and Bridgeport (<code>#7/#8</code>) into TWI-only magnets (<code>2,439</code> walk-zone lots shifted to <code>2.04–2.34 mi</code>).</p>
+          <p>Under Oregon’s <button type="button" class="term-chip" data-term="ORS 327.013">ORS 327.013</button> 70%/30% grant split, adding <strong>20.29 permanent routes + 14 swing shuttle route-years</strong> costs <strong>$18.68M gross ($5.60M local)</strong> over 10 years, shrinking Option 0’s net savings to <strong>+$1.84M local (-$11.24M gross taxpayer)</strong>. By contrast, <strong>Option 1</strong> preserves 65.3% walk access with just <code>0.73</code> routes ($0.17M local).</p>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;">
+            <a href="map.html#street-lookup" style="font-weight:700;">Look up your street &amp; walk distance &rarr;</a>
+            <a href="reports/v4_boundaries_and_transportation.html" style="font-weight:700;">Read v4 Transport Audit Report &rarr;</a>
+          </div>
+        </div>
+        <figure class="figure-box">
+          <img src="figures/15_walk_zone_and_transportation_impact.png" alt="ORS 327.043 Walk-Zone Loss, Busing Routes and Net 10-Yr Financial Impact" data-fig-zoom="1" data-fig-ms="Boundaries & Busing" data-fig-title="Walk-Zone Loss, Busing Demand & Net 10-Year Value (v4)" data-fig-caption="Option 0 reduces walk-zone coverage from 66.1% to 47.8% and adds $5.60M local ($18.68M gross) in 10-year busing." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Milestone 4 walk-zone losses &amp; ORS 327.013 net-of-busing economics.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <span class="eyebrow">4. Building Quality, Bond Dollars &amp; Net-of-Busing Scoreboard</span>
+        <h2>Why closing a 2005 building while spending $25M on a 1979 building raises hard questions</h2>
+        <p style="max-width:80ch;">
+          TTSD notes Alberta Rider sits at 58% utilization—yet in Nov. 2026 Alberta Rider actually served <strong>5 more students than Mary Woodward (290 vs. 285)</strong>
+          <button type="button" class="cite-chip" data-cite="fca_ear_2024">2024 FCA &amp; EAR</button>.
+          While Measure 34-342 explicitly named Mary Woodward in its May 2025 ballot summary, <strong>$24.15M of Woodward’s $25M stays unspent</strong>
+          <button type="button" class="cite-chip" data-cite="bond_34_342">Measure 34-342</button>. Keeping all 11 schools open avoids stranding bond promises or sacrificing a newer 2005 campus.
+        </p>
+        <div class="table-wrap" style="margin:14px 0 22px;"><table id="home-facility-table"></table></div>
+        <h3 style="margin-bottom:8px;">Core Options Net-of-Busing Scoreboard (ORS 327.043 Walk Zones &amp; ORS 327.013 Busing)</h3>
+        <div class="table-wrap"><table id="home-transport-table"></table></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container split-layout">
+        <div>
+          <span class="eyebrow">5. Better Alternatives</span>
+          <h2>Options 1, 1b, 2 &amp; 5A solve crowding without sacrificing a $50M+ school</h2>
+          <p>The Board does not face a binary choice between doing nothing (Current Borders) and permanently closing Alberta Rider (Option 0).</p>
+          <ul style="padding-left:18px;color:var(--ink-2);margin-bottom:14px;">
+            <li style="margin-bottom:6px;"><strong>Option 1 (Lowest Busing &amp; Moves):</strong> Shifts 142 students so Alberta Rider absorbs 75% of Kingston Terrace growth—balancing west-side schools at 65%–71% while preserving 65.3% walk access and adding just 0.73 bus routes ($0.17M local / 10 yrs).</li>
+            <li style="margin-bottom:6px;"><strong>Option 1b (Zero &ge;95% Districtwide):</strong> Pairs west redraw with east TWI relief, balancing west schools at 68%–84% with zero crowded buildings and ~21.4 avg class size (0 grades &lt;38; +426 west seats in 2036–37).</li>
+            <li style="margin-bottom:6px;"><strong>Option 2 (2-Yr Swing + Reopen):</strong> Hosts Durham (2028–29) and Bridgeport (2029–30) to capture $2.50M portable savings (net of $0.40M local / $1.33M gross shuttles), then reopens AR in 2030–31 at 77.6%.</li>
+            <li><strong>Option 5A (Delay &amp; Verify):</strong> Holds boundaries until TTSD releases the unpublished 3,953 model and 2026–28 Kingston Terrace permits verify reality.</li>
+          </ul>
+          <a class="btn btn-primary" href="options.html">Open Interactive Scenario Lab &rarr;</a>
+        </div>
+        <figure class="figure-box">
+          <img src="figures/12_policy_options_scorecard_2031_36.png" alt="Policy Options 0 to 5 Scorecard" data-fig-zoom="1" data-fig-ms="Policy Options & Costs" data-fig-title="Policy Options 0–5 Scorecard (2031–32 Utilization, Financials & 2036–37)" data-fig-caption="Comparing all 10 policy variants on peak school utilization, 10-year site+bond cashflow, and 2036–37 West-Side seat capacity." />
+          <figcaption class="figure-caption"><strong>Click chart to enlarge.</strong> Scorecard across all 10 evaluated policy options through 2036–37.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2 style="margin:0;">Choose Your Next Step</h2>
+          <div style="display:flex;gap:14px;font-size:13px;font-weight:700;">
+            <a href="factcheck.html">Verify 20 Claims &amp; Nov. 19 Notes &rarr;</a>
+            <a href="reports.html">9 Reports, 15 PNGs &amp; 17 Datasets &rarr;</a>
+          </div>
+        </div>
+        <div class="grid-4">
+          <a class="card card-interactive" href="options.html" style="color:inherit;"><span class="badge badge-info">Parents &amp; Neighbors</span><h3 style="margin-top:8px;">Scenario &amp; Busing Lab</h3><p style="font-size:13px;margin:0;">Toggle Kingston Terrace pace, capacity standards &amp; 30% vs. 100% busing cost shares.</p></a>
+          <a class="card card-interactive" href="map.html#street-lookup" style="color:inherit;"><span class="badge badge-info">Check Your Street</span><h3 style="margin-top:8px;">1,696-Street Lookup</h3><p style="font-size:13px;margin:0;">Search any street to compare Current vs. Option 0 &amp; Option 1 + 1.0-mi walk rings.</p></a>
+          <a class="card card-interactive" href="forecast.html#methodology" style="color:inherit;"><span class="badge badge-ok">Model &amp; FLO Audit</span><h3 style="margin-top:8px;">Forecast vs. FLO</h3><p style="font-size:13px;margin:0;">See our 5-step causal methodology, 2015–25 backtest wins &amp; FLO school comparison.</p></a>
+          <a class="card card-interactive" href="action.html" style="color:inherit;"><span class="badge badge-warn">Public Comment</span><h3 style="margin-top:8px;">3-Min Script &amp; Deck</h3><p style="font-size:13px;margin:0;">Practice timed testimony, copy the 8 technical board questions &amp; inspect 12 slides.</p></a>
+        </div>
+      </div>
+    </section>"""
+    return _page_shell("Executive Briefing", "index", body)
+
+
+def _render_options_html() -> str:
+    body = """    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Interactive Options 0–5 Policy Simulator · Exact Headcount Conservation</span>
+        <h1>Simulate Closure Options, Housing Pace, Capacity &amp; Busing Costs</h1>
+        <p class="standfirst">
+          Test any of the 10 policy options across Kingston Terrace pace, closure splits, capacity standards, and <code>ORS 327.013</code> transportation reimbursement (70% State Grant / 30% Local vs. 100% Gross Taxpayer). Every setting conserves exact district enrollment (<code>4,282.9</code> in 2031–32 Base).
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface" style="padding:26px 0;">
+      <div class="container">
+        <div class="how-to-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div><span class="badge badge-info">30-Second Guide</span> <strong style="margin-left:8px;">How to Stress-Test Assumptions</strong></div>
+            <button type="button" class="btn btn-sm no-print" id="sim-howto-toggle">Hide Guide</button>
+          </div>
+          <div id="sim-howto-body" style="margin-top:10px;">
+            <div class="grid-3" style="gap:12px;font-size:13px;margin-bottom:10px;">
+              <div><strong>1. Compare Plans:</strong> Toggle <code>Opt 0: TTSD B2</code> against <code>Opt 1: West Redraw</code> (minimal busing) and <code>Opt 1b</code> (zero &ge;95% schools).</div>
+              <div><strong>2. Toggle Transport Basis:</strong> Switch between <em>Exclude Transport</em>, <em>Net Local 30%</em>, and <em>Gross Taxpayer 100%</em> to see how bus routes reshape 10-year net cashflow.</div>
+              <div><strong>3. Stress-Test Growth:</strong> Slide <em>Kingston Terrace Pace</em> down to 75% or switch <em>Capacity</em> between Closure (5,850) and 2024 LRFP (6,425).</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TRY A TEST:</span>
+              <button type="button" class="try-btn" id="try-slow-kt">Opt 0 if KT slows 25%</button>
+              <button type="button" class="try-btn" id="try-opt1">Opt 1 (Lowest Busing)</button>
+              <button type="button" class="try-btn" id="try-opt1b">Opt 1b (Zero &ge;95%)</button>
+              <button type="button" class="try-btn" id="try-lrfp">Opt 0 @ LRFP 6,425</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--muted);">QUICK-SELECT POLICY OPTION:</div>
+          <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset Defaults</button>
+        </div>
+        <div id="sim-preset-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="grid-4" style="align-items:end;">
+            <div>
+              <label for="sim-opt-select" style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;">ALL 10 POLICY OPTIONS</label>
+              <select id="sim-opt-select" style="width:100%;"></select>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+                <span class="text-muted">KINGSTON TERRACE PACE</span>
+                <span id="sim-kt-label" class="text-blue tabular">100%</span>
+              </div>
+              <input id="sim-kt-slider" type="range" min="0" max="125" step="5" value="100" />
+              <div style="font-size:11.5px;color:var(--muted);">0% = zero KT excess · 100% = Base</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+                <span class="text-muted">IF AR CLOSES: ART / DC SPLIT</span>
+                <span id="sim-split-label" class="text-blue tabular">34.4% / 65.6%</span>
+              </div>
+              <input id="sim-split-slider" type="range" min="25" max="65" step="0.5" value="34.4" />
+              <div id="sim-split-note" style="font-size:11.5px;color:var(--muted);"></div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;">CAPACITY DEFINITION <button type="button" class="term-chip" data-term="Capacity">?</button></div>
+              <div id="sim-cap-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">TRANSPORT COST BASIS <button type="button" class="term-chip" data-term="ORS 327.013">?</button>:</span>
+              <div id="sim-trans-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">2036–37 PACING:</span>
+              <div id="sim-lr-btns" style="display:flex;gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sim-verdict-banner" class="card" style="margin-bottom:16px;"></div>
+
+        <div class="split-layout">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <h2 style="margin:0;font-size:1.12rem;">2031–32 Utilization Across All 11 Schools</h2>
+                <div style="font-size:12px;color:var(--muted);">Green = 70%–90% target · Bold = West-Side schools</div>
+              </div>
+              <div id="sim-dist-badge" style="font-size:13px;font-weight:700;"></div>
+            </div>
+            <svg id="sim-bars-svg" viewBox="0 0 680 390" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div id="sim-walk-card" class="card"></div>
+            <div id="sim-finance-card" class="card"></div>
+            <div id="sim-split-card" class="card"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>All 10 Policy Options Comparison Scorecard</h2>
+            <p style="margin:0;font-size:13.5px;">Click any row to load that option into the simulator above; net 10-year value reflects the active Transport Cost Basis.</p>
+          </div>
+          <div id="sim-table-scen-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div class="table-wrap"><table id="sim-scorecard-table"></table></div>
+      </div>
+    </section>"""
+    return _page_shell("Options 0–5 Policy & Busing Simulator", "options", body)
+
+
+def _render_map_html() -> str:
+    body = """    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Georeferenced GIS · 8 Proposed Shifts (#1–#9) · 1,696 Streets (26,881 Parcels, Zero PII)</span>
+        <h1>Neighborhood Map, 2028–29 Shifts &amp; Live Street Walk-Zone Lookup</h1>
+        <p class="standfirst">
+          Switch between 2026–27 attendance zones, digitized 2028–29 Option 0 shifts (<code>#1–#9</code>), and Option 1 West Redraw—with exact NCES school pins and <code>1.0-mile</code> estimated road walk circles (<code>1.28x</code> circuity, <code>ORS 327.043</code>). Search any street below to inspect Current vs. Option 0 vs. Option 1.
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface" style="padding:24px 0 38px;">
+      <div class="container">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-layer="option0">Option 0: 2028–29 Shifts (#1–#9)</button>
+              <button type="button" class="pill-btn" data-layer="option1">Option 1: West Redraw Concept</button>
+              <button type="button" class="pill-btn" data-layer="current">2026–27 Choropleth Metrics</button>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;">
+              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-pins" checked /> School Pins (11)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-walk" checked /> 1.0-Mi Walk Circles</label>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div id="map-metric-wrap" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="map-metric-select" style="font-size:12px;font-weight:700;color:var(--muted);">METRIC:</label>
+              <select id="map-metric-select"></select>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-quick-school="Alberta Rider">Alberta Rider</button>
+              <button type="button" class="pill-btn" data-quick-school="Deer Creek">Deer Creek</button>
+              <button type="button" class="pill-btn" data-quick-school="Art Rutkin">Art Rutkin</button>
+              <button type="button" class="pill-btn" data-quick-school="Mary Woodward">Mary Woodward</button>
+              <button type="button" class="pill-btn" data-quick-school="Metzger">Metzger</button>
+              <button type="button" class="pill-btn" data-quick-school="Bridgeport">Bridgeport</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-map">
+          <div class="card" style="padding:12px;">
+            <svg id="map-svg" viewBox="0 0 760 520" style="width:100%;height:auto;display:block;border-radius:8px;"></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div id="map-school-profile" class="card"></div>
+            <div id="map-shift-card" class="card"></div>
+            <div id="map-submarket-card" class="card"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="street-lookup">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2>Live Street &amp; Walk-Zone Lookup (1,696 Streets · Zero PII)</h2>
+            <p id="map-street-count" class="text-muted" style="margin:0;font-size:13px;"></p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <input id="map-street-search" type="search" placeholder="Search street or city (e.g. MADDIE, GAARDE, GREENFIELD, LOCUST, SEQUOIA, KINGSTON, KING CITY)..." style="min-width:300px;flex:1;" />
+            <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-sf="all">All 1,696</button>
+              <button type="button" class="pill-btn" data-sf="loses_walk">Loses &le;1 Mi Walk (215)</button>
+              <button type="button" class="pill-btn" data-sf="shift_1">#1 Metzger&rarr;CFT</button>
+              <button type="button" class="pill-btn" data-sf="shift_3">#3 AR&rarr;Art</button>
+              <button type="button" class="pill-btn" data-sf="shift_4">#4 AR&rarr;DC</button>
+              <button type="button" class="pill-btn" data-sf="shift_7_8">#7/#8 Bridgeport</button>
+              <button type="button" class="pill-btn" data-sf="opt1_changed">Changed in Opt 1</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="map-street-selected-card" class="card card-featured hidden" style="margin-bottom:14px;"></div>
+        <div class="table-wrap"><table id="map-street-table"></table></div>
+      </div>
+    </section>"""
+    return _page_shell("Interactive Map & Street Lookup", "map", body)
+
+
+def _render_forecast_html() -> str:
+    body = """    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Enrollment Forecast 2015–2037 · 11 PSU/FLO Vintages · Causal Backtest &amp; Comparison</span>
+        <h1>How We Built the Forecast &amp; Compared It to FLO Analytics</h1>
+        <p class="standfirst">
+          Explore audited ODE Fall Membership (2015–2025), preliminary Fall 2026–27 (4,338), our 5-step causal <code>gpr_empirical_bayes</code> methodology, head-to-head accuracy tests across 11 PSU/FLO vintages (cutting District error by <strong>40.7%</strong>), and the 2031–2037 River Terrace 2.0 + Kingston Terrace outlook.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <a class="btn btn-primary btn-sm" href="#methodology">5-Step Forecast Methodology &darr;</a>
+          <a class="btn btn-sm" href="#flo-comparison">Backtest &amp; School-by-School vs. FLO &darr;</a>
+          <a class="btn btn-sm" href="reports/v1_audit_and_baseline.html">Read v1 Audit Report</a>
+          <a class="btn btn-sm" href="reports/v2_housing_gis_report.html">Read v2 Housing &amp; GIS Report</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div>
+              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">SCHOOL OR SUPER-ZONE:</label>
+              <select id="ev-entity-select"></select>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-pi" checked /> 50%/80% PI Bands</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-v1" checked /> v1 Demog. Only</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-flo" checked /> FLO Dec 2025</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-vint" /> 11 PSU/FLO Vintages</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <h2 id="ev-chart-title" style="margin:0;font-size:1.12rem;"></h2>
+              <span id="ev-flo-badge" class="badge badge-warn"></span>
+            </div>
+            <svg id="ev-traj-svg" viewBox="0 0 760 360" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:4px;">2026–2031 Driver Attribution</h3>
+            <p class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Exact 4-component additive decomposition (identity error &lt; 0.0001).</p>
+            <svg id="ev-decomp-svg" viewBox="0 0 430 200" style="width:100%;height:auto;display:block;"></svg>
+            <div id="ev-decomp-cards" class="grid-2" style="gap:8px;margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="methodology">
+      <div class="container">
+        <span class="eyebrow">Methodology &amp; Design Comparison</span>
+        <h2>How We Built Our Independent Forecast (5 Causal Steps)</h2>
+        <p style="max-width:82ch;font-size:14px;">
+          Unlike black-box projections, every step below runs strictly out-of-sample (<code>Fall &le; origin_year</code>), uses public ODE/OHA/Metro RLIS records, and subtracts historical homebuilding before adding new subdivisions so turnover is never double-counted. Switch to <strong>Detail</strong> mode above to inspect exact model decay weights and shrinkage priors.
+        </p>
+        <div id="fc-method-steps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:16px 0 24px;"></div>
+
+        <h3 style="margin-bottom:10px;">Three-Way Method Comparison: Our Model vs. FLO Dec. 2025 vs. TTSD Unpublished Nov. 2026</h3>
+        <div class="table-wrap"><table id="fc-method-matrix"></table></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="flo-comparison">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <span class="eyebrow">Head-to-Head Historical Backtest (2015–2026) &amp; School Projections</span>
+            <h2 style="margin-bottom:4px;">How Our Model Compares Directly to PSU &amp; FLO Analytics</h2>
+            <p style="margin:0;font-size:13.5px;">40 out of 40 historical PSU/FLO District K–5 forecasts over-predicted actual enrollment (+507.1 mean bias); FLO improved recently (2.63% audited WAPE) but missed Nov. 2026 by +185.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <a class="btn btn-sm" href="data/v1_backtest_comparison.csv" download>Download Backtest CSV</a>
+            <a class="btn btn-sm" href="data/psu_vintages.csv" download>Download 11 PSU/FLO Vintages CSV</a>
+          </div>
+        </div>
+
+        <div id="fc-bt-kpis" class="grid-4" style="margin-bottom:16px;"></div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <strong style="font-size:14.5px;">Matched Causal Accuracy Audit (Zero Future Leakage)</strong>
+            <div id="fc-bt-mode-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-bm="horizon">By Horizon (h=1..5)</button>
+              <button type="button" class="pill-btn" data-bm="all_years">All Years (n=40 / 351 / 46)</button>
+              <button type="button" class="pill-btn" data-bm="ex_covid">Ex-COVID (n=35 / 303 / 41)</button>
+              <button type="button" class="pill-btn" data-bm="live">Live 2025&rarr;26 Prelim</button>
+            </div>
+          </div>
+          <div class="split-layout">
+            <div><svg id="fc-bt-svg" viewBox="0 0 540 260" style="width:100%;height:auto;display:block;"></svg></div>
+            <div class="table-wrap"><table id="fc-bt-table"></table></div>
+          </div>
+        </div>
+
+        <div class="callout-v4" style="margin-bottom:14px;">
+          <strong>Key Finding Comparing Both Independent Models Against TTSD’s Closure Report:</strong> By <code>2028–29</code> and <code>2030–31</code>, <strong>our v2 housing-adjusted forecast (4,223.4 &rarr; 4,265.6)</strong> and <strong>FLO Analytics Dec. 2025 Middle (4,276 &rarr; 4,285)</strong> closely agree Districtwide—and <em>both</em> project strong Deer Creek growth (<code>477.6</code> in our v2 vs. <code>457</code> in FLO for 2030–31, and <code>543</code> in FLO 2035–36). It is TTSD’s <em>unpublished</em> Nov. 2026 forecast (<code>3,953</code> in 2028–29) that diverges sharply below FLO Low (<code>4,168</code>). <em>Click any school row below to inspect its trajectory above.</em>
+        </div>
+        <div class="table-wrap"><table id="fc-flo-school-table"></table></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>Extended 2031–2037 West-Side Outlook (River Terrace 2.0 + Kingston Terrace Concept)</h2>
+            <p style="margin:0;font-size:13.5px;">Compares West-Side 4-school growth at empirical SGRs (0.12–0.15) against TTSD p.54's 1,361 projection and 1,600 vs. 2,100 capacity.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div id="fc-lr-pacing-btns" style="display:flex;gap:6px;">
+              <button type="button" class="pill-btn" data-lr="Low">Low</button>
+              <button type="button" class="pill-btn active" data-lr="Base">Base</button>
+              <button type="button" class="pill-btn" data-lr="High">High</button>
+            </div>
+            <div id="fc-lr-closure-btns" style="display:flex;gap:6px;">
+              <button type="button" class="pill-btn active" data-keep="1">Keep AR (2,100 cap)</button>
+              <button type="button" class="pill-btn" data-keep="0">Close AR (1,600 cap)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fc-lr-kpis" class="grid-4" style="margin-bottom:16px;"></div>
+        <div class="split-layout">
+          <div class="card"><svg id="fc-lr-svg" viewBox="0 0 720 260" style="width:100%;height:auto;display:block;"></svg></div>
+          <div class="table-wrap"><table id="fc-lr-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <h2 style="margin-bottom:14px;">Key Audit Charts: Historical Over-Prediction &amp; Driver Decomposition</h2>
+        <div class="grid-2">
+          <figure class="figure-box"><img src="figures/03_psu_vintage_spaghetti_and_bias.png" alt="PSU/FLO Vintage Audit" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="11 Historical PSU/FLO Vintages (40/40 Over-Predictions)" data-fig-caption="40 of 40 audited h=1..5 District K-5 forecasts from PSU and FLO over-predicted actual enrollment (+470.7 mean bias)." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> 11 PSU/FLO Vintages (40/40 over-predictions; +470.7 mean bias).</figcaption></figure>
+          <figure class="figure-box"><img src="figures/10_v2_source_decomposition_2031_32.png" alt="v2 Source Decomposition" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="Non-Double-Counted Source Decomposition (2026–2031)" data-fig-caption="Subtracting each school's 2016–25 RLIS SFR baseline leaves +211.6 excess K-5 (+176.6 Deer Creek, +24.8 Art Rutkin, 0.0 Alberta Rider)." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> 4-Component Source Decomposition across all 11 schools.</figcaption></figure>
+        </div>
+      </div>
+    </section>"""
+    return _page_shell("Forecast Methodology & FLO Comparison (2015–2037)", "forecast", body)
+
+
+def _render_factcheck_html() -> str:
+    body = """    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Fact-Check Ledger · 20 Closure Report Claims · 8 Board Questions · Nov. 19 Audit</span>
+        <h1>What Was Verified—and What Wasn’t—in TTSD’s Report &amp; Public Meetings</h1>
+        <p class="standfirst">
+          Every claim is tested against audited ODE Fall Membership, OHA resident births, 31,375 Metro RLIS taxlots, Oregon statutes (ORS 327.043 / 327.013 / 332.155 / 287A.145), and TTSD's own 2024 facility and bond files.
+        </p>
+        <div id="fc-summary-cards" class="grid-4" style="margin-top:18px;"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" style="padding:24px 0 40px;">
+      <div class="container">
+        <div class="tabs-bar" id="fc-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="fc-tab-report">Closure Report Audit (20 Claims)</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-questions">8 Technical Questions for TTSD</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-meetings">Nov. 19 Meeting Claims (9)</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-sources">Primary Source Directory</button>
+        </div>
+
+        <div id="fc-tab-report" class="tab-panel">
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div id="fc-r-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="fc-r-category"></select>
+                <input id="fc-r-search" type="search" placeholder="Search 20 claims (e.g. 3,953, OHA, TWI)..." style="min-width:250px;" />
+              </div>
+            </div>
+          </div>
+          <div id="fc-report-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div id="fc-tab-questions" class="tab-panel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <p style="margin:0;">Constructive pre-vote audit requests for the TTSD Board, Facilities Team &amp; FLO Analytics.</p>
+            <button type="button" class="btn btn-primary btn-sm no-print" id="fc-copy-all-q">Copy All 8 Questions</button>
+          </div>
+          <div id="fc-questions-grid" class="grid-2"></div>
+        </div>
+
+        <div id="fc-tab-meetings" class="tab-panel hidden">
+          <div id="fc-events-grid" class="grid-4" style="margin-bottom:16px;"></div>
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div id="fc-m-stakeholder-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <div id="fc-m-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <input id="fc-m-search" type="search" placeholder="Search meeting claims (e.g. cabin, bond, crosswalk)..." style="min-width:250px;flex:1;" />
+            </div>
+          </div>
+          <div id="fc-meetings-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div id="fc-tab-sources" class="tab-panel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <div id="fc-s-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            <input id="fc-s-search" type="search" placeholder="Filter records, statutes, or PDFs..." style="min-width:250px;" />
+          </div>
+          <div class="table-wrap"><table id="fc-sources-table"></table></div>
+        </div>
+      </div>
+    </section>"""
+    return _page_shell("20-Claim Fact-Check & 8 Board Questions", "factcheck", body)
+
+
+def _render_action_html() -> str:
+    body = """    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Public Comment Toolkit · Timed Scripts · 10-Q Rebuttals · 12-Slide Deck</span>
+        <h1>Board Testimony Scripts, Live Timer, 10-Q&amp;A &amp; 12-Slide Presentation</h1>
+        <p class="standfirst">
+          Practice your 3-minute or 1-minute public comment with the live countdown timer, copy the 8 technical transparency questions for the School Board, expand any of the 10 common Q&amp;As, or preview all 12 presentation slides.
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container split-layout">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <h2 style="margin:0;">Public Comment Script Studio</h2>
+            <div style="display:flex;gap:6px;" class="no-print">
+              <button type="button" class="pill-btn active" data-script="three_min">3-Minute Script (423 words)</button>
+              <button type="button" class="pill-btn" data-script="one_min">1-Minute Script (144 words)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <strong id="act-script-title"></strong>
+              <span id="act-script-note" class="text-muted" style="font-size:12px;"></span>
+            </div>
+            <div id="act-script-body" style="font-family:var(--font-serif);font-size:15.5px;line-height:1.65;color:var(--ink);"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);" class="no-print">
+              <button type="button" class="btn btn-primary btn-sm" id="act-copy-script">Copy Script</button>
+              <button type="button" class="btn btn-sm" onclick="window.print()">Print Script</button>
+            </div>
+          </div>
+        </div>
+        <aside class="no-print">
+          <div class="timer-box">
+            <span class="badge badge-info">Live Pacing Countdown Timer</span>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;">
+              <div id="act-timer-digits" class="timer-digits text-blue">03:00</div>
+              <div id="act-timer-status" class="text-muted" style="font-size:12.5px;font-weight:600;">Ready</div>
+            </div>
+            <div class="timer-bar-bg"><div id="act-timer-bar" class="timer-bar-fill" style="width:100%;"></div></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="act-timer-start">Start</button>
+              <button type="button" class="btn btn-sm" id="act-timer-pause">Pause</button>
+              <button type="button" class="btn btn-sm" id="act-timer-reset">Reset</button>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;">Turns amber in the final 20 seconds so you land your closing ask cleanly before the bell.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>10 Common Board &amp; Community Questions — Rebuttal Accordion</h2>
+            <p style="margin:0;font-size:13.5px;">Search or expand evidence-based answers covering split grades, busing costs, Mary Woodward bond, and deeds.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <input id="act-qa-search" type="search" placeholder="Filter Q&A (e.g. busing, split-grade, Woodward)..." style="min-width:250px;" />
+            <button type="button" class="btn btn-sm" id="act-qa-toggle-all">Expand All</button>
+          </div>
+        </div>
+        <div id="act-qa-list"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>12-Slide Board Presentation Deck Preview</h2>
+            <p style="margin:0;font-size:13.5px;">Step through all 12 slides with speaker notes &amp; paired charts, or open the <a href="reports/02_presentation_deck_outline.html">full formatted deck outline</a>.</p>
+          </div>
+          <div style="display:flex;gap:8px;" class="no-print">
+            <button type="button" class="btn btn-sm" id="act-slide-prev">&larr; Prev Slide</button>
+            <button type="button" class="btn btn-sm btn-primary" id="act-slide-next">Next Slide &rarr;</button>
+          </div>
+        </div>
+        <div id="act-slide-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+        <div id="act-slide-card" class="card"></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>8 Constructive Technical Questions for TTSD</h2>
+            <p style="margin:0;font-size:13.5px;">Copy individual questions or all 8 into an email ahead of the early-2027 vote.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm no-print" id="act-copy-all-q">Copy All 8 Questions</button>
+        </div>
+        <div id="act-questions-grid" class="grid-2"></div>
+      </div>
+    </section>"""
+    return _page_shell("Public Comment Toolkit & 12-Slide Deck", "action", body)
+
+
+def _render_reports_html() -> str:
+    body = """    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Evidence &amp; Downloads Hub · 9 Reports · 15 Figures · 17 Data Files · 103 Public Sources</span>
+        <h1>Full Audit Reports, 15 High-Res Charts, CSV/JSON Data Pack &amp; Provenance</h1>
+        <p class="standfirst">
+          Read all 9 rendered HTML audit reports (including the Nov. 19 legal/bond/crosswalk audit and 1-page Board Q&amp;A handout), inspect all 15 publication figures at full resolution, download the 17-file CSV/JSON evidence pack, or audit every SHA-256 verified file in <code>data/manifest.json</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <h2 style="margin-bottom:14px;">9 Published Audit Reports + Standalone 1-File Workbench</h2>
+        <div id="ev-reports-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>15 Publication Figures (300-DPI Lightbox Gallery)</h2>
+            <p style="margin:0;font-size:13.5px;">Click any figure to open full-screen zoom inspection or download PNG.</p>
+          </div>
+          <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div id="ev-fig-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="datapack">
+      <div class="container">
+        <h2 style="margin-bottom:6px;">Downloadable Processed CSV &amp; JSON Data Pack (17 Files)</h2>
+        <p style="font-size:13.5px;margin-bottom:14px;">All summary datasets driving the charts, causal backtest vs. PSU/FLO, policy options, walk-zone lookup, and 20-claim fact check.</p>
+        <div class="table-wrap"><table id="ev-datapack-table"></table></div>
+      </div>
+    </section>
+
+    <section class="band" id="glossary">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>Key Terms Explained (Plain-English Glossary)</h2>
+            <p style="margin:0;font-size:13.5px;">Clear definitions of ODE, OHA, ORS 327.043, ORS 327.013, FLO, TWI, GPR, FCI, SGR, and capacity definitions.</p>
+          </div>
+          <input id="ev-glossary-search" type="search" placeholder="Filter terms (e.g. ORS, TWI, FCI, SGR)..." style="min-width:250px;" />
+        </div>
+        <div id="ev-glossary-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="provenance">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2>103-File Official Public Source Provenance (<code>data/manifest.json</code>)</h2>
+            <p style="margin:0;font-size:13.5px;">Filter by agency or search file IDs, publishers, and checksums.</p>
+          </div>
+          <span id="ev-manifest-badge" class="badge badge-ok"></span>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div id="ev-manifest-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            <input id="ev-manifest-search" type="search" placeholder="Search 103 raw source files (e.g. RLIS, ODE, OHA, FLO)..." style="min-width:260px;flex:1;" />
+          </div>
+        </div>
+        <div class="table-wrap"><table id="ev-manifest-table"></table></div>
+      </div>
+    </section>"""
+    return _page_shell("Reports, Figures & CSV/JSON Evidence Hub", "reports", body)
+
+
+def _build_deploy_md() -> str:
+    """Return static hosting & local preview guide for docs/DEPLOY.md."""
+    return """# Deploying the TTSD K–5 Public Audit Website (`docs/`)
+
+This `docs/` directory is a **100% static, zero-CDN website** (no external CSS/JS/font requests, no build step required). Every map, simulator, street lookup, figure, report, and CSV/JSON dataset works identically over `https://` static hosts and offline `file://` browsers.
+
+## 1. Local Preview
+
+- **Direct Offline File Access (`file://`):** Open `docs/index.html` directly in Chrome, Firefox, or Safari.
+- **Local Static HTTP Server:**
+  ```bash
+  python3 -m http.server 8000 --directory docs
+  ```
+  Then open [http://localhost:8000/](http://localhost:8000/).
+- **1-File Email / Offline Sharing:** Send `docs/workbench.html` as a single self-contained HTML attachment containing the 5-tab interactive dashboard.
+
+## 2. GitHub Pages
+
+1. Commit and push the repository (including `docs/` and `docs/.nojekyll`) to GitHub.
+2. Open **Repository Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+4. Select your branch (e.g., `main`) and folder **`/docs`**, then click **Save**.
+5. `docs/.nojekyll` ensures GitHub Pages serves `assets/`, `figures/`, `reports/`, and `data/` cleanly without Jekyll filtering.
+
+## 3. Cloudflare Pages
+
+1. Connect the repository in **Cloudflare Workers & Pages → Create → Pages**.
+2. Set **Build command** to *(blank / none)* and **Build output directory** to `docs`.
+3. Deploy — all assets are already pre-built in `docs/`.
+
+## 4. Netlify
+
+- **Git Deploy:** Set **Base directory** *(blank)*, **Build command** *(blank)*, and **Publish directory** to `docs`.
+- **Drag-and-Drop:** Drag the `docs/` folder directly onto Netlify Drop.
+
+## 5. Regenerating `docs/` After Data Updates
+
+```bash
+uv run python -m ttsd_forecast.pipeline_v5 --skip-fetch
+uv run pytest tests/test_v5_website.py -v
+```
+"""
+
+
+def sync_static_assets(
+    *,
+    raw_dir: Path = RAW_DIR,
+    data_dir: Path = DATA_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+    figures_dir: Path = FIGURES_DIR,
+    reports_dir: Path = REPORTS_DIR,
+    docs_dir: Path = DOCS_DIR,
+) -> dict[str, int]:
+    """Copy 15 PNGs, 17 CSV/JSON files, workbench.html, .nojekyll, and DEPLOY.md into docs/."""
+    _ = raw_dir
+    fig_out = docs_dir / "figures"
+    data_out = docs_dir / "data"
+    fig_out.mkdir(parents=True, exist_ok=True)
+    data_out.mkdir(parents=True, exist_ok=True)
+
+    for item in FIGURE_CATALOG:
+        src = figures_dir / item["filename"]
+        if not src.exists():
+            raise FileNotFoundError(f"Expected figure missing: {src}")
+        shutil.copy2(src, fig_out / item["filename"])
+
+    for fname, source_kind, _, _ in DATA_PACK_SPECS:
+        src = (data_dir / fname) if source_kind == "manifest" else (processed_dir / fname)
+        if not src.exists():
+            raise FileNotFoundError(f"Expected data pack file missing: {src}")
+        shutil.copy2(src, data_out / fname)
+
+    workbench_src = reports_dir / "ttsd_interactive_dashboard.html"
+    if not workbench_src.exists():
+        raise FileNotFoundError(f"Expected dashboard missing: {workbench_src}")
+    shutil.copy2(workbench_src, docs_dir / "workbench.html")
+
+    (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
+    (docs_dir / "DEPLOY.md").write_text(_build_deploy_md(), encoding="utf-8")
+
+    return {"figures": len(FIGURE_CATALOG), "data_files": len(DATA_PACK_SPECS)}
+
+
+def render_all_reports(
+    *,
+    reports_dir: Path = REPORTS_DIR,
+    docs_dir: Path = DOCS_DIR,
+) -> list[Path]:
+    """Render all 9 Markdown audit reports to HTML (with sticky TOC & print) and copy raw .md."""
+    rep_out = docs_dir / "reports"
+    rep_out.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for item in REPORTS_CATALOG:
+        src = reports_dir / item["src_rel"]
+        if not src.exists():
+            raise FileNotFoundError(f"Expected Markdown report missing: {src}")
+        raw_name = Path(item["src_rel"]).name
+        md_text = src.read_text(encoding="utf-8")
+        (rep_out / raw_name).write_text(md_text, encoding="utf-8")
+        html_path = rep_out / f"{Path(raw_name).stem}.html"
+        html_path.write_text(
+            render_markdown_to_report_html(md_text, item["title"], item["tag"], raw_name),
+            encoding="utf-8",
+        )
+        written.append(html_path)
+    return written
+
+
+def write_website_pages(
+    *,
+    site_data: dict[str, Any],
+    docs_dir: Path = DOCS_DIR,
+) -> list[Path]:
+    """Write assets/styles.css, assets/site.js, assets/site_data.js, and the 7 HTML pages."""
+    assets_dir = docs_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+    (assets_dir / "styles.css").write_text(_build_styles_css(), encoding="utf-8")
+    (assets_dir / "site.js").write_text(_build_site_js(), encoding="utf-8")
+
+    serialized = json.dumps(site_data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    (assets_dir / "site_data.js").write_text(f"window.TTSD_DATA = {serialized};\n", encoding="utf-8")
+
+    pages: dict[str, str] = {
+        "index.html": _render_index_html(),
+        "options.html": _render_options_html(),
+        "map.html": _render_map_html(),
+        "forecast.html": _render_forecast_html(),
+        "factcheck.html": _render_factcheck_html(),
+        "action.html": _render_action_html(),
+        "reports.html": _render_reports_html(),
+    }
+    written: list[Path] = []
+    for fname, content in pages.items():
+        p = docs_dir / fname
+        p.write_text(content, encoding="utf-8")
+        written.append(p)
+    return written
+
+
+def build_website(
+    *,
+    processed_dir: Path = PROCESSED_DIR,
+    raw_dir: Path = RAW_DIR,
+    data_dir: Path = DATA_DIR,
+    figures_dir: Path = FIGURES_DIR,
+    reports_dir: Path = REPORTS_DIR,
+    docs_dir: Path = DOCS_DIR,
+) -> dict[str, Any]:
+    """Build the complete zero-CDN Milestone 5 static public website under docs/."""
+    t0 = time.perf_counter()
+    docs_dir.mkdir(parents=True, exist_ok=True)
+
+    site_data = build_site_payload(
+        processed_dir=processed_dir,
+        raw_dir=raw_dir,
+        data_dir=data_dir,
+        reports_dir=reports_dir,
+    )
+    sync_counts = sync_static_assets(
+        raw_dir=raw_dir,
+        data_dir=data_dir,
+        processed_dir=processed_dir,
+        figures_dir=figures_dir,
+        reports_dir=reports_dir,
+        docs_dir=docs_dir,
+    )
+    report_paths = render_all_reports(reports_dir=reports_dir, docs_dir=docs_dir)
+    page_paths = write_website_pages(site_data=site_data, docs_dir=docs_dir)
+
+    elapsed = time.perf_counter() - t0
+    site_data_kb = round((docs_dir / "assets" / "site_data.js").stat().st_size / 1024.0, 1)
+    logger.info(
+        "Built static website in %s (%.2fs): %d pages + workbench, %d reports, %d figures, %d data files, site_data.js=%.1f KB",
+        docs_dir,
+        elapsed,
+        len(page_paths),
+        len(report_paths),
+        sync_counts["figures"],
+        sync_counts["data_files"],
+        site_data_kb,
+    )
+    return {
+        "docs_dir": docs_dir,
+        "pages": [*page_paths, docs_dir / "workbench.html"],
+        "reports": report_paths,
+        "figures_count": sync_counts["figures"],
+        "data_files_count": sync_counts["data_files"],
+        "site_data_kb": site_data_kb,
+        "n_streets": site_data["meta"]["n_streets"],
+        "n_shifts": site_data["meta"]["n_shifts"],
+        "n_manifest_files": site_data["meta"]["n_manifest_files"],
+        "elapsed_seconds": elapsed,
+    }
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    res = build_website()
+    print(
+        f"Website built in {res['docs_dir']} ({res['elapsed_seconds']:.2f}s) | "
+        f"Pages: {len(res['pages'])} | Reports: {len(res['reports'])} | "
+        f"Figures: {res['figures_count']} | Data Pack: {res['data_files_count']} | "
+        f"site_data.js: {res['site_data_kb']} KB"
+    )
+
+
+if __name__ == "__main__":
+    main()

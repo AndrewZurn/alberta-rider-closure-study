@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forecast Methodology &amp; FLO Comparison (2015–2037) · TTSD K–5 Audit</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="forecast" data-mode="brief">
+  <header id="site-header"></header>
+  <main>
+    <section class="band-hero" style="padding:26px 0;">
+      <div class="container">
+        <span class="eyebrow">Enrollment Forecast 2015–2037 · 11 PSU/FLO Vintages · Causal Backtest &amp; Comparison</span>
+        <h1>How We Built the Forecast &amp; Compared It to FLO Analytics</h1>
+        <p class="standfirst">
+          Explore audited ODE Fall Membership (2015–2025), preliminary Fall 2026–27 (4,338), our 5-step causal <code>gpr_empirical_bayes</code> methodology, head-to-head accuracy tests across 11 PSU/FLO vintages (cutting District error by <strong>40.7%</strong>), and the 2031–2037 River Terrace 2.0 + Kingston Terrace outlook.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <a class="btn btn-primary btn-sm" href="#methodology">5-Step Forecast Methodology &darr;</a>
+          <a class="btn btn-sm" href="#flo-comparison">Backtest &amp; School-by-School vs. FLO &darr;</a>
+          <a class="btn btn-sm" href="reports/v1_audit_and_baseline.html">Read v1 Audit Report</a>
+          <a class="btn btn-sm" href="reports/v2_housing_gis_report.html">Read v2 Housing &amp; GIS Report</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div>
+              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">SCHOOL OR SUPER-ZONE:</label>
+              <select id="ev-entity-select"></select>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-pi" checked /> 50%/80% PI Bands</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-v1" checked /> v1 Demog. Only</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-flo" checked /> FLO Dec 2025</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-vint" /> 11 PSU/FLO Vintages</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <h2 id="ev-chart-title" style="margin:0;font-size:1.12rem;"></h2>
+              <span id="ev-flo-badge" class="badge badge-warn"></span>
+            </div>
+            <svg id="ev-traj-svg" viewBox="0 0 760 360" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:4px;">2026–2031 Driver Attribution</h3>
+            <p class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Exact 4-component additive decomposition (identity error &lt; 0.0001).</p>
+            <svg id="ev-decomp-svg" viewBox="0 0 430 200" style="width:100%;height:auto;display:block;"></svg>
+            <div id="ev-decomp-cards" class="grid-2" style="gap:8px;margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="methodology">
+      <div class="container">
+        <span class="eyebrow">Methodology &amp; Design Comparison</span>
+        <h2>How We Built Our Independent Forecast (5 Causal Steps)</h2>
+        <p style="max-width:82ch;font-size:14px;">
+          Unlike black-box projections, every step below runs strictly out-of-sample (<code>Fall &le; origin_year</code>), uses public ODE/OHA/Metro RLIS records, and subtracts historical homebuilding before adding new subdivisions so turnover is never double-counted. Switch to <strong>Detail</strong> mode above to inspect exact model decay weights and shrinkage priors.
+        </p>
+        <div id="fc-method-steps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:16px 0 24px;"></div>
+
+        <h3 style="margin-bottom:10px;">Three-Way Method Comparison: Our Model vs. FLO Dec. 2025 vs. TTSD Unpublished Nov. 2026</h3>
+        <div class="table-wrap"><table id="fc-method-matrix"></table></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="flo-comparison">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <span class="eyebrow">Head-to-Head Historical Backtest (2015–2026) &amp; School Projections</span>
+            <h2 style="margin-bottom:4px;">How Our Model Compares Directly to PSU &amp; FLO Analytics</h2>
+            <p style="margin:0;font-size:13.5px;">40 out of 40 historical PSU/FLO District K–5 forecasts over-predicted actual enrollment (+507.1 mean bias); FLO improved recently (2.63% audited WAPE) but missed Nov. 2026 by +185.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <a class="btn btn-sm" href="data/v1_backtest_comparison.csv" download>Download Backtest CSV</a>
+            <a class="btn btn-sm" href="data/psu_vintages.csv" download>Download 11 PSU/FLO Vintages CSV</a>
+          </div>
+        </div>
+
+        <div id="fc-bt-kpis" class="grid-4" style="margin-bottom:16px;"></div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <strong style="font-size:14.5px;">Matched Causal Accuracy Audit (Zero Future Leakage)</strong>
+            <div id="fc-bt-mode-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill-btn active" data-bm="horizon">By Horizon (h=1..5)</button>
+              <button type="button" class="pill-btn" data-bm="all_years">All Years (n=40 / 351 / 46)</button>
+              <button type="button" class="pill-btn" data-bm="ex_covid">Ex-COVID (n=35 / 303 / 41)</button>
+              <button type="button" class="pill-btn" data-bm="live">Live 2025&rarr;26 Prelim</button>
+            </div>
+          </div>
+          <div class="split-layout">
+            <div><svg id="fc-bt-svg" viewBox="0 0 540 260" style="width:100%;height:auto;display:block;"></svg></div>
+            <div class="table-wrap"><table id="fc-bt-table"></table></div>
+          </div>
+        </div>
+
+        <div class="callout-v4" style="margin-bottom:14px;">
+          <strong>Key Finding Comparing Both Independent Models Against TTSD’s Closure Report:</strong> By <code>2028–29</code> and <code>2030–31</code>, <strong>our v2 housing-adjusted forecast (4,223.4 &rarr; 4,265.6)</strong> and <strong>FLO Analytics Dec. 2025 Middle (4,276 &rarr; 4,285)</strong> closely agree Districtwide—and <em>both</em> project strong Deer Creek growth (<code>477.6</code> in our v2 vs. <code>457</code> in FLO for 2030–31, and <code>543</code> in FLO 2035–36). It is TTSD’s <em>unpublished</em> Nov. 2026 forecast (<code>3,953</code> in 2028–29) that diverges sharply below FLO Low (<code>4,168</code>). <em>Click any school row below to inspect its trajectory above.</em>
+        </div>
+        <div class="table-wrap"><table id="fc-flo-school-table"></table></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>Extended 2031–2037 West-Side Outlook (River Terrace 2.0 + Kingston Terrace Concept)</h2>
+            <p style="margin:0;font-size:13.5px;">Compares West-Side 4-school growth at empirical SGRs (0.12–0.15) against TTSD p.54's 1,361 projection and 1,600 vs. 2,100 capacity.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div id="fc-lr-pacing-btns" style="display:flex;gap:6px;">
+              <button type="button" class="pill-btn" data-lr="Low">Low</button>
+              <button type="button" class="pill-btn active" data-lr="Base">Base</button>
+              <button type="button" class="pill-btn" data-lr="High">High</button>
+            </div>
+            <div id="fc-lr-closure-btns" style="display:flex;gap:6px;">
+              <button type="button" class="pill-btn active" data-keep="1">Keep AR (2,100 cap)</button>
+              <button type="button" class="pill-btn" data-keep="0">Close AR (1,600 cap)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fc-lr-kpis" class="grid-4" style="margin-bottom:16px;"></div>
+        <div class="split-layout">
+          <div class="card"><svg id="fc-lr-svg" viewBox="0 0 720 260" style="width:100%;height:auto;display:block;"></svg></div>
+          <div class="table-wrap"><table id="fc-lr-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface">
+      <div class="container">
+        <h2 style="margin-bottom:14px;">Key Audit Charts: Historical Over-Prediction &amp; Driver Decomposition</h2>
+        <div class="grid-2">
+          <figure class="figure-box"><img src="figures/03_psu_vintage_spaghetti_and_bias.png" alt="PSU/FLO Vintage Audit" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="11 Historical PSU/FLO Vintages (40/40 Over-Predictions)" data-fig-caption="40 of 40 audited h=1..5 District K-5 forecasts from PSU and FLO over-predicted actual enrollment (+470.7 mean bias)." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> 11 PSU/FLO Vintages (40/40 over-predictions; +470.7 mean bias).</figcaption></figure>
+          <figure class="figure-box"><img src="figures/10_v2_source_decomposition_2031_32.png" alt="v2 Source Decomposition" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="Non-Double-Counted Source Decomposition (2026–2031)" data-fig-caption="Subtracting each school's 2016–25 RLIS SFR baseline leaves +211.6 excess K-5 (+176.6 Deer Creek, +24.8 Art Rutkin, 0.0 Alberta Rider)." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> 4-Component Source Decomposition across all 11 schools.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/site_data.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
