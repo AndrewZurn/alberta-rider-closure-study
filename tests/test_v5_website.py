@@ -257,6 +257,8 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     for tok in (
         'id="methodology"',
         'id="interactive-forecast"',
+        'id="ev-axis-pills"',
+        'id="ev-traj-kpis"',
         'id="flo-comparison"',
         'id="long-range-2036"',
         'id="fc-bt-mode-pills"',

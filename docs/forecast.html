@@ -100,14 +100,21 @@
 
         <div class="card" style="margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
-            <div>
-              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
-              <select id="ev-entity-select"></select>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
+                <select id="ev-entity-select"></select>
+              </div>
+              <div id="ev-axis-pills" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn active" data-axis="zero">Y-Axis Starts at 0</button>
+                <button type="button" class="pill-btn" data-axis="zoom">Zoomed to Data</button>
+              </div>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-pi" checked /> 50% / 80% Likely Range</label>
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-v1" checked /> Without New Homes</label>
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-flo" checked /> FLO Analytics (Dec. 2025)</label>
+              <label id="ev-chk-closure-wrap" style="cursor:pointer;"><input type="checkbox" id="ev-chk-closure" checked /> Closure Report (3,953)</label>
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-vint" /> 11 Past Consultant Forecasts</label>
             </div>
           </div>
@@ -115,11 +122,13 @@
 
         <div class="split-layout">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
               <h2 id="ev-chart-title" style="margin:0;font-size:1.12rem;"></h2>
               <span id="ev-flo-badge" class="badge badge-warn"></span>
             </div>
-            <svg id="ev-traj-svg" viewBox="0 0 760 360" style="width:100%;height:auto;display:block;"></svg>
+            <div id="ev-axis-note" class="text-muted" style="font-size:12px;margin-bottom:8px;"></div>
+            <div id="ev-traj-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--ink);"></div>
+            <svg id="ev-traj-svg" viewBox="0 0 740 340" style="width:100%;height:auto;display:block;"></svg>
           </div>
           <div class="card">
             <h3 style="margin-bottom:4px;">What Drives Change (2026 to 2031)</h3>
@@ -128,6 +137,8 @@
             <div id="ev-decomp-cards" class="grid-2" style="gap:8px;margin-top:10px;"></div>
           </div>
         </div>
+
+        <div id="ev-traj-kpis" class="grid-4" style="margin-top:14px;"></div>
       </div>
     </section>
 

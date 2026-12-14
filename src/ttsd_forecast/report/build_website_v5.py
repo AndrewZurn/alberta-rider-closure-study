@@ -4035,7 +4035,7 @@ def _build_site_js() -> str:
   /* ================= PAGE 4: FORECAST (2015-2037) ================= */
   function initForecastPage() {
     var data = window.TTSD_DATA;
-    var STATE = { entity: "District Neighborhood K-5", showPi: true, showV1: true, showFlo: true, showVintages: false, lrPacing: "Base", lrKeepAr: true, btMode: "horizon" };
+    var STATE = { entity: "District Neighborhood K-5", zeroAxis: true, showPi: true, showV1: true, showFlo: true, showClosure: true, showVintages: false, lrPacing: "Base", lrKeepAr: true, btMode: "horizon" };
 
     function buildLinePath(pts, xPx, yPx) {
       var d = "", pen = false;
@@ -4050,6 +4050,7 @@ def _build_site_js() -> str:
     function renderForecast() {
       var ent = data.forecast_entities[STATE.entity];
       if (!ent) return;
+      var isDist = STATE.entity === "District Neighborhood K-5";
       document.getElementById("ev-chart-title").textContent = ent.label + " (2015–2031)";
       var flo35 = ent.flo_dec_2025.find(function (p) { return p.year === 2035; });
       document.getElementById("ev-flo-badge").textContent = flo35
@@ -4062,30 +4063,71 @@ def _build_site_js() -> str:
       if (STATE.showV1) ent.v1_base.forEach(function (v) { allY.push(v); });
       if (STATE.showPi) { ent.p10.forEach(function (v) { allY.push(v); }); ent.p90.forEach(function (v) { allY.push(v); }); }
       if (STATE.showFlo) ent.flo_dec_2025.filter(function (p) { return p.year <= 2031; }).forEach(function (p) { allY.push(p.value); });
+      if (isDist && STATE.showClosure) allY.push(3953);
       if (STATE.showVintages) ent.historical_vintages.forEach(function (hv) { hv.points.forEach(function (p) { allY.push(p.value); }); });
 
       var rawMin = Math.min.apply(null, allY), rawMax = Math.max.apply(null, allY), span = Math.max(40, rawMax - rawMin);
-      var yMin = Math.max(0, Math.floor((rawMin - span * 0.12) / 10) * 10);
-      var yMax = Math.ceil((rawMax + span * 0.12) / 10) * 10;
-      var padL = 54, padR = 26, padT = 32, padB = 40, W = 760, H = 360, plotW = W - padL - padR, plotH = H - padT - padB;
+      var yMin = 0, yMax = 600, ticks = [];
+      if (STATE.zeroAxis) {
+        var steps = [100, 200, 500, 1000, 2000];
+        var step = 1000;
+        for (var si = 0; si < steps.length; si++) {
+          if (Math.ceil((rawMax * 1.05) / steps[si]) <= 7) { step = steps[si]; break; }
+        }
+        var nTicks = Math.max(4, Math.ceil((rawMax * 1.05) / step));
+        yMin = 0;
+        yMax = nTicks * step;
+        for (var ti = 0; ti <= nTicks; ti++) ticks.push(ti * step);
+      } else {
+        yMin = Math.max(0, Math.floor((rawMin - span * 0.12) / 10) * 10);
+        yMax = Math.ceil((rawMax + span * 0.12) / 10) * 10;
+        for (var zi = 0; zi <= 5; zi++) ticks.push(yMin + ((yMax - yMin) * zi) / 5);
+      }
+
+      document.querySelectorAll("#ev-axis-pills button").forEach(function (b) {
+        b.classList.toggle("active", (b.getAttribute("data-axis") === "zero") === STATE.zeroAxis);
+      });
+      var clsWrap = document.getElementById("ev-chk-closure-wrap");
+      if (clsWrap) clsWrap.style.display = isDist ? "" : "none";
+
+      var axisNote = document.getElementById("ev-axis-note");
+      if (axisNote) {
+        axisNote.textContent = STATE.zeroAxis
+          ? "Y-axis anchored at 0 (0–" + yMax.toLocaleString() + " students): shows true scale of the trend"
+          : "Zoomed Y-axis (" + yMin.toLocaleString() + "–" + yMax.toLocaleString() + " students): magnifies year-to-year swings";
+      }
+
+      var leg = document.getElementById("ev-traj-legend");
+      if (leg) {
+        leg.innerHTML =
+          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3px;background:var(--ink);display:inline-block;border-radius:2px;"></span>Actual State Counts + Nov. \'26</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3px;background:var(--chart-blue);display:inline-block;border-radius:2px;"></span>Our Forecast (w/ Homes)</span>' +
+          (STATE.showV1 ? '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dashed var(--chart-cyan);display:inline-block;"></span>Without New Homes</span>' : "") +
+          (STATE.showFlo ? '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dotted var(--chart-amber);display:inline-block;"></span>FLO Dec. 2025</span>' : "") +
+          (isDist && STATE.showClosure ? '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;background:var(--red);border-radius:50%;display:inline-block;"></span>District Report 2028–29 (3,953)</span>' : "");
+      }
+
+      var padL = 52, padR = 24, padT = 22, padB = 34, W = 740, H = 340, plotW = W - padL - padR, plotH = H - padT - padB;
       var xPx = function (yr) { return padL + ((yr - 2015) / 16) * plotW; };
       var yPx = function (val) { return padT + plotH - ((val - yMin) / Math.max(1, yMax - yMin)) * plotH; };
+      var halo = 'paint-order:stroke;stroke:var(--card-bg);stroke-width:3.5px;stroke-linejoin:round;';
 
       var html = "";
-      for (var i = 0; i <= 5; i++) {
-        var val = yMin + ((yMax - yMin) * i) / 5, y = yPx(val).toFixed(1);
-        html += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border-light)" stroke-width="1" />';
+      ticks.forEach(function (val) {
+        var y = yPx(val).toFixed(1), isZero = val === 0;
+        html += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + (isZero ? "var(--ink)" : "var(--border-light)") + '" stroke-width="' + (isZero ? "1.3" : "1") + '" opacity="' + (isZero ? "0.65" : "1") + '" />';
         html += '<text x="' + (padL - 8) + '" y="' + (parseFloat(y) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11.5">' + Math.round(val).toLocaleString() + "</text>";
-      }
+      });
       for (var yr = 2015; yr <= 2031; yr += 2) {
-        html += '<text x="' + xPx(yr).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="var(--muted)" font-size="11.5">' + yr + "-" + String(yr + 1).slice(-2) + "</text>";
+        html += '<text x="' + xPx(yr).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="var(--muted)" font-size="11.5">' + yr + "-" + String(yr + 1).slice(-2) + "</text>";
       }
       html += '<line x1="' + xPx(2026).toFixed(1) + '" y1="' + padT + '" x2="' + xPx(2026).toFixed(1) + '" y2="' + (H - padB) + '" stroke="var(--border)" stroke-dasharray="4 3" />';
+      html += '<text x="' + (xPx(2026) + 5).toFixed(1) + '" y="' + (padT + 12) + '" fill="var(--muted)" font-size="10.5" font-weight="600">Nov. 2026 Start</text>';
 
       if (STATE.showVintages) {
         ent.historical_vintages.forEach(function (hv) {
           var d = buildLinePath(hv.points, xPx, yPx);
-          if (d) html += '<path d="' + d + '" fill="none" stroke="var(--muted)" stroke-width="1.2" opacity="0.3" />';
+          if (d) html += '<path d="' + d + '" fill="none" stroke="var(--muted)" stroke-width="1.2" opacity="0.32" />';
         });
       }
       if (STATE.showPi) {
@@ -4095,23 +4137,42 @@ def _build_site_js() -> str:
         html += '<polygon points="' + poly80 + '" fill="var(--chart-blue)" opacity="0.14" /><polygon points="' + poly50 + '" fill="var(--chart-blue)" opacity="0.24" />';
       }
       var odeD = buildLinePath(ent.ode_2015_2025, xPx, yPx);
-      if (odeD) html += '<path d="' + odeD + '" fill="none" stroke="var(--ink)" stroke-width="2.5" />';
+      if (odeD) html += '<path d="' + odeD + '" fill="none" stroke="var(--ink)" stroke-width="2.6" />';
       var ode25 = ent.ode_2015_2025.find(function (p) { return p.year === 2025; });
       if (ode25 && ode25.value != null) html += '<line x1="' + xPx(2025).toFixed(1) + '" y1="' + yPx(ode25.value).toFixed(1) + '" x2="' + xPx(2026).toFixed(1) + '" y2="' + yPx(ent.prelim_2026_27).toFixed(1) + '" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2" />';
       if (STATE.showV1) html += '<path d="' + buildLinePath(ent.forecast_years.map(function (y, idx) { return { year: y, value: ent.v1_base[idx] }; }), xPx, yPx) + '" fill="none" stroke="var(--chart-cyan)" stroke-width="2.2" stroke-dasharray="6 4" />';
-      html += '<path d="' + buildLinePath(ent.forecast_years.map(function (y, idx) { return { year: y, value: ent.v2_base[idx] }; }), xPx, yPx) + '" fill="none" stroke="var(--chart-blue)" stroke-width="2.8" />';
+      html += '<path d="' + buildLinePath(ent.forecast_years.map(function (y, idx) { return { year: y, value: ent.v2_base[idx] }; }), xPx, yPx) + '" fill="none" stroke="var(--chart-blue)" stroke-width="2.9" />';
       if (STATE.showFlo) {
         var floPts = ent.flo_dec_2025.filter(function (p) { return p.year <= 2031; });
         if (floPts.length > 1) {
-          html += '<path d="' + buildLinePath(floPts, xPx, yPx) + '" fill="none" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="2 3" />';
-          floPts.forEach(function (p) { html += '<circle cx="' + xPx(p.year).toFixed(1) + '" cy="' + yPx(p.value).toFixed(1) + '" r="3.2" fill="var(--chart-amber)" />'; });
+          html += '<path d="' + buildLinePath(floPts, xPx, yPx) + '" fill="none" stroke="var(--chart-amber)" stroke-width="2.4" stroke-dasharray="2 3" />';
+          floPts.forEach(function (p) { html += '<circle cx="' + xPx(p.year).toFixed(1) + '" cy="' + yPx(p.value).toFixed(1) + '" r="3.4" fill="var(--chart-amber)" />'; });
         }
       }
-      html += '<circle cx="' + xPx(2026).toFixed(1) + '" cy="' + yPx(ent.prelim_2026_27).toFixed(1) + '" r="4.5" fill="var(--ink)" stroke="#ffffff" stroke-width="1.5" />';
+      if (isDist && STATE.showClosure) {
+        var cxC = xPx(2028), cyC = yPx(3953), lblYC = STATE.zeroAxis ? cyC + 30 : cyC + 20;
+        html += '<line x1="' + cxC.toFixed(1) + '" y1="' + (cyC + 5).toFixed(1) + '" x2="' + cxC.toFixed(1) + '" y2="' + (lblYC - 12).toFixed(1) + '" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="2 2" />';
+        html += '<circle cx="' + cxC.toFixed(1) + '" cy="' + cyC.toFixed(1) + '" r="5" fill="var(--red)" stroke="var(--card-bg)" stroke-width="1.8" />';
+        html += '<text x="' + cxC.toFixed(1) + '" y="' + lblYC.toFixed(1) + '" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700" style="' + halo + '">Closure Report: 3,953</text>';
+      }
+
+      var firstOde = ent.ode_2015_2025.find(function (p) { return p.value != null; });
+      if (firstOde) {
+        var sAnchor = firstOde.year === 2015 ? "start" : "end";
+        var sTxtX = firstOde.year === 2015 ? xPx(firstOde.year) + 6 : xPx(firstOde.year) - 6;
+        var sTxtY = firstOde.year === 2015 ? yPx(firstOde.value) - 8 : yPx(firstOde.value) + 4;
+        html += '<circle cx="' + xPx(firstOde.year).toFixed(1) + '" cy="' + yPx(firstOde.value).toFixed(1) + '" r="3.5" fill="var(--ink)" />';
+        html += '<text x="' + sTxtX.toFixed(1) + '" y="' + sTxtY.toFixed(1) + '" text-anchor="' + sAnchor + '" fill="var(--ink)" font-size="11" font-weight="700" style="' + halo + '">' + Math.round(firstOde.value).toLocaleString() + "</text>";
+      }
+      html += '<circle cx="' + xPx(2026).toFixed(1) + '" cy="' + yPx(ent.prelim_2026_27).toFixed(1) + '" r="4.5" fill="var(--ink)" stroke="var(--card-bg)" stroke-width="1.6" />';
+      html += '<text x="' + (xPx(2026) - 6).toFixed(1) + '" y="' + (yPx(ent.prelim_2026_27) + 16).toFixed(1) + '" text-anchor="end" fill="var(--ink)" font-size="11" font-weight="700" style="' + halo + '">' + Math.round(ent.prelim_2026_27).toLocaleString() + "</text>";
+      var end2031Val = ent.v2_base[ent.v2_base.length - 1];
+      html += '<circle cx="' + xPx(2031).toFixed(1) + '" cy="' + yPx(end2031Val).toFixed(1) + '" r="4" fill="var(--chart-blue)" stroke="var(--card-bg)" stroke-width="1.3" />';
+      html += '<text x="' + (xPx(2031) - 4).toFixed(1) + '" y="' + (yPx(end2031Val) - 10).toFixed(1) + '" text-anchor="end" fill="var(--chart-blue)" font-size="11" font-weight="700" style="' + halo + '">' + Math.round(end2031Val).toLocaleString() + "</text>";
+
       for (var ycol = 2015; ycol <= 2031; ycol++) {
         html += '<rect class="ev-hover-col" data-yr="' + ycol + '" x="' + (xPx(ycol) - plotW / 32).toFixed(1) + '" y="' + padT + '" width="' + (plotW / 16).toFixed(1) + '" height="' + plotH + '" fill="transparent" />';
       }
-      html += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><line x1="0" y1="6" x2="15" y2="6" stroke="var(--ink)" stroke-width="2.5" /><text x="19" y="10" fill="var(--ink)">Actual (State Counts)</text><line x1="148" y1="6" x2="163" y2="6" stroke="var(--chart-blue)" stroke-width="2.8" /><text x="167" y="10" fill="var(--ink)">Our Forecast (w/ Homes)</text><line x1="316" y1="6" x2="331" y2="6" stroke="var(--chart-cyan)" stroke-width="2.2" stroke-dasharray="5 3" /><text x="335" y="10" fill="var(--ink)">Without New Homes</text><line x1="468" y1="6" x2="483" y2="6" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="2 2" /><text x="487" y="10" fill="var(--ink)">FLO Dec. 2025</text></g>';
 
       var svg = document.getElementById("ev-traj-svg");
       svg.innerHTML = html;
@@ -4129,10 +4190,40 @@ def _build_site_js() -> str:
           }
           var floP = ent.flo_dec_2025.find(function (p) { return p.year === yr; });
           if (floP) lines.push("FLO Analytics (Dec. 2025): " + floP.value.toFixed(0));
+          if (isDist && yr === 2028) lines.push("Closure Report (Unpublished): <strong>3,953</strong>");
           showTip(e, lines.join("<br>"));
         });
         col.addEventListener("mouseleave", hideTip);
       });
+
+      var trajKpis = document.getElementById("ev-traj-kpis");
+      if (trajKpis) {
+        var ode19 = ent.ode_2015_2025.find(function (p) { return p.year === 2019; });
+        var flo28 = ent.flo_dec_2025.find(function (p) { return p.year === 2028; });
+        var flo30 = ent.flo_dec_2025.find(function (p) { return p.year === 2030; });
+        var v2_28 = ent.v2_base[2], v2_30 = ent.v2_base[4];
+        var pctOfStart = firstOde ? ((ent.prelim_2026_27 / firstOde.value) * 100).toFixed(0) : "100";
+        var pctChg26 = (((end2031Val - ent.prelim_2026_27) / Math.max(1, ent.prelim_2026_27)) * 100);
+        var startLbl = firstOde ? (firstOde.year + "–" + String(firstOde.year + 1).slice(-2) + " Actual") : "Starting Count";
+        var startSub = (ode19 && ode19.value != null && firstOde && firstOde.year < 2019)
+          ? "2019–20 pre-COVID: " + Math.round(ode19.value).toLocaleString()
+          : (ode25 && ode25.value != null ? "2025–26 audited: " + Math.round(ode25.value).toLocaleString() : "State audited count");
+        var novSub = (firstOde && firstOde.year <= 2019)
+          ? pctOfStart + "% of " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) + " level"
+          : (firstOde ? ((ent.prelim_2026_27 - firstOde.value >= 0 ? "+" : "") + Math.round(ent.prelim_2026_27 - firstOde.value) + " since " + firstOde.year + " opening") : "Starting count");
+        var c4Lbl = isDist ? "FLO vs. Closure ('29)" : "FLO Dec. 2025 ('30–31)";
+        var c4Val = isDist
+          ? "4,276 vs. 3,953"
+          : ((flo30 ? Math.round(flo30.value).toLocaleString() : "—") + " vs. " + v2_30.toFixed(1));
+        var c4Sub = isDist
+          ? "FLO agrees; closure is -323"
+          : ("FLO vs. Our forecast" + (flo35 ? " ('35: " + Math.round(flo35.value).toLocaleString() + ")" : ""));
+        trajKpis.innerHTML =
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(startLbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + (firstOde ? Math.round(firstOde.value).toLocaleString() : "—") + '</div><div class="text-muted" style="font-size:11.5px;">' + esc(startSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Nov. 2026 Start</div><div class="kpi-val" style="font-size:1.3rem;">' + Math.round(ent.prelim_2026_27).toLocaleString() + '</div><div class="text-muted" style="font-size:11.5px;">' + esc(novSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Our 2031–32 Forecast</div><div class="kpi-val text-blue" style="font-size:1.3rem;">' + end2031Val.toFixed(1) + '</div><div class="text-muted" style="font-size:11.5px;">' + v2_28.toFixed(1) + " in 2028–29 (" + (pctChg26 >= 0 ? "+" : "") + pctChg26.toFixed(1) + "%)</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(c4Lbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + esc(c4Val) + '</div><div class="text-muted" style="font-size:11.5px;">' + esc(c4Sub) + "</div></div>";
+      }
 
       var dc = ent.decomposition;
       var comps = [
@@ -4414,8 +4505,12 @@ def _build_site_js() -> str:
     }).join("");
     sel.value = STATE.entity;
     sel.addEventListener("change", function () { STATE.entity = sel.value; renderForecast(); });
-    [["ev-chk-pi", "showPi"], ["ev-chk-v1", "showV1"], ["ev-chk-flo", "showFlo"], ["ev-chk-vint", "showVintages"]].forEach(function (pair) {
-      document.getElementById(pair[0]).addEventListener("change", function (e) { STATE[pair[1]] = e.target.checked; renderForecast(); });
+    document.querySelectorAll("#ev-axis-pills button").forEach(function (b) {
+      b.addEventListener("click", function () { STATE.zeroAxis = b.getAttribute("data-axis") === "zero"; renderForecast(); });
+    });
+    [["ev-chk-pi", "showPi"], ["ev-chk-v1", "showV1"], ["ev-chk-flo", "showFlo"], ["ev-chk-closure", "showClosure"], ["ev-chk-vint", "showVintages"]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) el.addEventListener("change", function (e) { STATE[pair[1]] = e.target.checked; renderForecast(); });
     });
     document.querySelectorAll("#fc-lr-pacing-btns button").forEach(function (b) {
       b.addEventListener("click", function () { STATE.lrPacing = b.getAttribute("data-lr"); renderLongRange2036(); });
@@ -5805,14 +5900,21 @@ def _render_forecast_html() -> str:
 
         <div class="card" style="margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
-            <div>
-              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
-              <select id="ev-entity-select"></select>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
+                <select id="ev-entity-select"></select>
+              </div>
+              <div id="ev-axis-pills" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn active" data-axis="zero">Y-Axis Starts at 0</button>
+                <button type="button" class="pill-btn" data-axis="zoom">Zoomed to Data</button>
+              </div>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-pi" checked /> 50% / 80% Likely Range</label>
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-v1" checked /> Without New Homes</label>
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-flo" checked /> FLO Analytics (Dec. 2025)</label>
+              <label id="ev-chk-closure-wrap" style="cursor:pointer;"><input type="checkbox" id="ev-chk-closure" checked /> Closure Report (3,953)</label>
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-vint" /> 11 Past Consultant Forecasts</label>
             </div>
           </div>
@@ -5820,11 +5922,13 @@ def _render_forecast_html() -> str:
 
         <div class="split-layout">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
               <h2 id="ev-chart-title" style="margin:0;font-size:1.12rem;"></h2>
               <span id="ev-flo-badge" class="badge badge-warn"></span>
             </div>
-            <svg id="ev-traj-svg" viewBox="0 0 760 360" style="width:100%;height:auto;display:block;"></svg>
+            <div id="ev-axis-note" class="text-muted" style="font-size:12px;margin-bottom:8px;"></div>
+            <div id="ev-traj-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--ink);"></div>
+            <svg id="ev-traj-svg" viewBox="0 0 740 340" style="width:100%;height:auto;display:block;"></svg>
           </div>
           <div class="card">
             <h3 style="margin-bottom:4px;">What Drives Change (2026 to 2031)</h3>
@@ -5833,6 +5937,8 @@ def _render_forecast_html() -> str:
             <div id="ev-decomp-cards" class="grid-2" style="gap:8px;margin-top:10px;"></div>
           </div>
         </div>
+
+        <div id="ev-traj-kpis" class="grid-4" style="margin-top:14px;"></div>
       </div>
     </section>
 
