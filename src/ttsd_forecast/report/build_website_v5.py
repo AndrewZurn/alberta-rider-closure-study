@@ -920,6 +920,31 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
             "question": "Did Alberta Rider's land sale or historic cabin legally prevent TTSD from closing the school?",
             "answer": "Public records show Alberta Rider's 1994 and May 2001 sales included a personal life estate letting her live in her c. 1925 cabin until her death (Aug. 12, 2009), which has expired. The Doriot-Rider Log House (NRHP #08000554, on consolidated parcel 2S109AC02100) is protected under Oregon Goal 5 (OAR 660-023-0200(8)), requiring a public hearing before demolishing or moving the cabin—not the separate 2005 school building. TTSD should retrieve and publish the offline 1994/2001 recorded deeds before any vote.",
         },
+        {
+            "num": "Q11",
+            "question": "How long did it take to build Art Rutkin, and what would a replacement school cost in 2036?",
+            "answer": "Art Rutkin Elementary (75,000–80,000 sq ft on ~10 acres) took nearly 7 years from voter bond approval in November 2016 ($291.3M bond) to May 13, 2021 groundbreaking and Fall 2023 opening (~2 years of construction), costing ~$38M–$41.6M to build plus ~$1.8M startup ($50.0M all-in replacement benchmark in our model, matching peer builds like Hillsboro Tamarack at $41.1M and Lake Oswego Forest Hills at $38.8M base bid). At 3.5%–6.0%/yr compound construction inflation, rebuilding lost capacity in 2036 projects to $78.2M–$106.6M from a 2023 $50M base ($70.5M–$89.5M from a 2026 $50M base)—before buying ~10 acres of land or paying 20+ years of bond interest ($115M–$145M+ total taxpayer cost)—and would require passing another voter bond around 2030–2032, just 2–4 years after closing Alberta Rider.",
+        },
+        {
+            "num": "Q12",
+            "question": "What is the added busing cost across every policy model (Options 0–5)?",
+            "answer": "Under Oregon's ORS 327.013 split (70% state / 30% local, at 50 riders/route and $95,000/route-yr), 10-year added busing costs vary sharply by model: Option 0 (TTSD B2 Cascade) adds 20.29 permanent routes + 14 swing route-years = $18.68M gross / $5.60M local (leaving +$1.84M local net / -$11.24M gross); Option 1 & Option 5A (West Redraw) add just 0.73 routes = $0.55M gross / $0.17M local; Option 1b (West + East TWI) adds 15.44 routes = $11.74M gross / $3.52M local; Option 2 (2-yr Swing + Reopen) totals $15.46M gross / $4.64M local; Option 3a (50/50 + Portables + B2) totals $18.87M gross / $5.66M local; Option 3b (50/50 + Portables, No B2) totals $5.91M gross / $1.77M local; Option 4 (Close Woodward) adds $2.50M gross / $0.75M local; and Option 5B (Delayed Closure) adds $13.49M gross / $4.05M local.",
+        },
+        {
+            "num": "Q13",
+            "question": "Are homeowners aging out in Alberta Rider, and why aren't younger families moving into resold homes?",
+            "answer": "County parcel and 2024 Census data reveal two separate housing markets inside Alberta Rider: (1) King City 55+ (707 single-family homes at $406,250 + 214 condos, 36.3% of AR single-family stock) turns over rapidly (29.84% 5-year SFR resales; 38.79% condos), but block groups are 76%–91% age 65+ with 0% households with children under 18—meaning older owners sell mostly to other retirees. (2) Bull Mountain (1,240 single-family homes, 63.86% built 1990–2009) had original 1990s/2000s families age out (r = -0.806 predictor of K decline). Those homes ARE reselling (19.84% over 5 years, matching the 19.89% district average), but at a $760,000 median sale price (vs. $585k Deer Creek / $550k Metzger), fewer entry-level families with young Kindergarteners can buy in. Public taxlot and Census records do not publish individual homebuyers' ages at closing.",
+        },
+        {
+            "num": "Q14",
+            "question": "How old is Mary Woodward (lead pipes, asbestos?), what is a school's life expectancy, and is Woodward at the end of it?",
+            "answer": "Mary Woodward Elementary opened in 1979 (47 years old; remodeled 1991 and 2019). While concrete/masonry school shells can last 50–75+ years, major building systems (roofs, HVAC, plumbing, electrical) typically hit a 30- to 50-year functional life expectancy—placing 47-year-old Woodward squarely in major-renewal territory. In TTSD's 2024 assessments, Woodward scored 0.180 FCI ($11.44M 10-yr repair backlog; $1.05M Priority I) and 3.90/5.0 Educational Adequacy (1/5 acoustics, 4 portables) vs. 2005 Alberta Rider (0.116 FCI, $7.33M backlog, 4.61 EA, 5/5 acoustics/IAQ, 0 portables). TTSD publishes state-mandated drinking-water lead testing (OAR 333-061-0400) and maintains federal AHERA asbestos plans for pre-1980s schools like Woodward. Rather than replacing Woodward outright (like 50-year-old Fowler Middle School), Measure 34-342 allocated $25.0M ($24.15M unspent) to substantially modernize Woodward's plumbing, electrical, HVAC, envelope, learning spaces, and regulated-material abatement.",
+        },
+        {
+            "num": "Q15",
+            "question": "What are the bus ride times to and from school—and mental health impacts—for displaced Alberta Rider students?",
+            "answer": "Under Option 0, 154 counted K–3 students (and ~255 projected 2031 baseline K–5 across Shifts #3 and #4) leave Alberta Rider (where 85.7% live within a <=1.0 mi walk). In Shift #3 (AR -> Art Rutkin, 622 lots), average one-way road distance nearly triples from 0.61 miles to 1.62 miles, stripping walk-zone status from 490 of 622 lots; in Shift #4 (AR -> Deer Creek, 621 family-eligible lots), distance grows from 0.54 miles to 0.86 miles, cutting 215 walk-zone lots. While exact bus stop loops are unpublished, a 1.6-to-2.5+ mile multi-stop suburban bus route typically takes ~15–30 minutes each way (30–60 minutes round-trip) vs. a short walk (and Metzger/Bridgeport shifts reach 2.04–2.34 mi). Education and child-health research links longer morning bus rides to lost elementary sleep and higher morning stress, which—paired with a forced closure splitting neighborhood friends across two schools—raises transition anxiety and transfer attrition risk.",
+        },
     ],
 }
 
@@ -2774,11 +2799,11 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
 .hidden { display: none !important; }
 
-@media (max-width: 1340px) {
+@media (max-width: 1420px) {
   .nav-link { font-size: 11.5px; padding: 19px 3px 17px; }
 }
 
-@media (max-width: 1220px) {
+@media (max-width: 1280px) {
   .mobile-menu-btn { display: inline-flex; }
   .nav-links { display: none; width: 100%; padding-bottom: 10px; }
   .nav-links.open { display: flex; flex-direction: column; align-items: stretch; }
@@ -2824,7 +2849,8 @@ def _build_site_js() -> str:
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "action.html", label: "Board Q&A" },
     { href: "reports.html", label: "Evidence & Data" },
-    { href: "workbench.html", label: "Workbench" }
+    { href: "workbench.html", label: "Workbench" },
+    { href: "overview_old.html", label: "overview_old" }
   ];
 
   var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -3021,6 +3047,7 @@ def _build_site_js() -> str:
         '    <a href="factcheck.html">20-Claim Audit</a>' +
         '    <a href="reports.html">Reports &amp; CSV/JSON</a>' +
         '    <a href="workbench.html">1-File Workbench</a>' +
+        '    <a href="overview_old.html">overview_old</a>' +
         "  </div>" +
         "</div>";
     }
@@ -4779,7 +4806,7 @@ def _build_site_js() -> str:
     initGlobalDelegation();
 
     var page = document.body.getAttribute("data-page");
-    if (page === "index") initIndexPage();
+    if (page === "index" || page === "overview_old") initIndexPage();
     else if (page === "options") initOptionsPage();
     else if (page === "map") initMapPage();
     else if (page === "forecast") initForecastPage();
@@ -4817,7 +4844,7 @@ def _page_shell(title: str, page_id: str, body_html: str) -> str:
 """
 
 
-def _render_index_html() -> str:
+def _render_overview_old_html() -> str:
     body = """    <section class="band-hero">
       <div class="container">
         <span class="eyebrow">Independent Public-Data Audit · Early-2027 TTSD Board Vote</span>
@@ -5040,7 +5067,7 @@ def _render_index_html() -> str:
         </div>
       </div>
     </section>"""
-    return _page_shell("Executive Briefing", "index", body)
+    return _page_shell("Executive Briefing (Previous Overview)", "overview_old", body)
 
 
 def _render_handover_html() -> str:
@@ -5236,8 +5263,8 @@ def _render_handover_html() -> str:
         <div class="grid-4">
           <a class="card card-interactive" href="index.html" style="color:inherit;">
             <span class="badge badge-info">Tab 1 · Overview</span>
-            <h3 style="margin-top:8px;">Executive Briefing</h3>
-            <p style="font-size:13px;margin:0;">Start here for the 4 top policy paths, headline KPIs, building-condition comparison (AR vs. Woodward vs. Deer Creek), and narrative charts.</p>
+            <h3 style="margin-top:8px;">Board Overview (Plain Language)</h3>
+            <p style="font-size:13px;margin:0;">Start here for the plain-language January School Board introduction, key takeaways, and briefing roadmap (or check <span style="font-weight:700;">overview_old</span> for the original technical brief).</p>
           </a>
 
           <a class="card card-interactive" href="options.html" style="color:inherit;">
@@ -5267,7 +5294,7 @@ def _render_handover_html() -> str:
           <a class="card card-interactive" href="action.html" style="color:inherit;">
             <span class="badge badge-warn">Tab 7 · Board Q&amp;A</span>
             <h3 style="margin-top:8px;">Scripts, Q&amp;A &amp; Deck</h3>
-            <p style="font-size:13px;margin:0;">Review <code>3-min</code> and <code>1-min</code> testimony scripts with a live pacing timer, <code>10</code> common Q&amp;A rebuttals, and the <code>12-slide</code> briefing deck.</p>
+            <p style="font-size:13px;margin:0;">Review <code>3-min</code> and <code>1-min</code> testimony scripts with a live pacing timer, <code>15</code> common Q&amp;A rebuttals, and the <code>12-slide</code> briefing deck.</p>
           </a>
 
           <a class="card card-interactive" href="reports.html" style="color:inherit;">
@@ -5316,6 +5343,138 @@ def _render_handover_html() -> str:
       </div>
     </section>"""
     return _page_shell("Reviewer Handover & Orientation Guide", "handover", body)
+
+
+def _render_index_html() -> str:
+    body = """    <section class="band-hero">
+      <div class="container">
+        <span class="eyebrow">Independent Review for the January School Board Vote</span>
+        <h1>Should the District Permanently Close Alberta Rider Elementary School?</h1>
+        <p class="standfirst">
+          In early 2027, the Tigard-Tualatin School District Board will vote on whether to permanently close Alberta Rider Elementary School starting in the 2028–2029 school year. Closing a neighborhood school will have a lasting effect on families and the whole community, and a decision that cannot be undone deserves careful due diligence. School Board members have openly shared how hard this decision is to make, yet the case for closure has leaned mainly on enrollment forecasts from the district’s demographic consultant, FLO Analytics (published in December 2025), along with an unpublished November 2026 forecast update in the closure report—without an independent second look at alternatives that keep all eleven schools open. This independent study checks the public data directly to provide its own enrollment forecast, boundary and busing review, and recommendations ahead of the January vote.
+        </p>
+
+        <div class="card" style="margin:18px 0 20px;">
+          <h2 style="margin-bottom:8px;">Introduction: What This Work Examines</h2>
+          <p style="font-size:15px;">
+            Everything in this review is built from 103 official public records. Those records include 17 years of state student enrollment counts from the Oregon Department of Education (2009 through 2025), official state birth records from the Oregon Health Authority, United States Census neighborhood profiles, more than 31,000 Washington County property and home-sale records, and the school district’s own facility and housing reports.
+          </p>
+          <p style="font-size:15px;">
+            <strong>Why the forecast dates matter:</strong> FLO Analytics’ latest published enrollment forecast came out in <strong>December 2025</strong> and projected district elementary enrollment holding around <strong>4,276 students</strong> in 2028–2029 with strong growth at Deer Creek Elementary. By contrast, the district’s <strong>November 5, 2026</strong> closure report relies on an unpublished forecast update that drops 2028–2029 enrollment down to <strong>3,953 students</strong> without releasing the underlying data or assumptions for public review.
+          </p>
+          <p style="font-size:15px;">
+            <strong>Where both sides agree:</strong> Elementary enrollment across the school district has fallen by 16.1% since 2019, dropping from 5,478 kindergarten through fifth-grade students down to 4,595 in the fall of 2025, and 4,338 in the district’s early November 2026 count. Keeping today’s attendance boundary lines exactly as they are would leave Alberta Rider Elementary roughly half full by 2031. Standing still is not a good option.
+          </p>
+          <p style="font-size:15px;">
+            <strong>Why permanent closure creates bigger problems than it solves:</strong> More than 1,500 new homes (1,577 active units) are already approved or being built right next door inside the Deer Creek Elementary boundary at Kingston Terrace. Even after subtracting normal past homebuilding so growth is never counted twice, closing Alberta Rider Elementary pushes Deer Creek Elementary to <strong>102.7% full</strong> by the 2031–2032 school year, removes <strong>785 students</strong> from within a one-mile walk of their neighborhood school, and adds <strong>20 permanent bus routes</strong> plus temporary construction shuttles. Once those bus costs are paid, total taxpayer costs actually increase by <strong>$11.24 million</strong> over ten years—while giving up a newer 2005 building that would cost more than <strong>$50 million</strong> to replace today (and roughly <strong>$75 million to $105 million or more</strong> by 2036, based on the nearly seven years and $41 million construction cost to build Art Rutkin Elementary—see the <a href="reports.html#replacement-evidence">replacement cost evidence</a>).
+          </p>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:0;">
+            <strong>Open and verifiable:</strong> Every source file, computer program, and chart in this study is open source and available to inspect on <a href="https://github.com/AndrewZurn/alberta-rider-closure-study" target="_blank" rel="noopener noreferrer">GitHub</a>. Artificial intelligence software tools helped build and double-check the computer code and website, while every enrollment number, map measurement, and dollar figure comes strictly from official public records and repeatable calculations—never estimates generated by a chatbot.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card">
+            <span class="badge badge-info">1. Why Enrollment Fell</span>
+            <h3 style="margin-top:8px;">Families Are Staying</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Nearly half of Alberta Rider’s enrollment drop since 2019—109 students—came from opening Art Rutkin Elementary in 2023. Almost all current students stay from one grade to the next, and Alberta Rider has the highest five-year home resale rate in the district at 23.5%. Smaller kindergarten classes reflect nearby 55-and-older neighborhoods in King City and Bull Mountain homes built in the 1990s and 2000s whose children have grown up.
+            </p>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-err">2. New Homes Next Door</span>
+            <h3 style="margin-top:8px;">Deer Creek Runs Out of Room</h3>
+            <p style="font-size:13.5px;margin:0;">
+              The district’s own housing consultants track 1,577 active new homes inside the Deer Creek Elementary boundary, including 1,186 already under construction at Kingston Terrace. Closing Alberta Rider pushes Deer Creek to 102.7% capacity by 2031 and leaves the west side of the district 74 to 401 elementary seats short by 2036 as River Terrace 2.0 and Kingston Terrace finish building out.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-warn">3. Cost After Busing</span>
+            <h3 style="margin-top:8px;">Savings Disappear on Buses</h3>
+            <p style="font-size:13.5px;margin:0;">
+              The district’s headline savings figure of $1.095 million per year includes $374,000 in classroom staff pay that follows students to other schools. Adding 20 permanent bus routes and construction shuttles costs $5.60 million locally (and $18.68 million in total state and local tax money) over ten years—wiping out three-quarters of local savings and creating a net $11.24 million taxpayer loss.
+            </p>
+          </article>
+
+          <article class="card card-featured">
+            <span class="badge badge-ok">4. Better Choices</span>
+            <h3 style="margin-top:8px;">Keep All Eleven Schools Open</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Redrawing west-side boundary lines shifts about 142 students so Alberta Rider shares the new Kingston Terrace growth. All four west-side schools balance between 65% and 71% full, nearly two-thirds of students keep a one-mile walk to school, and the district adds less than one extra bus route. Adding east-side dual-language adjustments eliminates overcrowding across all eleven schools.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="overview-roadmap">
+      <div class="container">
+        <span class="eyebrow">Briefing Roadmap for the January Vote</span>
+        <h2>Five Core Questions This Briefing Answers</h2>
+        <p style="max-width:78ch;font-size:14.5px;">
+          As we build out this plain-language briefing for the School Board, each section below will answer one essential question in everyday language. You can also explore the underlying numbers and maps on the companion tabs right now.
+        </p>
+
+        <div class="grid-3" style="margin-top:16px;">
+          <article class="card">
+            <span class="badge badge-info">Section 1 · Enrollment</span>
+            <h3 style="margin-top:8px;">Why Did Enrollment Change, and How Accurate Were Past Forecasts?</h3>
+            <p style="font-size:13.5px;margin-bottom:10px;">
+              Separates the Art Rutkin boundary split from districtwide birth trends, explains why past consultant forecasts missed, and compares our independent forecast against the district’s unpublished November 2026 projection.
+            </p>
+            <a href="forecast.html" style="font-size:12.5px;font-weight:700;">Explore Forecast Comparison &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">Section 2 · Neighborhoods</span>
+            <h3 style="margin-top:8px;">Why Are Neighborhood Homes Turning Over Without Filling Kindergarten?</h3>
+            <p style="font-size:13.5px;margin-bottom:10px;">
+              Shows how King City 55-and-older communities and Bull Mountain family aging explain low kindergarten classes—and why 1,577 active new homes in Deer Creek change the west-side capacity picture.
+            </p>
+            <a href="map.html" style="font-size:12.5px;font-weight:700;">Explore Neighborhood Maps &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">Section 3 · Walk Zones &amp; Buses</span>
+            <h3 style="margin-top:8px;">How Does Closing a School Affect Walkable Routes and Bus Costs?</h3>
+            <p style="font-size:13.5px;margin-bottom:10px;">
+              Traces how converting Bridgeport and Metzger into dual-language-only schools removes 785 students from one-mile walk zones and adds 20 permanent bus routes under Oregon’s school transportation funding rules.
+            </p>
+            <a href="map.html#street-lookup" style="font-size:12.5px;font-weight:700;">Look Up Any Street &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">Section 4 · Buildings &amp; Bonds</span>
+            <h3 style="margin-top:8px;">How Do Building Conditions and Bond Promises Compare?</h3>
+            <p style="font-size:13.5px;margin-bottom:10px;">
+              Compares newer 2005 Alberta Rider against older 1979 Mary Woodward and 1997 Deer Creek, explains voter-approved bond commitments, and reviews deed and historic-cabin records.
+            </p>
+            <a href="factcheck.html" style="font-size:12.5px;font-weight:700;">Review Verified Facts &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-ok">Section 5 · Better Options</span>
+            <h3 style="margin-top:8px;">What Practical Alternatives Can the Board Choose Instead?</h3>
+            <p style="font-size:13.5px;margin-bottom:10px;">
+              Compares west-side boundary redraws, east-side dual-language adjustments, temporary construction swing use, and pausing the vote until the district publishes its underlying forecast model.
+            </p>
+            <a href="options.html" style="font-size:12.5px;font-weight:700;">Compare All Options &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-warn">Full Reference</span>
+            <h3 style="margin-top:8px;">Technical Handover &amp; Source Library</h3>
+            <p style="font-size:13.5px;margin-bottom:10px;">
+              Need full numbers, academic citations, downloadable spreadsheets, or the complete technical handover? Visit the Handover guide or Evidence Library at any time.
+            </p>
+            <a href="handover.html" style="font-size:12.5px;font-weight:700;">Open Technical Handover &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>"""
+    return _page_shell("Board Overview (Plain Language)", "index", body)
 
 
 def _render_options_html() -> str:
@@ -5734,10 +5893,10 @@ def _render_factcheck_html() -> str:
 def _render_action_html() -> str:
     body = """    <section class="band-hero" style="padding:26px 0;">
       <div class="container">
-        <span class="eyebrow">Public Comment Toolkit · Timed Scripts · 10-Q Rebuttals · 12-Slide Deck</span>
-        <h1>Board Testimony Scripts, Live Timer, 10-Q&amp;A &amp; 12-Slide Presentation</h1>
+        <span class="eyebrow">Public Comment Toolkit · Timed Scripts · 15-Q Rebuttals · 12-Slide Deck</span>
+        <h1>Board Testimony Scripts, Live Timer, 15-Q&amp;A &amp; 12-Slide Presentation</h1>
         <p class="standfirst">
-          Practice your 3-minute or 1-minute public comment with the live countdown timer, copy the 8 technical transparency questions for the School Board, expand any of the 10 common Q&amp;As, or preview all 12 presentation slides.
+          Practice your 3-minute or 1-minute public comment with the live countdown timer, copy the 8 technical transparency questions for the School Board, expand any of the 15 common Q&amp;As, or preview all 12 presentation slides.
         </p>
       </div>
     </section>
@@ -5787,8 +5946,8 @@ def _render_action_html() -> str:
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <h2>10 Common Board &amp; Community Questions — Rebuttal Accordion</h2>
-            <p style="margin:0;font-size:13.5px;">Search or expand evidence-based answers covering split grades, busing costs, Mary Woodward bond, and deeds.</p>
+            <h2>15 Common Board &amp; Community Questions — Rebuttal Accordion</h2>
+            <p style="margin:0;font-size:13.5px;">Search or expand evidence-based answers covering split grades, busing costs, 2036 replacement, Mary Woodward, housing turnover, and student commute impacts.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
             <input id="act-qa-search" type="search" placeholder="Filter Q&A (e.g. busing, split-grade, Woodward)..." style="min-width:250px;" />
@@ -5883,7 +6042,72 @@ def _render_reports_html() -> str:
       </div>
     </section>
 
-    <section class="band band-surface" id="provenance">
+    <section class="band band-surface" id="replacement-evidence">
+      <div class="container">
+        <span class="eyebrow">Capital Replacement Evidence · Art Rutkin Benchmark &amp; 2036 Escalation</span>
+        <h2>What Art Rutkin Elementary Cost to Build—and What Replacing a School in 2036 Would Cost</h2>
+        <p style="max-width:82ch;font-size:14px;">
+          Our policy options model uses a <strong>$50.0 million</strong> replacement-school benchmark (<code>ART_RUTKIN_2023_BUILD_BENCHMARK_USD</code>) to reflect the risk of permanently disposing of the 2005 Alberta Rider campus ahead of a projected <strong>74 to 401 seat</strong> west-side shortage by <code>2036–37</code>. Below is the documented construction timeline for Art Rutkin Elementary alongside compound cost escalation math through <code>2036</code>.
+        </p>
+
+        <div class="grid-2" style="margin-top:14px;margin-bottom:16px;">
+          <article class="card">
+            <span class="badge badge-info">Documented Precedent (2016–2023)</span>
+            <h3 style="margin-top:8px;">Art Rutkin Elementary: Timeline &amp; Cost</h3>
+            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+              <li style="margin-bottom:6px;"><strong>Nearly 7 years from bond vote to opening:</strong> Voters approved the <code>$291.3M</code> capital bond in <strong>November 2016</strong>. Planning, site prep, design, and permitting ran ~4.5 years before groundbreaking on <strong>May 13, 2021</strong>, followed by ~2 years of construction to the <strong>May 25, 2023</strong> grand opening and <strong>Fall 2023</strong> classes.</li>
+              <li style="margin-bottom:6px;"><strong>Size &amp; construction budget:</strong> ~<code>75,000–80,000</code> square feet on a <code>9.5–10</code> acre River Terrace site (<code>600</code> LRFP / <code>625</code> Closure seats). Building construction ran roughly <strong>$38M–$41.6M</strong> (~<code>$40M</code> budgeted in the 2016 bond, plus <code>$1.8M</code> in startup costs).</li>
+              <li><strong>Regional comparisons &amp; $50M benchmark:</strong> Recent Portland-metro builds show similar baselines—Hillsboro’s Tamarack Elementary finished at <strong>$41.1M</strong> total project budget and Lake Oswego awarded a <strong>$38.8M</strong> base construction bid for Forest Hills before full soft costs. Including architecture, engineering, site development, and post-2021 inflation supports a <strong>$50.0M</strong> all-in replacement benchmark.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-warn">2036 Schedule &amp; Fiscal Reality</span>
+            <h3 style="margin-top:8px;">Extra Costs &amp; The 2030–2032 Bond Trap</h3>
+            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+              <li style="margin-bottom:6px;"><strong>Land acquisition:</strong> If TTSD sells Alberta Rider’s <code>9.24</code>-acre campus (<code>Tax Lot 2S109AC02100</code>) and lacks another spare 10-acre west-side site inside the urban growth boundary, acquiring land in River Terrace 2.0 or Kingston Terrace adds millions before construction begins.</li>
+              <li style="margin-bottom:6px;"><strong>Bond interest over 20+ years:</strong> Financing an <code>$80M–$90M</code> construction bond typically costs property taxpayers <strong>$115M–$145M+</strong> in combined principal and interest—shortly after May 2025’s <code>$421.3M</code> Measure 34-342 bond.</li>
+              <li><strong>Timeline trap:</strong> Even on a faster <code>4–6</code> year schedule than Art Rutkin’s ~7 years, opening new capacity by <strong>Fall 2036</strong> requires passing another voter bond around <strong>2030–2032</strong>—just <code>2–4</code> years after closing Alberta Rider in <code>2028</code>.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Annual Escalation Assumption (Compound Projection)</th>
+                <th class="num">From $50M in 2023 (13 yrs to 2036)</th>
+                <th class="num">From $50M in 2026 (10 yrs to 2036)</th>
+                <th class="num">From $41M Construction-Only 2023 Base (Ex-Land/Soft Costs)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>3.5% / yr</strong> (Moderate long-run inflation)</td>
+                <td class="num"><strong>$78.2M</strong></td>
+                <td class="num">$70.5M</td>
+                <td class="num">$64.1M</td>
+              </tr>
+              <tr>
+                <td><strong>4.5% / yr</strong> (Mid-range Oregon school construction trend)</td>
+                <td class="num"><strong>$88.6M</strong></td>
+                <td class="num">$77.6M</td>
+                <td class="num">$72.7M</td>
+              </tr>
+              <tr>
+                <td><strong>6.0% / yr</strong> (Recent PNW escalation pace; 2024–26 hit 6%–9%/yr)</td>
+                <td class="num"><strong>$106.6M</strong></td>
+                <td class="num">$89.5M</td>
+                <td class="num">$87.5M</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="provenance">
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
           <div>
@@ -6042,7 +6266,7 @@ def write_website_pages(
     site_data: dict[str, Any],
     docs_dir: Path = DOCS_DIR,
 ) -> list[Path]:
-    """Write assets/styles.css, assets/site.js, assets/site_data.js, and the 8 HTML pages."""
+    """Write assets/styles.css, assets/site.js, assets/site_data.js, and the 9 HTML pages."""
     assets_dir = docs_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
@@ -6052,8 +6276,10 @@ def write_website_pages(
     serialized = json.dumps(site_data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     (assets_dir / "site_data.js").write_text(f"window.TTSD_DATA = {serialized};\n", encoding="utf-8")
 
+    (docs_dir / "overview2.html").unlink(missing_ok=True)
     pages: dict[str, str] = {
         "index.html": _render_index_html(),
+        "overview_old.html": _render_overview_old_html(),
         "handover.html": _render_handover_html(),
         "options.html": _render_options_html(),
         "map.html": _render_map_html(),

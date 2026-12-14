@@ -20,6 +20,7 @@ REPORT_PROSE_LEAK_PATTERN = re.compile(r"\b(NaN|nan|<NA>|inf|-inf)\b|<td>\s*None
 
 EXPECTED_ROOT_HTML = (
     "index.html",
+    "overview_old.html",
     "handover.html",
     "options.html",
     "map.html",
@@ -99,7 +100,7 @@ def test_docs_html_link_crawler_and_zero_external_cdns() -> None:
     """Crawl every HTML file in docs/ for zero broken relative links/anchors and zero external CDNs."""
     docs_root = DOCS_DIR.resolve()
     html_files = sorted(docs_root.rglob("*.html"))
-    assert len(html_files) == 18
+    assert len(html_files) == 19
 
     broken: list[tuple[str, str, str]] = []
     ext_cdns: list[tuple[str, str]] = []
@@ -229,8 +230,9 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     nov19_qa_html = (DOCS_DIR / "reports" / "nov19_board_qa_one_pager.html").read_text(encoding="utf-8")
     assert 'href="nov19_board_qa_one_pager.md"' in nov19_qa_html
 
-    index_html = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    overview_old_html = (DOCS_DIR / "overview_old.html").read_text(encoding="utf-8")
     for tok in (
+        'data-page="overview_old"',
         "02_art_rutkin_superzone_decomposition.png",
         "11_v2_housing_adjusted_capacity_stress_test.png",
         "12_policy_options_scorecard_2031_36.png",
@@ -238,6 +240,16 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         "home-facility-table",
         "home-transport-table",
         "term-chip",
+    ):
+        assert tok in overview_old_html, f"Missing {tok!r} in overview_old.html"
+
+    index_html = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    for tok in (
+        'data-page="index"',
+        'id="overview-roadmap"',
+        "Tigard-Tualatin School District",
+        "Alberta Rider Elementary School",
+        "reports.html#replacement-evidence",
     ):
         assert tok in index_html, f"Missing {tok!r} in index.html"
 
@@ -265,6 +277,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
     assert "act-timer-start" in action_html
     assert "act-slide-card" in action_html
+    assert "15 Common Board" in action_html
 
     handover_html = (DOCS_DIR / "handover.html").read_text(encoding="utf-8")
     for tok in (
@@ -278,6 +291,14 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
 
     site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
     assert '{ href: "handover.html", label: "Handover" }' in site_js
+    assert '{ href: "overview_old.html", label: "overview_old" }' in site_js
+
+    site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")
+    payload = json.loads(site_data_js.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))
+    assert len(payload["scripts"]["qa_rebuttals"]) == 15
+
+    reports_html = (DOCS_DIR / "reports.html").read_text(encoding="utf-8")
+    assert 'id="replacement-evidence"' in reports_html
 
 
 def test_readme_includes_v4_and_v5_without_leaks() -> None:
@@ -325,7 +346,7 @@ def test_pipeline_v5_cli_and_isolated_build(monkeypatch: pytest.MonkeyPatch, tmp
     )
     assert res["figures_count"] == 15
     assert res["data_files_count"] == 17
-    assert len(res["pages"]) == 9
+    assert len(res["pages"]) == 10
     assert len(res["reports"]) == 9
     assert (out_docs / ".nojekyll").exists()
 

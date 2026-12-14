@@ -9,7 +9,8 @@
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "action.html", label: "Board Q&A" },
     { href: "reports.html", label: "Evidence & Data" },
-    { href: "workbench.html", label: "Workbench" }
+    { href: "workbench.html", label: "Workbench" },
+    { href: "overview_old.html", label: "overview_old" }
   ];
 
   var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -206,6 +207,7 @@
         '    <a href="factcheck.html">20-Claim Audit</a>' +
         '    <a href="reports.html">Reports &amp; CSV/JSON</a>' +
         '    <a href="workbench.html">1-File Workbench</a>' +
+        '    <a href="overview_old.html">overview_old</a>' +
         "  </div>" +
         "</div>";
     }
@@ -1964,7 +1966,7 @@
     initGlobalDelegation();
 
     var page = document.body.getAttribute("data-page");
-    if (page === "index") initIndexPage();
+    if (page === "index" || page === "overview_old") initIndexPage();
     else if (page === "options") initOptionsPage();
     else if (page === "map") initMapPage();
     else if (page === "forecast") initForecastPage();
