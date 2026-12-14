@@ -141,7 +141,7 @@ code {
   font-size: clamp(1.04rem, 1.4vw, 1.2rem);
   line-height: 1.58;
   color: var(--ink-2);
-  max-width: 80ch;
+  max-width: 100%;
 }
 .pull-quote {
   font-family: var(--font-serif);

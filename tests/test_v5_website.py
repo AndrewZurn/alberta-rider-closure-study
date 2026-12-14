@@ -256,10 +256,13 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     forecast_html = (DOCS_DIR / "forecast.html").read_text(encoding="utf-8")
     for tok in (
         'id="methodology"',
+        'id="interactive-forecast"',
         'id="flo-comparison"',
+        'id="long-range-2036"',
         'id="fc-bt-mode-pills"',
         'id="fc-bt-svg"',
         'id="fc-flo-school-table"',
+        ">Introduction</h2>",
     ):
         assert tok in forecast_html, f"Missing {tok!r} in forecast.html"
 
@@ -277,7 +280,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
     assert "act-timer-start" in action_html
     assert "act-slide-card" in action_html
-    assert "15 Common Board" in action_html
+    assert "18 Common Board" in action_html
 
     handover_html = (DOCS_DIR / "handover.html").read_text(encoding="utf-8")
     for tok in (
@@ -291,11 +294,12 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
 
     site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
     assert '{ href: "handover.html", label: "Handover" }' in site_js
+    assert '{ href: "forecast.html", label: "Forecast" }' in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' in site_js
 
     site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")
     payload = json.loads(site_data_js.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))
-    assert len(payload["scripts"]["qa_rebuttals"]) == 15
+    assert len(payload["scripts"]["qa_rebuttals"]) == 18
 
     reports_html = (DOCS_DIR / "reports.html").read_text(encoding="utf-8")
     assert 'id="replacement-evidence"' in reports_html

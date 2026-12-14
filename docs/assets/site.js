@@ -5,7 +5,7 @@
     { href: "handover.html", label: "Handover" },
     { href: "options.html", label: "Scenario Lab" },
     { href: "map.html", label: "Map & Streets" },
-    { href: "forecast.html", label: "Forecast & FLO" },
+    { href: "forecast.html", label: "Forecast" },
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "action.html", label: "Board Q&A" },
     { href: "reports.html", label: "Evidence & Data" },
@@ -1191,8 +1191,8 @@
       document.getElementById("ev-chart-title").textContent = ent.label + " (2015–2031)";
       var flo35 = ent.flo_dec_2025.find(function (p) { return p.year === 2035; });
       document.getElementById("ev-flo-badge").textContent = flo35
-        ? "FLO Dec 2025 (2035-36): " + flo35.value.toFixed(0) + " vs v2 Base (2031-32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1)
-        : "v2 Base (2031-32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1);
+        ? "FLO Dec. 2025 (2035–36): " + flo35.value.toFixed(0) + " vs. Our Forecast (2031–32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1)
+        : "Our Forecast w/ Homes (2031–32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1);
 
       var allY = [ent.prelim_2026_27];
       ent.ode_2015_2025.forEach(function (p) { if (p.value != null) allY.push(p.value); });
@@ -1249,7 +1249,7 @@
       for (var ycol = 2015; ycol <= 2031; ycol++) {
         html += '<rect class="ev-hover-col" data-yr="' + ycol + '" x="' + (xPx(ycol) - plotW / 32).toFixed(1) + '" y="' + padT + '" width="' + (plotW / 16).toFixed(1) + '" height="' + plotH + '" fill="transparent" />';
       }
-      html += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><line x1="0" y1="6" x2="15" y2="6" stroke="var(--ink)" stroke-width="2.5" /><text x="19" y="10" fill="var(--ink)">ODE / Prelim</text><line x1="108" y1="6" x2="123" y2="6" stroke="var(--chart-blue)" stroke-width="2.8" /><text x="127" y="10" fill="var(--ink)">With Housing (v2)</text><line x1="238" y1="6" x2="253" y2="6" stroke="var(--chart-cyan)" stroke-width="2.2" stroke-dasharray="5 3" /><text x="257" y="10" fill="var(--ink)">Demog. Only (v1)</text><line x1="366" y1="6" x2="381" y2="6" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="2 2" /><text x="385" y="10" fill="var(--ink)">FLO Dec 2025</text></g>';
+      html += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><line x1="0" y1="6" x2="15" y2="6" stroke="var(--ink)" stroke-width="2.5" /><text x="19" y="10" fill="var(--ink)">Actual (State Counts)</text><line x1="148" y1="6" x2="163" y2="6" stroke="var(--chart-blue)" stroke-width="2.8" /><text x="167" y="10" fill="var(--ink)">Our Forecast (w/ Homes)</text><line x1="316" y1="6" x2="331" y2="6" stroke="var(--chart-cyan)" stroke-width="2.2" stroke-dasharray="5 3" /><text x="335" y="10" fill="var(--ink)">Without New Homes</text><line x1="468" y1="6" x2="483" y2="6" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="2 2" /><text x="487" y="10" fill="var(--ink)">FLO Dec. 2025</text></g>';
 
       var svg = document.getElementById("ev-traj-svg");
       svg.innerHTML = html;
@@ -1258,15 +1258,15 @@
           var yr = parseInt(col.getAttribute("data-yr"), 10), sy = yr + "-" + String(yr + 1).slice(-2);
           var lines = ["<strong>" + esc(sy) + "</strong>"];
           var odeP = ent.ode_2015_2025.find(function (p) { return p.year === yr; });
-          if (odeP && odeP.value != null) lines.push("ODE Audited: <strong>" + odeP.value.toFixed(0) + "</strong>");
-          if (yr === 2026) lines.push("Prelim 26-27: <strong>" + ent.prelim_2026_27.toFixed(0) + "</strong>");
+          if (odeP && odeP.value != null) lines.push("State Audited Count: <strong>" + odeP.value.toFixed(0) + "</strong>");
+          if (yr === 2026) lines.push("Nov. 2026 District Count: <strong>" + ent.prelim_2026_27.toFixed(0) + "</strong>");
           var fIdx = ent.forecast_years.indexOf(yr);
           if (fIdx >= 0) {
-            lines.push("v2 w/ Housing: <strong>" + ent.v2_base[fIdx].toFixed(1) + "</strong> (80% PI: " + ent.p10[fIdx].toFixed(0) + "&ndash;" + ent.p90[fIdx].toFixed(0) + ")");
-            lines.push("v1 Demog Only: " + ent.v1_base[fIdx].toFixed(1));
+            lines.push("Our Forecast (w/ Homes): <strong>" + ent.v2_base[fIdx].toFixed(1) + "</strong> (80% likely range: " + ent.p10[fIdx].toFixed(0) + "&ndash;" + ent.p90[fIdx].toFixed(0) + ")");
+            lines.push("Without New Homes: " + ent.v1_base[fIdx].toFixed(1));
           }
           var floP = ent.flo_dec_2025.find(function (p) { return p.year === yr; });
-          if (floP) lines.push("FLO Dec 2025: " + floP.value.toFixed(0));
+          if (floP) lines.push("FLO Analytics (Dec. 2025): " + floP.value.toFixed(0));
           showTip(e, lines.join("<br>"));
         });
         col.addEventListener("mouseleave", hideTip);
@@ -1274,10 +1274,10 @@
 
       var dc = ent.decomposition;
       var comps = [
-        { label: "Cohort Aging", val: dc.cohort_aging, color: "var(--chart-red)" },
-        { label: "Birth Trend", val: dc.birth_trend, color: "var(--chart-amber)" },
-        { label: "Baseline Retention", val: dc.baseline_gpr_migration, color: "var(--chart-cyan)" },
-        { label: "Housing Yield", val: dc.incremental_housing_yield, color: "var(--chart-green)" }
+        { label: "Smaller Classes", val: dc.cohort_aging, color: "var(--chart-red)" },
+        { label: "Birth Rate Shift", val: dc.birth_trend, color: "var(--chart-amber)" },
+        { label: "Grade Retention", val: dc.baseline_gpr_migration, color: "var(--chart-cyan)" },
+        { label: "New Home Growth", val: dc.incremental_housing_yield, color: "var(--chart-green)" }
       ];
       var maxAbs = Math.max(15, Math.max.apply(null, comps.map(function (c) { return Math.abs(c.val); })));
       var zX = 282, halfW = 116;
@@ -1290,10 +1290,10 @@
       });
       document.getElementById("ev-decomp-svg").innerHTML = dHtml;
       document.getElementById("ev-decomp-cards").innerHTML =
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2026–27 Prelim</div><strong class="tabular">' + dc.prelim_2026_27.toFixed(0) + "</strong></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2031–32 v2 Base</div><strong class="tabular">' + dc.v2_base_2031_32.toFixed(1) + "</strong></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Net Change (26&rarr;31)</div><strong class="tabular ' + (dc.net_change_v2 >= 0 ? "text-ok" : "text-warn") + '">' + (dc.net_change_v2 >= 0 ? "+" : "") + dc.net_change_v2.toFixed(1) + "</strong></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">v1 Demog Only</div><strong class="tabular">' + dc.v1_base_2031_32.toFixed(1) + "</strong></div>";
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Nov. 2026 Starting Count</div><strong class="tabular">' + dc.prelim_2026_27.toFixed(0) + "</strong></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2031–32 With New Homes</div><strong class="tabular">' + dc.v2_base_2031_32.toFixed(1) + "</strong></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">5-Year Change (2026–2031)</div><strong class="tabular ' + (dc.net_change_v2 >= 0 ? "text-ok" : "text-warn") + '">' + (dc.net_change_v2 >= 0 ? "+" : "") + dc.net_change_v2.toFixed(1) + "</strong></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2031–32 Without Homes</div><strong class="tabular">' + dc.v1_base_2031_32.toFixed(1) + "</strong></div>";
     }
 
     function renderLongRange2036() {
@@ -1310,10 +1310,10 @@
       document.querySelectorAll("#fc-lr-closure-btns button").forEach(function (b) { b.classList.toggle("active", (b.getAttribute("data-keep") === "1") === STATE.lrKeepAr); });
 
       document.getElementById("fc-lr-kpis").innerHTML =
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West K–5 (' + esc(STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + endVal.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">vs TTSD p.54: 1,361</div></div>' +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">West-Side Capacity</div><strong class="tabular" style="font-size:1.25rem;">' + cap.toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">' + (STATE.lrKeepAr ? "4 schools (w/ AR)" : "3 schools (AR closed)") + "</div></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Seat Balance</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">' + (100 * endVal / cap).toFixed(1) + "% Util</div></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Unbuilt Post-2036 Units</div><strong class="tabular" style="font-size:1.25rem;">' + Number(sc.unbuilt_concept_units_post_2036 || 0).toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">RT 2.0 + KT remaining</div></div>';
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West-Side Total (' + esc(STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + endVal.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">vs. District Report (page 54): 1,361</div></div>' +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">West-Side Building Space</div><strong class="tabular" style="font-size:1.25rem;">' + cap.toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">' + (STATE.lrKeepAr ? "4 schools (keep Alberta Rider)" : "3 schools (Alberta Rider closed)") + "</div></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Open Seats / Deficit</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">' + (100 * endVal / cap).toFixed(1) + "% Full</div></div>" +
+        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Homes Still Unbuilt After 2036</div><strong class="tabular" style="font-size:1.25rem;">' + Number(sc.unbuilt_concept_units_post_2036 || 0).toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">River Terrace 2.0 + Kingston Terrace</div></div>';
 
       var padL = 56, padR = 26, padT = 24, padB = 34, W = 720, H = 260, plotW = W - padL - padR, plotH = H - padT - padB;
       var yMin = 1200, yMax = 2250;
@@ -1327,9 +1327,9 @@
       });
       yrs.forEach(function (yr, idx) { lHtml += '<text x="' + xPx(idx).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="var(--muted)" font-size="11">' + esc(yr) + "</text>"; });
       lHtml += '<line x1="' + padL + '" y1="' + yPx(1600).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(1600).toFixed(1) + '" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="5 3" />';
-      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(1600) - 5).toFixed(1) + '" fill="var(--red)" font-size="11" font-weight="700">1,600 Seats (AR Closed)</text>';
+      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(1600) - 5).toFixed(1) + '" fill="var(--red)" font-size="11" font-weight="700">1,600 Seats (Alberta Rider Closed)</text>';
       lHtml += '<line x1="' + padL + '" y1="' + yPx(2100).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(2100).toFixed(1) + '" stroke="var(--green)" stroke-width="1.8" stroke-dasharray="5 3" />';
-      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(2100) - 5).toFixed(1) + '" fill="var(--green)" font-size="11" font-weight="700">2,100 Seats (AR Open)</text>';
+      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(2100) - 5).toFixed(1) + '" fill="var(--green)" font-size="11" font-weight="700">2,100 Seats (Alberta Rider Open)</text>';
 
       var pPath = westSeries.map(function (v, idx) { return (idx === 0 ? "M" : "L") + xPx(idx).toFixed(1) + "," + yPx(v).toFixed(1); }).join("");
       lHtml += '<path d="' + pPath + '" fill="none" stroke="var(--chart-blue)" stroke-width="3" />';
@@ -1340,7 +1340,7 @@
 
       var schools = ["Alberta Rider", "Art Rutkin", "Deer Creek", "Mary Woodward", "West-Side Total"];
       document.getElementById("fc-lr-table").innerHTML =
-        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Housing Excess</th><th class="num">TTSD p.54 (2036–37)</th></tr></thead><tbody>' +
+        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Added From New Homes</th><th class="num">District Report (2036–37)</th></tr></thead><tbody>' +
         schools.map(function (s) {
           var row = sc[s];
           return "<tr><td><strong>" + esc(s) + '</strong></td><td class="num">' + row.projected[0].toFixed(1) + '</td><td class="num">' + row.projected[2].toFixed(1) + '</td><td class="num"><strong>' + row.projected[5].toFixed(1) + '</strong></td><td class="num">+' + row.housing_excess[5].toFixed(1) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? row.ttsd_p54[5].toFixed(0) : "—") + "</td></tr>";
@@ -1351,6 +1351,15 @@
     function renderBacktestView() {
       var fa = data.forecast_audit;
       var bt = fa.backtest_head_to_head;
+      var modelDisplay = {
+        gpr_empirical_bayes: "Our Independent Model",
+        psu_flo_published: "Portland State / FLO Reports (11 Past Runs)",
+        flo_published_middle: "FLO Analytics (Dec. 2025 Middle)",
+        gpr_ex_covid_5yr: "5-Year Ex-COVID Check",
+        gpr_recent_3yr: "3-Year Recent Check",
+        naive_district_gpr: "Unadjusted District Trend",
+        naive_flat: "Same as Today (Flat)"
+      };
       document.querySelectorAll("#fc-bt-mode-pills button").forEach(function (b) {
         b.classList.toggle("active", b.getAttribute("data-bm") === STATE.btMode);
       });
@@ -1381,35 +1390,36 @@
           var x1 = cx - bw - 3, x2 = cx + 3;
           var y1 = yPx(pr.ourMae), h1 = padT + plotH - y1;
           var y2 = yPx(pr.psuMae), h2 = padT + plotH - y2;
-          sHtml += '<rect class="fc-bt-bar" data-tip="h=' + pr.h + ' Our Model: ' + pr.ourMae.toFixed(1) + ' MAE (' + pr.ourWape.toFixed(1) + '% WAPE)" x="' + x1.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h1.toFixed(1) + '" rx="3" fill="var(--chart-blue)" />';
+          sHtml += '<rect class="fc-bt-bar" data-tip="' + pr.h + '-Year Ahead · Our Model: ' + pr.ourMae.toFixed(1) + ' avg. miss (' + pr.ourWape.toFixed(1) + '% error)" x="' + x1.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h1.toFixed(1) + '" rx="3" fill="var(--chart-blue)" />';
           sHtml += '<text x="' + (x1 + bw / 2).toFixed(1) + '" y="' + (y1 - 5).toFixed(1) + '" text-anchor="middle" fill="var(--chart-blue)" font-size="10.5" font-weight="700">' + Math.round(pr.ourMae) + "</text>";
-          sHtml += '<rect class="fc-bt-bar" data-tip="h=' + pr.h + ' PSU/FLO: ' + pr.psuMae.toFixed(1) + ' MAE (' + pr.psuWape.toFixed(1) + '% WAPE)" x="' + x2.toFixed(1) + '" y="' + y2.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h2.toFixed(1) + '" rx="3" fill="var(--chart-amber)" />';
+          sHtml += '<rect class="fc-bt-bar" data-tip="' + pr.h + '-Year Ahead · Consultants: ' + pr.psuMae.toFixed(1) + ' avg. miss (' + pr.psuWape.toFixed(1) + '% error)" x="' + x2.toFixed(1) + '" y="' + y2.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h2.toFixed(1) + '" rx="3" fill="var(--chart-amber)" />';
           sHtml += '<text x="' + (x2 + bw / 2).toFixed(1) + '" y="' + (y2 - 5).toFixed(1) + '" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="700">' + Math.round(pr.psuMae) + "</text>";
-          sHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">' + pr.h + "-Yr (n=" + pr.n + ")</text>";
+          sHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">' + pr.h + "-Yr (" + pr.n + " tests)</text>";
         });
-        sHtml += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><rect x="0" y="0" width="12" height="10" rx="2" fill="var(--chart-blue)" /><text x="17" y="9" fill="var(--ink)" font-weight="600">Our Model District MAE</text><rect x="170" y="0" width="12" height="10" rx="2" fill="var(--chart-amber)" /><text x="187" y="9" fill="var(--ink)" font-weight="600">PSU/FLO Published MAE</text></g>';
+        sHtml += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><rect x="0" y="0" width="12" height="10" rx="2" fill="var(--chart-blue)" /><text x="17" y="9" fill="var(--ink)" font-weight="600">Our Model Avg. Miss (Students)</text><rect x="215" y="0" width="12" height="10" rx="2" fill="var(--chart-amber)" /><text x="232" y="9" fill="var(--ink)" font-weight="600">Consultant Reports Avg. Miss</text></g>';
 
         tbl.innerHTML =
-          '<thead><tr><th>Horizon</th><th>Model</th><th class="num">Obs</th><th class="num">Signed Bias</th><th class="num">MAE</th><th class="num">WAPE %</th></tr></thead><tbody>' +
+          '<thead><tr><th>Years Ahead</th><th>Forecast Method</th><th class="num">Tests</th><th class="num">Too High (+) / Low (-)</th><th class="num">Avg. Miss</th><th class="num">% Error</th></tr></thead><tbody>' +
           bt.by_horizon_district_all_years.map(function (r) {
             var isOurs = r.model === "gpr_empirical_bayes";
-            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td><strong>' + (r.horizon_h === "all_h" ? "All (h=1..5)" : "h=" + esc(r.horizon_h)) + "</strong></td><td>" + esc(r.model_label) + '</td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num"><strong>' + r.mae.toFixed(1) + '</strong></td><td class="num">' + r.wape_pct.toFixed(2) + "%</td></tr>";
+            var hLbl = r.horizon_h === "all_h" ? "All (1–5 Yrs)" : esc(r.horizon_h) + " Year" + (r.horizon_h === "1" ? "" : "s");
+            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td><strong>' + hLbl + "</strong></td><td>" + esc(modelDisplay[r.model] || r.model_label) + '</td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num"><strong>' + r.mae.toFixed(1) + '</strong></td><td class="num">' + r.wape_pct.toFixed(2) + "%</td></tr>";
           }).join("") +
           "</tbody>";
       } else {
         var rows = STATE.btMode === "all_years" ? bt.all_years_all_h : (STATE.btMode === "ex_covid" ? bt.ex_covid_all_h : bt.live_2025_to_2026);
         var levels = STATE.btMode === "live" ? ["district_neighborhood", "school"] : ["district_neighborhood", "super_zone", "school"];
-        var lvlNames = { district_neighborhood: "District K-5", super_zone: "Super-Zones", school: "11 Schools" };
+        var lvlNames = { district_neighborhood: "Whole District", super_zone: "School Zones", school: "All 11 Schools" };
         var barModels = STATE.btMode === "live"
           ? [
               { key: "gpr_empirical_bayes", label: "Our Model", col: "var(--chart-blue)" },
-              { key: "flo_published_middle", label: "FLO Dec '25", col: "var(--chart-amber)" },
-              { key: "naive_flat", label: "Naive Flat", col: "var(--muted)" }
+              { key: "flo_published_middle", label: "FLO Dec. '25", col: "var(--chart-amber)" },
+              { key: "naive_flat", label: "Same as Today", col: "var(--muted)" }
             ]
           : [
               { key: "gpr_empirical_bayes", label: "Our Model", col: "var(--chart-blue)" },
-              { key: "psu_flo_published", label: "PSU/FLO", col: "var(--chart-amber)" },
-              { key: "naive_flat", label: "Naive Flat", col: "var(--muted)" }
+              { key: "psu_flo_published", label: "Consultants", col: "var(--chart-amber)" },
+              { key: "naive_flat", label: "Same as Today", col: "var(--muted)" }
             ];
         var maxWape = Math.max(12, Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.wape_pct; }))));
         var yPxW = function (v) { return padT + plotH - (v / maxWape) * plotH; };
@@ -1426,23 +1436,23 @@
             if (!r) return;
             var x = cx + (mIdx - 1) * (bw2 + 4) - bw2 / 2;
             var y = yPxW(r.wape_pct), bh = padT + plotH - y;
-            sHtml += '<rect class="fc-bt-bar" data-tip="' + esc(lvlNames[lv]) + " · " + esc(bm.label) + ": " + r.wape_pct.toFixed(2) + "% WAPE (MAE " + r.mae.toFixed(1) + ')" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw2.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + bm.col + '" />';
+            sHtml += '<rect class="fc-bt-bar" data-tip="' + esc(lvlNames[lv]) + " · " + esc(bm.label) + ": " + r.wape_pct.toFixed(2) + "% error (avg. miss " + r.mae.toFixed(1) + ' students)" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw2.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + bm.col + '" />';
             sHtml += '<text x="' + (x + bw2 / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">' + r.wape_pct.toFixed(1) + "%</text>";
           });
           sHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">' + esc(lvlNames[lv]) + "</text>";
         });
         sHtml += '<g transform="translate(' + padL + ', 8)" font-size="11.5">';
         barModels.forEach(function (bm, i) {
-          var ox = i * 115;
+          var ox = i * 130;
           sHtml += '<rect x="' + ox + '" y="0" width="12" height="10" rx="2" fill="' + bm.col + '" /><text x="' + (ox + 16) + '" y="9" fill="var(--ink)" font-weight="600">' + esc(bm.label) + "</text>";
         });
         sHtml += "</g>";
 
         tbl.innerHTML =
-          '<thead><tr><th>Scope</th><th>Model</th><th class="num">Obs</th><th class="num">Bias</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">WAPE %</th></tr></thead><tbody>' +
+          '<thead><tr><th>Area</th><th>Forecast Method</th><th class="num">Tests</th><th class="num">Too High (+) / Low (-)</th><th class="num">Avg. Miss</th><th class="num">Spread Error</th><th class="num">% Error</th></tr></thead><tbody>' +
           rows.map(function (r) {
             var isOurs = r.model === "gpr_empirical_bayes";
-            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td>' + esc(lvlNames[r.level] || r.level) + "</td><td><strong>" + esc(r.model_label) + '</strong></td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num">' + r.mae.toFixed(1) + '</td><td class="num">' + r.rmse.toFixed(1) + '</td><td class="num"><strong>' + r.wape_pct.toFixed(2) + "%</strong></td></tr>";
+            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td>' + esc(lvlNames[r.level] || r.level) + "</td><td><strong>" + esc(modelDisplay[r.model] || r.model_label) + '</strong></td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num">' + r.mae.toFixed(1) + '</td><td class="num">' + r.rmse.toFixed(1) + '</td><td class="num"><strong>' + r.wape_pct.toFixed(2) + "%</strong></td></tr>";
           }).join("") +
           "</tbody>";
       }
@@ -1471,17 +1481,17 @@
       }).join("");
 
       document.getElementById("fc-method-matrix").innerHTML =
-        "<thead><tr><th>Modeling Feature</th><th>Our Independent Model (v1 / v2)</th><th>FLO Analytics (Dec. 2025 PDF)</th><th>TTSD Unpublished Nov. 2026 (pp. 35, 54)</th></tr></thead><tbody>" +
+        "<thead><tr><th>What We Compared</th><th>Our Independent Forecast</th><th>FLO Analytics (Dec. 2025 Report)</th><th>District Closure Report (Unpublished Nov. 2026)</th></tr></thead><tbody>" +
         fa.method_comparison_matrix.map(function (row) {
           return "<tr><td><strong>" + esc(row.dimension) + "</strong></td><td>" + esc(row.ours) + "</td><td>" + esc(row.flo) + "</td><td>" + esc(row.ttsd_unpub) + "</td></tr>";
         }).join("") +
         "</tbody>";
 
       document.getElementById("fc-bt-kpis").innerHTML = [
-        { lbl: "PSU/FLO OVER-PREDICTION RATE", val: sm.n_district_matched_obs + " / " + sm.n_district_matched_obs, sub: sm.n_vintages + " historical vintages (2015–25); mean bias +" + sm.psu_district_all_mae.toFixed(1), cls: "text-err" },
-        { lbl: "LOWER DISTRICT ERROR (ALL YRS)", val: "-" + sm.mae_reduction_district_all_pct.toFixed(1) + "% MAE", sub: sm.our_district_all_mae.toFixed(1) + " vs " + sm.psu_district_all_mae.toFixed(1) + " PSU/FLO (Ex-COVID -" + sm.mae_reduction_ex_covid_pct.toFixed(1) + "%)", cls: "text-ok" },
-        { lbl: "5-YR HORIZON ERROR (h=5)", val: "-" + sm.mae_reduction_h5_pct.toFixed(1) + "% MAE", sub: sm.our_h5_mae.toFixed(1) + " vs " + sm.psu_h5_mae.toFixed(1) + " PSU/FLO (bias -" + sm.bias_reduction_district_all_pct.toFixed(1) + "%)", cls: "text-ok" },
-        { lbl: "SCHOOL & LIVE 2026–27 EDGE", val: "-" + sm.mae_reduction_school_pct.toFixed(1) + "% School", sub: sm.our_school_mae.toFixed(1) + " vs " + sm.psu_school_mae.toFixed(1) + " school MAE; Live 2026: +" + sm.live_2026_our_bias.toFixed(1) + " vs +" + sm.live_2026_flo_bias.toFixed(1), cls: "text-blue" }
+        { lbl: "PAST CONSULTANT REPORTS GUESSED HIGH", val: sm.n_district_matched_obs + " / " + sm.n_district_matched_obs, sub: sm.n_vintages + " historical reports (2015–25); average miss +" + sm.psu_district_all_mae.toFixed(1) + " students", cls: "text-err" },
+        { lbl: "LOWER DISTRICT ERROR (ALL YEARS)", val: "-" + sm.mae_reduction_district_all_pct.toFixed(1) + "% Error", sub: "Our avg. miss: " + sm.our_district_all_mae.toFixed(1) + " vs. " + sm.psu_district_all_mae.toFixed(1) + " (without 2020: -" + sm.mae_reduction_ex_covid_pct.toFixed(1) + "%)", cls: "text-ok" },
+        { lbl: "5-YEAR FORECAST ACCURACY", val: "-" + sm.mae_reduction_h5_pct.toFixed(1) + "% Error", sub: "Five years out: " + sm.our_h5_mae.toFixed(1) + " vs. " + sm.psu_h5_mae.toFixed(1) + " avg. miss (overshoot cut -" + sm.bias_reduction_district_all_pct.toFixed(1) + "%)", cls: "text-ok" },
+        { lbl: "SCHOOL & FALL 2026 ACCURACY", val: "-" + sm.mae_reduction_school_pct.toFixed(1) + "% School", sub: "School miss: " + sm.our_school_mae.toFixed(1) + " vs. " + sm.psu_school_mae.toFixed(1) + "; Fall 2026 miss: +" + sm.live_2026_our_bias.toFixed(1) + " vs. +" + sm.live_2026_flo_bias.toFixed(1), cls: "text-blue" }
       ].map(function (c) {
         return '<div class="card"><div class="text-muted" style="font-size:11.5px;font-weight:700;">' + esc(c.lbl) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
       }).join("");
@@ -1495,7 +1505,7 @@
 
       var fTbl = document.getElementById("fc-flo-school-table");
       fTbl.innerHTML =
-        '<thead><tr><th>School / District</th><th class="num">Nov 2026 Prelim</th><th class="num">FLO 2026 (Miss)</th><th class="num">Our v2 2028–29</th><th class="num">FLO 2028–29</th><th class="num">Our v2 2030–31</th><th class="num">FLO 2030–31</th><th class="num">Diff \'30</th><th class="num">Our v1 2031–32</th><th class="num">Our v2 2031–32</th><th class="num">FLO \'31 / \'35</th></tr></thead><tbody>' +
+        '<thead><tr><th>School or District Total</th><th class="num">Nov. 2026 Count</th><th class="num">FLO 2026 (Miss)</th><th class="num">Our 2028–29</th><th class="num">FLO 2028–29</th><th class="num">Our 2030–31</th><th class="num">FLO 2030–31</th><th class="num">2030 Difference</th><th class="num">No New Homes \'31–32</th><th class="num">Our 2031–32</th><th class="num">FLO End (\'31 or \'35)</th></tr></thead><tbody>' +
         fa.school_vs_flo_table.map(function (r) {
           var entKey = r.is_district ? "District Neighborhood K-5" : r.name;
           var floMiss = r.flo_2026_miss != null ? ((r.flo_2026_miss >= 0 ? "+" : "") + r.flo_2026_miss.toFixed(0)) : "—";
@@ -1526,7 +1536,9 @@
             STATE.entity = k;
             document.getElementById("ev-entity-select").value = k;
             renderForecast();
-            window.scrollTo({ top: 120, behavior: "smooth" });
+            var target = document.getElementById("interactive-forecast");
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            else window.scrollTo({ top: 120, behavior: "smooth" });
           }
         });
       });
