@@ -296,6 +296,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert '{ href: "handover.html", label: "Handover" }' in site_js
     assert '{ href: "forecast.html", label: "Forecast" }' in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' in site_js
+    assert site_js.index('{ href: "index.html", label: "Overview" }') < site_js.index('{ href: "forecast.html", label: "Forecast" }') < site_js.index('{ href: "handover.html", label: "Handover" }')
 
     site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")
     payload = json.loads(site_data_js.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))

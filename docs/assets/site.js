@@ -2,10 +2,10 @@
 (function () {
   var NAV_PAGES = [
     { href: "index.html", label: "Overview" },
+    { href: "forecast.html", label: "Forecast" },
     { href: "handover.html", label: "Handover" },
     { href: "options.html", label: "Scenario Lab" },
     { href: "map.html", label: "Map & Streets" },
-    { href: "forecast.html", label: "Forecast" },
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "action.html", label: "Board Q&A" },
     { href: "reports.html", label: "Evidence & Data" },

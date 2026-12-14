@@ -2864,10 +2864,10 @@ def _build_site_js() -> str:
 (function () {
   var NAV_PAGES = [
     { href: "index.html", label: "Overview" },
+    { href: "forecast.html", label: "Forecast" },
     { href: "handover.html", label: "Handover" },
     { href: "options.html", label: "Scenario Lab" },
     { href: "map.html", label: "Map & Streets" },
-    { href: "forecast.html", label: "Forecast" },
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "action.html", label: "Board Q&A" },
     { href: "reports.html", label: "Evidence & Data" },
@@ -5301,22 +5301,22 @@ def _render_handover_html() -> str:
             <p style="font-size:13px;margin:0;">Start here for the plain-language January School Board introduction, key takeaways, and briefing roadmap (or check <span style="font-weight:700;">overview_old</span> for the original technical brief).</p>
           </a>
 
+          <a class="card card-interactive" href="forecast.html" style="color:inherit;">
+            <span class="badge badge-ok">Tab 2 · Forecast</span>
+            <h3 style="margin-top:8px;">Enrollment Forecast &amp; Comparison</h3>
+            <p style="font-size:13px;margin:0;">Plain-language guide to how our enrollment forecast works, school-by-school numbers (<code>2015–2037</code>), and a side-by-side comparison with FLO Analytics.</p>
+          </a>
+
           <a class="card card-interactive" href="options.html" style="color:inherit;">
-            <span class="badge badge-info">Tab 3 · Scenario Lab</span>
+            <span class="badge badge-info">Tab 4 · Scenario Lab</span>
             <h3 style="margin-top:8px;">Options 0–5 Simulator</h3>
             <p style="font-size:13px;margin:0;">Test all <code>10</code> options, adjust Kingston Terrace build-out pace (<code>0%–125%</code>), switch capacity definitions, and toggle <code>30%</code> local vs. <code>100%</code> gross busing costs.</p>
           </a>
 
           <a class="card card-interactive" href="map.html" style="color:inherit;">
-            <span class="badge badge-info">Tab 4 · Map &amp; Streets</span>
+            <span class="badge badge-info">Tab 5 · Map &amp; Streets</span>
             <h3 style="margin-top:8px;">Boundaries &amp; 1,696 Streets</h3>
             <p style="font-size:13px;margin:0;">Switch between <code>2026–27</code> metrics, <code>Option 0</code> shifts (<code>#1–#9</code>), and <code>Option 1</code> with <code>1.0-mi</code> walk rings, or search any street in the zero-PII lookup table.</p>
-          </a>
-
-          <a class="card card-interactive" href="forecast.html" style="color:inherit;">
-            <span class="badge badge-ok">Tab 5 · Forecast</span>
-            <h3 style="margin-top:8px;">Enrollment Forecast &amp; Comparison</h3>
-            <p style="font-size:13px;margin:0;">Plain-language guide to how our enrollment forecast works, school-by-school numbers (<code>2015–2037</code>), and a side-by-side comparison with FLO Analytics.</p>
           </a>
 
           <a class="card card-interactive" href="factcheck.html" style="color:inherit;">
