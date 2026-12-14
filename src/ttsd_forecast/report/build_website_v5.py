@@ -1572,14 +1572,83 @@ def _build_forecast_audit_vs_flo(processed_dir: Path) -> dict[str, Any]:
     }
 
 
+def _load_existing_site_data(docs_dir: Path) -> dict[str, Any]:
+    """Load serialized window.TTSD_DATA payload from an existing docs/assets/site_data.js."""
+    site_data_path = docs_dir / "assets" / "site_data.js"
+    raw = site_data_path.read_text(encoding="utf-8")
+    prefix = "window.TTSD_DATA = "
+    if not raw.startswith(prefix):
+        raise ValueError(f"Unexpected site_data.js format in {site_data_path}")
+    return json.loads(raw[len(prefix) :].rstrip(";\n "))
+
+
 def build_site_payload(
     *,
     processed_dir: Path = PROCESSED_DIR,
     raw_dir: Path = RAW_DIR,
     data_dir: Path = DATA_DIR,
     reports_dir: Path = REPORTS_DIR,
+    seed_docs_dir: Path = DOCS_DIR,
 ) -> dict[str, Any]:
     """Assemble and validate window.TTSD_DATA payload combining v1, v2, v3, and v4 findings."""
+    if not (processed_dir / "v4_spatial_transport_scorecard.json").exists():
+        seed_site_data = seed_docs_dir / "assets" / "site_data.js"
+        if seed_site_data.exists():
+            logger.info(
+                "Using existing %s because %s is not populated locally.",
+                seed_site_data,
+                processed_dir,
+            )
+            site_data = _load_existing_site_data(seed_docs_dir)
+            manifest_summary = _summarize_manifest(data_dir)
+            slides_12 = _parse_12_slides(reports_dir)
+            figures = [{**item, "src": f"figures/{item['filename']}"} for item in FIGURE_CATALOG]
+            reports_cat = [{k: v for k, v in item.items() if k != "src_rel"} for item in REPORTS_CATALOG]
+            for q in site_data.get("technical_questions", []):
+                ext = QUESTION_EXTERNAL_LINKS.get(str(q["num"]), {})
+                q["external_url"] = ext.get("url", CLOSURE_PDF_URL)
+                q["external_label"] = ext.get("label", "TTSD Closure Report ↗")
+            site_data.update(
+                {
+                    "meta": {
+                        **site_data["meta"],
+                        "title": "TTSD K–5 Enrollment, Housing, Policy, Boundaries & Busing Audit (v5)",
+                        "closure_report_pdf_url": CLOSURE_PDF_URL,
+                        "n_figures": len(figures),
+                        "n_reports": len(reports_cat),
+                        "n_manifest_files": manifest_summary["total_files"],
+                        "n_slides": len(slides_12),
+                    },
+                    "slides_12": slides_12,
+                    "figures": figures,
+                    "reports_catalog": reports_cat,
+                    "manifest_summary": manifest_summary,
+                    "glossary": GLOSSARY_TERMS,
+                    "meeting_events": MEETING_EVENTS,
+                    "meeting_claims": MEETING_CLAIMS,
+                    "facility_comparison": FACILITY_COMPARISON,
+                    "scripts": SCRIPTS_FALLBACK,
+                    "citations": CITATIONS,
+                    "source_directory": SOURCE_DIRECTORY,
+                    "spanish_summary": SPANISH_SUMMARY,
+                }
+            )
+            clean = _sanitize_json(site_data)
+            assert len(clean["schools"]) == 11
+            assert len(clean["options"]) == 10
+            assert len(clean["shifts"]) == 8
+            assert len(clean["street_lookup"]["rows"]) == 1696
+            assert len(clean["claims"]) == 20
+            assert len(clean["technical_questions"]) == 8
+            assert len(clean["figures"]) == 15
+            assert len(clean["reports_catalog"]) == 9
+            assert len(clean["data_pack"]) == 17
+            assert len(clean["forecast_audit"]["school_vs_flo_table"]) == 12
+            assert len(clean["forecast_audit"]["methodology_steps"]) == 5
+            assert len(clean["manifest_summary"]["files"]) == 103
+            assert len(clean["slides_12"]) == 12
+            return clean
+
     payload = build_dashboard_payload(processed_dir)
     v4_sc = json.loads((processed_dir / "v4_spatial_transport_scorecard.json").read_text(encoding="utf-8"))
     wz_df = pd.read_parquet(processed_dir / "v4_transportation_and_walkzone.parquet")
@@ -2705,17 +2774,24 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
 .hidden { display: none !important; }
 
+@media (max-width: 1340px) {
+  .nav-link { font-size: 11.5px; padding: 19px 3px 17px; }
+}
+
+@media (max-width: 1220px) {
+  .mobile-menu-btn { display: inline-flex; }
+  .nav-links { display: none; width: 100%; padding-bottom: 10px; }
+  .nav-links.open { display: flex; flex-direction: column; align-items: stretch; }
+  .nav-inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  .nav-link { padding: 9px 10px; border-bottom: 0; border-left: 3px solid transparent; font-size: 13px; }
+  .nav-link.active { border-left-color: var(--blue); background: var(--blue-tint); border-radius: 6px; }
+}
+
 @media (max-width: 1180px) {
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split-layout, .split-map, .report-shell { grid-template-columns: 1fr; }
   .report-toc { position: static; max-height: none; }
-  .mobile-menu-btn { display: inline-flex; }
-  .nav-links { display: none; width: 100%; padding-bottom: 10px; }
-  .nav-links.open { display: flex; flex-direction: column; align-items: stretch; }
-  .nav-inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
-  .nav-link { padding: 9px 10px; border-bottom: 0; border-left: 3px solid transparent; }
-  .nav-link.active { border-left-color: var(--blue); background: var(--blue-tint); border-radius: 6px; }
 }
 
 @media (max-width: 640px) {
@@ -2741,6 +2817,7 @@ def _build_site_js() -> str:
 (function () {
   var NAV_PAGES = [
     { href: "index.html", label: "Overview" },
+    { href: "handover.html", label: "Handover" },
     { href: "options.html", label: "Scenario Lab" },
     { href: "map.html", label: "Map & Streets" },
     { href: "forecast.html", label: "Forecast & FLO" },
@@ -2938,6 +3015,7 @@ def _build_site_js() -> str:
         "    <span>" + nFiles + " SHA-256 verified public files · 26,881 parcels · 1,696 privacy-clean streets · Zero external CDNs.</span>" +
         "  </div>" +
         '  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' +
+        '    <a href="handover.html">Reviewer Handover</a>' +
         '    <a href="options.html">Policy Simulator</a>' +
         '    <a href="map.html">Street Lookup</a>' +
         '    <a href="factcheck.html">20-Claim Audit</a>' +
@@ -4759,6 +4837,7 @@ def _render_index_html() -> str:
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 24px;">
           <a class="btn btn-primary" href="options.html">Simulate Options &amp; Busing &rarr;</a>
+          <a class="btn" href="handover.html">Reviewer Handover &amp; Site Guide</a>
           <a class="btn" href="map.html">Look Up Your Street &amp; Walk Zone</a>
           <a class="btn" href="forecast.html#methodology">How We Built the Forecast vs. FLO</a>
           <a class="btn" href="factcheck.html">Verify 20 Claims &amp; Meeting Notes</a>
@@ -4962,6 +5041,281 @@ def _render_index_html() -> str:
       </div>
     </section>"""
     return _page_shell("Executive Briefing", "index", body)
+
+
+def _render_handover_html() -> str:
+    body = """    <section class="band-hero">
+      <div class="container">
+        <span class="eyebrow">Reviewer Handover &amp; Orientation Guide · Plain-English Project Summary</span>
+        <h1>TTSD K–5 Enrollment Forecast &amp; Alberta Rider Study: Reviewer Guide</h1>
+        <p class="standfirst">
+          This independent, reproducible public-data audit evaluates <strong>Tigard-Tualatin School District 23J (TTSD)</strong> elementary enrollment (<code>2009–10</code> through <code>2036–37</code>), historical demographer accuracy, neighborhood housing dynamics, and the proposal to permanently close <strong>Alberta Rider Elementary</strong> in <code>2028–29</code>—built strictly from <code>103</code> verified public records and <code>80</code> automated checks.
+        </p>
+
+        <div class="callout-v4" style="margin:16px 0 18px;">
+          <strong>The Bottom Line in 60 Seconds:</strong> Elementary enrollment across TTSD fell <code>16.1%</code> since <code>2019–20</code>, and leaving attendance boundaries untouched leaves Alberta Rider near <code>51%</code> capacity by <code>2031–32</code>. However, <strong>1,577 active housing units</strong> are already approved or under construction next door in <strong>Deer Creek’s</strong> Kingston Terrace zone <button type="button" class="cite-chip" data-cite="flo_pipeline">FLO Pipeline</button>. Closing Alberta Rider (<code>Option 0</code>) pushes Deer Creek to <strong>102.7%</strong> by <code>2031–32</code>, creates a <strong>74–401 seat west-side shortage by 2036–37</strong>, strips walkable (<code>&le;1.0 mi</code>) access from <strong>785 students</strong>, and adds <strong>$18.68M gross ($5.60M local)</strong> in 10-year busing—wiping out <code>75%</code> of local pre-transport savings while giving up a <code>2005</code> campus (<code>$50M+</code> replacement benchmark). Redrawing west-side boundaries (<code>Option 1</code> / <code>Option 1b</code>) balances all four west-side schools while keeping all <code>11</code> campuses open.
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px;">
+          <a class="btn btn-primary" href="#site-tour">Guided Tour of Website Tabs &darr;</a>
+          <a class="btn" href="#how-forecast">How the Forecast Works &darr;</a>
+          <a class="btn" href="#analysis-areas">5 Areas of Analysis &darr;</a>
+          <a class="btn" href="#review-checklist">Reviewer Checklist &darr;</a>
+          <button type="button" class="btn no-print" onclick="window.print()">Print Handover</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <span class="badge badge-info">Forecast Accuracy</span>
+            <div class="kpi-val text-blue">-40.7% MAE</div>
+            <p style="font-size:13px;margin:0;">Historical PSU/FLO reports over-predicted <code>40/40</code> times (<code>507.1</code> MAE); our causal model cuts error to <code>300.9</code> MAE.</p>
+          </div>
+          <div class="card card-danger">
+            <span class="badge badge-err">Option 0 Crowding</span>
+            <div class="kpi-val text-err">102.7%</div>
+            <p style="font-size:13px;margin:0;">Deer Creek hits <code>539.3</code> students in <code>525</code> seats by <code>2031–32</code>, with <code>-74</code> to <code>-401</code> west-side seats short by <code>2036–37</code>.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-warn">Walk &amp; Busing Impact</span>
+            <div class="kpi-val text-warn">66.1% &rarr; 47.8%</div>
+            <p style="font-size:13px;margin:0;"><code>-785</code> walk-zone seats and <code>$5.60M</code> local (<code>$18.68M</code> gross) busing shrink Opt 0 savings to <code>+$1.84M</code> local (<code>-$11.24M</code> gross).</p>
+          </div>
+          <div class="card card-featured">
+            <span class="badge badge-ok">Balanced Alternatives</span>
+            <div class="kpi-val text-ok">Option 1 / 1b</div>
+            <p style="font-size:13px;margin:0;">Opt 1 moves <code>142</code> kids (<code>65%–71%</code> west balance, <code>0.73</code> extra routes); Opt 1b yields <code>0</code> schools <code>&ge;95%</code> districtwide.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="how-forecast">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <div>
+            <span class="eyebrow">How the Enrollment Forecast Works</span>
+            <h2 style="margin-bottom:4px;">Five Plain-English Steps Behind Our Projections</h2>
+            <p style="margin:0;max-width:78ch;font-size:14px;">Every parameter runs strictly out-of-sample from public records, separates demographic momentum from new homebuilding, and benchmarks directly against TTSD’s hired demographers. Toggle <strong>Detail</strong> in the top bar for exact parameters.</p>
+          </div>
+          <a class="btn btn-sm" href="forecast.html#methodology">Inspect Full Model &amp; Charts &rarr;</a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px;">
+          <article class="card">
+            <span class="badge badge-info">Step 1</span>
+            <h3 style="margin-top:8px;">Clean, Strictly Separated Baseline</h3>
+            <p style="font-size:13px;margin:0;">Reconciles <code>17</code> years of official <button type="button" class="term-chip" data-term="ODE">ODE</button> Fall Membership workbooks (<code>2009–2025</code>, zero discrepancy) and <button type="button" class="term-chip" data-term="OHA">OHA</button> birth records. Non-neighborhood charters are excluded, and TTSD’s preliminary Nov. 2026 count (<code>4,338</code>) is kept strictly separated.</p>
+            <div class="tech-detail">Audited K–5 declined from <code>5,478</code> (2019–20) to <code>4,595</code> (2025–26). Every historical test uses only data up to <code>Fall &le; origin_year</code>.</div>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">Step 2</span>
+            <h3 style="margin-top:8px;">Grade-to-Grade Retention (GPR)</h3>
+            <p style="font-size:13px;margin:0;">Tracks how students advance from one grade to the next (<code>K&rarr;1</code> through <code>4&rarr;5</code>) at each school, gently pooling small schools toward regional averages so a noisy single year doesn’t skew projections.</p>
+            <div class="tech-detail">Hierarchical Empirical Bayes <button type="button" class="term-chip" data-term="GPR">GPRs</button> exclude the <code>2020</code> COVID shock, apply recency weighting (<code>decay=0.75</code>), and enforce <code>2023–24</code> post-split guards for Art Rutkin &amp; Alberta Rider.</div>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">Step 3</span>
+            <h3 style="margin-top:8px;">Birth-Lagged Kindergarten</h3>
+            <p style="font-size:13px;margin:0;">Ties future Kindergarten classes directly to local county/ZIP births 5 years earlier and recent Kindergarten capture rates—rather than assuming an automatic enrollment rebound.</p>
+            <div class="tech-detail">Captures Washington County’s <code>2021</code> birth rebound (<code>6,265</code>) and <code>2024–25</code> stabilization (<code>5,949–6,000</code>), using damped post-split school K-shares.</div>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">Step 4</span>
+            <h3 style="margin-top:8px;">Non-Double-Counted Housing</h3>
+            <p style="font-size:13px;margin:0;">Estimates students from FLO Analytics’ <code>68</code>-project active development pipeline using real build-out speeds and <button type="button" class="term-chip" data-term="SGR">student yields</button>—then <strong>subtracts</strong> each school’s <code>2016–25</code> homebuilding pace so normal growth isn’t counted twice.</p>
+            <div class="tech-detail">Subtracts <code>225.2/yr</code> districtwide SFR baseline (<code>9.5/yr</code> Deer Creek) using FLO absorption (<code>36.9%/yr</code> UC, <code>12.2%/yr</code> approved) &rarr; <code>+211.6</code> net excess K–5 (<code>+176.6</code> Deer Creek, <code>0.0</code> AR).</div>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">Step 5</span>
+            <h3 style="margin-top:8px;">Blind Backtest &amp; Uncertainty</h3>
+            <p style="font-size:13px;margin:0;">Tests the model blindly across <code>2012–2025</code> against <code>11</code> published PSU PRC and FLO Analytics reports, then sets realistic <code>50%</code> and <code>80%</code> prediction bands directly from actual historical errors.</p>
+            <div class="tech-detail">Leave-one-origin-out calibration achieves <code>49.1%</code> realized <code>50%</code> coverage and <code>81.8%</code> realized <code>80%</code> coverage districtwide (<code>47.7% / 78.1%</code> school-level).</div>
+          </article>
+        </div>
+
+        <div class="callout-v4">
+          <strong>Key Forecast Finding — Who Agrees With Whom:</strong> By <code>2028–29</code> and <code>2030–31</code>, <strong>our housing-adjusted forecast (4,223 &rarr; 4,266)</strong> and <strong>FLO Analytics’ Dec. 2025 Middle forecast (4,276 &rarr; 4,285)</strong> largely agree districtwide—and <em>both</em> project strong Deer Creek growth (<code>478</code> vs. <code>457</code> in <code>2030–31</code>). It is TTSD’s <em>unpublished</em> Nov. 2026 figure (<code>3,953</code> in <code>2028–29</code>) that drops sharply below even FLO’s Low scenario (<code>4,168</code>). <a href="forecast.html#flo-comparison" style="font-weight:700;">Compare school-by-school vs. FLO &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="analysis-areas">
+      <div class="container">
+        <div style="margin-bottom:16px;">
+          <span class="eyebrow">Scope of the Audit</span>
+          <h2 style="margin-bottom:4px;">The 5 Areas of Analysis &amp; What Each Found</h2>
+          <p style="margin:0;max-width:78ch;font-size:14px;">The work is organized into five cumulative layers—moving from audited enrollment history, to neighborhood housing, to policy options, to street-level busing, to legal and public-meeting fact-checking.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-info">Area 1 · Historical &amp; Forecast Audit</span>
+              <a href="reports/v1_audit_and_baseline.html" style="font-size:12.5px;font-weight:700;">Read v1 Report &rarr;</a>
+            </div>
+            <h3 style="margin-top:8px;">Why Alberta Rider Dropped &amp; How Past Forecasts Performed</h3>
+            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+              <li style="margin-bottom:6px;"><strong>Half of AR’s drop was a boundary change:</strong> Opening Art Rutkin in <code>2023–24</code> carved out <code>109</code> of Alberta Rider’s <code>-219</code> drop (<code>49.8%</code>).</li>
+              <li style="margin-bottom:6px;"><strong>Families aren’t fleeing:</strong> Continuing retention is <code>1.0050</code> (&gt;<code>100%</code>) with <code>92.5%</code> capture; small incoming Kindergarten classes replaced larger exiting 5th grades.</li>
+              <li><strong>Past demographer bias:</strong> <code>40/40</code> historical PSU/FLO district projections over-predicted enrollment (<code>+507.1</code> bias); our causal model cuts error by <code>40.7%</code>.</li>
+            </ul>
+            <div class="tech-detail">Milestone 1 (<code>v1</code>): <code>17</code> ODE workbooks reconcile with <code>0.0</code> diff; Figures <code>01–06</code>.</div>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-info">Area 2 · Housing, Turnover &amp; GIS</span>
+              <a href="reports/v2_housing_gis_report.html" style="font-size:12.5px;font-weight:700;">Read v2 Report &rarr;</a>
+            </div>
+            <h3 style="margin-top:8px;">Refuting "Frozen Turnover" &amp; Pinpointing Kingston Terrace</h3>
+            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+              <li style="margin-bottom:6px;"><strong>Highest home resale rate in TTSD:</strong> Across <code>31,375</code> Metro RLIS taxlots, Alberta Rider ranks <strong>#1 of 11</strong> in both <code>65+</code> householders (<code>47.25%</code>) and 5-year home resales (<code>23.47%</code>).</li>
+              <li style="margin-bottom:6px;"><strong>A two-part neighborhood:</strong> King City <code>55+</code> condos/homes (~<code>0</code> K–5 kids) sit alongside Bull Mountain homes built in <code>1990–2009</code> whose families aged out (<code>r = -0.806</code>).</li>
+              <li><strong>Localized pipeline surge:</strong> Subtracting baseline building adds <code>+211.6</code> net K–5 students by <code>2031–32</code>—<code>+176.6</code> in Deer Creek (<code>1,577</code> active Kingston Terrace units) vs. <code>0.0</code> in AR.</li>
+            </ul>
+            <div class="tech-detail">Milestone 2 (<code>v2</code>): <code>59.90 m</code> RMSE georeferenced <code>2026–27</code> polygons + <code>2020</code> DHC / <code>2024</code> ACS crosswalk; Figures <code>07–11</code>.</div>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-info">Area 3 · Policy Options &amp; 2036 Outlook</span>
+              <a href="reports/01_executive_briefing_memo.html" style="font-size:12.5px;font-weight:700;">Read Executive Memo &rarr;</a>
+            </div>
+            <h3 style="margin-top:8px;">Testing Options 0–5 &amp; Long-Range West-Side Capacity</h3>
+            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+              <li style="margin-bottom:6px;"><strong>Option 0 (TTSD Closure):</strong> Drives Deer Creek to <code>102.7%</code> by <code>2031–32</code> and creates a <code>-74</code> to <code>-401</code> west-side seat shortage by <code>2036–37</code> as River Terrace 2.0 + Kingston Terrace build out.</li>
+              <li style="margin-bottom:6px;"><strong>Options 1 &amp; 1b (Keep All 11 Open):</strong> Opt 1 shifts <code>142</code> students to balance west schools at <code>65%–71%</code>; Opt 1b adds east <button type="button" class="term-chip" data-term="TWI">TWI</button> relief for <code>0</code> schools <code>&ge;95%</code> and ~<code>21.4</code> avg class size.</li>
+              <li><strong>Options 2, 4 &amp; 5A:</strong> Opt 2 saves <code>$2.50M</code> as a 2-yr swing host then reopens AR in <code>2030–31</code> (<code>77.6%</code>); Opt 4 (close 1979 Woodward) strands <code>$25M</code> in bond scope; Opt 5A delays until data verify. <code>0</code> grades fall below <code>38</code> students in <code>2031–32</code>.</li>
+            </ul>
+            <div class="tech-detail">Milestone 3 (<code>v3</code>): <code>10</code> primary variants with exact headcount conservation (<code>max |diff| = 9.09e-13</code>); Figures <code>12–13</code>.</div>
+          </article>
+
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-info">Area 4 · Walk Zones &amp; Busing Costs</span>
+              <a href="reports/v4_boundaries_and_transportation.html" style="font-size:12.5px;font-weight:700;">Read v4 Transport Report &rarr;</a>
+            </div>
+            <h3 style="margin-top:8px;">Parcel-Level ORS 327.043 Walk Losses &amp; ORS 327.013 Economics</h3>
+            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+              <li style="margin-bottom:6px;"><strong>Walk-zone loss under Opt 0:</strong> Districtwide <button type="button" class="term-chip" data-term="ORS 327.043">&le;1.0 mi</button> walk access drops from <code>66.1%</code> to <code>47.8%</code> (<code>-785</code> kids), led by <code>2,439</code> Metzger &amp; Bridgeport walk lots shifting to TWI-only magnets.</li>
+              <li style="margin-bottom:6px;"><strong>Busing wipes out 75% of savings:</strong> Under <button type="button" class="term-chip" data-term="ORS 327.013">ORS 327.013</button>, <code>20.29</code> permanent routes + <code>14</code> swing route-years cost <code>$18.68M</code> gross (<code>$5.60M</code> 30% local), cutting net savings to <code>+$1.84M</code> local (<code>-$11.24M</code> gross).</li>
+              <li><strong>Option 1 comparison:</strong> Keeps <code>65.3%</code> walk coverage and needs only <code>0.73</code> extra routes (<code>$0.17M</code> local over 10 years).</li>
+            </ul>
+            <div class="tech-detail">Milestone 4 (<code>v4</code>): Digitized <code>2028–29</code> shifts <code>#1–#9</code> (<code>27.9–40.2 m</code> RMSE) joined to <code>26,881</code> parcels across <code>1,696</code> privacy-clean streets; Figures <code>14–15</code>.</div>
+          </article>
+        </div>
+
+        <article class="card" style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-info">Area 5 · Legal, Bond, Deed &amp; Public-Claim Verification</span>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a href="factcheck.html" style="font-size:12.5px;font-weight:700;">Open 20-Claim Ledger &rarr;</a>
+              <a href="reports/nov19_legal_bond_rhetoric_analysis.html" style="font-size:12.5px;font-weight:700;">Read Nov. 19 Legal &amp; Bond Audit &rarr;</a>
+            </div>
+          </div>
+          <h3 style="margin-top:8px;">Fact-Checking TTSD’s Report, Bond Law, Deeds &amp; Nov. 19 Meeting Claims</h3>
+          <p style="font-size:13.5px;margin:6px 0 0;">
+            Verifies all <code>20</code> quantitative claims in TTSD’s Closure Report and <code>9</code> Nov. 19 meeting claims against Oregon statutes and public records: confirms Alberta Rider’s expired <code>2009</code> life estate and Oregon Goal 5 hearing protection for the 1925 Doriot-Rider Log House (<code>NRHP #08000554</code> on <code>Tax Lot 2S109AC02100</code>, <code>OAR 660-023-0200(8)</code>), documents Measure 34-342’s <code>$25M</code> Mary Woodward bond commitment (<code>$24.15M</code> unspent, <code>ORS 287A.145</code>), and puts Tigard’s <code>CIP 95089</code> Bull Mountain crosswalk in context.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="site-tour">
+      <div class="container">
+        <div style="margin-bottom:16px;">
+          <span class="eyebrow">Website Map for Reviewers</span>
+          <h2 style="margin-bottom:4px;">Where to Go on This Website</h2>
+          <p style="margin:0;max-width:78ch;font-size:14px;">Each tab in the top bar answers a specific set of review questions. Pick any area below to jump straight to the interactive view you want to verify.</p>
+        </div>
+
+        <div class="grid-4">
+          <a class="card card-interactive" href="index.html" style="color:inherit;">
+            <span class="badge badge-info">Tab 1 · Overview</span>
+            <h3 style="margin-top:8px;">Executive Briefing</h3>
+            <p style="font-size:13px;margin:0;">Start here for the 4 top policy paths, headline KPIs, building-condition comparison (AR vs. Woodward vs. Deer Creek), and narrative charts.</p>
+          </a>
+
+          <a class="card card-interactive" href="options.html" style="color:inherit;">
+            <span class="badge badge-info">Tab 3 · Scenario Lab</span>
+            <h3 style="margin-top:8px;">Options 0–5 Simulator</h3>
+            <p style="font-size:13px;margin:0;">Test all <code>10</code> options, adjust Kingston Terrace build-out pace (<code>0%–125%</code>), switch capacity definitions, and toggle <code>30%</code> local vs. <code>100%</code> gross busing costs.</p>
+          </a>
+
+          <a class="card card-interactive" href="map.html" style="color:inherit;">
+            <span class="badge badge-info">Tab 4 · Map &amp; Streets</span>
+            <h3 style="margin-top:8px;">Boundaries &amp; 1,696 Streets</h3>
+            <p style="font-size:13px;margin:0;">Switch between <code>2026–27</code> metrics, <code>Option 0</code> shifts (<code>#1–#9</code>), and <code>Option 1</code> with <code>1.0-mi</code> walk rings, or search any street in the zero-PII lookup table.</p>
+          </a>
+
+          <a class="card card-interactive" href="forecast.html" style="color:inherit;">
+            <span class="badge badge-ok">Tab 5 · Forecast &amp; FLO</span>
+            <h3 style="margin-top:8px;">Model &amp; Backtest Audit</h3>
+            <p style="font-size:13px;margin:0;">Inspect school-by-school trajectories (<code>2015–2037</code>), 4-part driver breakdown, the 5-step methodology, and head-to-head accuracy vs. PSU/FLO.</p>
+          </a>
+
+          <a class="card card-interactive" href="factcheck.html" style="color:inherit;">
+            <span class="badge badge-warn">Tab 6 · Fact-Check</span>
+            <h3 style="margin-top:8px;">20 Claims &amp; Board Qs</h3>
+            <p style="font-size:13px;margin:0;">Filter verified vs. discrepancy verdicts across the <code>20</code> Closure Report claims, <code>9</code> meeting claims, <code>8</code> TTSD transparency questions, and primary statutes.</p>
+          </a>
+
+          <a class="card card-interactive" href="action.html" style="color:inherit;">
+            <span class="badge badge-warn">Tab 7 · Board Q&amp;A</span>
+            <h3 style="margin-top:8px;">Scripts, Q&amp;A &amp; Deck</h3>
+            <p style="font-size:13px;margin:0;">Review <code>3-min</code> and <code>1-min</code> testimony scripts with a live pacing timer, <code>10</code> common Q&amp;A rebuttals, and the <code>12-slide</code> briefing deck.</p>
+          </a>
+
+          <a class="card card-interactive" href="reports.html" style="color:inherit;">
+            <span class="badge badge-info">Tab 8 · Evidence &amp; Data</span>
+            <h3 style="margin-top:8px;">Reports, Charts &amp; CSVs</h3>
+            <p style="font-size:13px;margin:0;">Read all <code>9</code> formatted HTML/Markdown reports, zoom all <code>15</code> 300-DPI charts, download <code>17</code> CSV/JSON datasets, or audit the <code>103</code>-file manifest.</p>
+          </a>
+
+          <a class="card card-interactive" href="workbench.html" style="color:inherit;">
+            <span class="badge badge-ok">Tab 9 · Workbench</span>
+            <h3 style="margin-top:8px;">1-File Offline Dashboard</h3>
+            <p style="font-size:13px;margin:0;">Self-contained 5-tab interactive HTML workbook combining scorecards, choropleth map, forecast backtest, simulator, and claim ledger.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="review-checklist">
+      <div class="container">
+        <div class="split-layout">
+          <div>
+            <span class="eyebrow">For Peer Reviewers</span>
+            <h2>4 Things Worth Sanity-Checking First</h2>
+            <ol style="padding-left:20px;color:var(--ink-2);font-size:14px;">
+              <li style="margin-bottom:8px;"><strong>Exact Data Separation &amp; Conservation:</strong> Audited ODE counts (<code>&le;2025–26</code>) are never mixed with preliminary Nov. 2026 headcounts (<code>4,338</code>), and every policy option conserves exact district enrollment (<code>4,282.9</code> in <code>2031–32</code>; <code>max |diff| = 9.09e-13</code>).</li>
+              <li style="margin-bottom:8px;"><strong>No Housing Double-Counting:</strong> Verify in <a href="forecast.html">Forecast &amp; FLO</a> how <code>2016–25</code> historical building rates are subtracted from active subdivisions before adding net excess students (<code>+176.6</code> Deer Creek, <code>0.0</code> AR).</li>
+              <li style="margin-bottom:8px;"><strong>Walk-Zone &amp; Transport Accounting:</strong> Test in <a href="options.html">Scenario Lab</a> how switching between <em>Exclude Transport</em>, <em>30% Local</em>, and <em>100% Gross</em> changes Option 0’s financial case.</li>
+              <li><strong>Open Transparency Gaps:</strong> Inspect the <code>8</code> unanswered technical requests for TTSD on <a href="factcheck.html">Fact-Check</a>—especially releasing the unpublished Nov. 2026 <code>3,953</code> model, <code>1994/2001</code> deeds, parcel GIS files, and the <code>88%/90%</code> TWI retention formula.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <span class="badge badge-info">Reproducibility &amp; Provenance</span>
+            <h3 style="margin-top:8px;">Open Data, Code &amp; Verification Status</h3>
+            <p style="font-size:13.5px;">All numbers on this site come from SHA-256 checksummed public agency files and reproducible Python pipelines tested via <code>pytest</code> (<code>80/80</code> passing at handoff) plus zero-CDN, zero-PII, and link-integrity crawlers.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <a class="btn btn-sm" href="reports.html#provenance">Inspect 103-File Manifest</a>
+              <a class="btn btn-sm" href="reports.html#datapack">Download 17 CSV/JSON Files</a>
+              <a class="btn btn-sm" href="reports/04_technical_questions_for_ttsd.html">8 Questions for TTSD</a>
+            </div>
+            <div class="tech-detail">
+              <strong>Technical Handoff Notes (from <code>ALBERTA_RIDER_SESSION_HANDOFF.md</code>):</strong>
+              Pipeline stages <code>pipeline_v1</code>..<code>pipeline_v5</code> generate all <code>15</code> PNGs, <code>9</code> reports, <code>17</code> CSV/JSON files, and <code>docs/</code> pages from <code>src/ttsd_forecast/report/build_website_v5.py</code>. Pending next threads include submitting the <code>8</code> public-record requests, refreshing when Spring 2027 ODE Fall <code>2026–27</code> data lands, and deciding between password-gated Cloudflare Workers preview and public un-gated hosting.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+    return _page_shell("Reviewer Handover & Orientation Guide", "handover", body)
 
 
 def _render_options_html() -> str:
@@ -5616,6 +5970,7 @@ def sync_static_assets(
     figures_dir: Path = FIGURES_DIR,
     reports_dir: Path = REPORTS_DIR,
     docs_dir: Path = DOCS_DIR,
+    seed_docs_dir: Path = DOCS_DIR,
 ) -> dict[str, int]:
     """Copy 15 PNGs, 17 CSV/JSON files, workbench.html, .nojekyll, and DEPLOY.md into docs/."""
     _ = raw_dir
@@ -5626,20 +5981,30 @@ def sync_static_assets(
 
     for item in FIGURE_CATALOG:
         src = figures_dir / item["filename"]
+        dst = fig_out / item["filename"]
         if not src.exists():
             raise FileNotFoundError(f"Expected figure missing: {src}")
-        shutil.copy2(src, fig_out / item["filename"])
+        if src.resolve() != dst.resolve():
+            shutil.copy2(src, dst)
 
     for fname, source_kind, _, _ in DATA_PACK_SPECS:
-        src = (data_dir / fname) if source_kind == "manifest" else (processed_dir / fname)
+        if source_kind == "manifest":
+            src = data_dir / fname
+        else:
+            proc_src = processed_dir / fname
+            src = proc_src if proc_src.exists() else (seed_docs_dir / "data" / fname)
+        dst = data_out / fname
         if not src.exists():
             raise FileNotFoundError(f"Expected data pack file missing: {src}")
-        shutil.copy2(src, data_out / fname)
+        if src.resolve() != dst.resolve():
+            shutil.copy2(src, dst)
 
     workbench_src = reports_dir / "ttsd_interactive_dashboard.html"
+    workbench_dst = docs_dir / "workbench.html"
     if not workbench_src.exists():
         raise FileNotFoundError(f"Expected dashboard missing: {workbench_src}")
-    shutil.copy2(workbench_src, docs_dir / "workbench.html")
+    if workbench_src.resolve() != workbench_dst.resolve():
+        shutil.copy2(workbench_src, workbench_dst)
 
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
     (docs_dir / "DEPLOY.md").write_text(_build_deploy_md(), encoding="utf-8")
@@ -5677,7 +6042,7 @@ def write_website_pages(
     site_data: dict[str, Any],
     docs_dir: Path = DOCS_DIR,
 ) -> list[Path]:
-    """Write assets/styles.css, assets/site.js, assets/site_data.js, and the 7 HTML pages."""
+    """Write assets/styles.css, assets/site.js, assets/site_data.js, and the 8 HTML pages."""
     assets_dir = docs_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
@@ -5689,6 +6054,7 @@ def write_website_pages(
 
     pages: dict[str, str] = {
         "index.html": _render_index_html(),
+        "handover.html": _render_handover_html(),
         "options.html": _render_options_html(),
         "map.html": _render_map_html(),
         "forecast.html": _render_forecast_html(),
@@ -5712,6 +6078,7 @@ def build_website(
     figures_dir: Path = FIGURES_DIR,
     reports_dir: Path = REPORTS_DIR,
     docs_dir: Path = DOCS_DIR,
+    seed_docs_dir: Path = DOCS_DIR,
 ) -> dict[str, Any]:
     """Build the complete zero-CDN Milestone 5 static public website under docs/."""
     t0 = time.perf_counter()
@@ -5722,6 +6089,7 @@ def build_website(
         raw_dir=raw_dir,
         data_dir=data_dir,
         reports_dir=reports_dir,
+        seed_docs_dir=seed_docs_dir,
     )
     sync_counts = sync_static_assets(
         raw_dir=raw_dir,
@@ -5730,6 +6098,7 @@ def build_website(
         figures_dir=figures_dir,
         reports_dir=reports_dir,
         docs_dir=docs_dir,
+        seed_docs_dir=seed_docs_dir,
     )
     report_paths = render_all_reports(reports_dir=reports_dir, docs_dir=docs_dir)
     page_paths = write_website_pages(site_data=site_data, docs_dir=docs_dir)

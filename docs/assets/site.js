@@ -2,6 +2,7 @@
 (function () {
   var NAV_PAGES = [
     { href: "index.html", label: "Overview" },
+    { href: "handover.html", label: "Handover" },
     { href: "options.html", label: "Scenario Lab" },
     { href: "map.html", label: "Map & Streets" },
     { href: "forecast.html", label: "Forecast & FLO" },
@@ -199,6 +200,7 @@
         "    <span>" + nFiles + " SHA-256 verified public files · 26,881 parcels · 1,696 privacy-clean streets · Zero external CDNs.</span>" +
         "  </div>" +
         '  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' +
+        '    <a href="handover.html">Reviewer Handover</a>' +
         '    <a href="options.html">Policy Simulator</a>' +
         '    <a href="map.html">Street Lookup</a>' +
         '    <a href="factcheck.html">20-Claim Audit</a>' +

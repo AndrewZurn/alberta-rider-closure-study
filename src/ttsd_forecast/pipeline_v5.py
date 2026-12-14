@@ -55,7 +55,7 @@ def run_pipeline(
         docs_dir=docs_dir,
     )
 
-    logger.info("[4/4] Writing zero-CDN CSS/JS assets, site_data.js & 7 interactive HTML pages...")
+    logger.info("[4/4] Writing zero-CDN CSS/JS assets, site_data.js & 8 interactive HTML pages...")
     page_paths = build_website_v5.write_website_pages(
         site_data=site_data,
         docs_dir=docs_dir,

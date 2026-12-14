@@ -20,6 +20,7 @@ REPORT_PROSE_LEAK_PATTERN = re.compile(r"\b(NaN|nan|<NA>|inf|-inf)\b|<td>\s*None
 
 EXPECTED_ROOT_HTML = (
     "index.html",
+    "handover.html",
     "options.html",
     "map.html",
     "forecast.html",
@@ -98,7 +99,7 @@ def test_docs_html_link_crawler_and_zero_external_cdns() -> None:
     """Crawl every HTML file in docs/ for zero broken relative links/anchors and zero external CDNs."""
     docs_root = DOCS_DIR.resolve()
     html_files = sorted(docs_root.rglob("*.html"))
-    assert len(html_files) == 17
+    assert len(html_files) == 18
 
     broken: list[tuple[str, str, str]] = []
     ext_cdns: list[tuple[str, str]] = []
@@ -265,6 +266,19 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "act-timer-start" in action_html
     assert "act-slide-card" in action_html
 
+    handover_html = (DOCS_DIR / "handover.html").read_text(encoding="utf-8")
+    for tok in (
+        'data-page="handover"',
+        'id="how-forecast"',
+        'id="analysis-areas"',
+        'id="site-tour"',
+        'id="review-checklist"',
+    ):
+        assert tok in handover_html, f"Missing {tok!r} in handover.html"
+
+    site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
+    assert '{ href: "handover.html", label: "Handover" }' in site_js
+
 
 def test_readme_includes_v4_and_v5_without_leaks() -> None:
     """Verify README.md appends Milestone 4 & Milestone 5 summaries cleanly with zero leaks."""
@@ -311,7 +325,7 @@ def test_pipeline_v5_cli_and_isolated_build(monkeypatch: pytest.MonkeyPatch, tmp
     )
     assert res["figures_count"] == 15
     assert res["data_files_count"] == 17
-    assert len(res["pages"]) == 8
+    assert len(res["pages"]) == 9
     assert len(res["reports"]) == 9
     assert (out_docs / ".nojekyll").exists()
 
