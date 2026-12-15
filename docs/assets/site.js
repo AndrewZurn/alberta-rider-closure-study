@@ -860,13 +860,13 @@
   function initMapPage() {
     var data = window.TTSD_DATA;
     var METRICS = [
-      { key: "util_2026_27_pct", label: "Nov 2026 Utilization %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "risk" },
-      { key: "incremental_k5_2027_31", label: "2027–31 New Housing K–5", fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1); }, tone: "risk" },
-      { key: "acs_65_plus_pct", label: "ACS 65+ Householders %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
-      { key: "acs_kids_lt18_pct", label: "ACS Households w/ Kids <18 %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "good" },
-      { key: "sfr_1990_2009_pct", label: "1990–2009 Built SFR %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
-      { key: "sfr_resale_5yr_pct", label: "5-Yr Existing Home Resale %", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "blue" },
-      { key: "sale_price_2022_25", label: "2022–25 Median Sale Price", fmt: function (v) { return "$" + Math.round(v / 1000) + "k"; }, tone: "blue" }
+      { key: "util_2026_27_pct", label: "How Full Schools Are Today (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "risk" },
+      { key: "incremental_k5_2027_31", label: "Extra Kids From New Homes (by 2031)", fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1); }, tone: "risk" },
+      { key: "acs_65_plus_pct", label: "Households Age 65 or Older (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
+      { key: "acs_kids_lt18_pct", label: "Households With Kids Under 18 (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "good" },
+      { key: "sfr_1990_2009_pct", label: "Homes Built in 1990–2009 (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
+      { key: "sfr_resale_5yr_pct", label: "Homes Sold in Last 5 Years (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "blue" },
+      { key: "sale_price_2022_25", label: "Typical Home Sale Price (2022–25)", fmt: function (v) { return "$" + Math.round(v / 1000) + "k"; }, tone: "blue" }
     ];
     var STATE = {
       layer: "option0",
@@ -898,6 +898,21 @@
       var mDef = METRICS.find(function (m) { return m.key === STATE.metric; });
       var vals = data.schools.map(function (s) { return Number(s.metrics[mDef.key] || 0); });
       var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+
+      var viewTitle = document.getElementById("map-view-title");
+      var viewDesc = document.getElementById("map-view-desc");
+      if (viewTitle && viewDesc) {
+        if (STATE.layer === "option0") {
+          viewTitle.textContent = "District Closure Plan: 8 Moved Neighborhoods (#1–#9)";
+          viewDesc.textContent = "Colored areas show neighborhoods reassigned in 2028–29. Dashed circles show who can walk within 1 mile. Click any patch or numbered badge to see how far families move.";
+        } else if (STATE.layer === "option1") {
+          viewTitle.textContent = "Option 1: Keep Alberta Rider Open & Balance West-Side Lines";
+          viewDesc.textContent = "Green shaded zones show small boundary adjustments around Alberta Rider, Deer Creek, and Mary Woodward—balancing all four schools around 65%–71% while leaving east-side schools unchanged.";
+        } else {
+          viewTitle.textContent = "Neighborhood Facts Today: " + mDef.label;
+          viewDesc.textContent = "Darker shading highlights higher values across today’s 11 elementary attendance areas (ranging from " + mDef.fmt(minV) + " to " + mDef.fmt(maxV) + "). Click any school to inspect details.";
+        }
+      }
 
       var svg = document.getElementById("map-svg");
       var html = '<rect x="0" y="0" width="760" height="520" fill="var(--map-bg)" />';
@@ -949,8 +964,8 @@
         var subTxt = STATE.layer === "current"
           ? mDef.fmt(Number(s.metrics[mDef.key] || 0))
           : (STATE.layer === "option0" && (s.name === "Alberta Rider" || s.name === "Metzger" || s.name === "Bridgeport")
-              ? (s.name === "Alberta Rider" ? "Closed (Opt 0)" : "TWI Magnet")
-              : (s.metrics.util_2026_27_pct + "%"));
+              ? (s.name === "Alberta Rider" ? "Closes (Plan)" : "Dual-Lang Only")
+              : (s.metrics.util_2026_27_pct + "% full"));
         html += '<g style="pointer-events:none;paint-order:stroke fill;stroke:var(--map-label-halo);stroke-width:3.5px;stroke-linejoin:round;">' +
           '<text x="' + lx + '" y="' + (ly - 4) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="' + (isSel ? "800" : "600") + '">' + esc(s.short_name) + "</text>" +
           '<text x="' + lx + '" y="' + (ly + 9) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">' + esc(subTxt) + "</text>" +
@@ -972,13 +987,12 @@
           '<text x="' + sx + '" y="' + (sy - 13) + '" text-anchor="middle" fill="var(--red)" font-size="10.5" font-weight="800" style="paint-order:stroke fill;stroke:var(--map-label-halo);stroke-width:3px;">' + esc(sr[0]) + "</text></g>";
       }
 
-      // Legend bottom-left
-      var legTitle = STATE.layer === "current" ? mDef.label : (STATE.layer === "option0" ? "Option 0 (2028–29 Shifts #1–#9)" : "Option 1 (West Redraw Concept)");
-      var legSub = STATE.layer === "current" ? ("Low " + mDef.fmt(minV) + " · High " + mDef.fmt(maxV)) : (STATE.showWalkCircles ? "Dashed circles = 1.0-mi road walk zone" : "Click zone or shift # to inspect");
-      html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="232" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
+      var legTitle = STATE.layer === "current" ? mDef.label : (STATE.layer === "option0" ? "District Closure Plan (#1–#9)" : "Option 1: Keep Alberta Rider");
+      var legSub = STATE.layer === "current" ? ("Low " + mDef.fmt(minV) + " · High " + mDef.fmt(maxV)) : (STATE.showWalkCircles ? "Dashed circles = 1-mile walk zone" : "Click any area or # badge");
+      html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="236" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
         '<text x="11" y="21" fill="var(--ink)" font-size="11" font-weight="700">' + esc(legTitle) + "</text>" +
-        '<text x="11" y="39" fill="var(--muted)" font-size="10.5">' + esc(legSub) + "</text>" +
-        '<text x="11" y="53" fill="var(--muted)" font-size="10">EPSG:2913 · 1.28x road circuity</text></g>';
+        '<text x="11" y="38" fill="var(--muted)" font-size="10.5">' + esc(legSub) + "</text>" +
+        '<text x="11" y="53" fill="var(--muted)" font-size="10">Click any school or colored zone to inspect</text></g>';
 
       svg.innerHTML = html;
       svg.querySelectorAll(".map-zone").forEach(function (el) {
@@ -986,7 +1000,7 @@
         var s = data.schools.find(function (x) { return x.name === sName; });
         el.addEventListener("click", function () { STATE.selectedSchool = sName; renderMap(); });
         el.addEventListener("mousemove", function (e) {
-          showTip(e, "<strong>" + esc(s.name) + "</strong><br>Nov 2026: " + s.prelim_2026_27 + " / " + s.capacities.closure + " (" + s.metrics.util_2026_27_pct + "%)<br>" + esc(mDef.label) + ": " + esc(mDef.fmt(Number(s.metrics[mDef.key] || 0))));
+          showTip(e, "<strong>" + esc(s.name) + " Elementary</strong><br>Today: " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + s.metrics.util_2026_27_pct + "% full)<br>" + esc(mDef.label) + ": " + esc(mDef.fmt(Number(s.metrics[mDef.key] || 0))));
         });
         el.addEventListener("mouseleave", hideTip);
       });
@@ -995,7 +1009,7 @@
         var sh = data.shifts.find(function (x) { return x.shift_num === snum; });
         el.addEventListener("click", function (e) { e.stopPropagation(); STATE.selectedShift = snum; renderMap(); });
         el.addEventListener("mousemove", function (e) {
-          showTip(e, "<strong>Shift #" + sh.shift_num + " (" + esc(sh.map_ref) + ")</strong><br>" + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "<br>" + sh.n_res_parcels.toLocaleString() + " parcels · " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
+          showTip(e, "<strong>Moved Area #" + sh.shift_num + " (" + esc(sh.map_ref) + ")</strong><br>" + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "<br>" + sh.n_res_parcels.toLocaleString() + " homes · Trip: " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
         });
         el.addEventListener("mouseleave", hideTip);
       });
@@ -1010,40 +1024,60 @@
       var sqWz = data.options.find(function (o) { return o.option_id === "Status_Quo_Baseline"; }).v4_transport.schools_walkzone[s.name];
       var o0Wz = data.options.find(function (o) { return o.option_id === "Option_0_TTSD_Proposed_B2"; }).v4_transport.schools_walkzone[s.name];
       var o1Wz = data.options.find(function (o) { return o.option_id === "Option_1_Keep_AR_West_Redraw"; }).v4_transport.schools_walkzone[s.name];
+
+      var statusNote = "";
+      if (o0Wz.status === "closed") {
+        statusNote = "The District Plan closes this " + cap.year_built + " building—shifting its " + sqWz.walk_pct.toFixed(1) + "% walkable zone onto longer trips. Option 1 keeps it open with " + o1Wz.walk_pct.toFixed(1) + "% walking.";
+      } else if (o0Wz.status === "twi_only_districtwide") {
+        statusNote = "The District Plan turns " + s.name + " into a Dual-Language-only campus, reassigning English neighborhood students (" + (s.name === "Metzger" ? "#1" : "#7/#8") + ") and cutting walkability from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "%.";
+      } else if (s.name === "Deer Creek") {
+        statusNote = "Currently " + m.util_2026_27_pct + "% full, but approved nearby homes add +" + m.incremental_k5_2027_31 + " students by 2031–32 (" + m.v2_base_2031_32 + " even with Alberta Rider open) before taking in Area #4.";
+      } else if (o0Wz.walk_pct < sqWz.walk_pct - 5) {
+        statusNote = "The District Plan cuts 1-mile walk access here from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "% (avg trip " + sqWz.mean_mi.toFixed(2) + " &rarr; " + o0Wz.mean_mi.toFixed(2) + " mi). Option 1 holds it at " + o1Wz.walk_pct.toFixed(1) + "%.";
+      } else {
+        statusNote = "Walkable share stays " + sqWz.walk_pct.toFixed(1) + "% today vs. " + o0Wz.walk_pct.toFixed(1) + "% under the District Plan and " + o1Wz.walk_pct.toFixed(1) + "% in Option 1.";
+      }
+
+      var newHomeNote = Number(m.incremental_k5_2027_31) >= 1
+        ? (m.v2_base_2031_32 + " (+" + m.incremental_k5_2027_31 + " new homes)")
+        : (m.v2_base_2031_32 + " (steady)");
+
       document.getElementById("map-school-profile").innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">' +
-        '  <div><h2 style="margin:0;font-size:1.15rem;">' + esc(s.name) + ' Elementary</h2><div class="text-muted" style="font-size:12px;">Built ' + cap.year_built + " · " + (s.west_side ? "West-Side Super-Zone" : "Central / East TTSD") + "</div></div>" +
-        '  <span class="' + utilBadgeClass(m.util_2026_27_pct) + '">' + m.util_2026_27_pct + "% Util</span>" +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">' +
+        '  <div><h3 style="margin:0;font-size:1.12rem;">Selected School: ' + esc(s.name) + '</h3><div class="text-muted" style="font-size:12px;">Built ' + cap.year_built + " · " + (s.west_side ? "West Side" : "Central / East") + "</div></div>" +
+        '  <span class="' + utilBadgeClass(m.util_2026_27_pct) + '">' + m.util_2026_27_pct + "% Full Today</span>" +
         "</div>" +
+        '<p style="font-size:13px;margin:0 0 10px;color:var(--ink-2);">' + statusNote + "</p>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Nov 2026 / Cap</div><strong class="tabular">' + s.prelim_2026_27 + " / " + cap.closure + " (LRFP " + cap.lrfp_main + ")</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2031–32 v1 &rarr; v2</div><strong class="tabular">' + m.v1_base_2031_32 + " &rarr; " + m.v2_base_2031_32 + " (+" + m.incremental_k5_2027_31 + ")</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Walk &le;1 Mi (SQ / Opt 1)</div><strong class="tabular">' + sqWz.walk_pct.toFixed(1) + "% / " + o1Wz.walk_pct.toFixed(1) + "%</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Opt 0 Walk % (Mean Mi)</div><strong class="tabular">' + (o0Wz.status === "closed" ? "Closed" : o0Wz.walk_pct.toFixed(1) + "% (" + o0Wz.mean_mi.toFixed(2) + " mi)") + "</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">ACS 65+ / Kids &lt;18</div><strong class="tabular">' + m.acs_65_plus_pct + "% (#" + m.rank_65_plus + ") / " + m.acs_kids_lt18_pct + "% (#" + m.rank_kids_lt18 + ")</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">5-Yr Resale / Price</div><strong class="tabular">' + m.sfr_resale_5yr_pct + "% (#" + m.rank_resale_5yr + ") · " + fmtUsd(m.sale_price_2022_25) + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Students vs. Room Today</div><strong class="tabular">' + s.prelim_2026_27 + " / " + cap.closure + " seats</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2031–32 Projection</div><strong class="tabular">' + newHomeNote + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Walk &le;1 Mi (Today &rarr; Plan)</div><strong class="tabular">' + sqWz.walk_pct.toFixed(1) + "% &rarr; " + (o0Wz.status === "closed" ? "Closed" : o0Wz.walk_pct.toFixed(1) + "%") + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Age 65+ / Kids &lt;18</div><strong class="tabular">' + m.acs_65_plus_pct + "% / " + m.acs_kids_lt18_pct + "%</strong></div>" +
         "</div>";
     }
 
     function renderShiftCard() {
       var sh = data.shifts.find(function (x) { return x.shift_num === STATE.selectedShift; }) || data.shifts[0];
+      var switchNote = STATE.layer !== "option0" ? ' <span class="text-muted" style="font-weight:400;">(clicking # highlights it on map)</span>' : "";
       document.getElementById("map-shift-card").innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-        '  <h3 style="margin:0;">Shift #' + sh.shift_num + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</h3>" +
-        '  <span class="badge badge-info">' + esc(sh.map_ref) + " · " + sh.reported_movers_k3 + " K–3 movers</span>" +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+        '  <h3 style="margin:0;font-size:1.05rem;">Moved Area #' + sh.shift_num + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</h3>" +
+        '  <span class="badge badge-info">~' + sh.reported_movers_k3 + " K–3 students</span>" +
         "</div>" +
+        '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick any shifted neighborhood:' + switchNote + "</div>" +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
         data.shifts.map(function (x) {
           return '<button type="button" class="pill-btn map-pick-shift' + (x.shift_num === sh.shift_num ? " active" : "") + '" data-sh="' + x.shift_num + '" style="padding:3px 9px;font-size:11.5px;">#' + x.shift_num + "</button>";
         }).join("") +
         "</div>" +
-        '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
-        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Res. Parcels (Fam-Elig)</div><strong class="tabular">' + sh.n_res_parcels.toLocaleString() + " (" + sh.n_family_eligible_res.toLocaleString() + ")</strong></div>" +
-        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Road Mi (Cur &rarr; Opt 0)</div><strong class="tabular">' + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " (" + (sh.mean_delta_road_mi >= 0 ? "+" : "") + sh.mean_delta_road_mi.toFixed(2) + ")</strong></div>" +
-        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Lose / Gain &le;1 Mi Lots</div><strong class="tabular text-err">' + sh.parcels_losing_walk_zone.toLocaleString() + ' lost</strong> / <strong class="text-ok">' + sh.parcels_gaining_walk_zone.toLocaleString() + " gained</strong></div>" +
-        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2020 DHC Age 0–9</div><strong class="tabular">' + sh.dhc_2020_age_0_9.toFixed(0) + " children</strong></div>" +
+        '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:10px;">' +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Homes Reassigned</div><strong class="tabular">' + sh.n_res_parcels.toLocaleString() + " homes</strong></div>" +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Avg Trip (Today &rarr; Plan)</div><strong class="tabular">' + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi (" + (sh.mean_delta_road_mi >= 0 ? "+" : "") + sh.mean_delta_road_mi.toFixed(2) + ")</strong></div>" +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">1-Mile Walk Impact</div><strong class="tabular text-err">' + sh.parcels_losing_walk_zone.toLocaleString() + ' lose walk</strong> / <strong class="text-ok">' + sh.parcels_gaining_walk_zone.toLocaleString() + " gain</strong></div>" +
+        '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Young Kids Living Here</div><strong class="tabular">' + sh.dhc_2020_age_0_9.toFixed(0) + " kids (ages 0–9)</strong></div>" +
         "</div>" +
-        '<div class="tech-detail">' + esc(sh.neighborhood_desc) + " Top streets: " + esc(sh.top_streets) + ". " + esc(data.map_meta.shift_5_note) + "</div>";
+        '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Where it is:</strong> ' + esc(sh.neighborhood_desc) + " <strong>Key streets:</strong> " + esc(sh.top_streets) + ".</p>" +
+        '<div class="tech-detail">' + esc(data.map_meta.shift_5_note) + "</div>";
 
       document.querySelectorAll(".map-pick-shift").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -1058,11 +1092,28 @@
       var sub = data.alberta_rider_submarkets;
       var bm = sub.submarkets[0], kc = sub.submarkets[1];
       document.getElementById("map-submarket-card").innerHTML =
-        '<h3 style="margin-bottom:4px;">Alberta Rider Paradox: Two Sub-Markets</h3>' +
-        '<div class="grid-2" style="gap:8px;font-size:12px;">' +
-        '  <div class="card-subtle" style="padding:9px;border-left:3px solid var(--amber);"><strong class="text-warn">King City 55+</strong><div class="tabular">' + kc.n_sfr_parcels + " SFR + " + kc.n_mfr_102_condos + " condos</div><div class=\"tabular\">" + fmtUsd(kc.sfr_median_sale_price_2022_2025) + " · " + kc.sfr_pct_resale_turnover_5yr_2021_2025 + "% resale · ~0 kids</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;border-left:3px solid var(--blue);"><strong class="text-blue">Bull Mountain</strong><div class="tabular">' + bm.n_sfr_parcels + " SFR · " + bm.sfr_pct_built_1990_2009 + '% 1990–09</div><div class="tabular">' + fmtUsd(bm.sfr_median_sale_price_2022_2025) + " · " + bm.sfr_pct_resale_turnover_5yr_2021_2025 + "% resale · GPR 1.005</div></div>" +
-        "</div>";
+        '<article class="card" style="border-left:4px solid var(--amber);">' +
+        '  <span class="badge badge-warn">1. Retirement Core</span>' +
+        '  <h3 style="margin-top:8px;">King City 55+ Communities</h3>' +
+        '  <p style="font-size:13.5px;margin-bottom:10px;">Age-restricted retirement homes sell frequently from one older homeowner to another, contributing roughly zero elementary students.</p>' +
+        '  <div class="grid-2" style="gap:8px;font-size:12.5px;">' +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Housing Stock</div><strong class="tabular">' + kc.n_sfr_parcels.toLocaleString() + " houses + " + kc.n_mfr_102_condos.toLocaleString() + " condos</strong></div>" +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Typical Home</div><strong class="tabular">Built ' + kc.sfr_median_year_built + " · " + fmtUsd(kc.sfr_median_sale_price_2022_2025) + "</strong></div>" +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Sold in Last 5 Years</div><strong class="tabular">' + kc.sfr_pct_resale_turnover_5yr_2021_2025 + "% houses · " + kc.mfr_102_pct_turnover_5yr_2021_2025 + "% condos</strong></div>" +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Elementary Children</div><strong class="tabular">~0 K–5 students</strong></div>' +
+        "  </div>" +
+        "</article>" +
+        '<article class="card card-featured">' +
+        '  <span class="badge badge-info">2. Family Housing Next Door</span>' +
+        '  <h3 style="margin-top:8px;">Bull Mountain Neighborhoods</h3>' +
+        '  <p style="font-size:13.5px;margin-bottom:10px;">Large 1990s–2000s single-family houses near the school are now entering empty-nester turnover, bringing new families with school-age children back onto these streets.</p>' +
+        '  <div class="grid-2" style="gap:8px;font-size:12.5px;">' +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Housing Stock</div><strong class="tabular">' + bm.n_sfr_parcels.toLocaleString() + " family houses</strong></div>" +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Typical Home</div><strong class="tabular">Built ' + bm.sfr_median_year_built + " · " + bm.sfr_median_bldgsqft.toLocaleString() + " sq ft · " + fmtUsd(bm.sfr_median_sale_price_2022_2025) + "</strong></div>" +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">1990–2009 Boom Share</div><strong class="tabular">' + bm.sfr_pct_built_1990_2009 + "% of homes</strong></div>" +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Sold in Last 5 Years</div><strong class="tabular">' + bm.sfr_pct_resale_turnover_5yr_2021_2025 + "% (rising as families move in)</strong></div>" +
+        "  </div>" +
+        "</article>";
     }
 
     function renderStreetLookup() {
@@ -1082,7 +1133,7 @@
         matches.push({ idx: i, r: r });
       }
       var shown = matches.slice(0, 40);
-      document.getElementById("map-street-count").textContent = matches.length.toLocaleString() + " matching street segments (showing " + shown.length + " of 1,696 total across 26,881 parcels, zero PII)";
+      document.getElementById("map-street-count").textContent = "Showing " + shown.length + " of " + matches.length.toLocaleString() + " matching streets (out of 1,696 districtwide, covering 26,881 homes with zero personal data).";
 
       var selCard = document.getElementById("map-street-selected-card");
       if (STATE.selectedStreetIdx !== null && rows[STATE.selectedStreetIdx]) {
@@ -1091,13 +1142,16 @@
         selCard.classList.remove("hidden");
         selCard.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
-          '  <div><strong style="font-size:1.05rem;">' + esc(sr[0]) + "</strong> <span class=\"badge badge-info\">" + esc(sr[1]) + "</span> <span class=\"text-muted\" style=\"font-size:12px;\">" + sr[6] + " residential parcels</span></div>" +
-          (sr[10] ? '<span class="badge badge-err">Loses &le;1.0 Mi Walk Zone in Opt 0</span>' : (sr[8] <= 1.0 ? '<span class="badge badge-ok">Inside &le;1.0 Mi Walk Zone</span>' : '<span class="badge badge-neutral">&gt;1.0 Mi Bus Eligible</span>')) +
+          '  <div><strong style="font-size:1.05rem;">' + esc(sr[0]) + '</strong> <span class="badge badge-info">' + esc(sr[1]) + '</span> <span class="text-muted" style="font-size:12px;">' + sr[6] + " homes on street</span></div>" +
+          '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+          (sr[10] ? '<span class="badge badge-err">Loses 1-Mile Walk Zone in District Plan</span>' : (sr[8] <= 1.0 ? '<span class="badge badge-ok">Stays Within 1-Mile Walk Zone</span>' : '<span class="badge badge-neutral">Bus Ride (&gt;1 Mile)</span>')) +
+          '    <a class="btn btn-sm" href="#interactive-map">See Red Pin on Map &uarr;</a>' +
+          "  </div>" +
           "</div>" +
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Current (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " mi road proxy</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 0 (2028–29' + (sr[3] > 0 ? " · Shift #" + sr[3] : "") + ')</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi)</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (West Redraw)</div><strong>' + esc(sr[5]) + '</strong><div class="tabular">' + sr[11].toFixed(2) + " mi road proxy</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">School Today (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " miles by road</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Area #" + sr[3] + ")" : "") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Keep Alberta Rider)</div><strong>' + esc(sr[5]) + '</strong><div class="tabular">' + sr[11].toFixed(2) + " miles by road</div></div>" +
           "</div>";
       } else {
         selCard.classList.add("hidden");
@@ -1105,11 +1159,11 @@
 
       var tbl = document.getElementById("map-street-table");
       tbl.innerHTML =
-        '<thead><tr><th>Normalized Street (Zero PII)</th><th>City</th><th>Current School</th><th>Opt 0 (Shift)</th><th>Opt 1</th><th class="num">Parcels</th><th class="num">Cur Mi</th><th class="num">Opt 0 Mi (Delta)</th><th class="num">Opt 1 Mi</th><th>Walk Zone</th></tr></thead><tbody>' +
+        '<thead><tr><th>Street</th><th>City</th><th>Today</th><th>District Plan</th><th>Option 1</th><th class="num">Homes</th><th class="num">Today Mi</th><th class="num">Plan Mi (Change)</th><th class="num">Opt 1 Mi</th><th>Walk Zone</th></tr></thead><tbody>' +
         shown.map(function (m) {
           var r = m.r;
           var isSel = m.idx === STATE.selectedStreetIdx;
-          var badge = r[10] ? '<span class="badge badge-err">Loses Walk</span>' : (r[8] <= 1.0 ? '<span class="badge badge-ok">&le;1.0 Mi</span>' : '<span class="badge badge-neutral">Bus</span>');
+          var badge = r[10] ? '<span class="badge badge-err">Loses Walk</span>' : (r[8] <= 1.0 ? '<span class="badge badge-ok">&le;1.0 Mi Walk</span>' : '<span class="badge badge-neutral">Bus</span>');
           return (
             '<tr class="clickable-row' + (isSel ? " row-selected" : "") + '" data-st-idx="' + m.idx + '">' +
             "<td><strong>" + esc(r[0]) + "</strong></td>" +

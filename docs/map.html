@@ -9,36 +9,83 @@
 <body data-page="map" data-mode="brief">
   <header id="site-header"></header>
   <main>
-    <section class="band-hero" style="padding:26px 0;">
+    <section class="band-hero">
       <div class="container">
-        <span class="eyebrow">Georeferenced GIS · 8 Proposed Shifts (#1–#9) · 1,696 Streets (26,881 Parcels, Zero PII)</span>
-        <h1>Neighborhood Map, 2028–29 Shifts &amp; Live Street Walk-Zone Lookup</h1>
+        <span class="eyebrow">Neighborhood Maps, Walk Zones &amp; Street Lookup · 2026–2031</span>
+        <h1>How Closing Alberta Rider Redraws Neighborhoods, Walk Zones &amp; Bus Rides</h1>
         <p class="standfirst">
-          Switch between 2026–27 attendance zones, digitized 2028–29 Option 0 shifts (<code>#1–#9</code>), and Option 1 West Redraw—with exact NCES school pins and <code>1.0-mile</code> estimated road walk circles (<code>1.28x</code> circuity, <code>ORS 327.043</code>). Search any street below to inspect Current vs. Option 0 vs. Option 1.
+          Closing a neighborhood school does not affect just one building. The District’s plan redraws attendance lines across <strong>8 neighborhoods districtwide</strong>, pushing hundreds of students out of 1-mile walk zones and onto longer bus rides. Explore the interactive map, see why Alberta Rider’s map hides growing family streets, and check your own street below.
         </p>
+
+        <div class="grid-4" style="margin-top:18px;">
+          <article class="card card-danger">
+            <span class="badge badge-err">1. Lost Walk Zones</span>
+            <h3 style="margin-top:8px;">785 More Kids Need Buses</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Under the District’s closure plan, the share of elementary students living within a 1-mile walk drops from <strong>66.1% to 47.8%</strong>—moving 785 more children onto buses and adding about 20 permanent bus routes.
+            </p>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-warn">2. Longer Daily Trips</span>
+            <h3 style="margin-top:8px;">Average Ride Jumps 67%</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Instead of a <strong>0.92-mile</strong> average trip today, the typical ride climbs to <strong>1.54 miles</strong> under the closure plan—pushing 215 streets in Tigard, King City, Metzger, and Tualatin out of their 1-mile walk zone.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-info">3. Inside Alberta Rider</span>
+            <h3 style="margin-top:8px;">Two Different Zones Mixed</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Alberta Rider looks smaller on paper only because King City’s 55+ retirement homes (~0 kids) are averaged together with Bull Mountain’s 1,240 larger family houses that are turning over to new families.
+            </p>
+          </article>
+
+          <article class="card card-featured">
+            <span class="badge badge-ok">4. Better Map Option</span>
+            <h3 style="margin-top:8px;">Option 1 Keeps 65.3% Walking</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Keeping Alberta Rider open and gently shifting west-side lines lets <strong>65.3% of kids keep walking</strong> (0.93-mile average trip), needs less than 1 extra bus route, and leaves east-side schools untouched.
+            </p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="band band-surface" style="padding:24px 0 38px;">
+    <section class="band band-surface" id="interactive-map">
       <div class="container">
+        <span class="eyebrow">Step 1 · Interactive District &amp; Neighborhood Map</span>
+        <h2 style="margin-bottom:8px;">See Which Neighborhoods Move—and Who Loses Walk Zones</h2>
+
+        <div class="how-to-box" style="margin-bottom:14px;">
+          <div style="font-size:13.5px;">
+            <strong>How to read this map:</strong> Choose a map view below. In the <strong>District Closure Plan</strong>, colored patches show the 8 neighborhoods moved to new schools (<code>#1–#9</code>). <strong>Dashed circles</strong> show who lives within a 1-mile walk of each school. <strong>Click any colored patch, numbered circle, or school</strong> to read its plain-language details on the right—or click a street in Step 3 below to drop a red pin on the map.
+          </div>
+        </div>
+
         <div class="card" style="margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-            <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="pill-btn active" data-layer="option0">Option 0: 2028–29 Shifts (#1–#9)</button>
-              <button type="button" class="pill-btn" data-layer="option1">Option 1: West Redraw Concept</button>
-              <button type="button" class="pill-btn" data-layer="current">2026–27 Choropleth Metrics</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">MAP VIEW:</span>
+              <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn active" data-layer="option0">District Closure Plan (Shifts #1–#9)</button>
+                <button type="button" class="pill-btn" data-layer="option1">Option 1 (Keep AR · West Redraw)</button>
+                <button type="button" class="pill-btn" data-layer="current">Neighborhood Facts (Today)</button>
+              </div>
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;">
-              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-pins" checked /> School Pins (11)</label>
-              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-walk" checked /> 1.0-Mi Walk Circles</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-pins" checked /> Show School Dots (11)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="map-chk-walk" checked /> Show 1-Mile Walk Circles</label>
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div id="map-metric-wrap" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <label for="map-metric-select" style="font-size:12px;font-weight:700;color:var(--muted);">METRIC:</label>
+              <label for="map-metric-select" style="font-size:11.5px;font-weight:700;color:var(--muted);">COMPARE NEIGHBORHOODS BY:</label>
               <select id="map-metric-select"></select>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">JUMP TO SCHOOL:</span>
               <button type="button" class="pill-btn active" data-quick-school="Alberta Rider">Alberta Rider</button>
               <button type="button" class="pill-btn" data-quick-school="Deer Creek">Deer Creek</button>
               <button type="button" class="pill-btn" data-quick-school="Art Rutkin">Art Rutkin</button>
@@ -50,38 +97,53 @@
         </div>
 
         <div class="split-map">
-          <div class="card" style="padding:12px;">
+          <div class="card" style="padding:14px;">
+            <h3 id="map-view-title" style="margin:0 0 3px;font-size:1.05rem;"></h3>
+            <p id="map-view-desc" class="text-muted" style="font-size:12.5px;margin:0 0 10px;"></p>
             <svg id="map-svg" viewBox="0 0 760 520" style="width:100%;height:auto;display:block;border-radius:8px;"></svg>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px;">
             <div id="map-school-profile" class="card"></div>
             <div id="map-shift-card" class="card"></div>
-            <div id="map-submarket-card" class="card"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="band" id="street-lookup">
+    <section class="band" id="ar-paradox">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-          <div>
-            <h2>Live Street &amp; Walk-Zone Lookup (1,696 Streets · Zero PII)</h2>
-            <p id="map-street-count" class="text-muted" style="margin:0;font-size:13px;"></p>
+        <span class="eyebrow">Step 2 · What District Averages Hide</span>
+        <h2 style="margin-bottom:8px;">Why Alberta Rider Looks Quieter on Paper: Two Neighborhoods Mixed Together</h2>
+        <p style="font-size:15px;max-width:82ch;margin-bottom:16px;">
+          If you only look at districtwide averages, Alberta Rider’s attendance zone appears older with fewer elementary children. That is an optical illusion created by averaging <strong>King City’s 55+ retirement communities</strong> together with <strong>Bull Mountain’s family neighborhoods</strong> right next door.
+        </p>
+        <div id="map-submarket-card" class="grid-2"></div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="street-lookup">
+      <div class="container">
+        <span class="eyebrow">Step 3 · Street-by-Street Walk &amp; Bus Check</span>
+        <h2 style="margin-bottom:6px;">Look Up Your Street &amp; Walk Zone (1,696 Streets)</h2>
+        <p id="map-street-count" class="text-muted" style="margin:0 0 12px;font-size:13.5px;"></p>
+
+        <div class="how-to-box" style="margin-bottom:14px;">
+          <div style="font-size:13.5px;">
+            <strong>How to use this lookup:</strong> Type your street name or city below (no personal names or home addresses are used—only street-level public parcel records), or click one of the quick filters to see the <strong>215 streets losing their 1-mile walk zone</strong>. <strong>Click any street row</strong> below to see a side-by-side comparison and drop a red pin on the map above.
           </div>
         </div>
 
         <div class="card" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <input id="map-street-search" type="search" placeholder="Search street or city (e.g. MADDIE, GAARDE, GREENFIELD, LOCUST, SEQUOIA, KINGSTON, KING CITY)..." style="min-width:300px;flex:1;" />
+            <input id="map-street-search" type="search" placeholder="Type street or city (e.g. MADDIE, GAARDE, ROYALTY, SEQUOIA, KINGSTON, KING CITY)..." style="min-width:280px;flex:1;" />
             <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="pill-btn active" data-sf="all">All 1,696</button>
-              <button type="button" class="pill-btn" data-sf="loses_walk">Loses &le;1 Mi Walk (215)</button>
-              <button type="button" class="pill-btn" data-sf="shift_1">#1 Metzger&rarr;CFT</button>
-              <button type="button" class="pill-btn" data-sf="shift_3">#3 AR&rarr;Art</button>
-              <button type="button" class="pill-btn" data-sf="shift_4">#4 AR&rarr;DC</button>
+              <button type="button" class="pill-btn active" data-sf="all">All 1,696 Streets</button>
+              <button type="button" class="pill-btn" data-sf="loses_walk">Loses 1-Mi Walk (215 Streets)</button>
+              <button type="button" class="pill-btn" data-sf="shift_1">#1 Metzger &rarr; CFT</button>
+              <button type="button" class="pill-btn" data-sf="shift_3">#3 AR &rarr; Art Rutkin</button>
+              <button type="button" class="pill-btn" data-sf="shift_4">#4 AR &rarr; Deer Creek</button>
               <button type="button" class="pill-btn" data-sf="shift_7_8">#7/#8 Bridgeport</button>
-              <button type="button" class="pill-btn" data-sf="opt1_changed">Changed in Opt 1</button>
+              <button type="button" class="pill-btn" data-sf="opt1_changed">Changes Under Option 1</button>
             </div>
           </div>
         </div>
