@@ -257,16 +257,19 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     for tok in (
         'id="methodology"',
         'id="interactive-forecast"',
-        'id="ev-axis-pills"',
+        'id="ev-traj-legend"',
         'id="ev-traj-kpis"',
         'id="flo-comparison"',
+        'id="fc-flo-track-cards"',
         'id="long-range-2036"',
-        'id="fc-bt-mode-pills"',
-        'id="fc-bt-svg"',
         'id="fc-flo-school-table"',
+        'id="fc-flo-detail-btn"',
         ">Introduction</h2>",
     ):
         assert tok in forecast_html, f"Missing {tok!r} in forecast.html"
+    assert 'id="ev-axis-pills"' not in forecast_html
+    assert 'id="fc-bt-kpis"' not in forecast_html
+    assert 'id="fc-flo-kpis"' not in forecast_html
 
     factcheck_html = (DOCS_DIR / "factcheck.html").read_text(encoding="utf-8")
     assert "fc-m-verdict-pills" in factcheck_html

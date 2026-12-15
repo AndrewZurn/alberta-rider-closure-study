@@ -4035,7 +4035,7 @@ def _build_site_js() -> str:
   /* ================= PAGE 4: FORECAST (2015-2037) ================= */
   function initForecastPage() {
     var data = window.TTSD_DATA;
-    var STATE = { entity: "District Neighborhood K-5", zeroAxis: true, showPi: true, showV1: true, showFlo: true, showClosure: true, showVintages: false, lrPacing: "Base", lrKeepAr: true, btMode: "horizon" };
+    var STATE = { entity: "District Neighborhood K-5", showPi: true, showV1: true, showFlo: true, showClosure: true, showVintages: false, lrPacing: "Base", lrKeepAr: true, floDetail: false };
 
     function buildLinePath(pts, xPx, yPx) {
       var d = "", pen = false;
@@ -4066,36 +4066,18 @@ def _build_site_js() -> str:
       if (isDist && STATE.showClosure) allY.push(3953);
       if (STATE.showVintages) ent.historical_vintages.forEach(function (hv) { hv.points.forEach(function (p) { allY.push(p.value); }); });
 
-      var rawMin = Math.min.apply(null, allY), rawMax = Math.max.apply(null, allY), span = Math.max(40, rawMax - rawMin);
-      var yMin = 0, yMax = 600, ticks = [];
-      if (STATE.zeroAxis) {
-        var steps = [100, 200, 500, 1000, 2000];
-        var step = 1000;
-        for (var si = 0; si < steps.length; si++) {
-          if (Math.ceil((rawMax * 1.05) / steps[si]) <= 7) { step = steps[si]; break; }
-        }
-        var nTicks = Math.max(4, Math.ceil((rawMax * 1.05) / step));
-        yMin = 0;
-        yMax = nTicks * step;
-        for (var ti = 0; ti <= nTicks; ti++) ticks.push(ti * step);
-      } else {
-        yMin = Math.max(0, Math.floor((rawMin - span * 0.12) / 10) * 10);
-        yMax = Math.ceil((rawMax + span * 0.12) / 10) * 10;
-        for (var zi = 0; zi <= 5; zi++) ticks.push(yMin + ((yMax - yMin) * zi) / 5);
+      var rawMax = Math.max.apply(null, allY);
+      var steps = [100, 200, 500, 1000, 2000];
+      var step = 1000;
+      for (var si = 0; si < steps.length; si++) {
+        if (Math.ceil((rawMax * 1.05) / steps[si]) <= 7) { step = steps[si]; break; }
       }
+      var nTicks = Math.max(4, Math.ceil((rawMax * 1.05) / step));
+      var yMin = 0, yMax = nTicks * step, ticks = [];
+      for (var ti = 0; ti <= nTicks; ti++) ticks.push(ti * step);
 
-      document.querySelectorAll("#ev-axis-pills button").forEach(function (b) {
-        b.classList.toggle("active", (b.getAttribute("data-axis") === "zero") === STATE.zeroAxis);
-      });
       var clsWrap = document.getElementById("ev-chk-closure-wrap");
       if (clsWrap) clsWrap.style.display = isDist ? "" : "none";
-
-      var axisNote = document.getElementById("ev-axis-note");
-      if (axisNote) {
-        axisNote.textContent = STATE.zeroAxis
-          ? "Y-axis anchored at 0 (0–" + yMax.toLocaleString() + " students): shows true scale of the trend"
-          : "Zoomed Y-axis (" + yMin.toLocaleString() + "–" + yMax.toLocaleString() + " students): magnifies year-to-year swings";
-      }
 
       var leg = document.getElementById("ev-traj-legend");
       if (leg) {
@@ -4150,7 +4132,7 @@ def _build_site_js() -> str:
         }
       }
       if (isDist && STATE.showClosure) {
-        var cxC = xPx(2028), cyC = yPx(3953), lblYC = STATE.zeroAxis ? cyC + 30 : cyC + 20;
+        var cxC = xPx(2028), cyC = yPx(3953), lblYC = cyC + 30;
         html += '<line x1="' + cxC.toFixed(1) + '" y1="' + (cyC + 5).toFixed(1) + '" x2="' + cxC.toFixed(1) + '" y2="' + (lblYC - 12).toFixed(1) + '" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="2 2" />';
         html += '<circle cx="' + cxC.toFixed(1) + '" cy="' + cyC.toFixed(1) + '" r="5" fill="var(--red)" stroke="var(--card-bg)" stroke-width="1.8" />';
         html += '<text x="' + cxC.toFixed(1) + '" y="' + lblYC.toFixed(1) + '" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700" style="' + halo + '">Closure Report: 3,953</text>';
@@ -4197,56 +4179,58 @@ def _build_site_js() -> str:
       });
 
       var trajKpis = document.getElementById("ev-traj-kpis");
+      var trajKpisTitle = document.getElementById("ev-traj-kpis-title");
+      if (trajKpisTitle) trajKpisTitle.textContent = "Quick Takeaways for " + ent.label;
       if (trajKpis) {
         var ode19 = ent.ode_2015_2025.find(function (p) { return p.year === 2019; });
-        var flo28 = ent.flo_dec_2025.find(function (p) { return p.year === 2028; });
-        var flo30 = ent.flo_dec_2025.find(function (p) { return p.year === 2030; });
-        var v2_28 = ent.v2_base[2], v2_30 = ent.v2_base[4];
-        var pctOfStart = firstOde ? ((ent.prelim_2026_27 / firstOde.value) * 100).toFixed(0) : "100";
-        var pctChg26 = (((end2031Val - ent.prelim_2026_27) / Math.max(1, ent.prelim_2026_27)) * 100);
-        var startLbl = firstOde ? (firstOde.year + "–" + String(firstOde.year + 1).slice(-2) + " Actual") : "Starting Count";
+        var v2_28 = ent.v2_base[2];
+        var pctOfStart = firstOde ? Math.round((ent.prelim_2026_27 / firstOde.value) * 100) : 100;
+        var pctChg26 = ((end2031Val - ent.prelim_2026_27) / Math.max(1, ent.prelim_2026_27)) * 100;
+        var absPct26 = Math.abs(pctChg26).toFixed(1) + "%";
+        var trendPhrase = Math.abs(pctChg26) < 2.5
+          ? "Levels off (" + (pctChg26 >= 0 ? "up " : "down ") + absPct26 + " from today; " + v2_28.toFixed(1) + " in 2028–29)"
+          : (pctChg26 > 0 ? "Up " + absPct26 + " from today (" + v2_28.toFixed(1) + " in 2028–29)" : "Down " + absPct26 + " from today (" + v2_28.toFixed(1) + " in 2028–29)");
+        var startLbl = firstOde && firstOde.year === 2015
+          ? "Ten Years Ago (2015–16)"
+          : (firstOde ? "Opened in " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) : "Starting Count");
         var startSub = (ode19 && ode19.value != null && firstOde && firstOde.year < 2019)
-          ? "2019–20 pre-COVID: " + Math.round(ode19.value).toLocaleString()
-          : (ode25 && ode25.value != null ? "2025–26 audited: " + Math.round(ode25.value).toLocaleString() : "State audited count");
+          ? "2019–20 count before COVID: " + Math.round(ode19.value).toLocaleString()
+          : (ode25 && ode25.value != null ? "2025–26 state count: " + Math.round(ode25.value).toLocaleString() : "Official state student count");
         var novSub = (firstOde && firstOde.year <= 2019)
-          ? pctOfStart + "% of " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) + " level"
-          : (firstOde ? ((ent.prelim_2026_27 - firstOde.value >= 0 ? "+" : "") + Math.round(ent.prelim_2026_27 - firstOde.value) + " since " + firstOde.year + " opening") : "Starting count");
-        var c4Lbl = isDist ? "FLO vs. Closure ('29)" : "FLO Dec. 2025 ('30–31)";
-        var c4Val = isDist
-          ? "4,276 vs. 3,953"
-          : ((flo30 ? Math.round(flo30.value).toLocaleString() : "—") + " vs. " + v2_30.toFixed(1));
-        var c4Sub = isDist
-          ? "FLO agrees; closure is -323"
-          : ("FLO vs. Our forecast" + (flo35 ? " ('35: " + Math.round(flo35.value).toLocaleString() + ")" : ""));
+          ? pctOfStart + "% of the " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) + " student count"
+          : (firstOde ? ((ent.prelim_2026_27 - firstOde.value >= 0 ? "Up " : "Down ") + Math.abs(Math.round(ent.prelim_2026_27 - firstOde.value)).toLocaleString() + " since " + firstOde.year + " opening") : "District November count");
         trajKpis.innerHTML =
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(startLbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + (firstOde ? Math.round(firstOde.value).toLocaleString() : "—") + '</div><div class="text-muted" style="font-size:11.5px;">' + esc(startSub) + "</div></div>" +
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Nov. 2026 Start</div><div class="kpi-val" style="font-size:1.3rem;">' + Math.round(ent.prelim_2026_27).toLocaleString() + '</div><div class="text-muted" style="font-size:11.5px;">' + esc(novSub) + "</div></div>" +
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Our 2031–32 Forecast</div><div class="kpi-val text-blue" style="font-size:1.3rem;">' + end2031Val.toFixed(1) + '</div><div class="text-muted" style="font-size:11.5px;">' + v2_28.toFixed(1) + " in 2028–29 (" + (pctChg26 >= 0 ? "+" : "") + pctChg26.toFixed(1) + "%)</div></div>" +
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(c4Lbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + esc(c4Val) + '</div><div class="text-muted" style="font-size:11.5px;">' + esc(c4Sub) + "</div></div>";
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(startLbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + (firstOde ? Math.round(firstOde.value).toLocaleString() + " students" : "—") + '</div><div class="text-muted" style="font-size:12px;">' + esc(startSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Where Things Stand Today (Nov. 2026)</div><div class="kpi-val" style="font-size:1.3rem;">' + Math.round(ent.prelim_2026_27).toLocaleString() + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(novSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Our Forecast in 5 Years (2031–32)</div><div class="kpi-val text-blue" style="font-size:1.3rem;">' + end2031Val.toFixed(1) + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(trendPhrase) + "</div></div>";
       }
 
       var dc = ent.decomposition;
+      var decompSub = document.getElementById("ev-decomp-sub");
+      if (decompSub) {
+        decompSub.textContent = "Why our forecast moves from " + Math.round(dc.prelim_2026_27).toLocaleString() + " students in Nov. 2026 to " + dc.v2_base_2031_32.toFixed(1) + " in 2031–32.";
+      }
       var comps = [
-        { label: "Smaller Classes", val: dc.cohort_aging, color: "var(--chart-red)" },
-        { label: "Birth Rate Shift", val: dc.birth_trend, color: "var(--chart-amber)" },
-        { label: "Grade Retention", val: dc.baseline_gpr_migration, color: "var(--chart-cyan)" },
-        { label: "New Home Growth", val: dc.incremental_housing_yield, color: "var(--chart-green)" }
+        { label: "Smaller Early Grades", val: dc.cohort_aging, color: "var(--chart-red)", tip: "Today's smaller kindergarten class size compared with larger 1st–5th grades currently in school." },
+        { label: "Birth Rates", val: dc.birth_trend, color: "var(--chart-amber)", tip: "Changes in incoming kindergarten classes based on local births five years earlier." },
+        { label: "Existing Home Move-Ins", val: dc.baseline_gpr_migration, color: "var(--chart-cyan)", tip: "Net students staying year to year plus families moving into existing neighborhood homes." },
+        { label: "New Home Builds", val: dc.incremental_housing_yield, color: "var(--chart-green)", tip: "Extra children arriving from approved new subdivisions on top of normal past homebuilding." }
       ];
       var maxAbs = Math.max(15, Math.max.apply(null, comps.map(function (c) { return Math.abs(c.val); })));
-      var zX = 282, halfW = 116;
+      var zX = 288, halfW = 90;
       var dHtml = '<line x1="' + zX + '" y1="10" x2="' + zX + '" y2="188" stroke="var(--border)" stroke-width="1.5" />';
       comps.forEach(function (c, idx) {
         var y = 20 + idx * 42, bw = (Math.abs(c.val) / maxAbs) * halfW, bx = c.val >= 0 ? zX : zX - bw;
-        dHtml += '<text x="114" y="' + (y + 15) + '" text-anchor="end" fill="var(--ink)" font-size="11.5">' + esc(c.label) + "</text>";
-        dHtml += '<rect x="' + bx.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, bw).toFixed(1) + '" height="22" rx="3" fill="' + c.color + '" />';
+        dHtml += '<text x="140" y="' + (y + 15) + '" text-anchor="end" fill="var(--ink)" font-size="11">' + esc(c.label) + "</text>";
+        dHtml += '<rect class="ev-decomp-bar" data-tip="' + esc(c.label + ": " + (c.val >= 0 ? "+" : "") + c.val.toFixed(1) + " students — " + c.tip) + '" x="' + bx.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, bw).toFixed(1) + '" height="22" rx="3" fill="' + c.color + '" />';
         dHtml += '<text x="' + (c.val >= 0 ? zX + bw + 6 : zX - bw - 6).toFixed(1) + '" y="' + (y + 15) + '" text-anchor="' + (c.val >= 0 ? "start" : "end") + '" fill="var(--ink)" font-size="11.5" font-weight="700">' + (c.val >= 0 ? "+" : "") + c.val.toFixed(1) + "</text>";
       });
-      document.getElementById("ev-decomp-svg").innerHTML = dHtml;
-      document.getElementById("ev-decomp-cards").innerHTML =
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Nov. 2026 Starting Count</div><strong class="tabular">' + dc.prelim_2026_27.toFixed(0) + "</strong></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2031–32 With New Homes</div><strong class="tabular">' + dc.v2_base_2031_32.toFixed(1) + "</strong></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">5-Year Change (2026–2031)</div><strong class="tabular ' + (dc.net_change_v2 >= 0 ? "text-ok" : "text-warn") + '">' + (dc.net_change_v2 >= 0 ? "+" : "") + dc.net_change_v2.toFixed(1) + "</strong></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2031–32 Without Homes</div><strong class="tabular">' + dc.v1_base_2031_32.toFixed(1) + "</strong></div>";
+      var dSvg = document.getElementById("ev-decomp-svg");
+      dSvg.innerHTML = dHtml;
+      dSvg.querySelectorAll(".ev-decomp-bar").forEach(function (el) {
+        el.addEventListener("mousemove", function (e) { showTip(e, esc(el.getAttribute("data-tip"))); });
+        el.addEventListener("mouseleave", hideTip);
+      });
     }
 
     function renderLongRange2036() {
@@ -4258,169 +4242,99 @@ def _build_site_js() -> str:
       var cap = STATE.lrKeepAr ? 2100 : 1600;
       var endVal = westSeries[westSeries.length - 1];
       var diff = cap - endVal;
+      var pct = (100 * endVal / cap).toFixed(1);
+      var paceLabels = { Low: "Slower Homebuilding", Base: "Expected Pace", High: "Faster Homebuilding" };
+      var paceLbl = paceLabels[STATE.lrPacing] || STATE.lrPacing;
+      var halo = 'paint-order:stroke;stroke:var(--card-bg);stroke-width:3.5px;stroke-linejoin:round;';
 
       document.querySelectorAll("#fc-lr-pacing-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lr") === STATE.lrPacing); });
       document.querySelectorAll("#fc-lr-closure-btns button").forEach(function (b) { b.classList.toggle("active", (b.getAttribute("data-keep") === "1") === STATE.lrKeepAr); });
 
-      document.getElementById("fc-lr-kpis").innerHTML =
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West-Side Total (' + esc(STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + endVal.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">vs. District Report (page 54): 1,361</div></div>' +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">West-Side Building Space</div><strong class="tabular" style="font-size:1.25rem;">' + cap.toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">' + (STATE.lrKeepAr ? "4 schools (keep Alberta Rider)" : "3 schools (Alberta Rider closed)") + "</div></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Open Seats / Deficit</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">' + (100 * endVal / cap).toFixed(1) + "% Full</div></div>" +
-        '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Homes Still Unbuilt After 2036</div><strong class="tabular" style="font-size:1.25rem;">' + Number(sc.unbuilt_concept_units_post_2036 || 0).toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">River Terrace 2.0 + Kingston Terrace</div></div>';
+      var lrKpiEl = document.getElementById("fc-lr-kpis");
+      if (lrKpiEl) {
+        lrKpiEl.innerHTML =
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West-Side Total (' + esc(paceLbl) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + endVal.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">vs. District Report (page 54): 1,361</div></div>' +
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">West-Side Building Space</div><strong class="tabular" style="font-size:1.25rem;">' + cap.toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">' + (STATE.lrKeepAr ? "4 schools (keep Alberta Rider)" : "3 schools (Alberta Rider closed)") + "</div></div>" +
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Open Seats / Deficit</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">' + pct + "% Full</div></div>" +
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Homes Still Unbuilt After 2036</div><strong class="tabular" style="font-size:1.25rem;">' + Number(sc.unbuilt_concept_units_post_2036 || 0).toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">River Terrace 2.0 + Kingston Terrace</div></div>';
+      }
 
-      var padL = 56, padR = 26, padT = 24, padB = 34, W = 720, H = 260, plotW = W - padL - padR, plotH = H - padT - padB;
-      var yMin = 1200, yMax = 2250;
+      var titleEl = document.getElementById("fc-lr-chart-title");
+      if (titleEl) titleEl.textContent = "West-Side K–5 Enrollment vs. Seats (" + paceLbl + ")";
+      var badgeEl = document.getElementById("fc-lr-status-badge");
+      if (badgeEl) {
+        badgeEl.className = "badge " + (diff < 0 ? "badge-err" : (parseFloat(pct) >= 90 ? "badge-warn" : "badge-ok"));
+        badgeEl.textContent = diff < 0
+          ? Math.round(endVal).toLocaleString() + " students · " + Math.round(Math.abs(diff)).toLocaleString() + " over capacity (" + pct + "% full)"
+          : Math.round(endVal).toLocaleString() + " students · +" + Math.round(diff).toLocaleString() + " open seats (" + pct + "% full)";
+      }
+      var legEl = document.getElementById("fc-lr-legend");
+      if (legEl) {
+        legEl.innerHTML =
+          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3px;background:var(--chart-blue);display:inline-block;border-radius:2px;"></span>Our Forecast (' + esc(paceLbl) + ')</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dotted var(--chart-amber);display:inline-block;"></span>District Report p. 54 (3 schools)</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--green);display:inline-block;"></span>2,100 Seats (Keep AR)</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (!STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--red);display:inline-block;"></span>1,600 Seats (Close AR)</span>';
+      }
+
+      var padL = 56, padR = 26, padT = 26, padB = 34, W = 720, H = 270, plotW = W - padL - padR, plotH = H - padT - padB;
+      var yMin = 0, yMax = 2500;
       var xPx = function (idx) { return padL + (idx / (yrs.length - 1)) * plotW; };
       var yPx = function (v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; };
       var lHtml = "";
-      [1200, 1400, 1600, 1800, 2000, 2200].forEach(function (v) {
-        var y = yPx(v).toFixed(1);
-        lHtml += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border-light)" />';
+      [0, 500, 1000, 1500, 2000, 2500].forEach(function (v) {
+        var y = yPx(v).toFixed(1), isZero = v === 0;
+        lHtml += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + (isZero ? "var(--ink)" : "var(--border-light)") + '" stroke-width="' + (isZero ? "1.3" : "1") + '" opacity="' + (isZero ? "0.65" : "1") + '" />';
         lHtml += '<text x="' + (padL - 8) + '" y="' + (parseFloat(y) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11">' + v.toLocaleString() + "</text>";
       });
       yrs.forEach(function (yr, idx) { lHtml += '<text x="' + xPx(idx).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="var(--muted)" font-size="11">' + esc(yr) + "</text>"; });
-      lHtml += '<line x1="' + padL + '" y1="' + yPx(1600).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(1600).toFixed(1) + '" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="5 3" />';
-      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(1600) - 5).toFixed(1) + '" fill="var(--red)" font-size="11" font-weight="700">1,600 Seats (Alberta Rider Closed)</text>';
-      lHtml += '<line x1="' + padL + '" y1="' + yPx(2100).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(2100).toFixed(1) + '" stroke="var(--green)" stroke-width="1.8" stroke-dasharray="5 3" />';
-      lHtml += '<text x="' + (padL + 6) + '" y="' + (yPx(2100) - 5).toFixed(1) + '" fill="var(--green)" font-size="11" font-weight="700">2,100 Seats (Alberta Rider Open)</text>';
+
+      var keepOp = STATE.lrKeepAr ? "1" : "0.45";
+      var closeOp = !STATE.lrKeepAr ? "1" : "0.45";
+      lHtml += '<line x1="' + padL + '" y1="' + yPx(1600).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(1600).toFixed(1) + '" stroke="var(--red)" stroke-width="' + (!STATE.lrKeepAr ? "2.4" : "1.4") + '" stroke-dasharray="5 3" opacity="' + closeOp + '" />';
+      lHtml += '<text x="' + (padL + 8) + '" y="' + (yPx(1600) - 6).toFixed(1) + '" fill="var(--red)" font-size="11" font-weight="700" opacity="' + closeOp + '" style="' + halo + '">1,600 Seats (Alberta Rider Closed)</text>';
+      lHtml += '<line x1="' + padL + '" y1="' + yPx(2100).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yPx(2100).toFixed(1) + '" stroke="var(--green)" stroke-width="' + (STATE.lrKeepAr ? "2.4" : "1.4") + '" stroke-dasharray="5 3" opacity="' + keepOp + '" />';
+      lHtml += '<text x="' + (padL + 8) + '" y="' + (yPx(2100) - 6).toFixed(1) + '" fill="var(--green)" font-size="11" font-weight="700" opacity="' + keepOp + '" style="' + halo + '">2,100 Seats (Alberta Rider Open)</text>';
+
+      var tPts = ttsdSeries.map(function (v, idx) { return v != null ? (idx === 0 ? "M" : "L") + xPx(idx).toFixed(1) + "," + yPx(v).toFixed(1) : ""; }).join("");
+      if (tPts) {
+        lHtml += '<path d="' + tPts + '" fill="none" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="3 3" />';
+        var tEnd = ttsdSeries[ttsdSeries.length - 1];
+        if (tEnd != null) {
+          lHtml += '<circle cx="' + xPx(yrs.length - 1).toFixed(1) + '" cy="' + yPx(tEnd).toFixed(1) + '" r="3.8" fill="var(--chart-amber)" />';
+          lHtml += '<text x="' + (xPx(yrs.length - 1) - 6).toFixed(1) + '" y="' + (yPx(tEnd) + 15).toFixed(1) + '" text-anchor="end" fill="#b45309" font-size="11" font-weight="700" style="' + halo + '">District Report: ' + Math.round(tEnd).toLocaleString() + "</text>";
+        }
+      }
 
       var pPath = westSeries.map(function (v, idx) { return (idx === 0 ? "M" : "L") + xPx(idx).toFixed(1) + "," + yPx(v).toFixed(1); }).join("");
       lHtml += '<path d="' + pPath + '" fill="none" stroke="var(--chart-blue)" stroke-width="3" />';
-      westSeries.forEach(function (v, idx) { lHtml += '<circle cx="' + xPx(idx).toFixed(1) + '" cy="' + yPx(v).toFixed(1) + '" r="4" fill="var(--chart-blue)" />'; });
-      var tPts = ttsdSeries.map(function (v, idx) { return v != null ? (idx === 0 ? "M" : "L") + xPx(idx).toFixed(1) + "," + yPx(v).toFixed(1) : ""; }).join("");
-      if (tPts) lHtml += '<path d="' + tPts + '" fill="none" stroke="var(--chart-amber)" stroke-width="2" stroke-dasharray="3 3" />';
+      westSeries.forEach(function (v, idx) {
+        var isOver = v > cap;
+        lHtml += '<circle cx="' + xPx(idx).toFixed(1) + '" cy="' + yPx(v).toFixed(1) + '" r="' + (idx === yrs.length - 1 ? "5" : "4") + '" fill="' + (isOver ? "var(--red)" : "var(--chart-blue)") + '" stroke="var(--card-bg)" stroke-width="1.4"><title>' + esc(yrs[idx]) + ': ' + Math.round(v).toLocaleString() + " students</title></circle>";
+      });
+      var endX = xPx(yrs.length - 1), endY = yPx(endVal);
+      var endLblY = endVal > 1880 ? endY + 15 : (endVal > 1620 ? endY - 10 : endY + 3);
+      var endLblX = endVal > 1620 ? endX - 6 : endX - 9;
+      lHtml += '<text x="' + endLblX.toFixed(1) + '" y="' + endLblY.toFixed(1) + '" text-anchor="end" fill="' + (endVal > cap ? "var(--red)" : "var(--chart-blue)") + '" font-size="11.5" font-weight="700" style="' + halo + '">' + Math.round(endVal).toLocaleString() + "</text>";
       document.getElementById("fc-lr-svg").innerHTML = lHtml;
 
       var schools = ["Alberta Rider", "Art Rutkin", "Deer Creek", "Mary Woodward", "West-Side Total"];
       document.getElementById("fc-lr-table").innerHTML =
-        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Added From New Homes</th><th class="num">District Report (2036–37)</th></tr></thead><tbody>' +
+        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Extra From New Homes</th><th class="num">District Report (p. 54)</th></tr></thead><tbody>' +
         schools.map(function (s) {
           var row = sc[s];
-          return "<tr><td><strong>" + esc(s) + '</strong></td><td class="num">' + row.projected[0].toFixed(1) + '</td><td class="num">' + row.projected[2].toFixed(1) + '</td><td class="num"><strong>' + row.projected[5].toFixed(1) + '</strong></td><td class="num">+' + row.housing_excess[5].toFixed(1) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? row.ttsd_p54[5].toFixed(0) : "—") + "</td></tr>";
+          var isTot = s === "West-Side Total";
+          var val36 = row.projected[5];
+          var totCls = isTot ? (diff < 0 ? ' class="text-err"' : ' class="text-ok"') : "";
+          var rowStyle = isTot ? ' style="background:var(--surface);border-top:2px solid var(--border);"' : "";
+          return "<tr" + rowStyle + "><td><strong>" + esc(s) + '</strong></td><td class="num">' + row.projected[0].toFixed(1) + '</td><td class="num">' + row.projected[2].toFixed(1) + '</td><td class="num"><strong' + totCls + ">" + val36.toFixed(1) + '</strong></td><td class="num">+' + row.housing_excess[5].toFixed(1) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? row.ttsd_p54[5].toFixed(0) : "— (Closes)") + "</td></tr>";
         }).join("") +
         "</tbody>";
-    }
-
-    function renderBacktestView() {
-      var fa = data.forecast_audit;
-      var bt = fa.backtest_head_to_head;
-      var modelDisplay = {
-        gpr_empirical_bayes: "Our Independent Model",
-        psu_flo_published: "Portland State / FLO Reports (11 Past Runs)",
-        flo_published_middle: "FLO Analytics (Dec. 2025 Middle)",
-        gpr_ex_covid_5yr: "5-Year Ex-COVID Check",
-        gpr_recent_3yr: "3-Year Recent Check",
-        naive_district_gpr: "Unadjusted District Trend",
-        naive_flat: "Same as Today (Flat)"
-      };
-      document.querySelectorAll("#fc-bt-mode-pills button").forEach(function (b) {
-        b.classList.toggle("active", b.getAttribute("data-bm") === STATE.btMode);
-      });
-
-      var svg = document.getElementById("fc-bt-svg");
-      var tbl = document.getElementById("fc-bt-table");
-      var padL = 52, padR = 22, padT = 32, padB = 38, W = 540, H = 260;
-      var plotW = W - padL - padR, plotH = H - padT - padB;
-      var sHtml = "";
-
-      if (STATE.btMode === "horizon") {
-        var horizons = ["1", "2", "3", "4", "5"];
-        var pairs = horizons.map(function (h) {
-          var o = bt.by_horizon_district_all_years.find(function (r) { return r.horizon_h === h && r.model === "gpr_empirical_bayes"; });
-          var p = bt.by_horizon_district_all_years.find(function (r) { return r.horizon_h === h && r.model === "psu_flo_published"; });
-          return { h: h, ourMae: o.mae, psuMae: p.mae, ourWape: o.wape_pct, psuWape: p.wape_pct, n: o.n_obs };
-        });
-        var maxV = Math.max(1050, Math.ceil(Math.max.apply(null, pairs.map(function (x) { return x.psuMae; })) / 100) * 100);
-        var yPx = function (v) { return padT + plotH - (v / maxV) * plotH; };
-        for (var g = 0; g <= 4; g++) {
-          var gv = (maxV * g) / 4, gy = yPx(gv).toFixed(1);
-          sHtml += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--border-light)" />';
-          sHtml += '<text x="' + (padL - 8) + '" y="' + (parseFloat(gy) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11">' + Math.round(gv) + "</text>";
-        }
-        var gw = plotW / 5, bw = Math.min(34, gw * 0.34);
-        pairs.forEach(function (pr, idx) {
-          var cx = padL + (idx + 0.5) * gw;
-          var x1 = cx - bw - 3, x2 = cx + 3;
-          var y1 = yPx(pr.ourMae), h1 = padT + plotH - y1;
-          var y2 = yPx(pr.psuMae), h2 = padT + plotH - y2;
-          sHtml += '<rect class="fc-bt-bar" data-tip="' + pr.h + '-Year Ahead · Our Model: ' + pr.ourMae.toFixed(1) + ' avg. miss (' + pr.ourWape.toFixed(1) + '% error)" x="' + x1.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h1.toFixed(1) + '" rx="3" fill="var(--chart-blue)" />';
-          sHtml += '<text x="' + (x1 + bw / 2).toFixed(1) + '" y="' + (y1 - 5).toFixed(1) + '" text-anchor="middle" fill="var(--chart-blue)" font-size="10.5" font-weight="700">' + Math.round(pr.ourMae) + "</text>";
-          sHtml += '<rect class="fc-bt-bar" data-tip="' + pr.h + '-Year Ahead · Consultants: ' + pr.psuMae.toFixed(1) + ' avg. miss (' + pr.psuWape.toFixed(1) + '% error)" x="' + x2.toFixed(1) + '" y="' + y2.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h2.toFixed(1) + '" rx="3" fill="var(--chart-amber)" />';
-          sHtml += '<text x="' + (x2 + bw / 2).toFixed(1) + '" y="' + (y2 - 5).toFixed(1) + '" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="700">' + Math.round(pr.psuMae) + "</text>";
-          sHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">' + pr.h + "-Yr (" + pr.n + " tests)</text>";
-        });
-        sHtml += '<g transform="translate(' + padL + ', 8)" font-size="11.5"><rect x="0" y="0" width="12" height="10" rx="2" fill="var(--chart-blue)" /><text x="17" y="9" fill="var(--ink)" font-weight="600">Our Model Avg. Miss (Students)</text><rect x="215" y="0" width="12" height="10" rx="2" fill="var(--chart-amber)" /><text x="232" y="9" fill="var(--ink)" font-weight="600">Consultant Reports Avg. Miss</text></g>';
-
-        tbl.innerHTML =
-          '<thead><tr><th>Years Ahead</th><th>Forecast Method</th><th class="num">Tests</th><th class="num">Too High (+) / Low (-)</th><th class="num">Avg. Miss</th><th class="num">% Error</th></tr></thead><tbody>' +
-          bt.by_horizon_district_all_years.map(function (r) {
-            var isOurs = r.model === "gpr_empirical_bayes";
-            var hLbl = r.horizon_h === "all_h" ? "All (1–5 Yrs)" : esc(r.horizon_h) + " Year" + (r.horizon_h === "1" ? "" : "s");
-            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td><strong>' + hLbl + "</strong></td><td>" + esc(modelDisplay[r.model] || r.model_label) + '</td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num"><strong>' + r.mae.toFixed(1) + '</strong></td><td class="num">' + r.wape_pct.toFixed(2) + "%</td></tr>";
-          }).join("") +
-          "</tbody>";
-      } else {
-        var rows = STATE.btMode === "all_years" ? bt.all_years_all_h : (STATE.btMode === "ex_covid" ? bt.ex_covid_all_h : bt.live_2025_to_2026);
-        var levels = STATE.btMode === "live" ? ["district_neighborhood", "school"] : ["district_neighborhood", "super_zone", "school"];
-        var lvlNames = { district_neighborhood: "Whole District", super_zone: "School Zones", school: "All 11 Schools" };
-        var barModels = STATE.btMode === "live"
-          ? [
-              { key: "gpr_empirical_bayes", label: "Our Model", col: "var(--chart-blue)" },
-              { key: "flo_published_middle", label: "FLO Dec. '25", col: "var(--chart-amber)" },
-              { key: "naive_flat", label: "Same as Today", col: "var(--muted)" }
-            ]
-          : [
-              { key: "gpr_empirical_bayes", label: "Our Model", col: "var(--chart-blue)" },
-              { key: "psu_flo_published", label: "Consultants", col: "var(--chart-amber)" },
-              { key: "naive_flat", label: "Same as Today", col: "var(--muted)" }
-            ];
-        var maxWape = Math.max(12, Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.wape_pct; }))));
-        var yPxW = function (v) { return padT + plotH - (v / maxWape) * plotH; };
-        for (var g2 = 0; g2 <= 4; g2++) {
-          var gv2 = (maxWape * g2) / 4, gy2 = yPxW(gv2).toFixed(1);
-          sHtml += '<line x1="' + padL + '" y1="' + gy2 + '" x2="' + (W - padR) + '" y2="' + gy2 + '" stroke="var(--border-light)" />';
-          sHtml += '<text x="' + (padL - 8) + '" y="' + (parseFloat(gy2) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11">' + gv2.toFixed(0) + "%</text>";
-        }
-        var gw2 = plotW / levels.length, bw2 = Math.min(30, gw2 / 4.2);
-        levels.forEach(function (lv, lIdx) {
-          var cx = padL + (lIdx + 0.5) * gw2;
-          barModels.forEach(function (bm, mIdx) {
-            var r = rows.find(function (x) { return x.level === lv && x.model === bm.key; });
-            if (!r) return;
-            var x = cx + (mIdx - 1) * (bw2 + 4) - bw2 / 2;
-            var y = yPxW(r.wape_pct), bh = padT + plotH - y;
-            sHtml += '<rect class="fc-bt-bar" data-tip="' + esc(lvlNames[lv]) + " · " + esc(bm.label) + ": " + r.wape_pct.toFixed(2) + "% error (avg. miss " + r.mae.toFixed(1) + ' students)" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw2.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + bm.col + '" />';
-            sHtml += '<text x="' + (x + bw2 / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">' + r.wape_pct.toFixed(1) + "%</text>";
-          });
-          sHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">' + esc(lvlNames[lv]) + "</text>";
-        });
-        sHtml += '<g transform="translate(' + padL + ', 8)" font-size="11.5">';
-        barModels.forEach(function (bm, i) {
-          var ox = i * 130;
-          sHtml += '<rect x="' + ox + '" y="0" width="12" height="10" rx="2" fill="' + bm.col + '" /><text x="' + (ox + 16) + '" y="9" fill="var(--ink)" font-weight="600">' + esc(bm.label) + "</text>";
-        });
-        sHtml += "</g>";
-
-        tbl.innerHTML =
-          '<thead><tr><th>Area</th><th>Forecast Method</th><th class="num">Tests</th><th class="num">Too High (+) / Low (-)</th><th class="num">Avg. Miss</th><th class="num">Spread Error</th><th class="num">% Error</th></tr></thead><tbody>' +
-          rows.map(function (r) {
-            var isOurs = r.model === "gpr_empirical_bayes";
-            return '<tr class="' + (isOurs ? "row-selected" : "") + '"><td>' + esc(lvlNames[r.level] || r.level) + "</td><td><strong>" + esc(modelDisplay[r.model] || r.model_label) + '</strong></td><td class="num">' + r.n_obs + '</td><td class="num">' + (r.signed_bias >= 0 ? "+" : "") + r.signed_bias.toFixed(1) + '</td><td class="num">' + r.mae.toFixed(1) + '</td><td class="num">' + r.rmse.toFixed(1) + '</td><td class="num"><strong>' + r.wape_pct.toFixed(2) + "%</strong></td></tr>";
-          }).join("") +
-          "</tbody>";
-      }
-
-      svg.innerHTML = sHtml;
-      svg.querySelectorAll(".fc-bt-bar").forEach(function (el) {
-        el.addEventListener("mousemove", function (e) { showTip(e, esc(el.getAttribute("data-tip"))); });
-        el.addEventListener("mouseleave", hideTip);
-      });
     }
 
     function renderForecastAudit() {
       var fa = data.forecast_audit;
       if (!fa) return;
-      var sm = fa.backtest_head_to_head.summary;
 
       document.getElementById("fc-method-steps").innerHTML = fa.methodology_steps.map(function (st) {
         return (
@@ -4440,63 +4354,107 @@ def _build_site_js() -> str:
         }).join("") +
         "</tbody>";
 
-      document.getElementById("fc-bt-kpis").innerHTML = [
-        { lbl: "PAST CONSULTANT REPORTS GUESSED HIGH", val: sm.n_district_matched_obs + " / " + sm.n_district_matched_obs, sub: sm.n_vintages + " historical reports (2015–25); average miss +" + sm.psu_district_all_mae.toFixed(1) + " students", cls: "text-err" },
-        { lbl: "LOWER DISTRICT ERROR (ALL YEARS)", val: "-" + sm.mae_reduction_district_all_pct.toFixed(1) + "% Error", sub: "Our avg. miss: " + sm.our_district_all_mae.toFixed(1) + " vs. " + sm.psu_district_all_mae.toFixed(1) + " (without 2020: -" + sm.mae_reduction_ex_covid_pct.toFixed(1) + "%)", cls: "text-ok" },
-        { lbl: "5-YEAR FORECAST ACCURACY", val: "-" + sm.mae_reduction_h5_pct.toFixed(1) + "% Error", sub: "Five years out: " + sm.our_h5_mae.toFixed(1) + " vs. " + sm.psu_h5_mae.toFixed(1) + " avg. miss (overshoot cut -" + sm.bias_reduction_district_all_pct.toFixed(1) + "%)", cls: "text-ok" },
-        { lbl: "SCHOOL & FALL 2026 ACCURACY", val: "-" + sm.mae_reduction_school_pct.toFixed(1) + "% School", sub: "School miss: " + sm.our_school_mae.toFixed(1) + " vs. " + sm.psu_school_mae.toFixed(1) + "; Fall 2026 miss: +" + sm.live_2026_our_bias.toFixed(1) + " vs. +" + sm.live_2026_flo_bias.toFixed(1), cls: "text-blue" }
-      ].map(function (c) {
-        return '<div class="card"><div class="text-muted" style="font-size:11.5px;font-weight:700;">' + esc(c.lbl) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
-      }).join("");
-
-      document.querySelectorAll("#fc-bt-mode-pills button").forEach(function (b) {
-        b.addEventListener("click", function () {
-          STATE.btMode = b.getAttribute("data-bm");
-          renderBacktestView();
-        });
-      });
+      var trackCards = document.getElementById("fc-flo-track-cards");
+      if (trackCards && data.forecast_entities["District Neighborhood K-5"]) {
+        var dEnt = data.forecast_entities["District Neighborhood K-5"];
+        var act26 = dEnt.prelim_2026_27;
+        var floRuns = dEnt.historical_vintages
+          .filter(function (hv) { return hv.author === "FLO"; })
+          .map(function (hv) {
+            var p26 = hv.points.find(function (p) { return p.year === 2026; });
+            return p26 ? { lbl: "FLO " + hv.vintage + " Report", pred: p26.value } : null;
+          })
+          .filter(Boolean);
+        var floDecPt = dEnt.flo_dec_2025.find(function (p) { return p.year === 2026; });
+        if (floDecPt) floRuns.push({ lbl: "FLO Dec. 2025 Report", pred: floDecPt.value });
+        trackCards.innerHTML = floRuns.map(function (run) {
+          var miss = run.pred - act26;
+          return (
+            '<div class="card-subtle" style="padding:11px 13px;">' +
+            '<div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(run.lbl) + "</div>" +
+            '<div style="font-size:1.15rem;font-weight:700;margin:3px 0;">Predicted ' + Math.round(run.pred).toLocaleString() + "</div>" +
+            '<div class="text-warn" style="font-size:12px;font-weight:600;">+' + Math.round(miss).toLocaleString() + " too high (Actual: " + Math.round(act26).toLocaleString() + ")</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
 
       var fTbl = document.getElementById("fc-flo-school-table");
-      fTbl.innerHTML =
-        '<thead><tr><th>School or District Total</th><th class="num">Nov. 2026 Count</th><th class="num">FLO 2026 (Miss)</th><th class="num">Our 2028–29</th><th class="num">FLO 2028–29</th><th class="num">Our 2030–31</th><th class="num">FLO 2030–31</th><th class="num">2030 Difference</th><th class="num">No New Homes \'31–32</th><th class="num">Our 2031–32</th><th class="num">FLO End (\'31 or \'35)</th></tr></thead><tbody>' +
-        fa.school_vs_flo_table.map(function (r) {
-          var entKey = r.is_district ? "District Neighborhood K-5" : r.name;
-          var floMiss = r.flo_2026_miss != null ? ((r.flo_2026_miss >= 0 ? "+" : "") + r.flo_2026_miss.toFixed(0)) : "—";
-          var diff30 = r.diff_2030 != null ? ((r.diff_2030 >= 0 ? "+" : "") + r.diff_2030.toFixed(1)) : "—";
-          var floEnd = r.flo_2031 != null ? (r.flo_2031.toFixed(0) + " ('31)") : (r.flo_2035 != null ? (r.flo_2035.toFixed(0) + " ('35)") : "—");
-          return (
-            '<tr class="clickable-row' + (r.is_district ? " row-selected" : "") + '" data-ent="' + esc(entKey) + '">' +
-            "<td><strong>" + esc(r.name) + "</strong></td>" +
-            '<td class="num">' + (r.prelim_2026 != null ? r.prelim_2026.toLocaleString() : "—") + "</td>" +
-            '<td class="num">' + (r.flo_2026 != null ? r.flo_2026.toLocaleString() : "—") + ' <span class="text-muted">(' + esc(floMiss) + ")</span></td>" +
-            '<td class="num">' + r.our_v2_2028.toFixed(1) + "</td>" +
-            '<td class="num">' + (r.flo_2028 != null ? r.flo_2028.toLocaleString() : "—") + "</td>" +
-            '<td class="num"><strong>' + r.our_v2_2030.toFixed(1) + "</strong></td>" +
-            '<td class="num">' + (r.flo_2030 != null ? r.flo_2030.toLocaleString() : "—") + "</td>" +
-            '<td class="num tabular">' + esc(diff30) + "</td>" +
-            '<td class="num text-muted">' + r.our_v1_2031.toFixed(1) + "</td>" +
-            '<td class="num"><strong>' + r.our_v2_2031.toFixed(1) + "</strong></td>" +
-            '<td class="num">' + esc(floEnd) + "</td>" +
-            "</tr>"
-          );
-        }).join("") +
-        "</tbody>";
-
-      fTbl.querySelectorAll("tbody tr").forEach(function (tr) {
-        tr.addEventListener("click", function () {
-          var k = tr.getAttribute("data-ent");
-          if (data.forecast_entities[k]) {
-            STATE.entity = k;
-            document.getElementById("ev-entity-select").value = k;
-            renderForecast();
-            var target = document.getElementById("interactive-forecast");
-            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-            else window.scrollTo({ top: 120, behavior: "smooth" });
-          }
+      function renderFloSchoolTable() {
+        if (STATE.floDetail) {
+          fTbl.innerHTML =
+            '<thead><tr><th>School or District Total</th><th class="num">Nov. 2026 Count</th><th class="num">FLO 2026 (Miss)</th><th class="num">Our 2028–29</th><th class="num">FLO 2028–29</th><th class="num">Our 2030–31</th><th class="num">FLO 2030–31</th><th class="num">2030 Difference</th><th class="num">No New Homes \'31–32</th><th class="num">Our 2031–32</th><th class="num">FLO End (\'31 or \'35)</th></tr></thead><tbody>' +
+            fa.school_vs_flo_table.map(function (r) {
+              var entKey = r.is_district ? "District Neighborhood K-5" : r.name;
+              var floMiss = r.flo_2026_miss != null ? ((r.flo_2026_miss >= 0 ? "+" : "") + r.flo_2026_miss.toFixed(0)) : "—";
+              var diff30 = r.diff_2030 != null ? ((r.diff_2030 >= 0 ? "+" : "") + r.diff_2030.toFixed(1)) : "—";
+              var floEnd = r.flo_2031 != null ? (r.flo_2031.toFixed(0) + " ('31)") : (r.flo_2035 != null ? (r.flo_2035.toFixed(0) + " ('35)") : "—");
+              return (
+                '<tr class="clickable-row' + (r.is_district ? " row-selected" : "") + '" data-ent="' + esc(entKey) + '">' +
+                "<td><strong>" + esc(r.name) + "</strong></td>" +
+                '<td class="num">' + (r.prelim_2026 != null ? r.prelim_2026.toLocaleString() : "—") + "</td>" +
+                '<td class="num">' + (r.flo_2026 != null ? r.flo_2026.toLocaleString() : "—") + ' <span class="text-muted">(' + esc(floMiss) + ")</span></td>" +
+                '<td class="num">' + r.our_v2_2028.toFixed(1) + "</td>" +
+                '<td class="num">' + (r.flo_2028 != null ? r.flo_2028.toLocaleString() : "—") + "</td>" +
+                '<td class="num"><strong>' + r.our_v2_2030.toFixed(1) + "</strong></td>" +
+                '<td class="num">' + (r.flo_2030 != null ? r.flo_2030.toLocaleString() : "—") + "</td>" +
+                '<td class="num tabular">' + esc(diff30) + "</td>" +
+                '<td class="num text-muted">' + r.our_v1_2031.toFixed(1) + "</td>" +
+                '<td class="num"><strong>' + r.our_v2_2031.toFixed(1) + "</strong></td>" +
+                '<td class="num">' + esc(floEnd) + "</td>" +
+                "</tr>"
+              );
+            }).join("") +
+            "</tbody>";
+        } else {
+          fTbl.innerHTML =
+            "<thead>" +
+            '<tr><th rowspan="2" style="vertical-align:bottom;">School or District Total</th><th colspan="2" style="text-align:center;border-bottom:1px solid var(--border-light);">This School Year (2026–27)</th><th colspan="2" style="text-align:center;border-bottom:1px solid var(--border-light);">2028–29 Forecast</th><th colspan="2" style="text-align:center;border-bottom:1px solid var(--border-light);">2030–31 Forecast</th></tr>' +
+            '<tr><th class="num">Actual Now</th><th class="num">FLO Expected (Miss)</th><th class="num">Our Forecast</th><th class="num">FLO Forecast</th><th class="num">Our Forecast</th><th class="num">FLO Forecast</th></tr>' +
+            "</thead><tbody>" +
+            fa.school_vs_flo_table.map(function (r) {
+              var entKey = r.is_district ? "District Neighborhood K-5" : r.name;
+              var m = r.flo_2026_miss;
+              var missBadge = m == null ? "—" : (m === 0 ? '<span class="badge badge-ok">On target</span>' : (m > 0 ? '<span class="badge badge-warn">+' + Math.round(m) + " high</span>" : '<span class="badge badge-info">' + Math.round(m) + " low</span>"));
+              var noteTag = r.name === "Alberta Rider" ? ' <span class="badge badge-err">Proposed Closure</span>' : (r.name === "Deer Creek" ? ' <span class="badge badge-ok">High Growth</span>' : "");
+              return (
+                '<tr class="clickable-row' + (r.is_district ? " row-selected" : "") + '" data-ent="' + esc(entKey) + '">' +
+                "<td><strong>" + esc(r.name) + "</strong>" + noteTag + "</td>" +
+                '<td class="num"><strong>' + (r.prelim_2026 != null ? r.prelim_2026.toLocaleString() : "—") + "</strong></td>" +
+                '<td class="num">' + (r.flo_2026 != null ? r.flo_2026.toLocaleString() : "—") + " " + missBadge + "</td>" +
+                '<td class="num text-blue"><strong>' + Math.round(r.our_v2_2028).toLocaleString() + "</strong></td>" +
+                '<td class="num">' + (r.flo_2028 != null ? Math.round(r.flo_2028).toLocaleString() : "—") + "</td>" +
+                '<td class="num text-blue"><strong>' + Math.round(r.our_v2_2030).toLocaleString() + "</strong></td>" +
+                '<td class="num">' + (r.flo_2030 != null ? Math.round(r.flo_2030).toLocaleString() : "—") + "</td>" +
+                "</tr>"
+              );
+            }).join("") +
+            "</tbody>";
+        }
+        var fDetBtn = document.getElementById("fc-flo-detail-btn");
+        if (fDetBtn) fDetBtn.textContent = STATE.floDetail ? "Switch Back to Simple Table" : "Show All 11 Columns (Incl. 2031–32 & 2035–36)";
+        fTbl.querySelectorAll("tbody tr").forEach(function (tr) {
+          tr.addEventListener("click", function () {
+            var k = tr.getAttribute("data-ent");
+            if (data.forecast_entities[k]) {
+              STATE.entity = k;
+              document.getElementById("ev-entity-select").value = k;
+              renderForecast();
+              var target = document.getElementById("interactive-forecast");
+              if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+              else window.scrollTo({ top: 120, behavior: "smooth" });
+            }
+          });
         });
-      });
-
-      renderBacktestView();
+      }
+      var fDetBtnEl = document.getElementById("fc-flo-detail-btn");
+      if (fDetBtnEl) {
+        fDetBtnEl.addEventListener("click", function () {
+          STATE.floDetail = !STATE.floDetail;
+          renderFloSchoolTable();
+        });
+      }
+      renderFloSchoolTable();
     }
 
     var sel = document.getElementById("ev-entity-select");
@@ -4505,9 +4463,6 @@ def _build_site_js() -> str:
     }).join("");
     sel.value = STATE.entity;
     sel.addEventListener("change", function () { STATE.entity = sel.value; renderForecast(); });
-    document.querySelectorAll("#ev-axis-pills button").forEach(function (b) {
-      b.addEventListener("click", function () { STATE.zeroAxis = b.getAttribute("data-axis") === "zero"; renderForecast(); });
-    });
     [["ev-chk-pi", "showPi"], ["ev-chk-v1", "showV1"], ["ev-chk-flo", "showFlo"], ["ev-chk-closure", "showClosure"], ["ev-chk-vint", "showVintages"]].forEach(function (pair) {
       var el = document.getElementById(pair[0]);
       if (el) el.addEventListener("change", function (e) { STATE[pair[1]] = e.target.checked; renderForecast(); });
@@ -5894,21 +5849,15 @@ def _render_forecast_html() -> str:
 
         <div class="how-to-box" style="margin-bottom:16px;">
           <div style="font-size:13.5px;">
-            <strong>How to read these two charts:</strong> On the <strong>left chart</strong>, the solid black line shows real state counts through 2025–2026 (plus the November 2026 starting dot), the dark blue line shows our forecast including new homes, and the yellow dotted line shows FLO Analytics’ December 2025 forecast. The shaded blue band marks the 50% and 80% likely range. On the <strong>right chart</strong>, four colored bars show why that school changes between 2026 and 2031: red/orange shows smaller kindergarten classes aging up, and green shows extra students added by approved new homes.
+            <strong>How to read these charts:</strong> On the <strong>left chart</strong>, the black line shows past state counts and our November 2026 starting point, the solid blue line is our forecast with planned new homes, the yellow dotted line is FLO Analytics’ December 2025 forecast, and the red dot (district view) is the closure report’s lower 2028–29 number (3,953). On the <strong>right chart</strong>, four colored bars show what moves this school’s own forecast from November 2026 to 2031–32: red/orange shows smaller early grades and birth rates, blue shows existing home move-ins, and green shows new home builds. Hover over any bar or year for details.
           </div>
         </div>
 
         <div class="card" style="margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div>
-                <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
-                <select id="ev-entity-select"></select>
-              </div>
-              <div id="ev-axis-pills" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="pill-btn active" data-axis="zero">Y-Axis Starts at 0</button>
-                <button type="button" class="pill-btn" data-axis="zoom">Zoomed to Data</button>
-              </div>
+            <div>
+              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
+              <select id="ev-entity-select"></select>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-pi" checked /> 50% / 80% Likely Range</label>
@@ -5922,118 +5871,160 @@ def _render_forecast_html() -> str:
 
         <div class="split-layout">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
               <h2 id="ev-chart-title" style="margin:0;font-size:1.12rem;"></h2>
               <span id="ev-flo-badge" class="badge badge-warn"></span>
             </div>
-            <div id="ev-axis-note" class="text-muted" style="font-size:12px;margin-bottom:8px;"></div>
             <div id="ev-traj-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--ink);"></div>
             <svg id="ev-traj-svg" viewBox="0 0 740 340" style="width:100%;height:auto;display:block;"></svg>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:4px;">What Drives Change (2026 to 2031)</h3>
-            <p class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Shows how births, smaller classes moving up, grade retention, and new homes add up exactly to the 2031–2032 forecast.</p>
+            <h3 style="margin-bottom:4px;">What Is Driving Change (2026 to 2031)</h3>
+            <p id="ev-decomp-sub" class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Why our forecast moves up or down between November 2026 and 2031–32.</p>
             <svg id="ev-decomp-svg" viewBox="0 0 430 200" style="width:100%;height:auto;display:block;"></svg>
-            <div id="ev-decomp-cards" class="grid-2" style="gap:8px;margin-top:10px;"></div>
           </div>
         </div>
 
-        <div id="ev-traj-kpis" class="grid-4" style="margin-top:14px;"></div>
+        <div style="margin-top:18px;">
+          <h3 id="ev-traj-kpis-title" style="margin-bottom:8px;font-size:1rem;">Quick Takeaways for This Chart</h3>
+          <div id="ev-traj-kpis" class="grid-3"></div>
+        </div>
       </div>
     </section>
 
     <section class="band band-surface" id="flo-comparison">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <span class="eyebrow">Step 3 · Side-by-Side Comparison With FLO Analytics</span>
-            <h2 style="margin-bottom:4px;">Bringing Together Our Forecast, FLO Analytics &amp; the Closure Report</h2>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-            <a class="btn btn-sm" href="reports/v1_audit_and_baseline.html">Full Past-Accuracy Report</a>
-            <a class="btn btn-sm" href="reports/v2_housing_gis_report.html">Full Housing &amp; Map Report</a>
-            <a class="btn btn-sm" href="data/v1_backtest_comparison.csv" download>Download Accuracy Table</a>
-            <a class="btn btn-sm" href="data/psu_vintages.csv" download>Download Consultant Reports Data</a>
-          </div>
-        </div>
+        <span class="eyebrow">Step 3 · Side-by-Side Comparison With FLO Analytics</span>
+        <h2 style="margin-bottom:8px;">Bringing Together Our Forecast, FLO Analytics &amp; the Closure Report</h2>
+        <p style="font-size:15px;margin-bottom:14px;">
+          <strong>Why we test against Portland State University and FLO Analytics:</strong> For the past decade, the school district relied on official demographic reports first from Portland State University and more recently from FLO Analytics. When we compared those 11 published reports against what actually walked through the schoolhouse doors, we found that <strong>40 out of 40 districtwide forecasts overshot actual enrollment</strong> by an average of 507.1 students.
+        </p>
 
-        <div class="card" style="margin-bottom:18px;">
-          <p style="font-size:15px;">
-            <strong>Why we test against Portland State University and FLO Analytics:</strong> For the past decade, the school district relied on official demographic reports first from Portland State University and more recently from FLO Analytics. When we compared those 11 published reports against what actually walked through the schoolhouse doors, we found that <strong>40 out of 40 districtwide forecasts overshot actual enrollment</strong> by an average of 507.1 students.
-          </p>
-          <p style="font-size:15px;margin-bottom:0;">
-            <strong>FLO Analytics’ December 2025 report fixed most of that overshoot—and largely agrees with us:</strong> In December 2025, FLO Analytics lowered its error rate to 2.6% on audited years and projected <strong>4,276 elementary students</strong> in 2028–2029 and <strong>4,285</strong> in 2030–2031. Our independent model projects <strong>4,223.4</strong> and <strong>4,265.6</strong> in those same years—very close agreement, and both models expect strong growth at Deer Creek Elementary. The sharp puzzle is the district’s <strong>November 2026 closure report</strong>, which uses an unpublished update dropping 2028–2029 down to <strong>3,953 students</strong> without releasing the underlying numbers for review.
-          </p>
-        </div>
+        <p style="font-size:15px;margin-bottom:18px;">
+          <strong>FLO Analytics’ December 2025 report fixed most of that overshoot—and largely agrees with us:</strong> In December 2025, FLO Analytics lowered its error rate to 2.6% on audited years and projected <strong>4,276 elementary students</strong> in 2028–2029 and <strong>4,285</strong> in 2030–2031. Our independent model projects <strong>4,223.4</strong> and <strong>4,265.6</strong> in those same years—very close agreement, and both models expect strong growth at Deer Creek Elementary. The sharp puzzle is the district’s <strong>November 2026 closure report</strong>, which uses an unpublished update dropping 2028–2029 down to <strong>3,953 students</strong> without releasing the underlying numbers for review.
+        </p>
 
         <h3 style="margin-bottom:10px;">Three Forecasts Side by Side: What Each One Does</h3>
         <div class="table-wrap" style="margin-bottom:22px;"><table id="fc-method-matrix"></table></div>
 
-        <h3 style="margin-bottom:8px;">Head-to-Head Accuracy Check on Real Past Years (2015–2026)</h3>
-        <p style="font-size:14.5px;margin-bottom:14px;">
-          To keep the comparison fair, we ran our method blindly on every historical test year—never peeking at future data—and measured how far each forecast missed actual state enrollment counts.
+        <h3 style="margin-bottom:8px;">Part 1 · What Consultants Said vs. What Actually Happened (2015–2026)</h3>
+        <p style="font-size:14.5px;margin-bottom:12px;">
+          Before looking ahead, it helps to check how past predictions matched real attendance. All four reports FLO Analytics published since 2022–23 predicted higher Fall 2026 enrollment than the <strong>4,338 students</strong> who actually enrolled—and across all 40 past tests going back to 2015, our independent method cut average mistakes by more than 40%.
         </p>
 
-        <div id="fc-bt-kpis" class="grid-4" style="margin-bottom:16px;"></div>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <strong style="font-size:14.5px;">Accuracy Test Comparison (Pick a View to Compare Errors)</strong>
-            <div id="fc-bt-mode-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="pill-btn active" data-bm="horizon">By Years Ahead (1–5 Yrs)</button>
-              <button type="button" class="pill-btn" data-bm="all_years">All Past Years (40 Tests)</button>
-              <button type="button" class="pill-btn" data-bm="ex_covid">Excluding 2020 Pandemic</button>
-              <button type="button" class="pill-btn" data-bm="live">Latest 2025–26 to Nov. 2026</button>
-            </div>
-          </div>
-          <div class="split-layout">
-            <div><svg id="fc-bt-svg" viewBox="0 0 540 260" style="width:100%;height:auto;display:block;"></svg></div>
-            <div class="table-wrap"><table id="fc-bt-table"></table></div>
-          </div>
+        <div class="card" style="margin-bottom:20px;">
+          <strong style="display:block;font-size:13.5px;margin-bottom:10px;">What FLO Analytics Predicted for This Fall (2026–27) vs. Real Enrollment (4,338)</strong>
+          <div id="fc-flo-track-cards" class="grid-4"></div>
         </div>
 
-        <div class="callout-v4" style="margin-bottom:14px;">
-          <strong>Bottom Line Comparing School by School:</strong> Look closely at the Deer Creek Elementary row below. Our model projects <strong>477.6 students</strong> by 2030–2031 and FLO Analytics projects <strong>457 students</strong> (rising to <strong>543</strong> by 2035–2036). Both independent studies show fast west-side growth right next to Alberta Rider Elementary—while the district’s unpublished closure report assumes Deer Creek grows much more slowly. <em>Click any row in the table below to jump up and view that school’s line chart.</em>
-        </div>
+        <h3 style="margin-bottom:8px;">Part 2 · What Our Forecast vs. FLO Analytics Says Going Forward (2028–2031)</h3>
+        <p style="font-size:14.5px;margin-bottom:14px;">
+          <strong>Bottom Line Comparing School by School:</strong> Look at <strong>Deer Creek Elementary</strong> and <strong>Alberta Rider Elementary</strong> below. Our model starts from real November 2026 enrollment (332 at Deer Creek, not FLO’s 394) and still projects <strong>478 students</strong> at Deer Creek by 2030–31 alongside FLO Analytics’ <strong>457</strong>—both independent forecasts agree strong growth hits right next door to Alberta Rider. <em>Click any row below to jump up and view that school’s line chart.</em>
+        </p>
         <div class="table-wrap"><table id="fc-flo-school-table"></table></div>
+        <div style="margin-top:8px;text-align:right;" class="no-print">
+          <button type="button" class="btn btn-sm" id="fc-flo-detail-btn">Show All 11 Columns (Incl. 2031–32 &amp; 2035–36)</button>
+        </div>
       </div>
     </section>
 
     <section class="band" id="long-range-2036">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <span class="eyebrow">Step 4 · Looking Further Ahead (2031–2037)</span>
-            <h2 style="margin-bottom:4px;">Why Keeping Alberta Rider Matters as West-Side Subdivisions Finish</h2>
-            <p style="margin:0;font-size:14.5px;">Shows how River Terrace 2.0 and Kingston Terrace affect the four west-side schools (Alberta Rider, Art Rutkin, Deer Creek, and Mary Woodward) compared with 1,600 seats if Alberta Rider closes vs. 2,100 seats if it stays open.</p>
+        <span class="eyebrow">Step 4 · Looking Further Ahead (2031–2037)</span>
+        <h2 style="margin-bottom:14px;">Why Keeping Alberta Rider Matters as West-Side Subdivisions Finish</h2>
+
+        <div class="grid-4" style="margin-bottom:18px;">
+          <article class="card">
+            <span class="badge badge-info">1. Seat Ceiling (Keep vs. Close)</span>
+            <h3 style="margin-top:8px;">2,100 Seats Cut to 1,600</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Closing Alberta Rider cuts west-side space across Art Rutkin, Deer Creek, and Mary Woodward to 1,600 seats. Even the District’s own report (page 54) fills them to <strong>1,361 students (85.1% full)</strong> by 2036–37.
+            </p>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-err">2. Expected Pace</span>
+            <h3 style="margin-top:8px;">74 Over Capacity</h3>
+            <p style="font-size:13.5px;margin:0;">
+              At Expected Pace, west-side enrollment hits <strong>1,674 students</strong> in 2036–37—<strong>104.6% full</strong> if Alberta Rider closes, vs. <strong>426 open seats (79.7% full)</strong> if it stays open.
+            </p>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-warn">3. Faster Homebuilding</span>
+            <h3 style="margin-top:8px;">125.1% Full If Closed</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Faster Homebuilding reaches <strong>2,001 students</strong> in 2036–37 (<strong>125.1% full</strong> closed vs. <strong>95.3% full</strong> with 99 open seats if open). Even Slower Homebuilding hits <strong>1,521 students (95.1% full)</strong>.
+            </p>
+          </article>
+
+          <article class="card card-featured">
+            <span class="badge badge-info">4. After 2036–37</span>
+            <h3 style="margin-top:8px;">4,200 Homes Still Unbuilt</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Roughly <strong>4,200 planned homes</strong> in River Terrace 2.0 and Kingston Terrace will still be unbuilt after 2036 (2,900 faster; 4,250 slower), risking the need to build a brand-new school later.
+            </p>
+          </article>
+        </div>
+
+        <div class="how-to-box" style="margin-bottom:14px;">
+          <div style="font-size:13.5px;">
+            <strong>How to read the chart &amp; table below:</strong> The chart tests Cards 1–3 year by year from 2031–32 to 2036–37. Watch the <strong>solid blue line</strong> (all four west-side schools combined) against the dashed capacity lines: whenever it climbs above the <strong>red 1,600 line</strong>, three schools cannot fit everyone if Alberta Rider closes. Click the pace or seat buttons below to compare.
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <div id="fc-lr-pacing-btns" style="display:flex;gap:6px;">
-              <button type="button" class="pill-btn" data-lr="Low">Slower Homebuilding</button>
-              <button type="button" class="pill-btn active" data-lr="Base">Expected Pace</button>
-              <button type="button" class="pill-btn" data-lr="High">Faster Homebuilding</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;padding:12px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">HOMEBUILDING PACE:</span>
+              <div id="fc-lr-pacing-btns" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn" data-lr="Low">Slower Homebuilding</button>
+                <button type="button" class="pill-btn active" data-lr="Base">Expected Pace</button>
+                <button type="button" class="pill-btn" data-lr="High">Faster Homebuilding</button>
+              </div>
             </div>
-            <div id="fc-lr-closure-btns" style="display:flex;gap:6px;">
-              <button type="button" class="pill-btn active" data-keep="1">Keep Alberta Rider (2,100 Seats)</button>
-              <button type="button" class="pill-btn" data-keep="0">Close Alberta Rider (1,600 Seats)</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">SEAT LIMIT:</span>
+              <div id="fc-lr-closure-btns" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn active" data-keep="1">Keep Alberta Rider (2,100 Seats)</button>
+                <button type="button" class="pill-btn" data-keep="0">Close Alberta Rider (1,600 Seats)</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div id="fc-lr-kpis" class="grid-4" style="margin-bottom:16px;"></div>
         <div class="split-layout">
-          <div class="card"><svg id="fc-lr-svg" viewBox="0 0 720 260" style="width:100%;height:auto;display:block;"></svg></div>
-          <div class="table-wrap"><table id="fc-lr-table"></table></div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 id="fc-lr-chart-title" style="margin:0;font-size:1.05rem;"></h3>
+              <span id="fc-lr-status-badge" class="badge"></span>
+            </div>
+            <div id="fc-lr-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--ink);"></div>
+            <svg id="fc-lr-svg" viewBox="0 0 720 270" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+          <div>
+            <h3 style="margin:0 0 4px;font-size:1.05rem;">West-Side Breakdown by School (2031–2037)</h3>
+            <p class="text-muted" style="font-size:12.5px;margin:0 0 10px;">Updates with the selected pace. Note: District Report (page 54) skips Alberta Rider because its plan closes it.</p>
+            <div class="table-wrap"><table id="fc-lr-table"></table></div>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="band band-surface">
       <div class="container">
-        <h2 style="margin-bottom:14px;">Visual Charts From the Full Reports (Click Any Image to Enlarge)</h2>
-        <div class="grid-2">
-          <figure class="figure-box"><img src="figures/03_psu_vintage_spaghetti_and_bias.png" alt="Historical Consultant Forecast Audit" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="11 Historical Consultant Forecasts (40 out of 40 Guessed Too High)" data-fig-caption="Every audited 1-to-5-year district forecast published by Portland State University and FLO Analytics before Fall 2026 projected higher enrollment than actual counts." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> 11 Past Consultant Forecasts vs. Actual Enrollment (2015–2025).</figcaption></figure>
-          <figure class="figure-box"><img src="figures/10_v2_source_decomposition_2031_32.png" alt="New Housing vs. Normal Growth by School" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="What Pushes Each School Up or Down (2026–2031)" data-fig-caption="After subtracting each neighborhood's normal 2016–2025 homebuilding pace, approved new subdivisions still add +176.6 extra students in Deer Creek and +24.8 in Art Rutkin." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> Where Future Student Growth Comes From Across All 11 Schools.</figcaption></figure>
+        <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:4px;font-size:1rem;">Full Technical Reports &amp; Spreadsheets</h3>
+            <p class="text-muted" style="margin:0;font-size:13.5px;">Want to check the underlying numbers and math behind these charts? Open the detailed reports or download the raw spreadsheets below.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm" href="reports/v1_audit_and_baseline.html">Full Past-Accuracy Report</a>
+            <a class="btn btn-sm" href="reports/v2_housing_gis_report.html">Full Housing &amp; Map Report</a>
+            <a class="btn btn-sm" href="data/v1_backtest_comparison.csv" download>Download Accuracy Table</a>
+            <a class="btn btn-sm" href="data/psu_vintages.csv" download>Download Consultant Reports Data</a>
+            <a class="btn btn-sm" href="reports.html">All Reports &amp; Files &rarr;</a>
+          </div>
         </div>
       </div>
     </section>"""

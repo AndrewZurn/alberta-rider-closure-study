@@ -94,21 +94,15 @@
 
         <div class="how-to-box" style="margin-bottom:16px;">
           <div style="font-size:13.5px;">
-            <strong>How to read these two charts:</strong> On the <strong>left chart</strong>, the solid black line shows real state counts through 2025–2026 (plus the November 2026 starting dot), the dark blue line shows our forecast including new homes, and the yellow dotted line shows FLO Analytics’ December 2025 forecast. The shaded blue band marks the 50% and 80% likely range. On the <strong>right chart</strong>, four colored bars show why that school changes between 2026 and 2031: red/orange shows smaller kindergarten classes aging up, and green shows extra students added by approved new homes.
+            <strong>How to read these charts:</strong> On the <strong>left chart</strong>, the black line shows past state counts and our November 2026 starting point, the solid blue line is our forecast with planned new homes, the yellow dotted line is FLO Analytics’ December 2025 forecast, and the red dot (district view) is the closure report’s lower 2028–29 number (3,953). On the <strong>right chart</strong>, four colored bars show what moves this school’s own forecast from November 2026 to 2031–32: red/orange shows smaller early grades and birth rates, blue shows existing home move-ins, and green shows new home builds. Hover over any bar or year for details.
           </div>
         </div>
 
         <div class="card" style="margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div>
-                <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
-                <select id="ev-entity-select"></select>
-              </div>
-              <div id="ev-axis-pills" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="pill-btn active" data-axis="zero">Y-Axis Starts at 0</button>
-                <button type="button" class="pill-btn" data-axis="zoom">Zoomed to Data</button>
-              </div>
+            <div>
+              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
+              <select id="ev-entity-select"></select>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
               <label style="cursor:pointer;"><input type="checkbox" id="ev-chk-pi" checked /> 50% / 80% Likely Range</label>
@@ -122,118 +116,160 @@
 
         <div class="split-layout">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
               <h2 id="ev-chart-title" style="margin:0;font-size:1.12rem;"></h2>
               <span id="ev-flo-badge" class="badge badge-warn"></span>
             </div>
-            <div id="ev-axis-note" class="text-muted" style="font-size:12px;margin-bottom:8px;"></div>
             <div id="ev-traj-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--ink);"></div>
             <svg id="ev-traj-svg" viewBox="0 0 740 340" style="width:100%;height:auto;display:block;"></svg>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:4px;">What Drives Change (2026 to 2031)</h3>
-            <p class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Shows how births, smaller classes moving up, grade retention, and new homes add up exactly to the 2031–2032 forecast.</p>
+            <h3 style="margin-bottom:4px;">What Is Driving Change (2026 to 2031)</h3>
+            <p id="ev-decomp-sub" class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Why our forecast moves up or down between November 2026 and 2031–32.</p>
             <svg id="ev-decomp-svg" viewBox="0 0 430 200" style="width:100%;height:auto;display:block;"></svg>
-            <div id="ev-decomp-cards" class="grid-2" style="gap:8px;margin-top:10px;"></div>
           </div>
         </div>
 
-        <div id="ev-traj-kpis" class="grid-4" style="margin-top:14px;"></div>
+        <div style="margin-top:18px;">
+          <h3 id="ev-traj-kpis-title" style="margin-bottom:8px;font-size:1rem;">Quick Takeaways for This Chart</h3>
+          <div id="ev-traj-kpis" class="grid-3"></div>
+        </div>
       </div>
     </section>
 
     <section class="band band-surface" id="flo-comparison">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <span class="eyebrow">Step 3 · Side-by-Side Comparison With FLO Analytics</span>
-            <h2 style="margin-bottom:4px;">Bringing Together Our Forecast, FLO Analytics &amp; the Closure Report</h2>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-            <a class="btn btn-sm" href="reports/v1_audit_and_baseline.html">Full Past-Accuracy Report</a>
-            <a class="btn btn-sm" href="reports/v2_housing_gis_report.html">Full Housing &amp; Map Report</a>
-            <a class="btn btn-sm" href="data/v1_backtest_comparison.csv" download>Download Accuracy Table</a>
-            <a class="btn btn-sm" href="data/psu_vintages.csv" download>Download Consultant Reports Data</a>
-          </div>
-        </div>
+        <span class="eyebrow">Step 3 · Side-by-Side Comparison With FLO Analytics</span>
+        <h2 style="margin-bottom:8px;">Bringing Together Our Forecast, FLO Analytics &amp; the Closure Report</h2>
+        <p style="font-size:15px;margin-bottom:14px;">
+          <strong>Why we test against Portland State University and FLO Analytics:</strong> For the past decade, the school district relied on official demographic reports first from Portland State University and more recently from FLO Analytics. When we compared those 11 published reports against what actually walked through the schoolhouse doors, we found that <strong>40 out of 40 districtwide forecasts overshot actual enrollment</strong> by an average of 507.1 students.
+        </p>
 
-        <div class="card" style="margin-bottom:18px;">
-          <p style="font-size:15px;">
-            <strong>Why we test against Portland State University and FLO Analytics:</strong> For the past decade, the school district relied on official demographic reports first from Portland State University and more recently from FLO Analytics. When we compared those 11 published reports against what actually walked through the schoolhouse doors, we found that <strong>40 out of 40 districtwide forecasts overshot actual enrollment</strong> by an average of 507.1 students.
-          </p>
-          <p style="font-size:15px;margin-bottom:0;">
-            <strong>FLO Analytics’ December 2025 report fixed most of that overshoot—and largely agrees with us:</strong> In December 2025, FLO Analytics lowered its error rate to 2.6% on audited years and projected <strong>4,276 elementary students</strong> in 2028–2029 and <strong>4,285</strong> in 2030–2031. Our independent model projects <strong>4,223.4</strong> and <strong>4,265.6</strong> in those same years—very close agreement, and both models expect strong growth at Deer Creek Elementary. The sharp puzzle is the district’s <strong>November 2026 closure report</strong>, which uses an unpublished update dropping 2028–2029 down to <strong>3,953 students</strong> without releasing the underlying numbers for review.
-          </p>
-        </div>
+        <p style="font-size:15px;margin-bottom:18px;">
+          <strong>FLO Analytics’ December 2025 report fixed most of that overshoot—and largely agrees with us:</strong> In December 2025, FLO Analytics lowered its error rate to 2.6% on audited years and projected <strong>4,276 elementary students</strong> in 2028–2029 and <strong>4,285</strong> in 2030–2031. Our independent model projects <strong>4,223.4</strong> and <strong>4,265.6</strong> in those same years—very close agreement, and both models expect strong growth at Deer Creek Elementary. The sharp puzzle is the district’s <strong>November 2026 closure report</strong>, which uses an unpublished update dropping 2028–2029 down to <strong>3,953 students</strong> without releasing the underlying numbers for review.
+        </p>
 
         <h3 style="margin-bottom:10px;">Three Forecasts Side by Side: What Each One Does</h3>
         <div class="table-wrap" style="margin-bottom:22px;"><table id="fc-method-matrix"></table></div>
 
-        <h3 style="margin-bottom:8px;">Head-to-Head Accuracy Check on Real Past Years (2015–2026)</h3>
-        <p style="font-size:14.5px;margin-bottom:14px;">
-          To keep the comparison fair, we ran our method blindly on every historical test year—never peeking at future data—and measured how far each forecast missed actual state enrollment counts.
+        <h3 style="margin-bottom:8px;">Part 1 · What Consultants Said vs. What Actually Happened (2015–2026)</h3>
+        <p style="font-size:14.5px;margin-bottom:12px;">
+          Before looking ahead, it helps to check how past predictions matched real attendance. All four reports FLO Analytics published since 2022–23 predicted higher Fall 2026 enrollment than the <strong>4,338 students</strong> who actually enrolled—and across all 40 past tests going back to 2015, our independent method cut average mistakes by more than 40%.
         </p>
 
-        <div id="fc-bt-kpis" class="grid-4" style="margin-bottom:16px;"></div>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <strong style="font-size:14.5px;">Accuracy Test Comparison (Pick a View to Compare Errors)</strong>
-            <div id="fc-bt-mode-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="pill-btn active" data-bm="horizon">By Years Ahead (1–5 Yrs)</button>
-              <button type="button" class="pill-btn" data-bm="all_years">All Past Years (40 Tests)</button>
-              <button type="button" class="pill-btn" data-bm="ex_covid">Excluding 2020 Pandemic</button>
-              <button type="button" class="pill-btn" data-bm="live">Latest 2025–26 to Nov. 2026</button>
-            </div>
-          </div>
-          <div class="split-layout">
-            <div><svg id="fc-bt-svg" viewBox="0 0 540 260" style="width:100%;height:auto;display:block;"></svg></div>
-            <div class="table-wrap"><table id="fc-bt-table"></table></div>
-          </div>
+        <div class="card" style="margin-bottom:20px;">
+          <strong style="display:block;font-size:13.5px;margin-bottom:10px;">What FLO Analytics Predicted for This Fall (2026–27) vs. Real Enrollment (4,338)</strong>
+          <div id="fc-flo-track-cards" class="grid-4"></div>
         </div>
 
-        <div class="callout-v4" style="margin-bottom:14px;">
-          <strong>Bottom Line Comparing School by School:</strong> Look closely at the Deer Creek Elementary row below. Our model projects <strong>477.6 students</strong> by 2030–2031 and FLO Analytics projects <strong>457 students</strong> (rising to <strong>543</strong> by 2035–2036). Both independent studies show fast west-side growth right next to Alberta Rider Elementary—while the district’s unpublished closure report assumes Deer Creek grows much more slowly. <em>Click any row in the table below to jump up and view that school’s line chart.</em>
-        </div>
+        <h3 style="margin-bottom:8px;">Part 2 · What Our Forecast vs. FLO Analytics Says Going Forward (2028–2031)</h3>
+        <p style="font-size:14.5px;margin-bottom:14px;">
+          <strong>Bottom Line Comparing School by School:</strong> Look at <strong>Deer Creek Elementary</strong> and <strong>Alberta Rider Elementary</strong> below. Our model starts from real November 2026 enrollment (332 at Deer Creek, not FLO’s 394) and still projects <strong>478 students</strong> at Deer Creek by 2030–31 alongside FLO Analytics’ <strong>457</strong>—both independent forecasts agree strong growth hits right next door to Alberta Rider. <em>Click any row below to jump up and view that school’s line chart.</em>
+        </p>
         <div class="table-wrap"><table id="fc-flo-school-table"></table></div>
+        <div style="margin-top:8px;text-align:right;" class="no-print">
+          <button type="button" class="btn btn-sm" id="fc-flo-detail-btn">Show All 11 Columns (Incl. 2031–32 &amp; 2035–36)</button>
+        </div>
       </div>
     </section>
 
     <section class="band" id="long-range-2036">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <span class="eyebrow">Step 4 · Looking Further Ahead (2031–2037)</span>
-            <h2 style="margin-bottom:4px;">Why Keeping Alberta Rider Matters as West-Side Subdivisions Finish</h2>
-            <p style="margin:0;font-size:14.5px;">Shows how River Terrace 2.0 and Kingston Terrace affect the four west-side schools (Alberta Rider, Art Rutkin, Deer Creek, and Mary Woodward) compared with 1,600 seats if Alberta Rider closes vs. 2,100 seats if it stays open.</p>
+        <span class="eyebrow">Step 4 · Looking Further Ahead (2031–2037)</span>
+        <h2 style="margin-bottom:14px;">Why Keeping Alberta Rider Matters as West-Side Subdivisions Finish</h2>
+
+        <div class="grid-4" style="margin-bottom:18px;">
+          <article class="card">
+            <span class="badge badge-info">1. Seat Ceiling (Keep vs. Close)</span>
+            <h3 style="margin-top:8px;">2,100 Seats Cut to 1,600</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Closing Alberta Rider cuts west-side space across Art Rutkin, Deer Creek, and Mary Woodward to 1,600 seats. Even the District’s own report (page 54) fills them to <strong>1,361 students (85.1% full)</strong> by 2036–37.
+            </p>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-err">2. Expected Pace</span>
+            <h3 style="margin-top:8px;">74 Over Capacity</h3>
+            <p style="font-size:13.5px;margin:0;">
+              At Expected Pace, west-side enrollment hits <strong>1,674 students</strong> in 2036–37—<strong>104.6% full</strong> if Alberta Rider closes, vs. <strong>426 open seats (79.7% full)</strong> if it stays open.
+            </p>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-warn">3. Faster Homebuilding</span>
+            <h3 style="margin-top:8px;">125.1% Full If Closed</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Faster Homebuilding reaches <strong>2,001 students</strong> in 2036–37 (<strong>125.1% full</strong> closed vs. <strong>95.3% full</strong> with 99 open seats if open). Even Slower Homebuilding hits <strong>1,521 students (95.1% full)</strong>.
+            </p>
+          </article>
+
+          <article class="card card-featured">
+            <span class="badge badge-info">4. After 2036–37</span>
+            <h3 style="margin-top:8px;">4,200 Homes Still Unbuilt</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Roughly <strong>4,200 planned homes</strong> in River Terrace 2.0 and Kingston Terrace will still be unbuilt after 2036 (2,900 faster; 4,250 slower), risking the need to build a brand-new school later.
+            </p>
+          </article>
+        </div>
+
+        <div class="how-to-box" style="margin-bottom:14px;">
+          <div style="font-size:13.5px;">
+            <strong>How to read the chart &amp; table below:</strong> The chart tests Cards 1–3 year by year from 2031–32 to 2036–37. Watch the <strong>solid blue line</strong> (all four west-side schools combined) against the dashed capacity lines: whenever it climbs above the <strong>red 1,600 line</strong>, three schools cannot fit everyone if Alberta Rider closes. Click the pace or seat buttons below to compare.
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <div id="fc-lr-pacing-btns" style="display:flex;gap:6px;">
-              <button type="button" class="pill-btn" data-lr="Low">Slower Homebuilding</button>
-              <button type="button" class="pill-btn active" data-lr="Base">Expected Pace</button>
-              <button type="button" class="pill-btn" data-lr="High">Faster Homebuilding</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;padding:12px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">HOMEBUILDING PACE:</span>
+              <div id="fc-lr-pacing-btns" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn" data-lr="Low">Slower Homebuilding</button>
+                <button type="button" class="pill-btn active" data-lr="Base">Expected Pace</button>
+                <button type="button" class="pill-btn" data-lr="High">Faster Homebuilding</button>
+              </div>
             </div>
-            <div id="fc-lr-closure-btns" style="display:flex;gap:6px;">
-              <button type="button" class="pill-btn active" data-keep="1">Keep Alberta Rider (2,100 Seats)</button>
-              <button type="button" class="pill-btn" data-keep="0">Close Alberta Rider (1,600 Seats)</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">SEAT LIMIT:</span>
+              <div id="fc-lr-closure-btns" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn active" data-keep="1">Keep Alberta Rider (2,100 Seats)</button>
+                <button type="button" class="pill-btn" data-keep="0">Close Alberta Rider (1,600 Seats)</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div id="fc-lr-kpis" class="grid-4" style="margin-bottom:16px;"></div>
         <div class="split-layout">
-          <div class="card"><svg id="fc-lr-svg" viewBox="0 0 720 260" style="width:100%;height:auto;display:block;"></svg></div>
-          <div class="table-wrap"><table id="fc-lr-table"></table></div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 id="fc-lr-chart-title" style="margin:0;font-size:1.05rem;"></h3>
+              <span id="fc-lr-status-badge" class="badge"></span>
+            </div>
+            <div id="fc-lr-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--ink);"></div>
+            <svg id="fc-lr-svg" viewBox="0 0 720 270" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+          <div>
+            <h3 style="margin:0 0 4px;font-size:1.05rem;">West-Side Breakdown by School (2031–2037)</h3>
+            <p class="text-muted" style="font-size:12.5px;margin:0 0 10px;">Updates with the selected pace. Note: District Report (page 54) skips Alberta Rider because its plan closes it.</p>
+            <div class="table-wrap"><table id="fc-lr-table"></table></div>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="band band-surface">
       <div class="container">
-        <h2 style="margin-bottom:14px;">Visual Charts From the Full Reports (Click Any Image to Enlarge)</h2>
-        <div class="grid-2">
-          <figure class="figure-box"><img src="figures/03_psu_vintage_spaghetti_and_bias.png" alt="Historical Consultant Forecast Audit" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="11 Historical Consultant Forecasts (40 out of 40 Guessed Too High)" data-fig-caption="Every audited 1-to-5-year district forecast published by Portland State University and FLO Analytics before Fall 2026 projected higher enrollment than actual counts." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> 11 Past Consultant Forecasts vs. Actual Enrollment (2015–2025).</figcaption></figure>
-          <figure class="figure-box"><img src="figures/10_v2_source_decomposition_2031_32.png" alt="New Housing vs. Normal Growth by School" data-fig-zoom="1" data-fig-ms="Forecast Audit" data-fig-title="What Pushes Each School Up or Down (2026–2031)" data-fig-caption="After subtracting each neighborhood's normal 2016–2025 homebuilding pace, approved new subdivisions still add +176.6 extra students in Deer Creek and +24.8 in Art Rutkin." /><figcaption class="figure-caption"><strong>Click to enlarge:</strong> Where Future Student Growth Comes From Across All 11 Schools.</figcaption></figure>
+        <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:4px;font-size:1rem;">Full Technical Reports &amp; Spreadsheets</h3>
+            <p class="text-muted" style="margin:0;font-size:13.5px;">Want to check the underlying numbers and math behind these charts? Open the detailed reports or download the raw spreadsheets below.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm" href="reports/v1_audit_and_baseline.html">Full Past-Accuracy Report</a>
+            <a class="btn btn-sm" href="reports/v2_housing_gis_report.html">Full Housing &amp; Map Report</a>
+            <a class="btn btn-sm" href="data/v1_backtest_comparison.csv" download>Download Accuracy Table</a>
+            <a class="btn btn-sm" href="data/psu_vintages.csv" download>Download Consultant Reports Data</a>
+            <a class="btn btn-sm" href="reports.html">All Reports &amp; Files &rarr;</a>
+          </div>
         </div>
       </div>
     </section>
