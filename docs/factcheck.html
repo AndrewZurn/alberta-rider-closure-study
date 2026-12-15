@@ -3,48 +3,74 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>20-Claim Fact-Check &amp; 8 Board Questions · TTSD K–5 Audit</title>
+  <title>Fact-Check &amp; Common Questions · TTSD K–5 Audit</title>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body data-page="factcheck" data-mode="brief">
   <header id="site-header"></header>
   <main>
-    <section class="band-hero" style="padding:26px 0;">
+    <section class="band-hero">
       <div class="container">
-        <span class="eyebrow">Fact-Check Ledger · 20 Closure Report Claims · 8 Board Questions · Nov. 19 Audit</span>
-        <h1>What Was Verified—and What Wasn’t—in TTSD’s Report &amp; Public Meetings</h1>
+        <span class="eyebrow">Fact-Check &amp; Common Questions · Public Records Review</span>
+        <h1>Checking the District’s Claims, Missing Numbers &amp; Community FAQs</h1>
         <p class="standfirst">
-          Every claim is tested against audited ODE Fall Membership, OHA resident births, 31,375 Metro RLIS taxlots, Oregon statutes (ORS 327.043 / 327.013 / 332.155 / 287A.145), and TTSD's own 2024 facility and bond files.
+          Before voting to close a neighborhood school, families and Board members deserve to know which claims match official state and county records—and which key numbers were never released. Below, you can inspect all 20 claims from the District’s Closure Report, browse plain-English answers to 18 common community questions, check public meeting claims, and copy 8 open questions for District staff.
         </p>
         <div id="fc-summary-cards" class="grid-4" style="margin-top:18px;"></div>
       </div>
     </section>
 
-    <section class="band band-surface" style="padding:24px 0 40px;">
+    <section class="band band-surface" style="padding:26px 0 40px;">
       <div class="container">
+        <div class="how-to-box" style="margin-bottom:14px;">
+          <div style="font-size:13.5px;">
+            <strong>How to use this page:</strong> Pick a tab below to inspect the District’s <strong>20 Closure Report claims</strong>, read straightforward answers to <strong>18 Common Questions (FAQ)</strong> (taxes, home values, busing, and empty classrooms), check <strong>Nov. 19 meeting claims</strong>, or copy our <strong>8 data questions for the Board</strong>. Every card links to the original public source.
+          </div>
+        </div>
+
         <div class="tabs-bar" id="fc-tabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="fc-tab-report">Closure Report Audit (20 Claims)</button>
-          <button type="button" class="tab-btn" data-tab="fc-tab-questions">8 Technical Questions for TTSD</button>
+          <button type="button" class="tab-btn active" data-tab="fc-tab-report">Closure Report Claims (20)</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-faq">18 Common Questions (FAQ)</button>
           <button type="button" class="tab-btn" data-tab="fc-tab-meetings">Nov. 19 Meeting Claims (9)</button>
-          <button type="button" class="tab-btn" data-tab="fc-tab-sources">Primary Source Directory</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-questions">8 Questions for TTSD</button>
+          <button type="button" class="tab-btn" data-tab="fc-tab-sources">Public Records Used</button>
         </div>
 
         <div id="fc-tab-report" class="tab-panel">
           <div class="card" style="margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div id="fc-r-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">FILTER BY RESULT:</span>
+                <div id="fc-r-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <select id="fc-r-category"></select>
-                <input id="fc-r-search" type="search" placeholder="Search 20 claims (e.g. 3,953, OHA, TWI)..." style="min-width:250px;" />
+                <input id="fc-r-search" type="search" placeholder="Search claims (e.g. 3,953, births, TWI, savings)..." style="min-width:250px;" />
               </div>
             </div>
           </div>
           <div id="fc-report-list" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
 
+        <div id="fc-tab-faq" class="tab-panel hidden">
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0 0 2px;font-size:1.05rem;">18 Common Board &amp; Community Questions (FAQ)</h3>
+                <p class="text-muted" style="margin:0;font-size:13px;">Plain-English answers on property taxes, home values, split grades, busing costs, Mary Woodward, and housing turnover.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+                <input id="fc-qa-search" type="search" placeholder="Search FAQs (e.g. taxes, property, busing, Woodward)..." style="min-width:240px;" />
+                <button type="button" class="btn btn-sm" id="fc-qa-toggle-all">Expand All</button>
+              </div>
+            </div>
+          </div>
+          <div id="fc-qa-list"></div>
+        </div>
+
         <div id="fc-tab-questions" class="tab-panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-            <p style="margin:0;">Constructive pre-vote audit requests for the TTSD Board, Facilities Team &amp; FLO Analytics.</p>
+            <p style="margin:0;font-size:14.5px;"><strong>Constructive pre-vote audit requests:</strong> Eight fair, specific questions asking TTSD staff and FLO Analytics to release missing numbers before a final closure vote.</p>
             <button type="button" class="btn btn-primary btn-sm no-print" id="fc-copy-all-q">Copy All 8 Questions</button>
           </div>
           <div id="fc-questions-grid" class="grid-2"></div>
@@ -54,8 +80,14 @@
           <div id="fc-events-grid" class="grid-4" style="margin-bottom:16px;"></div>
           <div class="card" style="margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div id="fc-m-stakeholder-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-              <div id="fc-m-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">SPEAKER:</span>
+                <div id="fc-m-stakeholder-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">RESULT:</span>
+                <div id="fc-m-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              </div>
               <input id="fc-m-search" type="search" placeholder="Search meeting claims (e.g. cabin, bond, crosswalk)..." style="min-width:250px;flex:1;" />
             </div>
           </div>
@@ -65,7 +97,7 @@
         <div id="fc-tab-sources" class="tab-panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <div id="fc-s-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-            <input id="fc-s-search" type="search" placeholder="Filter records, statutes, or PDFs..." style="min-width:250px;" />
+            <input id="fc-s-search" type="search" placeholder="Search official reports, laws, or PDFs..." style="min-width:250px;" />
           </div>
           <div class="table-wrap"><table id="fc-sources-table"></table></div>
         </div>

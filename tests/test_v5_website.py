@@ -273,10 +273,13 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
 
     factcheck_html = (DOCS_DIR / "factcheck.html").read_text(encoding="utf-8")
     assert "fc-m-verdict-pills" in factcheck_html
+    assert 'id="fc-tab-faq"' in factcheck_html
+    assert 'id="fc-qa-list"' in factcheck_html
 
     options_html = (DOCS_DIR / "options.html").read_text(encoding="utf-8")
     assert "sim-trans-btns" in options_html
     assert "sim-walk-card" in options_html
+    assert 'id="live-lab"' in options_html
 
     map_html = (DOCS_DIR / "map.html").read_text(encoding="utf-8")
     assert "map-street-search" in map_html
@@ -298,10 +301,15 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         assert tok in handover_html, f"Missing {tok!r} in handover.html"
 
     site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
-    assert '{ href: "handover.html", label: "Handover" }' in site_js
-    assert '{ href: "forecast.html", label: "Forecast" }' in site_js
-    assert '{ href: "overview_old.html", label: "overview_old" }' in site_js
-    assert site_js.index('{ href: "index.html", label: "Overview" }') < site_js.index('{ href: "forecast.html", label: "Forecast" }') < site_js.index('{ href: "handover.html", label: "Handover" }')
+    assert '{ href: "handover.html", label: "Handover" }' not in site_js
+    assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
+    assert (
+        site_js.index('{ href: "index.html", label: "Overview" }')
+        < site_js.index('{ href: "forecast.html", label: "Forecast" }')
+        < site_js.index('{ href: "map.html", label: "Maps & Walk Zones" }')
+        < site_js.index('{ href: "factcheck.html", label: "Fact-Check" }')
+        < site_js.index('{ href: "options.html", label: "Scenario Lab" }')
+    )
 
     site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")
     payload = json.loads(site_data_js.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))

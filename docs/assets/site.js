@@ -3,14 +3,12 @@
   var NAV_PAGES = [
     { href: "index.html", label: "Overview" },
     { href: "forecast.html", label: "Forecast" },
-    { href: "handover.html", label: "Handover" },
-    { href: "options.html", label: "Scenario Lab" },
-    { href: "map.html", label: "Map & Streets" },
+    { href: "map.html", label: "Maps & Walk Zones" },
     { href: "factcheck.html", label: "Fact-Check" },
+    { href: "options.html", label: "Scenario Lab" },
     { href: "action.html", label: "Board Q&A" },
     { href: "reports.html", label: "Evidence & Data" },
-    { href: "workbench.html", label: "Workbench" },
-    { href: "overview_old.html", label: "overview_old" }
+    { href: "workbench.html", label: "Workbench" }
   ];
 
   var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -57,10 +55,10 @@
 
   function verdictLabel(verdict) {
     var map = {
-      verified: "Verified",
-      verified_with_caveat: "Verified w/ Caveat",
-      discrepancy: "Discrepancy",
-      unverifiable_publicly: "Unverifiable Publicly"
+      verified: "Exact Match",
+      verified_with_caveat: "Needs Context",
+      discrepancy: "Data Mismatch",
+      unverifiable_publicly: "Not Released Publicly"
     };
     return map[verdict] || verdict;
   }
@@ -107,6 +105,47 @@
       fallbackCopy(text);
       done();
     }
+  }
+
+  function mountQaAccordion(items, listId, searchId, toggleId) {
+    var list = document.getElementById(listId);
+    var searchEl = document.getElementById(searchId);
+    var toggleEl = document.getElementById(toggleId);
+    if (!list) return;
+    var qaQuery = "";
+    var allExpanded = false;
+    function render() {
+      var q = qaQuery.trim().toLowerCase();
+      var filtered = (items || []).filter(function (item) {
+        return !q || (item.num + " " + item.question + " " + item.answer).toLowerCase().indexOf(q) !== -1;
+      });
+      list.innerHTML = filtered.length ? filtered.map(function (item, idx) {
+        var open = allExpanded || idx < 2;
+        return (
+          '<div class="accordion-item">' +
+          '  <button type="button" class="accordion-trigger" aria-expanded="' + (open ? "true" : "false") + '">' +
+          '    <span><span class="badge badge-info" style="margin-right:8px;">' + esc(item.num) + "</span>" + esc(item.question) + "</span>" +
+          '    <span class="text-muted" style="font-size:18px;line-height:1;">' + (open ? "&minus;" : "+") + "</span>" +
+          "  </button>" +
+          '  <div class="accordion-body' + (open ? "" : " hidden") + '"><p style="margin:0;">' + esc(item.answer) + "</p></div>" +
+          "</div>"
+        );
+      }).join("") : '<div class="card text-muted">No Q&amp;A items match your search.</div>';
+      list.querySelectorAll(".accordion-trigger").forEach(function (trig) {
+        trig.addEventListener("click", function () {
+          var isHidden = trig.nextElementSibling.classList.toggle("hidden");
+          trig.setAttribute("aria-expanded", isHidden ? "false" : "true");
+          trig.lastElementChild.innerHTML = isHidden ? "+" : "&minus;";
+        });
+      });
+    }
+    if (searchEl) searchEl.addEventListener("input", function (e) { qaQuery = e.target.value; render(); });
+    if (toggleEl) toggleEl.addEventListener("click", function (e) {
+      allExpanded = !allExpanded;
+      e.currentTarget.textContent = allExpanded ? "Collapse All" : "Expand All";
+      render();
+    });
+    render();
   }
 
   function currentFileName() {
@@ -201,13 +240,13 @@
         "    <span>" + nFiles + " SHA-256 verified public files · 26,881 parcels · 1,696 privacy-clean streets · Zero external CDNs.</span>" +
         "  </div>" +
         '  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' +
-        '    <a href="handover.html">Reviewer Handover</a>' +
-        '    <a href="options.html">Policy Simulator</a>' +
-        '    <a href="map.html">Street Lookup</a>' +
-        '    <a href="factcheck.html">20-Claim Audit</a>' +
+        '    <a href="index.html">Overview</a>' +
+        '    <a href="forecast.html">Forecast</a>' +
+        '    <a href="map.html">Maps &amp; Walk Zones</a>' +
+        '    <a href="factcheck.html">Fact-Check &amp; FAQs</a>' +
+        '    <a href="options.html">Conclusion &amp; Scenarios</a>' +
         '    <a href="reports.html">Reports &amp; CSV/JSON</a>' +
         '    <a href="workbench.html">1-File Workbench</a>' +
-        '    <a href="overview_old.html">overview_old</a>' +
         "  </div>" +
         "</div>";
     }
@@ -498,16 +537,16 @@
       "Status_Quo_Baseline"
     ];
     var TABLE_SCENS = [
-      { id: "v2_Base", label: "With Housing (Base)" },
-      { id: "v2_Conservative", label: "Slower Housing" },
-      { id: "v2_Aggressive", label: "Faster Housing" },
-      { id: "v1_Base", label: "Demographics Only" },
-      { id: "2036-37 Base", label: "2036–37 Outlook" }
+      { id: "v2_Base", label: "Expected Growth (Base)" },
+      { id: "v2_Conservative", label: "Slower Homes" },
+      { id: "v2_Aggressive", label: "Faster Homes" },
+      { id: "v1_Base", label: "No New Homes" },
+      { id: "2036-37 Base", label: "2036–37 West Side" }
     ];
     var TRANS_BASES = [
-      { id: "local", label: "Net Local 30% (ORS 327.013 70% Grant)" },
-      { id: "gross", label: "Gross Taxpayer 100%" },
-      { id: "exclude", label: "Exclude Transport (v3)" }
+      { id: "local", label: "Net Local 30% (State Grant Pays 70%)" },
+      { id: "gross", label: "Full Taxpayer Cost (100%)" },
+      { id: "exclude", label: "Ignore Bus Costs (Headline)" }
     ];
     var STATE = {
       optionId: "Option_0_TTSD_Proposed_B2",
@@ -555,23 +594,34 @@
     });
     document.getElementById("try-slow-kt").addEventListener("click", function () {
       applyPreset("Option_0_TTSD_Proposed_B2", 75, "closure");
-      showToast("Loaded Option 0 with 25% slower Kingston Terrace");
+      showToast("Loaded District Plan with 25% slower Kingston Terrace building");
     });
     document.getElementById("try-opt1").addEventListener("click", function () {
       applyPreset("Option_1_Keep_AR_West_Redraw", 100, "closure");
-      showToast("Loaded Option 1 (lowest busing & moves)");
+      showToast("Loaded Rec #1: Option 1 (lowest busing & moves)");
     });
     document.getElementById("try-opt1b").addEventListener("click", function () {
       applyPreset("Option_1b_West_Redraw_Plus_TWI", 100, "closure");
-      showToast("Loaded Option 1b (zero schools >=95%)");
+      showToast("Loaded Rec #2: Option 1b (zero schools >=95%)");
     });
     document.getElementById("try-lrfp").addEventListener("click", function () {
       applyPreset("Option_0_TTSD_Proposed_B2", 100, "lrfp_main");
-      showToast("Loaded Option 0 vs. 2024 LRFP capacity (6,425)");
+      showToast("Loaded District Plan vs. 2024 LRFP capacity (6,425)");
     });
     document.getElementById("sim-reset-btn").addEventListener("click", function () {
       STATE.lrPacing = "Base";
       applyPreset("Option_0_TTSD_Proposed_B2", 100, "closure", "local");
+    });
+
+    document.querySelectorAll("[data-pick-opt]").forEach(function (card) {
+      card.addEventListener("click", function () {
+        var oid = card.getAttribute("data-pick-opt");
+        if (oid) {
+          applyPreset(oid, 100, "closure");
+          var labEl = document.getElementById("live-lab");
+          if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
     });
 
     var sel = document.getElementById("sim-opt-select");
@@ -585,7 +635,14 @@
       render();
     });
 
-    var FRIENDLY_PRESETS = { Status_Quo_Baseline: "Do Nothing (Current Borders)" };
+    var FRIENDLY_PRESETS = {
+      Option_0_TTSD_Proposed_B2: "District Plan (Close AR)",
+      Option_1_Keep_AR_West_Redraw: "Rec #1 · Option 1",
+      Option_1b_West_Redraw_Plus_TWI: "Rec #2 · Option 1b",
+      Option_2_Mothball_Swing_Reopen: "Option 2 (2-Yr Swing)",
+      Option_5A_Trigger_West_Redraw: "Wait & Redraw (Opt 5A)",
+      Status_Quo_Baseline: "Do Nothing (Current Lines)"
+    };
     var presetWrap = document.getElementById("sim-preset-pills");
     presetWrap.innerHTML = PRESETS.map(function (id) {
       var o = data.options.find(function (x) { return x.option_id === id; });
@@ -602,9 +659,9 @@
     });
 
     document.getElementById("sim-cap-btns").innerHTML = [
-      { id: "closure", lbl: "Closure (5,850)" },
-      { id: "lrfp_main", lbl: "LRFP Main (6,425)" },
-      { id: "lrfp_portables", lbl: "LRFP + Port. (6,825)" }
+      { id: "closure", lbl: "Closure Rule (5,850)" },
+      { id: "lrfp_main", lbl: "2024 Rooms (6,425)" },
+      { id: "lrfp_portables", lbl: "With Portables (6,825)" }
     ].map(function (b) {
       return '<button type="button" class="pill-btn" data-cap="' + b.id + '">' + esc(b.lbl) + "</button>";
     }).join("");
@@ -619,8 +676,12 @@
       b.addEventListener("click", function () { STATE.transBasis = b.getAttribute("data-tb"); render(); });
     });
 
-    document.getElementById("sim-lr-btns").innerHTML = ["Low", "Base", "High"].map(function (p) {
-      return '<button type="button" class="pill-btn" data-lr="' + p + '">' + p + " Pacing</button>";
+    document.getElementById("sim-lr-btns").innerHTML = [
+      { id: "Low", lbl: "Slower Pace" },
+      { id: "Base", lbl: "Expected Pace" },
+      { id: "High", lbl: "Faster Pace" }
+    ].map(function (p) {
+      return '<button type="button" class="pill-btn" data-lr="' + p.id + '">' + esc(p.lbl) + "</button>";
     }).join("");
     document.querySelectorAll("#sim-lr-btns button").forEach(function (b) {
       b.addEventListener("click", function () { STATE.lrPacing = b.getAttribute("data-lr"); render(); });
@@ -717,9 +778,9 @@
       var west36Util = 100.0 * west36Sim / westCap;
       var west36Headroom = westCap - west36Sim;
 
-      var basisTitle = STATE.transBasis === "exclude" ? "Excl. Transport" : (STATE.transBasis === "gross" ? "After 100% Gross Bus" : "After 30% Local Bus");
+      var basisTitle = STATE.transBasis === "exclude" ? "Ignoring Buses" : (STATE.transBasis === "gross" ? "100% Full Tax Cost" : "30% Local Share");
       var vBadge = ge100 > 0 || west36Util >= 100 ? "badge badge-err" : (ge95 > 0 || west36Util >= 95 ? "badge badge-warn" : "badge badge-ok");
-      var vText = ge100 > 0 ? "Capacity Breach (" + ge100 + " >=100%)" : (ge95 > 0 ? "Tight Capacity (" + ge95 + " >=95%)" : "Balanced (0 >=95%)");
+      var vText = ge100 > 0 ? "Overcrowded (" + ge100 + " school >=100%)" : (ge95 > 0 ? "Tight Capacity (" + ge95 + " school >=95%)" : "Balanced (0 tight schools)");
 
       var banner = document.getElementById("sim-verdict-banner");
       banner.style.borderLeft = "4px solid " + (ge100 > 0 ? "var(--red)" : (ge95 > 0 ? "var(--amber)" : "var(--green)"));
@@ -728,14 +789,14 @@
         '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
         '  <span class="' + vBadge + '">' + esc(vText) + "</span>" +
         "</div>" +
-        '<p style="margin:0;font-size:14px;">' + esc(opt.description) + " Deer Creek: " + dcRow.util.toFixed(1) + "%, Art Rutkin: " + artRow.util.toFixed(1) + "%" +
-        (arRow.closed ? " (AR closed)" : ", AR: " + arRow.util.toFixed(1) + "%") +
-        ". Walk &le;1.0 mi: " + vt.walk_zone_pct_base.toFixed(1) + "% (+" + vt.perm_total_routes_base.toFixed(2) + " perm routes). Net 10-Yr (" + esc(basisTitle) + "): <strong>" + fmtUsdM(netAfterTrans) + "</strong>.</p>" +
-        '<div class="tech-detail">2028–29 Moves: ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Incl. $50M Replacement Risk: " + fmtUsdM(netInclRepl) + ".</div>";
+        '<p style="margin:0;font-size:14px;">' + esc(opt.description) + " Deer Creek sits at " + dcRow.util.toFixed(1) + "%, Art Rutkin at " + artRow.util.toFixed(1) + "%" +
+        (arRow.closed ? " (Alberta Rider closes)" : ", Alberta Rider at " + arRow.util.toFixed(1) + "%") +
+        ". <strong>" + vt.walk_zone_pct_base.toFixed(1) + "% of kids can walk &le;1 mi</strong> (+" + vt.perm_total_routes_base.toFixed(2) + " permanent bus routes). Net 10-Yr (" + esc(basisTitle) + "): <strong>" + fmtUsdM(netAfterTrans) + "</strong>.</p>" +
+        '<div class="tech-detail">2028–29 Reassignments: ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West Side (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Incl. $50M Replacement Risk: " + fmtUsdM(netInclRepl) + ".</div>";
 
       var distUtil = totalCap > 0 ? (100.0 * totalHc / totalCap) : 0;
       document.getElementById("sim-dist-badge").innerHTML =
-        totalHc.toFixed(1) + " / " + totalCap.toLocaleString() + " (" + distUtil.toFixed(1) + '%) · <span class="' + (ge100 > 0 ? "text-err" : (ge95 > 0 ? "text-warn" : "text-ok")) + '">&ge;95%: ' + ge95 + " | &ge;100%: " + ge100 + "</span>";
+        totalHc.toFixed(1) + " / " + totalCap.toLocaleString() + " (" + distUtil.toFixed(1) + '%) · <span class="' + (ge100 > 0 ? "text-err" : (ge95 > 0 ? "text-warn" : "text-ok")) + '">Tight (&ge;95%): ' + ge95 + " | Over (100%+): " + ge100 + "</span>";
 
       var svg = document.getElementById("sim-bars-svg");
       var padL = 110, padR = 148, padT = 24, padB = 26, W = 680, H = 390;
@@ -755,7 +816,7 @@
         bHtml += '<text x="' + (padL - 8) + '" y="' + (y + bh * 0.72).toFixed(1) + '" text-anchor="end" fill="' + (r.closed ? "var(--muted)" : "var(--ink)") + '" font-size="12" font-weight="' + (r.school.west_side ? "700" : "500") + '">' + esc(r.school.short_name) + "</text>";
         bHtml += '<rect x="' + padL + '" y="' + (y + 2) + '" width="' + plotW + '" height="' + bh + '" rx="4" fill="var(--surface-2)" opacity="0.75" />';
         if (r.closed) {
-          bHtml += '<text x="' + (padL + 8) + '" y="' + (y + bh * 0.72).toFixed(1) + '" fill="var(--muted)" font-size="11.5" font-style="italic">Closed / Swing Space</text>';
+          bHtml += '<text x="' + (padL + 8) + '" y="' + (y + bh * 0.72).toFixed(1) + '" fill="var(--muted)" font-size="11.5" font-style="italic">Closed / Temporary Swing Only</text>';
         } else {
           var w = Math.max(2, xPx(r.util) - padL), c = utilColor(r.util);
           bHtml += '<rect class="sim-bar" data-name="' + esc(r.school.name) + '" data-hc="' + r.hc.toFixed(1) + '" data-cap="' + r.cap + '" data-util="' + r.util.toFixed(1) + '" x="' + padL + '" y="' + (y + 2) + '" width="' + w.toFixed(1) + '" height="' + bh + '" rx="4" fill="' + c + '" />';
@@ -766,47 +827,46 @@
       svg.innerHTML = bHtml;
       svg.querySelectorAll(".sim-bar").forEach(function (el) {
         el.addEventListener("mousemove", function (e) {
-          showTip(e, "<strong>" + esc(el.getAttribute("data-name")) + "</strong><br>" + el.getAttribute("data-hc") + " / " + el.getAttribute("data-cap") + " seats (<strong>" + el.getAttribute("data-util") + "%</strong>)");
+          showTip(e, "<strong>" + esc(el.getAttribute("data-name")) + "</strong><br>" + el.getAttribute("data-hc") + " of " + el.getAttribute("data-cap") + " seats (<strong>" + el.getAttribute("data-util") + "% full</strong>)");
         });
         el.addEventListener("mouseleave", hideTip);
       });
 
-      // Walk-Zone & Busing Card (v4)
       var dBus = vt.delta_bus_students_vs_sq;
       document.getElementById("sim-walk-card").innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>ORS 327.043 Walk Zone &amp; Busing</h3><span class="badge ' + (vt.walk_zone_pct_base < 55 ? "badge-err" : "badge-ok") + '">' + vt.walk_zone_pct_base.toFixed(1) + "% Walk</span></div>" +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Walk Zones &amp; Extra Bus Routes</h3><span class="badge ' + (vt.walk_zone_pct_base < 55 ? "badge-err" : "badge-ok") + '">' + vt.walk_zone_pct_base.toFixed(1) + "% Can Walk</span></div>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Mean Road Miles</div><strong class="tabular" style="font-size:1.1rem;">' + vt.mean_road_miles_base.toFixed(2) + ' mi</strong><div class="text-muted" style="font-size:11px;">Range ' + vt.walk_zone_pct_high_circ.toFixed(1) + "%–" + vt.walk_zone_pct_low_circ.toFixed(1) + "%</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Delta Bus Riders</div><strong class="tabular ' + (dBus > 100 ? "text-err" : "") + '" style="font-size:1.1rem;">' + (dBus >= 0 ? "+" : "") + dBus.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">Total ' + vt.bus_eligible_students_base.toFixed(0) + " riders</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Perm. Bus Routes</div><strong class="tabular" style="font-size:1.1rem;">+' + vt.perm_total_routes_base.toFixed(2) + '</strong><div class="text-muted" style="font-size:11px;">' + vt.perm_corridor_delta_routes_base.toFixed(2) + " corr + " + vt.perm_twi_hub_shuttle_routes_base.toFixed(2) + " TWI</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2-Yr Swing Shuttles</div><strong class="tabular" style="font-size:1.1rem;">' + vt.swing_total_route_years_base + ' rt-yrs</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "Dur " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base : "No swing busing") + "</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Avg Trip to School</div><strong class="tabular" style="font-size:1.1rem;">' + vt.mean_road_miles_base.toFixed(2) + ' mi</strong><div class="text-muted" style="font-size:11px;">Walk range ' + vt.walk_zone_pct_high_circ.toFixed(1) + "%–" + vt.walk_zone_pct_low_circ.toFixed(1) + "%</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Added Bus Riders</div><strong class="tabular ' + (dBus > 100 ? "text-err" : "") + '" style="font-size:1.1rem;">' + (dBus >= 0 ? "+" : "") + dBus.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">Total ' + vt.bus_eligible_students_base.toFixed(0) + " riders</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">New Perm. Bus Routes</div><strong class="tabular" style="font-size:1.1rem;">+' + vt.perm_total_routes_base.toFixed(2) + '</strong><div class="text-muted" style="font-size:11px;">' + vt.perm_corridor_delta_routes_base.toFixed(2) + " zone + " + vt.perm_twi_hub_shuttle_routes_base.toFixed(2) + " Dual-Lang</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Temp. Construction Buses</div><strong class="tabular" style="font-size:1.1rem;">' + vt.swing_total_route_years_base + ' route-yrs</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "Durham " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base : "Zero shuttle routes") + "</div></div>" +
         "</div>";
 
-      // 10-Yr Net Financial Card (responsive to Transport Basis + DC portable risk!)
       document.getElementById("sim-finance-card").innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>10-Year Net Value (2027–2036)</h3><span class="badge badge-info">' + esc(basisTitle) + "</span></div>" +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>10-Year Money Bottom Line (2027–2036)</h3><span class="badge badge-info">' + esc(basisTitle) + "</span></div>" +
         '<div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;">' +
-        '  <div style="display:flex;justify-content:space-between;"><span>Site+Facility Savings (' + fin.closure_operating_years + ' yrs):</span><strong class="tabular">' + fmtUsdM(fin.true_10yr_site_facility_savings) + "</strong></div>" +
-        '  <div style="display:flex;justify-content:space-between;"><span>Swing Portable Bond Avoidance:</span><strong class="tabular">' + fmtUsdM(fin.swing_site_portable_bond_avoidance) + "</strong></div>" +
-        (fin.reopening_transition_friction_cost > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-warn"><span>2030 Reopening Friction:</span><strong class="tabular">-' + fmtUsdM(fin.reopening_transition_friction_cost).replace("+$", "$") + "</strong></div>" : "") +
-        (fin.bond_2025_stranded_exposure > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-err"><span>2025 Stranded Bond (Woodward):</span><strong class="tabular">-' + fmtUsdM(fin.bond_2025_stranded_exposure).replace("+$", "$") + "</strong></div>" : "") +
-        '  <div style="display:flex;justify-content:space-between;" class="' + (dcRiskTriggered ? "text-err" : "text-muted") + '"><span>DC Portable Risk (' + dcRow.util.toFixed(1) + '%):</span><strong class="tabular">' + (dcRiskTriggered ? "-$1.15M" : "$0.00M") + "</strong></div>" +
-        '  <div style="display:flex;justify-content:space-between;" class="' + (permTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Perm. Bus Routes (' + vt.active_operating_years + ' yrs):</span><strong class="tabular">-' + fmtUsdM(permTransUsd).replace("+$", "$") + "</strong></div>" +
-        '  <div style="display:flex;justify-content:space-between;" class="' + (swingTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Swing Shuttles (' + vt.swing_total_route_years_base + ' rt-yrs):</span><strong class="tabular">-' + fmtUsdM(swingTransUsd).replace("+$", "$") + "</strong></div>" +
-        '  <div style="border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;"><span>Net 10-Yr (' + esc(basisTitle) + '):</span><span class="tabular ' + (netAfterTrans < 0 ? "text-err" : (netAfterTrans > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netAfterTrans) + "</span></div>" +
-        '  <div style="display:flex;justify-content:space-between;font-size:12px;"><span>$50M Asset Risk (Net Incl. Repl):</span><strong class="tabular ' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "text-err" : "text-ok") + '">' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "Exposed (" + fmtUsdM(netInclRepl) + ")" : "Retained (+$50M)") + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;"><span>True Site &amp; Building Savings (' + fin.closure_operating_years + ' yrs):</span><strong class="tabular">' + fmtUsdM(fin.true_10yr_site_facility_savings) + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;"><span>Portables Avoided During Construction:</span><strong class="tabular">' + fmtUsdM(fin.swing_site_portable_bond_avoidance) + "</strong></div>" +
+        (fin.reopening_transition_friction_cost > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-warn"><span>2030 Reopening Cost:</span><strong class="tabular">-' + fmtUsdM(fin.reopening_transition_friction_cost).replace("+$", "$") + "</strong></div>" : "") +
+        (fin.bond_2025_stranded_exposure > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-err"><span>Lost 2025 Bond Spend (Woodward):</span><strong class="tabular">-' + fmtUsdM(fin.bond_2025_stranded_exposure).replace("+$", "$") + "</strong></div>" : "") +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (dcRiskTriggered ? "text-err" : "text-muted") + '"><span>Deer Creek Portable Risk (' + dcRow.util.toFixed(1) + '% full):</span><strong class="tabular">' + (dcRiskTriggered ? "-$1.15M" : "$0.00M") + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (permTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Permanent New Bus Routes (' + vt.active_operating_years + ' yrs):</span><strong class="tabular">-' + fmtUsdM(permTransUsd).replace("+$", "$") + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (swingTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Temp. Construction Shuttles (' + vt.swing_total_route_years_base + ' route-yrs):</span><strong class="tabular">-' + fmtUsdM(swingTransUsd).replace("+$", "$") + "</strong></div>" +
+        '  <div style="border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;"><span>Net 10-Yr Result (' + esc(basisTitle) + '):</span><span class="tabular ' + (netAfterTrans < 0 ? "text-err" : (netAfterTrans > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netAfterTrans) + "</span></div>" +
+        '  <div style="display:flex;justify-content:space-between;font-size:12px;"><span>$50M+ Building Kept? (Incl. Repl. Risk):</span><strong class="tabular ' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "text-err" : "text-ok") + '">' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "At Risk (" + fmtUsdM(netInclRepl) + ")" : "Kept (+$50M)") + "</strong></div>" +
         "</div>";
 
       var splitGap = Math.max(0, totalSections - totalOptSections);
       var livePressure = 2.0 * totalSmall + 1.0 * totalAwk + 0.5 * splitGap;
       var meanClass = totalSections > 0 ? (totalHc / totalSections) : 0;
+      var lrNameMap = { Low: "Slower", Base: "Expected", High: "Faster" };
       document.getElementById("sim-split-card").innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Split-Grade &amp; 2036–37 Outlook</h3><span class="badge ' + (totalSmall === 0 ? "badge-ok" : "badge-warn") + '">' + totalSmall + " grades &lt;38</span></div>" +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Classrooms &amp; 2036–37 Seat Outlook</h3><span class="badge ' + (totalSmall === 0 ? "badge-ok" : "badge-warn") + '">' + totalSmall + " small grades (&lt;38)</span></div>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Single-Grade Sections</div><strong class="tabular" style="font-size:1.1rem;">' + totalSections + " (" + meanClass.toFixed(2) + " avg)</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Rooms Over / Split Idx</div><strong class="tabular" style="font-size:1.1rem;">' + overRooms + " / " + livePressure.toFixed(1) + "</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036 West K–5 (' + esc(STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.1rem;">' + west36Sim.toFixed(0) + " (" + west36Util.toFixed(1) + "%)</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036 Seat Balance</div><strong class="tabular ' + (west36Headroom < 0 ? "text-err" : "text-ok") + '" style="font-size:1.1rem;">' + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " / " + westCap + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Homerooms &amp; Class Size</div><strong class="tabular" style="font-size:1.1rem;">' + totalSections + " (" + meanClass.toFixed(1) + " avg)</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Rooms Short / Split Risk</div><strong class="tabular" style="font-size:1.1rem;">' + overRooms + " / " + livePressure.toFixed(1) + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West (' + esc(lrNameMap[STATE.lrPacing] || STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.1rem;">' + west36Sim.toFixed(0) + " (" + west36Util.toFixed(1) + "%)</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West Seat Cushion</div><strong class="tabular ' + (west36Headroom < 0 ? "text-err" : "text-ok") + '" style="font-size:1.1rem;">' + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " / " + westCap + "</strong></div>" +
         "</div>";
 
       renderScorecard();
@@ -816,9 +876,9 @@
       var scen = STATE.tableScenario;
       var is2036 = scen === "2036-37 Base";
       document.querySelectorAll("#sim-table-scen-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-scen") === scen); });
-      var tbLabel = STATE.transBasis === "exclude" ? "Net (Ex-Trans)" : (STATE.transBasis === "gross" ? "Net (100% Gross)" : "Net (30% Local)");
+      var tbLabel = STATE.transBasis === "exclude" ? "10-Yr Net (No Bus)" : (STATE.transBasis === "gross" ? "10-Yr Net (100% Tax)" : "10-Yr Net (30% Local)");
       var head =
-        '<thead><tr><th>Policy Option</th><th class="num">Moves</th><th class="num">AR</th><th class="num">Art</th><th class="num">Deer Creek</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Routes</th><th class="num">&ge;95 / &ge;100</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
+        '<thead><tr><th>Policy Choice</th><th class="num">Kids Moving</th><th class="num">Alberta Rider</th><th class="num">Art Rutkin</th><th class="num">Deer Creek</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Bus Routes</th><th class="num">Tight / Over</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
       var rowsHtml = data.options.map(function (opt) {
         var vt = opt.v4_transport;
         var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
@@ -848,7 +908,8 @@
           document.getElementById("sim-opt-select").value = STATE.optionId;
           syncSplit();
           render();
-          window.scrollTo({ top: 120, behavior: "smooth" });
+          var labEl = document.getElementById("live-lab");
+          if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
     }
@@ -1678,22 +1739,22 @@
     var vc = data.meta.verdict_counts;
 
     document.getElementById("fc-summary-cards").innerHTML = [
-      { label: "Closure Report Claims", val: String(data.claims.length), sub: (vc.verified || 3) + " exact · " + (vc.verified_with_caveat || 12) + " caveated", cls: "text-blue" },
-      { label: "Confirmed Discrepancy", val: String(vc.discrepancy || 1), sub: "Closure p.5 OHA birth chart (~300/yr gap)", cls: "text-err" },
-      { label: "Unverifiable Publicly", val: String(vc.unverifiable_publicly || 4), sub: "Split-grade counts, $2.5M swing, tracts", cls: "text-muted" },
-      { label: "Board Questions & Meetings", val: "8 + 9", sub: "8 technical requests · 9 meeting claims", cls: "text-ok" }
+      { label: "1. Tested Claims", val: String(data.claims.length) + " Claims", sub: (vc.verified || 3) + " exact · " + (vc.verified_with_caveat || 12) + " need missing context", cls: "text-blue", cardCls: "card" },
+      { label: "2. Data Error Found", val: String(vc.discrepancy || 1) + " Mismatch", sub: "Page 5 Oregon birth chart is ~300/yr off", cls: "text-err", cardCls: "card card-danger" },
+      { label: "3. Missing Public Math", val: String(vc.unverifiable_publicly || 4) + " Unreleased", sub: "Split-grade counts, $2.5M swing & Nov. 3,953", cls: "text-warn", cardCls: "card" },
+      { label: "4. Community FAQs & Asks", val: "18 + 8", sub: "18 plain-English FAQs · 8 Board asks", cls: "text-ok", cardCls: "card card-featured" }
     ].map(function (c) {
-      return '<div class="card"><div class="text-muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">' + esc(c.label) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
+      return '<div class="' + c.cardCls + '"><div class="text-muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">' + esc(c.label) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
     }).join("");
 
     function renderReportClaims() {
       var pdfBase = data.meta.closure_report_pdf_url || "";
       var pills = [
         { id: "all", lbl: "All (" + data.claims.length + ")" },
-        { id: "discrepancy", lbl: "Discrepancy (" + vc.discrepancy + ")" },
-        { id: "unverifiable_publicly", lbl: "Unverifiable (" + vc.unverifiable_publicly + ")" },
-        { id: "verified_with_caveat", lbl: "Caveated (" + vc.verified_with_caveat + ")" },
-        { id: "verified", lbl: "Verified (" + vc.verified + ")" }
+        { id: "discrepancy", lbl: "Data Mismatch (" + vc.discrepancy + ")" },
+        { id: "unverifiable_publicly", lbl: "Not Released (" + vc.unverifiable_publicly + ")" },
+        { id: "verified_with_caveat", lbl: "Needs Context (" + vc.verified_with_caveat + ")" },
+        { id: "verified", lbl: "Exact Match (" + vc.verified + ")" }
       ];
       var pWrap = document.getElementById("fc-r-verdict-pills");
       pWrap.innerHTML = pills.map(function (p) { return '<button type="button" class="pill-btn' + (STATE.rVerdict === p.id ? " active" : "") + '" data-v="' + p.id + '">' + esc(p.lbl) + "</button>"; }).join("");
@@ -1708,20 +1769,20 @@
       });
       var list = document.getElementById("fc-report-list");
       list.innerHTML = filtered.length ? filtered.map(function (c) {
-        var cavs = c.caveats.length ? '<ul style="padding-left:18px;margin:6px 0 0;font-size:13px;">' + c.caveats.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : " <span>No discrepancies flagged.</span>";
+        var cavs = c.caveats.length ? '<ul style="padding-left:18px;margin:6px 0 0;font-size:13px;">' + c.caveats.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : " <span>No missing context flagged.</span>";
         return (
           '<article class="card">' +
           '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
           '    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
           '      <span class="' + verdictBadgeClass(c.verdict) + '">' + esc(verdictLabel(c.verdict)) + "</span>" +
-          '      <a class="ext-badge" href="' + esc(pdfBase + "#page=" + c.pdf_page) + '" target="_blank" rel="noopener noreferrer">TTSD Report p. ' + esc(c.pdf_page) + " &#8599;</a>" +
+          '      <a class="ext-badge" href="' + esc(pdfBase + "#page=" + c.pdf_page) + '" target="_blank" rel="noopener noreferrer">District Report p. ' + esc(c.pdf_page) + " &#8599;</a>" +
           '      <span class="text-muted" style="font-size:12px;">' + esc(c.category.replace(/_/g, " ")) + "</span>" +
           "    </div>" +
           '    <span class="text-muted" style="font-size:11.5px;font-family:var(--font-mono);">' + esc(c.claim_id) + "</span>" +
           "  </div>" +
           '  <h3 style="font-size:1rem;">' + esc(c.claim_summary) + "</h3>" +
           '  <p style="font-size:13.5px;margin-bottom:6px;">' + esc(c.explanation) + "</p>" +
-          '  <div class="tech-detail"><strong>Audit Caveats &amp; Datasets (' + esc(c.datasets_checked.join(", ")) + "):</strong>" + cavs + "</div>" +
+          '  <div class="tech-detail"><strong>Source Notes &amp; Public Files (' + esc(c.datasets_checked.join(", ")) + "):</strong>" + cavs + "</div>" +
           "</article>"
         );
       }).join("") : '<div class="card text-muted">No Closure Report claims match this filter.</div>';
@@ -1739,7 +1800,7 @@
           '  <h3>' + esc(q.title) + "</h3>" +
           '  <p style="font-size:13.5px;margin-bottom:8px;">' + esc(q.question) + "</p>" +
           '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">' +
-          '    <span class="text-muted">Ref: ' + esc(q.citation) + "</span>" +
+          '    <span class="text-muted">Source: ' + esc(q.citation) + "</span>" +
           (q.external_url ? '<a href="' + esc(q.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">' + esc(q.external_label) + "</a>" : "") +
           "  </div>" +
           "</article>"
@@ -1759,7 +1820,7 @@
     function renderMeetings() {
       document.getElementById("fc-events-grid").innerHTML = data.meeting_events.map(function (ev) {
         var ext = ev.source_kind === "external" || ev.url.indexOf("http") === 0;
-        return '<article class="card"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span class="badge badge-info">' + esc(ev.date) + "</span>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Our Audit</span>') + '</div><h3 style="font-size:0.98rem;">' + esc(ev.title) + '</h3><p style="font-size:12.5px;margin-bottom:8px;">' + esc(ev.summary) + '</p><a href="' + esc(ev.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="font-size:12px;font-weight:700;">' + esc(ev.source_label) + (ext ? " &#8599;" : " &rarr;") + "</a></article>";
+        return '<article class="card"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span class="badge badge-info">' + esc(ev.date) + "</span>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Our Review</span>') + '</div><h3 style="font-size:0.98rem;">' + esc(ev.title) + '</h3><p style="font-size:12.5px;margin-bottom:8px;">' + esc(ev.summary) + '</p><a href="' + esc(ev.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="font-size:12px;font-weight:700;">' + esc(ev.source_label) + (ext ? " &#8599;" : " &rarr;") + "</a></article>";
       }).join("");
 
       var sWrap = document.getElementById("fc-m-stakeholder-pills");
@@ -1771,11 +1832,11 @@
       var vWrap = document.getElementById("fc-m-verdict-pills");
       if (vWrap) {
         var mVerds = [
-          { id: "all", lbl: "All Verdicts" },
-          { id: "verified", lbl: "Verified" },
-          { id: "partially_true", lbl: "Partially True" },
-          { id: "caveated", lbl: "Caveated" },
-          { id: "unverifiable", lbl: "Unverifiable" }
+          { id: "all", lbl: "All Results" },
+          { id: "verified", lbl: "Exact Match" },
+          { id: "partially_true", lbl: "Partly Accurate" },
+          { id: "caveated", lbl: "Needs Context" },
+          { id: "unverifiable", lbl: "Not Public" }
         ];
         vWrap.innerHTML = mVerds.map(function (v) {
           return '<button type="button" class="pill-btn' + (STATE.mVerdict === v.id ? " active" : "") + '" data-mv="' + esc(v.id) + '">' + esc(v.lbl) + "</button>";
@@ -1824,13 +1885,13 @@
         "<thead><tr><th>Type</th><th>Category</th><th>Record / Document</th><th>Details</th><th>Open</th></tr></thead><tbody>" +
         rows.map(function (s) {
           var ext = s.kind === "external" || s.url.indexOf("http") === 0;
-          return "<tr><td>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Audit</span>') + '</td><td><span class="badge badge-info">' + esc(s.category) + "</span></td><td><strong>" + esc(s.title) + '</strong></td><td class="text-muted">' + esc(s.ref) + '</td><td><a href="' + esc(s.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + (ext ? "Open &#8599;" : "Read &rarr;") + "</a></td></tr>";
+          return "<tr><td>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Review</span>') + '</td><td><span class="badge badge-info">' + esc(s.category) + "</span></td><td><strong>" + esc(s.title) + '</strong></td><td class="text-muted">' + esc(s.ref) + '</td><td><a href="' + esc(s.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + (ext ? "Open &#8599;" : "Read &rarr;") + "</a></td></tr>";
         }).join("") + "</tbody>";
     }
 
     var catSel = document.getElementById("fc-r-category");
     var cats = Array.from(new Set(data.claims.map(function (c) { return c.category; })));
-    catSel.innerHTML = '<option value="all">All Categories</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/_/g, " ")) + "</option>"; }).join("");
+    catSel.innerHTML = '<option value="all">All Topics</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/_/g, " ")) + "</option>"; }).join("");
     catSel.addEventListener("change", function () { STATE.rCategory = catSel.value; renderReportClaims(); });
     document.getElementById("fc-r-search").addEventListener("input", function (e) { STATE.rQuery = e.target.value; renderReportClaims(); });
     document.getElementById("fc-m-search").addEventListener("input", function (e) { STATE.mQuery = e.target.value; renderMeetings(); });
@@ -1845,6 +1906,7 @@
     });
 
     renderReportClaims();
+    mountQaAccordion(data.scripts.qa_rebuttals, "fc-qa-list", "fc-qa-search", "fc-qa-toggle-all");
     renderTechQuestions();
     renderMeetings();
     renderSources();
@@ -1908,39 +1970,7 @@
     document.getElementById("act-timer-reset").addEventListener("click", resetTimer);
     renderScript(); resetTimer();
 
-    function renderQa() {
-      var q = STATE.qaQuery.trim().toLowerCase();
-      var filtered = data.scripts.qa_rebuttals.filter(function (item) {
-        return !q || (item.num + " " + item.question + " " + item.answer).toLowerCase().indexOf(q) !== -1;
-      });
-      var list = document.getElementById("act-qa-list");
-      list.innerHTML = filtered.length ? filtered.map(function (item, idx) {
-        var open = STATE.allExpanded || idx < 2;
-        return (
-          '<div class="accordion-item">' +
-          '  <button type="button" class="accordion-trigger" aria-expanded="' + (open ? "true" : "false") + '">' +
-          '    <span><span class="badge badge-info" style="margin-right:8px;">' + esc(item.num) + "</span>" + esc(item.question) + "</span>" +
-          '    <span class="text-muted" style="font-size:18px;line-height:1;">' + (open ? "&minus;" : "+") + "</span>" +
-          "  </button>" +
-          '  <div class="accordion-body' + (open ? "" : " hidden") + '"><p style="margin:0;">' + esc(item.answer) + "</p></div>" +
-          "</div>"
-        );
-      }).join("") : '<div class="card text-muted">No Q&amp;A items match your search.</div>';
-      list.querySelectorAll(".accordion-trigger").forEach(function (trig) {
-        trig.addEventListener("click", function () {
-          var isHidden = trig.nextElementSibling.classList.toggle("hidden");
-          trig.setAttribute("aria-expanded", isHidden ? "false" : "true");
-          trig.lastElementChild.innerHTML = isHidden ? "+" : "&minus;";
-        });
-      });
-    }
-    document.getElementById("act-qa-search").addEventListener("input", function (e) { STATE.qaQuery = e.target.value; renderQa(); });
-    document.getElementById("act-qa-toggle-all").addEventListener("click", function (e) {
-      STATE.allExpanded = !STATE.allExpanded;
-      e.currentTarget.textContent = STATE.allExpanded ? "Collapse All" : "Expand All";
-      renderQa();
-    });
-    renderQa();
+    mountQaAccordion(data.scripts.qa_rebuttals, "act-qa-list", "act-qa-search", "act-qa-toggle-all");
 
     function renderSlides() {
       var slides = data.slides_12 || [];

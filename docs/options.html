@@ -3,86 +3,123 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Options 0–5 Policy &amp; Busing Simulator · TTSD K–5 Audit</title>
+  <title>Conclusion &amp; Scenario Lab · TTSD K–5 Audit</title>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body data-page="options" data-mode="brief">
   <header id="site-header"></header>
   <main>
-    <section class="band-hero" style="padding:26px 0;">
+    <section class="band-hero">
       <div class="container">
-        <span class="eyebrow">Interactive Options 0–5 Policy Simulator · Exact Headcount Conservation</span>
-        <h1>Simulate Closure Options, Housing Pace, Capacity &amp; Busing Costs</h1>
+        <span class="eyebrow">Conclusion &amp; Board Recommendations · Comparing All 10 Choices</span>
+        <h1>Conclusion: Keep All 11 Schools Open — With Smarter, Cheaper Ways to Balance Classrooms</h1>
         <p class="standfirst">
-          Test any of the 10 policy options across Kingston Terrace pace, closure splits, capacity standards, and <code>ORS 327.013</code> transportation reimbursement (70% State Grant / 30% Local vs. 100% Gross Taxpayer). Every setting conserves exact district enrollment (<code>4,282.9</code> in 2031–32 Base).
+          Putting together the enrollment forecast, neighborhood maps, busing costs, and public-record fact-check points to one clear conclusion: <strong>closing Alberta Rider creates more crowding, longer bus rides, and higher total taxpayer costs than it solves</strong>. Below are our practical recommendations—followed by an interactive Scenario Lab where you can change the assumptions and verify the math yourself.
         </p>
+
+        <div class="grid-4" style="margin-top:18px;">
+          <article class="card card-featured card-interactive" data-pick-opt="Option_1_Keep_AR_West_Redraw" style="cursor:pointer;">
+            <span class="badge badge-ok">Recommendation #1 · Option 1</span>
+            <h3 style="margin-top:8px;">Keep AR + Small West Redraw</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Shifts ~142 students so Alberta Rider shares Kingston Terrace growth. West-side schools balance cleanly at 65%–71% full, <strong>65.3% keep walking</strong>, and the district adds less than 1 bus route ($0.17M local / 10 yrs).
+            </p>
+          </article>
+
+          <article class="card card-featured card-interactive" data-pick-opt="Option_1b_West_Redraw_Plus_TWI" style="cursor:pointer;">
+            <span class="badge badge-ok">Recommendation #2 · Option 1b</span>
+            <h3 style="margin-top:8px;">Zero Crowded Schools Districtwide</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Pairs the west-side redraw with east-side dual-language adjustments so <strong>zero schools anywhere exceed 95%</strong>, keeping class sizes balanced (~21.4 avg) and saving a $50M+ building.
+            </p>
+          </article>
+
+          <article class="card card-interactive" data-pick-opt="Option_5A_Trigger_West_Redraw" style="cursor:pointer;">
+            <span class="badge badge-info">If Pausing · Option 5A</span>
+            <h3 style="margin-top:8px;">Wait &amp; Check 2026–28 Data First</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Hold any irreversible closure until TTSD publishes its missing 3,953 model and real 2026–28 Kingston Terrace home builds—then adjust neighborhood lines instead of tearing down capacity.
+            </p>
+          </article>
+
+          <article class="card card-danger card-interactive" data-pick-opt="Option_0_TTSD_Proposed_B2" style="cursor:pointer;">
+            <span class="badge badge-err">Why Reject Option 0</span>
+            <h3 style="margin-top:8px;">District Plan Fails Stress Tests</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Closing Alberta Rider fills Deer Creek to <strong>102.7%</strong> by 2031, pushes <strong>785 kids off walk routes</strong> onto 20+ new bus routes ($5.60M local / $18.68M total), and triggers a -$11.24M total taxpayer loss.
+            </p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="band band-surface" style="padding:26px 0;">
+    <section class="band band-surface" id="live-lab" style="padding:26px 0;">
       <div class="container">
+        <span class="eyebrow">Interactive Scenario Lab · Stress-Test the Conclusion</span>
+        <h2 style="margin-bottom:10px;">Test Any Plan, Homebuilding Speed, or Bus Cost Yourself</h2>
+
         <div class="how-to-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div><span class="badge badge-info">30-Second Guide</span> <strong style="margin-left:8px;">How to Stress-Test Assumptions</strong></div>
+            <div><span class="badge badge-info">30-Second Guide</span> <strong style="margin-left:8px;">How to Read &amp; Test These Scenarios</strong></div>
             <button type="button" class="btn btn-sm no-print" id="sim-howto-toggle">Hide Guide</button>
           </div>
           <div id="sim-howto-body" style="margin-top:10px;">
             <div class="grid-3" style="gap:12px;font-size:13px;margin-bottom:10px;">
-              <div><strong>1. Compare Plans:</strong> Toggle <code>Opt 0: TTSD B2</code> against <code>Opt 1: West Redraw</code> (minimal busing) and <code>Opt 1b</code> (zero &ge;95% schools).</div>
-              <div><strong>2. Toggle Transport Basis:</strong> Switch between <em>Exclude Transport</em>, <em>Net Local 30%</em>, and <em>Gross Taxpayer 100%</em> to see how bus routes reshape 10-year net cashflow.</div>
-              <div><strong>3. Stress-Test Growth:</strong> Slide <em>Kingston Terrace Pace</em> down to 75% or switch <em>Capacity</em> between Closure (5,850) and 2024 LRFP (6,425).</div>
+              <div><strong>1. Compare Plans:</strong> Switch between the District’s closure plan (<code>Option 0</code>) and keeping Alberta Rider open (<code>Option 1</code> or <code>Option 1b</code>) to watch Deer Creek and districtwide crowding drop immediately.</div>
+              <div><strong>2. Check Real Bus Costs:</strong> Toggle between <em>Net Local 30%</em> (after 70% State Grant) and <em>Total Taxpayer 100%</em> to see how extra bus routes wipe out closure savings.</div>
+              <div><strong>3. Stress-Test Growth:</strong> Slide <em>Kingston Terrace Home Speed</em> down to 75% or switch school size rules—every setting keeps the exact same <code>4,282.9</code> kids in 2031–32 so schools never vanish on paper.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TRY A TEST:</span>
-              <button type="button" class="try-btn" id="try-slow-kt">Opt 0 if KT slows 25%</button>
-              <button type="button" class="try-btn" id="try-opt1">Opt 1 (Lowest Busing)</button>
-              <button type="button" class="try-btn" id="try-opt1b">Opt 1b (Zero &ge;95%)</button>
-              <button type="button" class="try-btn" id="try-lrfp">Opt 0 @ LRFP 6,425</button>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TRY A QUICK TEST:</span>
+              <button type="button" class="try-btn" id="try-opt1">Load Rec #1: Option 1</button>
+              <button type="button" class="try-btn" id="try-opt1b">Load Rec #2: Option 1b (Zero Overcrowding)</button>
+              <button type="button" class="try-btn" id="try-slow-kt">District Plan if New Homes Slow 25%</button>
+              <button type="button" class="try-btn" id="try-lrfp">District Plan vs. Larger Room Size (6,425)</button>
             </div>
           </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <div style="font-size:12.5px;font-weight:700;color:var(--muted);">QUICK-SELECT POLICY OPTION:</div>
-          <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset Defaults</button>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);">PICK A PLAN TO TEST:</div>
+          <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset to District Plan</button>
         </div>
         <div id="sim-preset-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
 
         <div class="card" style="margin-bottom:16px;">
           <div class="grid-4" style="align-items:end;">
             <div>
-              <label for="sim-opt-select" style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;">ALL 10 POLICY OPTIONS</label>
+              <label for="sim-opt-select" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">ALL 10 POLICY CHOICES</label>
               <select id="sim-opt-select" style="width:100%;"></select>
             </div>
             <div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
-                <span class="text-muted">KINGSTON TERRACE PACE</span>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;">
+                <span class="text-muted">NEW HOME SPEED (KINGSTON TERR.)</span>
                 <span id="sim-kt-label" class="text-blue tabular">100%</span>
               </div>
               <input id="sim-kt-slider" type="range" min="0" max="125" step="5" value="100" />
-              <div style="font-size:11.5px;color:var(--muted);">0% = zero KT excess · 100% = Base</div>
+              <div style="font-size:11.5px;color:var(--muted);">0% = zero extra homes · 100% = expected pace</div>
             </div>
             <div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
-                <span class="text-muted">IF AR CLOSES: ART / DC SPLIT</span>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;">
+                <span class="text-muted">IF AR CLOSES: ART RUTKIN / DEER CREEK SPLIT</span>
                 <span id="sim-split-label" class="text-blue tabular">34.4% / 65.6%</span>
               </div>
               <input id="sim-split-slider" type="range" min="25" max="65" step="0.5" value="34.4" />
               <div id="sim-split-note" style="font-size:11.5px;color:var(--muted);"></div>
             </div>
             <div>
-              <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;">CAPACITY DEFINITION <button type="button" class="term-chip" data-term="Capacity">?</button></div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">BUILDING CAPACITY RULE <button type="button" class="term-chip" data-term="Capacity">?</button></div>
               <div id="sim-cap-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
             </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:12px;font-weight:700;color:var(--muted);">TRANSPORT COST BASIS <button type="button" class="term-chip" data-term="ORS 327.013">?</button>:</span>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">HOW TO COUNT BUS COSTS <button type="button" class="term-chip" data-term="ORS 327.013">?</button>:</span>
               <div id="sim-trans-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:12px;font-weight:700;color:var(--muted);">2036–37 PACING:</span>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">2036–37 BUILDING PACE:</span>
               <div id="sim-lr-btns" style="display:flex;gap:6px;"></div>
             </div>
           </div>
@@ -94,8 +131,8 @@
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
               <div>
-                <h2 style="margin:0;font-size:1.12rem;">2031–32 Utilization Across All 11 Schools</h2>
-                <div style="font-size:12px;color:var(--muted);">Green = 70%–90% target · Bold = West-Side schools</div>
+                <h2 style="margin:0;font-size:1.12rem;">How Full Each School Gets in 2031–32</h2>
+                <div style="font-size:12px;color:var(--muted);">Green zone (70%–90%) is healthy · Orange (95%+) is tight · Red (100%+) overflows · Bold = West Side</div>
               </div>
               <div id="sim-dist-badge" style="font-size:13px;font-weight:700;"></div>
             </div>
@@ -110,12 +147,13 @@
       </div>
     </section>
 
-    <section class="band">
+    <section class="band" id="scorecard">
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <h2>All 10 Policy Options Comparison Scorecard</h2>
-            <p style="margin:0;font-size:13.5px;">Click any row to load that option into the simulator above; net 10-year value reflects the active Transport Cost Basis.</p>
+            <span class="eyebrow">Side-by-Side Comparison · All 10 Policy Choices</span>
+            <h2 style="margin-bottom:4px;">Final Scorecard: How Each Option Stacks Up</h2>
+            <p style="margin:0;font-size:13.5px;">Click any row to load that plan into the interactive lab above. Costs reflect whichever Bus Cost setting you picked above.</p>
           </div>
           <div id="sim-table-scen-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
