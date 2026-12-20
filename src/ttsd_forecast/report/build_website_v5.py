@@ -873,7 +873,7 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         {
             "num": "Q1",
             "question": "Alberta Rider is only at 58% (290 students) — how can we justify keeping a half-empty building open?",
-            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below 2024 LRFP 575 at both schools). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (West Redraw) moves just 141.8 students (routing 75% of Kingston Terrace growth to AR) to bring all 4 West-Side schools to 65.1%–70.7% (Option 1b: 68.1%–83.5%) with only 0.73 extra bus routes ($0.17M 10-yr local).",
+            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below their 2024 LRFP main capacities of 525 and 575). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (West Redraw) moves just 141.8 students (routing 75% of Kingston Terrace growth to AR) to bring all 4 West-Side schools to 65.1%–70.7% (Option 1b: 68.1%–83.5%) with only 0.73 extra bus routes ($0.17M 10-yr local).",
         },
         {
             "num": "Q2",
@@ -2873,6 +2873,69 @@ def _build_site_js() -> str:
     { href: "workbench.html", label: "Workbench" }
   ];
 
+  var OPTION_META = {
+    Status_Quo_Baseline: {
+      name: "Do Nothing (Current Lines)",
+      family: "Baseline",
+      shortDesc: "Keep all 11 schools and current 2026–27 boundaries unchanged.",
+      summary: "Keep all 11 schools and today’s boundary lines unchanged through 2031–32."
+    },
+    Option_0_TTSD_Proposed_B2: {
+      name: "District Plan (Close AR)",
+      family: "District Closure",
+      shortDesc: "Close AR in 2028–29 (34% Art Rutkin / 66% Deer Creek) + 8 boundary changes.",
+      summary: "Close Alberta Rider in 2028–29 (shifting kids 34% to Art Rutkin and 66% to Deer Creek), redraw 8 boundary zones districtwide, keep Kingston Terrace at Deer Creek, and host Durham and Bridgeport construction."
+    },
+    Option_1_Keep_AR_West_Redraw: {
+      name: "Rec #1 · Option 1 (West Redraw)",
+      family: "Keep All 11 Open",
+      shortDesc: "Keep all 11 open; route 75% of Kingston Terrace new homes to AR.",
+      summary: "Keep all 11 schools open. Starting 2028–29, send 75% of Deer Creek’s Kingston Terrace growth and 5% of existing homes to Alberta Rider, plus 20% of Alberta Rider’s north edge to Mary Woodward."
+    },
+    Option_1b_West_Redraw_Plus_TWI: {
+      name: "Rec #2 · Option 1b (West + East TWI)",
+      family: "Keep All 11 Open",
+      shortDesc: "Keep all 11 open; add east-side Dual-Language relief (0 schools >=95%).",
+      summary: "Keep all 11 schools open. Pairs Option 1’s west-side boundary fix with east-side Dual-Language boundary adjustments so zero schools reach 95% full."
+    },
+    Option_2_Mothball_Swing_Reopen: {
+      name: "Option 2 (2-Yr Swing + Reopen AR)",
+      family: "Temporary Swing",
+      shortDesc: "Host Durham/Bridgeport construction (save $2.5M), reopen AR in 2030–31.",
+      summary: "Use Alberta Rider temporarily for Durham (2028–29) and Bridgeport (2029–30) construction to save $2.5M in portables, keep the building, and reopen Alberta Rider in 2030–31."
+    },
+    Option_3a_With_B2_Cascade: {
+      name: "Option 3a (50/50 + Portables + East)",
+      family: "50/50 Split Tests",
+      shortDesc: "Close AR, split 50/50 + keep Deer Creek portables + east-side changes.",
+      summary: "Close Alberta Rider in 2028–29, split its students 50/50 between Art Rutkin and Deer Creek while keeping Deer Creek’s 75 portable seats, and keep all east-side boundary changes."
+    },
+    Option_3b_Direct_West_No_Cascade: {
+      name: "Option 3b (50/50 + Portables, West)",
+      family: "50/50 Split Tests",
+      shortDesc: "Close AR, split 50/50 + keep Deer Creek portables (no east shifts).",
+      summary: "Close Alberta Rider in 2028–29, split its students 50/50 between Art Rutkin and Deer Creek while keeping Deer Creek’s 75 portable seats, with no east-side boundary changes."
+    },
+    Option_4_Alt_Closure_Mary_Woodward: {
+      name: "Option 4 (Close 1979 Woodward)",
+      family: "Alt. Closure Test",
+      shortDesc: "Close older Woodward instead; strands $25M promised in 2025 bond.",
+      summary: "Close 1979 Mary Woodward in 2028–29 (splitting students 50% to Alberta Rider, 30% to C.F. Tigard, 20% to Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond."
+    },
+    Option_5A_Trigger_West_Redraw: {
+      name: "Option 5A (Delay -> West Redraw)",
+      family: "Wait & Verify",
+      shortDesc: "Check 2028 data first, then draw Option 1 lines if new homes hit >=60%.",
+      summary: "Pause through 2028–29 until TTSD releases its unpublished model and real homebuilding is checked; trigger Option 1’s west-side boundary fix if Kingston Terrace builds at least 60% of schedule."
+    },
+    Option_5B_Trigger_Closure: {
+      name: "Option 5B (Delay -> Close If Stall)",
+      family: "Wait & Verify",
+      shortDesc: "Check 2028 data first; close AR in 2030–31 only if building stalls <40%.",
+      summary: "Pause through 2028–29; carry out delayed closure with districtwide boundary shifts in 2030–31 only if Kingston Terrace construction stalls below 40%."
+    }
+  };
+
   var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function esc(str) {
     return String(str == null ? "" : str).replace(/[&<>"']/g, function (ch) {
@@ -3336,8 +3399,7 @@ def _build_site_js() -> str:
     });
   }
 
-  /* ================= PAGE 1: INDEX ================= */
-  function initIndexPage() {
+  function renderFacilityComparisonTable() {
     var data = window.TTSD_DATA;
     var tbl = document.getElementById("home-facility-table");
     if (tbl && data.facility_comparison) {
@@ -3351,6 +3413,12 @@ def _build_site_js() -> str:
         }).join("") +
         "</tbody>";
     }
+  }
+
+  /* ================= PAGE 1: INDEX ================= */
+  function initIndexPage() {
+    var data = window.TTSD_DATA;
+    renderFacilityComparisonTable();
 
     var tTbl = document.getElementById("home-transport-table");
     if (tTbl && data.options) {
@@ -3376,6 +3444,33 @@ def _build_site_js() -> str:
             '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "% (" + vt.mean_road_miles_base.toFixed(2) + " mi)</td>" +
             '<td class="num">' + vt.perm_total_routes_base.toFixed(2) + (vt.swing_total_route_years_base > 0 ? " + " + vt.swing_total_route_years_base + " swing rt-yrs" : "") + "</td>" +
             '<td class="num">' + fmtUsdM(netPre) + "</td>" +
+            '<td class="num"><strong class="' + (netLoc < 0 ? "text-err" : (netLoc > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netLoc) + "</strong></td>" +
+            '<td class="num"><strong class="' + (netGrs < 0 ? "text-err" : (netGrs > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netGrs) + "</strong></td>" +
+            "</tr>"
+          );
+        }).join("") +
+        "</tbody>";
+    }
+
+    var allOptTbl = document.getElementById("home-all-options-table");
+    if (allOptTbl && data.options) {
+      allOptTbl.innerHTML =
+        '<thead><tr><th style="min-width:260px;">Scenario (Click to Test)</th><th class="num">Kids<br>Moving</th><th class="num">Alberta<br>Rider</th><th class="num">Deer<br>Creek</th><th class="num">Art<br>Rutkin</th><th class="num">Can Walk<br>&le;1 Mi</th><th class="num">+Bus<br>Routes</th><th class="num">10-Yr<br>Local Net</th><th class="num">10-Yr<br>Total Tax</th></tr></thead><tbody>' +
+        data.options.map(function (opt) {
+          var meta = OPTION_META[opt.option_id] || { name: opt.short_label, family: opt.option_group };
+          var u = opt.variants.v2_Base.schools_util_pct;
+          var vt = opt.v4_transport;
+          var netLoc = vt.net_10yr_after_transport_local_usd;
+          var netGrs = vt.net_10yr_after_transport_gross_usd;
+          return (
+            "<tr>" +
+            '<td><a href="options.html?opt=' + esc(opt.option_id) + '"><strong>' + esc(meta.name) + '</strong></a><div class="text-muted" style="font-size:12.5px;margin-top:2px;line-height:1.35;">' + esc(meta.shortDesc || meta.summary || opt.description) + "</div></td>" +
+            '<td class="num">' + opt.reassigned_2028_29.toFixed(0) + "</td>" +
+            '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
+            '<td class="num"><span class="' + utilBadgeClass(u["Deer Creek"]) + '">' + u["Deer Creek"].toFixed(1) + "%</span></td>" +
+            '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
+            '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "%</td>" +
+            '<td class="num">' + (vt.perm_total_routes_base > 0 ? "+" : "") + vt.perm_total_routes_base.toFixed(1) + (vt.swing_total_route_years_base > 0 ? " (+swing)" : "") + "</td>" +
             '<td class="num"><strong class="' + (netLoc < 0 ? "text-err" : (netLoc > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netLoc) + "</strong></td>" +
             '<td class="num"><strong class="' + (netGrs < 0 ? "text-err" : (netGrs > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netGrs) + "</strong></td>" +
             "</tr>"
@@ -3497,18 +3592,10 @@ def _build_site_js() -> str:
       render();
     });
 
-    var FRIENDLY_PRESETS = {
-      Option_0_TTSD_Proposed_B2: "District Plan (Close AR)",
-      Option_1_Keep_AR_West_Redraw: "Rec #1 · Option 1",
-      Option_1b_West_Redraw_Plus_TWI: "Rec #2 · Option 1b",
-      Option_2_Mothball_Swing_Reopen: "Option 2 (2-Yr Swing)",
-      Option_5A_Trigger_West_Redraw: "Wait & Redraw (Opt 5A)",
-      Status_Quo_Baseline: "Do Nothing (Current Lines)"
-    };
     var presetWrap = document.getElementById("sim-preset-pills");
     presetWrap.innerHTML = PRESETS.map(function (id) {
       var o = data.options.find(function (x) { return x.option_id === id; });
-      var lbl = FRIENDLY_PRESETS[id] || o.short_label;
+      var lbl = (OPTION_META[id] && OPTION_META[id].name) || o.short_label;
       return '<button type="button" class="pill-btn" data-opt="' + esc(id) + '">' + esc(lbl) + "</button>";
     }).join("");
     presetWrap.querySelectorAll("button").forEach(function (b) {
@@ -3651,7 +3738,7 @@ def _build_site_js() -> str:
         '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
         '  <span class="' + vBadge + '">' + esc(vText) + "</span>" +
         "</div>" +
-        '<p style="margin:0;font-size:14px;">' + esc(opt.description) + " Deer Creek sits at " + dcRow.util.toFixed(1) + "%, Art Rutkin at " + artRow.util.toFixed(1) + "%" +
+        '<p style="margin:0;font-size:14px;">' + esc((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].summary) || opt.description) + " Deer Creek sits at " + dcRow.util.toFixed(1) + "%, Art Rutkin at " + artRow.util.toFixed(1) + "%" +
         (arRow.closed ? " (Alberta Rider closes)" : ", Alberta Rider at " + arRow.util.toFixed(1) + "%") +
         ". <strong>" + vt.walk_zone_pct_base.toFixed(1) + "% of kids can walk &le;1 mi</strong> (+" + vt.perm_total_routes_base.toFixed(2) + " permanent bus routes). Net 10-Yr (" + esc(basisTitle) + "): <strong>" + fmtUsdM(netAfterTrans) + "</strong>.</p>" +
         '<div class="tech-detail">2028–29 Reassignments: ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West Side (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Incl. $50M Replacement Risk: " + fmtUsdM(netInclRepl) + ".</div>";
@@ -3746,7 +3833,7 @@ def _build_site_js() -> str:
         var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
         var ge = is2036 ? (opt.outlook_2036_base.west_ge_95 + " / " + opt.outlook_2036_base.west_ge_100) : (opt.variants[scen].schools_ge_95 + " / " + opt.variants[scen].schools_ge_100);
         var netVal = STATE.transBasis === "exclude" ? opt.finance_10yr.net_10yr_true_savings_ex_replacement : (STATE.transBasis === "gross" ? vt.net_10yr_after_transport_gross_usd : vt.net_10yr_after_transport_local_usd);
-        var shortLbl = FRIENDLY_PRESETS[opt.option_id] || opt.short_label;
+        var shortLbl = (OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.short_label;
         return (
           '<tr class="clickable-row ' + (opt.option_id === STATE.optionId ? "row-selected" : "") + '" data-opt-id="' + esc(opt.option_id) + '">' +
           "<td><strong>" + esc(shortLbl) + '</strong><div class="text-muted" style="font-size:11.5px;">' + esc(opt.option_label) + "</div></td>" +
@@ -4016,7 +4103,7 @@ def _build_site_js() -> str:
       var bm = sub.submarkets[0], kc = sub.submarkets[1];
       document.getElementById("map-submarket-card").innerHTML =
         '<article class="card" style="border-left:4px solid var(--amber);">' +
-        '  <span class="badge badge-warn">1. Retirement Core</span>' +
+        '  <span class="badge badge-warn">Retirement Core</span>' +
         '  <h3 style="margin-top:8px;">King City 55+ Communities</h3>' +
         '  <p style="font-size:13.5px;margin-bottom:10px;">Age-restricted retirement homes sell frequently from one older homeowner to another, contributing roughly zero elementary students.</p>' +
         '  <div class="grid-2" style="gap:8px;font-size:12.5px;">' +
@@ -4027,7 +4114,7 @@ def _build_site_js() -> str:
         "  </div>" +
         "</article>" +
         '<article class="card card-featured">' +
-        '  <span class="badge badge-info">2. Family Housing Next Door</span>' +
+        '  <span class="badge badge-info">Family Housing Next Door</span>' +
         '  <h3 style="margin-top:8px;">Bull Mountain Neighborhoods</h3>' +
         '  <p style="font-size:13.5px;margin-bottom:10px;">Large 1990s–2000s single-family houses near the school are now entering empty-nester turnover, bringing new families with school-age children back onto these streets.</p>' +
         '  <div class="grid-2" style="gap:8px;font-size:12.5px;">' +
@@ -4955,6 +5042,7 @@ def _build_site_js() -> str:
 
     document.getElementById("ev-glossary-search").addEventListener("input", function (e) { STATE.glossaryQuery = e.target.value; renderGlossary(); });
     document.getElementById("ev-manifest-search").addEventListener("input", function (e) { STATE.manQuery = e.target.value; renderManifest(); });
+    renderFacilityComparisonTable();
     renderFigures();
     renderGlossary();
     renderManifest();
@@ -5519,130 +5607,280 @@ def _render_index_html() -> str:
         <span class="eyebrow">Independent Review for the January School Board Vote</span>
         <h1>Should the District Permanently Close Alberta Rider Elementary School?</h1>
         <p class="standfirst">
-          In early 2027, the Tigard-Tualatin School District Board will vote on whether to permanently close Alberta Rider Elementary School starting in the 2028–2029 school year. Closing a neighborhood school will have a lasting effect on families and the whole community, and a decision that cannot be undone deserves careful due diligence. School Board members have openly shared how hard this decision is to make, yet the case for closure has leaned mainly on enrollment forecasts from the district’s demographic consultant, FLO Analytics (published in December 2025), along with an unpublished November 2026 forecast update in the closure report—without an independent second look at alternatives that keep all eleven schools open. This independent study checks the public data directly to provide its own enrollment forecast, boundary and busing review, and recommendations ahead of the January vote.
+          In early 2027, the Tigard-Tualatin School District Board will vote on whether to permanently close Alberta Rider Elementary School starting in the 2028–2029 school year. Closing a school affects families and neighborhoods for decades, so an irreversible decision deserves a careful look. Because the district’s case rests on one report from FLO Analytics—without exploring ways to keep all eleven schools open—this independent study was conducted to offer a second opinion with our own enrollment forecast, busing review, and practical alternatives.
         </p>
 
-        <div class="card" style="margin:18px 0 20px;">
-          <h2 style="margin-bottom:8px;">Introduction: What This Work Examines</h2>
-          <p style="font-size:15px;">
-            Everything in this review is built from 103 official public records. Those records include 17 years of state student enrollment counts from the Oregon Department of Education (2009 through 2025), official state birth records from the Oregon Health Authority, United States Census neighborhood profiles, more than 31,000 Washington County property and home-sale records, and the school district’s own facility and housing reports.
-          </p>
-          <p style="font-size:15px;">
-            <strong>Why the forecast dates matter:</strong> FLO Analytics’ latest published enrollment forecast came out in <strong>December 2025</strong> and projected district elementary enrollment holding around <strong>4,276 students</strong> in 2028–2029 with strong growth at Deer Creek Elementary. By contrast, the district’s <strong>November 5, 2026</strong> closure report relies on an unpublished forecast update that drops 2028–2029 enrollment down to <strong>3,953 students</strong> without releasing the underlying data or assumptions for public review.
-          </p>
-          <p style="font-size:15px;">
-            <strong>Where both sides agree:</strong> Elementary enrollment across the school district has fallen by 16.1% since 2019, dropping from 5,478 kindergarten through fifth-grade students down to 4,595 in the fall of 2025, and 4,338 in the district’s early November 2026 count. Keeping today’s attendance boundary lines exactly as they are would leave Alberta Rider Elementary roughly half full by 2031. Standing still is not a good option.
-          </p>
-          <p style="font-size:15px;">
-            <strong>Why permanent closure creates bigger problems than it solves:</strong> More than 1,500 new homes (1,577 active units) are already approved or being built right next door inside the Deer Creek Elementary boundary at Kingston Terrace. Even after subtracting normal past homebuilding so growth is never counted twice, closing Alberta Rider Elementary pushes Deer Creek Elementary to <strong>102.7% full</strong> by the 2031–2032 school year, removes <strong>785 students</strong> from within a one-mile walk of their neighborhood school, and adds <strong>20 permanent bus routes</strong> plus temporary construction shuttles. Once those bus costs are paid, total taxpayer costs actually increase by <strong>$11.24 million</strong> over ten years—while giving up a newer 2005 building that would cost more than <strong>$50 million</strong> to replace today (and roughly <strong>$75 million to $105 million or more</strong> by 2036, based on the nearly seven years and $41 million construction cost to build Art Rutkin Elementary—see the <a href="reports.html#replacement-evidence">replacement cost evidence</a>).
-          </p>
-          <p style="font-size:14px;color:var(--muted);margin-bottom:0;">
-            <strong>Open and verifiable:</strong> Every source file, computer program, and chart in this study is open source and available to inspect on <a href="https://github.com/AndrewZurn/alberta-rider-closure-study" target="_blank" rel="noopener noreferrer">GitHub</a>. Artificial intelligence software tools helped build and double-check the computer code and website, while every enrollment number, map measurement, and dollar figure comes strictly from official public records and repeatable calculations—never estimates generated by a chatbot.
-          </p>
-        </div>
+        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+          <li style="margin-bottom:6px;"><strong>What this work examines:</strong> Built from <strong>103 official public records</strong>—17 years of state student counts (2009–2025), Oregon birth records, U.S. Census data, 31,000+ county home records, and TTSD facility files (all open source on <a href="https://github.com/AndrewZurn/alberta-rider-closure-study" target="_blank" rel="noopener noreferrer">GitHub</a>).</li>
+          <li style="margin-bottom:6px;"><strong>Why forecast dates matter:</strong> FLO Analytics’ latest published report (<strong>December 2025</strong>) projected <strong>4,276 elementary students</strong> in 2028–29, whereas TTSD’s <strong>November 5, 2026</strong> closure report uses an unpublished update dropping to <strong>3,953</strong> without releasing the math.</li>
+          <li><strong>Where both sides agree:</strong> District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338 in Nov. 2026), so leaving boundaries untouched leaves Alberta Rider around half full—we do need a better plan than standing still.</li>
+        </ul>
 
         <div class="grid-4">
           <article class="card">
-            <span class="badge badge-info">1. Why Enrollment Fell</span>
+            <span class="badge badge-info">Why Enrollment Fell</span>
             <h3 style="margin-top:8px;">Families Are Staying</h3>
             <p style="font-size:13.5px;margin:0;">
-              Nearly half of Alberta Rider’s enrollment drop since 2019—109 students—came from opening Art Rutkin Elementary in 2023. Almost all current students stay from one grade to the next, and Alberta Rider has the highest five-year home resale rate in the district at 23.5%. Smaller kindergarten classes reflect nearby 55-and-older neighborhoods in King City and Bull Mountain homes built in the 1990s and 2000s whose children have grown up.
+              Nearly half of Alberta Rider’s drop since 2019 (109 students) came from opening Art Rutkin in 2023, and a third of its zone is King City 55+ retirement homes. Once enrolled, students do not leave—staying above 100% from grade to grade (with 92.5% neighborhood capture, above the 90.2% district average).
             </p>
           </article>
 
           <article class="card card-danger">
-            <span class="badge badge-err">2. New Homes Next Door</span>
+            <span class="badge badge-err">New Homes Next Door</span>
             <h3 style="margin-top:8px;">Deer Creek Runs Out of Room</h3>
             <p style="font-size:13.5px;margin:0;">
-              The district’s own housing consultants track 1,577 active new homes inside the Deer Creek Elementary boundary, including 1,186 already under construction at Kingston Terrace. Closing Alberta Rider pushes Deer Creek to 102.7% capacity by 2031 and leaves the west side of the district 74 to 401 elementary seats short by 2036 as River Terrace 2.0 and Kingston Terrace finish building out.
+              With 1,577 active new homes in Deer Creek (1,186 underway at Kingston Terrace), closing Alberta Rider pushes Deer Creek to <strong>102.7% full</strong> by 2031 and leaves the west side 74 to 401 seats short by 2036.
             </p>
           </article>
 
           <article class="card">
-            <span class="badge badge-warn">3. Cost After Busing</span>
+            <span class="badge badge-warn">Cost After Busing</span>
             <h3 style="margin-top:8px;">Savings Disappear on Buses</h3>
             <p style="font-size:13.5px;margin:0;">
-              The district’s headline savings figure of $1.095 million per year includes $374,000 in classroom staff pay that follows students to other schools. Adding 20 permanent bus routes and construction shuttles costs $5.60 million locally (and $18.68 million in total state and local tax money) over ten years—wiping out three-quarters of local savings and creating a net $11.24 million taxpayer loss.
+              After removing $374k/yr in classroom pay that follows kids, our bus model (~20.3 ongoing routes + 2-yr Durham/Bridgeport shuttles) costs $5.60M locally ($18.68M total)—leaving a net <strong>-$11.24M taxpayer loss</strong>.
             </p>
           </article>
 
           <article class="card card-featured">
-            <span class="badge badge-ok">4. Better Choices</span>
-            <h3 style="margin-top:8px;">Keep All Eleven Schools Open</h3>
+            <span class="badge badge-ok">Better Choices</span>
+            <h3 style="margin-top:8px;">Keep All 11 Schools Open</h3>
             <p style="font-size:13.5px;margin:0;">
-              Redrawing west-side boundary lines shifts about 142 students so Alberta Rider shares the new Kingston Terrace growth. All four west-side schools balance between 65% and 71% full, nearly two-thirds of students keep a one-mile walk to school, and the district adds less than one extra bus route. Adding east-side dual-language adjustments eliminates overcrowding across all eleven schools.
+              A small west-side redraw shifts ~142 students so all four west schools balance at 65%–71%, keeps 65.3% of kids walking, adds under 1 bus route, and protects a $50M+ 2005 campus.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="band band-surface" id="overview-roadmap">
+    <section class="band band-surface" id="sec-enrollment">
       <div class="container">
-        <span class="eyebrow">Briefing Roadmap for the January Vote</span>
-        <h2>Five Core Questions This Briefing Answers</h2>
-        <p style="font-size:14.5px;">
-          As we build out this plain-language briefing for the School Board, each section below will answer one essential question in everyday language. You can also explore the underlying numbers and maps on the companion tabs right now.
+        <span class="eyebrow">Enrollment &amp; Forecasts</span>
+        <h2 style="margin-bottom:8px;">Why Enrollment Dropped at Alberta Rider — and Which Forecast to Trust</h2>
+        <p style="font-size:15px;max-width:84ch;">
+          District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338 in Nov. 2026), pointing to two clear facts behind the closure debate:
+        </p>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <article class="card">
+            <span class="badge badge-info">Why It Shrank</span>
+            <h3 style="margin-top:8px;">Alberta Rider Is Not Losing Families — or the Smallest School</h3>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>Boundary move, not families leaving:</strong> Opening Art Rutkin in 2023 shifted <strong>109 students</strong> out of Alberta Rider (<strong>49.8%</strong> of its drop since 2019).</li>
+              <li style="margin-bottom:6px;"><strong>Students stay once enrolled:</strong> Continuing grades hold <strong>above 100%</strong> year to year, with <strong>92.5%</strong> neighborhood capture (above the 90.2% district average).</li>
+              <li><strong>More kids than Mary Woodward (290 vs. 285):</strong> Alberta Rider serves <strong>5 more students</strong> than Woodward today. Woodward prints fuller (63% vs. 58%) only because closure rules lower Woodward’s capacity to 450 seats vs. 500 for Alberta Rider (both down 75 seats from their 525 and 575 main buildings in the 2024 plan).</li>
+            </ul>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-err">Which Forecast Counts?</span>
+            <h3 style="margin-top:8px;">The 3,953 Number Conflicts With FLO’s Own Published Report</h3>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>Two published models agree:</strong> FLO Analytics’ Dec. 2025 report projects <strong>4,276 students</strong> in 2028–29—very close to our <strong>4,223.4</strong> independent forecast.</li>
+              <li style="margin-bottom:6px;"><strong>Unpublished 323-student drop:</strong> The Nov. 2026 closure report lowers 2028–29 down to <strong>3,953</strong> without releasing the underlying math.</li>
+              <li><strong>Understated county births:</strong> A county birth chart early in the district’s closure report shows about <strong>300 fewer births per year</strong> than official Oregon health records—which leveled off near 6,000 births in 2024–25 instead of falling every year.</li>
+            </ul>
+          </article>
+        </div>
+
+        <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="forecast.html">Explore School Forecasts &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="band" id="sec-neighborhoods">
+      <div class="container">
+        <span class="eyebrow">Neighborhoods &amp; Approved Growth</span>
+        <h2 style="margin-bottom:8px;">Two Different Neighborhoods Inside Alberta Rider — Plus 1,577 New Homes Next Door</h2>
+        <p style="font-size:15px;max-width:84ch;">
+          Average neighborhood numbers hide what is really happening on west-side streets. Inside Alberta Rider, retirement communities and family subdivisions are mixed into one average—while one mile south inside Deer Creek Elementary, major new subdivisions are already under construction.
+        </p>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <article class="card">
+            <span class="badge badge-info">Inside Alberta Rider</span>
+            <h3 style="margin-top:8px;">King City 55+ Mixed With Bull Mountain Family Homes</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              <strong>King City’s 55+ retirement core</strong> holds 707 single-family houses and 214 condos (~0 K–5 children). Counting retirees pulls Alberta Rider’s zone-wide 65+ share up to <strong>47.2%</strong>.
+            </p>
+            <p style="font-size:13.5px;margin:0;">
+              Right next door on <strong>Bull Mountain</strong> are 1,240 larger family houses (63.9% built 1990–2009; ~$760k median sale price). Those homes lead the district in five-year home resales (<strong>23.5% zone rate</strong>) as original parents age out and new families move in.
+            </p>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-err">Next Door at Deer Creek</span>
+            <h3 style="margin-top:8px;">1,577 Active New Homes Break 1,600-Seat Limit</h3>
+            <p style="font-size:13.5px;margin-bottom:8px;">
+              After subtracting normal 2016–25 homebuilding (9.5 homes/year) so nothing is counted twice, <strong>1,577 approved and under-construction homes</strong> inside Deer Creek (1,186 at Kingston Terrace) add <strong>+176.6 net K–5 students</strong>—putting Deer Creek at 93.3% alone and <strong>102.7% full if Alberta Rider closes</strong>.
+            </p>
+            <p style="font-size:13.5px;margin:0;">
+              Looking ahead to 2036–37 as River Terrace 2.0 and Kingston Terrace build out, west-side enrollment reaches <strong>1,674 to 2,001 students</strong>—exceeding the <strong>1,600 seats</strong> left if Alberta Rider closes, with roughly <strong>4,200 planned homes</strong> still unbuilt after 2036.
+            </p>
+          </article>
+        </div>
+
+        <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="map.html">Explore Neighborhood Maps &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="sec-walk-bus">
+      <div class="container">
+        <span class="eyebrow">Walk Zones, Busing Costs &amp; East-Side Ripple Effects</span>
+        <h2 style="margin-bottom:8px;">Closing One Campus Removes 785 Walkers, Reshapes East-Side Schools &amp; Drains Tax Dollars</h2>
+        <p style="font-size:15px;max-width:84ch;">
+          To absorb closure across the district, the District’s plan redraws <strong>8 boundary zones</strong> across Tigard, King City, Metzger, and Tualatin. Those boundary shifts reshape daily life far beyond Alberta Rider—especially on east-side campuses and in the transportation budget.
         </p>
 
         <div class="grid-3" style="margin-top:16px;">
-          <article class="card">
-            <span class="badge badge-info">Section 1 · Enrollment</span>
-            <h3 style="margin-top:8px;">Why Did Enrollment Change, and How Accurate Were Past Forecasts?</h3>
-            <p style="font-size:13.5px;margin-bottom:10px;">
-              Separates the Art Rutkin boundary split from districtwide birth trends, explains why past consultant forecasts missed, and compares our independent forecast against the district’s unpublished November 2026 projection.
+          <article class="card card-danger">
+            <span class="badge badge-err">Lost 1-Mile Walk Zones</span>
+            <h3 style="margin-top:8px;">785 More Kids Ride Longer Buses</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Districtwide students living within a 1-mile walk drop from <strong>66.1% to 47.8%</strong> across <strong>215 affected streets</strong>. Average distance climbs from 0.92 to 1.54 miles—and Bull Mountain homes shifted from Alberta Rider to Art Rutkin nearly triple from 0.61 to 1.62 miles (~30–60 minutes daily on multi-stop buses).
             </p>
-            <a href="forecast.html" style="font-size:12.5px;font-weight:700;">Explore Forecast Comparison &rarr;</a>
           </article>
 
           <article class="card">
-            <span class="badge badge-info">Section 2 · Neighborhoods</span>
-            <h3 style="margin-top:8px;">Why Are Neighborhood Homes Turning Over Without Filling Kindergarten?</h3>
-            <p style="font-size:13.5px;margin-bottom:10px;">
-              Shows how King City 55-and-older communities and Bull Mountain family aging explain low kindergarten classes—and why 1,577 active new homes in Deer Creek change the west-side capacity picture.
+            <span class="badge badge-warn">Overlooked East-Side Effect</span>
+            <h3 style="margin-top:8px;">Bridgeport &amp; Metzger Lose Walk-In English Zones</h3>
+            <p style="font-size:13.5px;margin:0;">
+              The District’s plan turns both Bridgeport and Metzger into <strong>Dual-Language-only campuses</strong>—sending Metzger’s neighborhood English families to <strong>Charles F. Tigard</strong> and Bridgeport’s to <strong>Tualatin</strong> and <strong>Byrom</strong>. That takes walkable English access away from <strong>2,439 homes</strong> while assuming unpublished 88% and 90% dual-language retention rates starting in 2034–35.
             </p>
-            <a href="map.html" style="font-size:12.5px;font-weight:700;">Explore Neighborhood Maps &rarr;</a>
           </article>
 
-          <article class="card">
-            <span class="badge badge-info">Section 3 · Walk Zones &amp; Buses</span>
-            <h3 style="margin-top:8px;">How Does Closing a School Affect Walkable Routes and Bus Costs?</h3>
-            <p style="font-size:13.5px;margin-bottom:10px;">
-              Traces how converting Bridgeport and Metzger into dual-language-only schools removes 785 students from one-mile walk zones and adds 20 permanent bus routes under Oregon’s school transportation funding rules.
+          <article class="card card-danger">
+            <span class="badge badge-err">Real Bus Math vs. Savings</span>
+            <h3 style="margin-top:8px;">$18.68M Busing Wipes Out Taxpayer Savings</h3>
+            <p style="font-size:13.5px;margin:0;">
+              The District’s $1.095M/year savings headline counts $374,000/year in classroom pay that follows students, leaving $720,975/year in true building savings (+$7.44M over 10 years before busing). Subtracting our modeled bus costs—~20.3 ongoing bus routes ($5.21M local / $17.35M total) plus 2-year shuttles for Durham &amp; Bridgeport ($0.40M local / $1.33M total)—cuts local savings to +$1.84M and leaves a net <strong>-$11.24M total taxpayer loss</strong>.
             </p>
-            <a href="map.html#street-lookup" style="font-size:12.5px;font-weight:700;">Look Up Any Street &rarr;</a>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-info">Section 4 · Buildings &amp; Bonds</span>
-            <h3 style="margin-top:8px;">How Do Building Conditions and Bond Promises Compare?</h3>
-            <p style="font-size:13.5px;margin-bottom:10px;">
-              Compares newer 2005 Alberta Rider against older 1979 Mary Woodward and 1997 Deer Creek, explains voter-approved bond commitments, and reviews deed and historic-cabin records.
-            </p>
-            <a href="factcheck.html" style="font-size:12.5px;font-weight:700;">Review Verified Facts &rarr;</a>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-ok">Section 5 · Better Options</span>
-            <h3 style="margin-top:8px;">What Practical Alternatives Can the Board Choose Instead?</h3>
-            <p style="font-size:13.5px;margin-bottom:10px;">
-              Compares west-side boundary redraws, east-side dual-language adjustments, temporary construction swing use, and pausing the vote until the district publishes its underlying forecast model.
-            </p>
-            <a href="options.html" style="font-size:12.5px;font-weight:700;">Compare All Options &rarr;</a>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-warn">Full Reference</span>
-            <h3 style="margin-top:8px;">Public Records &amp; Spreadsheets</h3>
-            <p style="font-size:13.5px;margin-bottom:10px;">
-              Want to inspect full tables, academic sources, downloadable spreadsheets, or all 9 detailed written reports? Browse the complete Evidence &amp; Data library at any time.
-            </p>
-            <a href="reports.html" style="font-size:12.5px;font-weight:700;">Open Evidence &amp; Data &rarr;</a>
           </article>
         </div>
+
+        <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="map.html#street-lookup">Look Up Your Street &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="band" id="sec-buildings">
+      <div class="container">
+        <span class="eyebrow">Building Health, Bond Promises &amp; Property Taxes</span>
+        <h2 style="margin-bottom:8px;">Why Closing 2005 Alberta Rider Risks a $100M+ Replacement Bond</h2>
+        <p style="font-size:15px;max-width:84ch;">
+          Giving up a newer 2005 building only to need another school by 2036 puts every local taxpayer on the hook—even households without kids at home.
+        </p>
+
+        <div class="grid-3" style="margin:16px 0 18px;">
+          <article class="card">
+            <span class="badge badge-info">Building Health &amp; Promises</span>
+            <h3 style="margin-top:8px;">Newer, Healthier Campus</h3>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>2005 vs. 1979:</strong> Alberta Rider (2005) is our healthiest pre-2019 elementary school (0 portables; 5/5 sound and air scores)—outscoring 47-year-old <strong>Mary Woodward</strong> (1979, 4 portables, $11.44M repair backlog).</li>
+              <li><strong>No legal block:</strong> Expired 1994/2001 land rules and the 1925 historic log cabin do not block keeping Alberta Rider open, honoring May 2025’s <strong>$421.3M voter bond</strong> ($25M for Woodward; $5M for Alberta Rider).</li>
+            </ul>
+          </article>
+
+          <article class="card card-danger">
+            <span class="badge badge-err">Rebuilding Risk</span>
+            <h3 style="margin-top:8px;">$100M+ Replacement Cost</h3>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>Takes ~7 years to replace:</strong> Based on Art Rutkin (~$38M–$41.6M construction; $50M all-in benchmark; see <a href="reports.html#replacement-evidence">replacement cost evidence</a>), replacing lost west-side seats by 2036 projects to <strong>$78.2M–$106.6M</strong>.</li>
+              <li><strong>With bond interest:</strong> Borrowing that money brings the full taxpayer cost to roughly <strong>$115M–$145M+</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-warn">Taxpayer Impact</span>
+            <h3 style="margin-top:8px;">Why All Property Owners Care</h3>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>Big share of tax bills:</strong> School levies and bonds already make up roughly one-third to over 40% of a typical Tigard property tax bill.</li>
+              <li><strong>Everyone pays:</strong> Even though 71.6% of district households have no kids under 18 at home, every homeowner and renter shares the -$11.24M bus loss and future replacement bonds.</li>
+            </ul>
+          </article>
+        </div>
+
+        <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="factcheck.html">Read Claims &amp; 18 FAQs &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="reports.html#facility-evidence">View Building &amp; Bond Table &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="sec-scenarios">
+      <div class="container">
+        <span class="eyebrow">All Scenarios We Created &amp; Tested</span>
+        <h2 style="margin-bottom:8px;">What Choices Did We Compare Before Reaching a Conclusion?</h2>
+        <p style="font-size:15px;max-width:86ch;">
+          Before landing on a recommendation, we built and stress-tested <strong>10 real-world scenarios</strong> side by side—from doing nothing today or carrying out the district’s closure plan, to keeping all 11 schools open, using Alberta Rider temporarily during construction, or splitting students 50/50.
+        </p>
+
+        <h3 style="margin-bottom:8px;">All 10 Scenarios Side by Side (Click Any Plan to Stress-Test in Scenario Lab)</h3>
+        <div class="table-wrap"><table id="home-all-options-table"></table></div>
+        <div class="card-subtle" style="margin-top:12px;padding:12px 16px;">
+          <strong style="display:block;font-size:13px;margin-bottom:6px;">What Years &amp; Columns Show:</strong>
+          <ul style="padding-left:18px;margin:0;font-size:13px;color:var(--ink-2);">
+            <li style="margin-bottom:4px;"><strong>Kids Moving (2028–29):</strong> Students switched to a new school when lines change (0 for Delay plans that start in 2029–31).</li>
+            <li style="margin-bottom:4px;"><strong>School % Full &amp; Walk Access (2031–32):</strong> Projected building fullness and 1-mile walking share at expected homebuilding (<span class="text-err">red</span> = over 100% full).</li>
+            <li style="margin-bottom:4px;"><strong>+Bus Routes:</strong> Extra ongoing bus routes needed (+swing = 2-year construction shuttles for Durham &amp; Bridgeport).</li>
+            <li><strong>10-Yr Net (2027–2036):</strong> Local (30% share) vs. Total tax dollars (100%) after busing—excluding any $50M+ future replacement school.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="sec-conclusion">
+      <div class="container">
+        <span class="eyebrow">Conclusion &amp; Recommendations</span>
+        <h2 style="margin-bottom:8px;">Conclusion: Keep All 11 Schools Open</h2>
+        <p style="font-size:15px;max-width:86ch;">
+          Putting enrollment forecasts, Kingston Terrace housing, walk zones, building health, and all 10 scenarios together points to one clear conclusion: <strong>closing Alberta Rider hurts neighborhood walkability, crowds Deer Creek, and costs taxpayers more money overall</strong>. Keeping all eleven schools open with targeted boundary updates solves utilization without sacrificing a 2005 campus.
+        </p>
+
+        <div class="grid-4" style="margin:16px 0 20px;">
+          <a class="card card-featured card-interactive" href="options.html?opt=Option_1_Keep_AR_West_Redraw" style="color:inherit;">
+            <span class="badge badge-ok">Recommendation #1 · Option 1</span>
+            <h3 style="margin-top:8px;">Keep AR + Small West Redraw</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Shifts ~142 students so Alberta Rider shares Kingston Terrace growth. West-side schools balance at 65%–71% full, <strong>65.3% keep walking</strong>, and the district adds less than 1 bus route ($0.17M local / 10 yrs).
+            </p>
+          </a>
+
+          <a class="card card-featured card-interactive" href="options.html?opt=Option_1b_West_Redraw_Plus_TWI" style="color:inherit;">
+            <span class="badge badge-ok">Recommendation #2 · Option 1b</span>
+            <h3 style="margin-top:8px;">Zero Crowded Schools Anywhere</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Pairs the west-side redraw with east-side dual-language relief so <strong>zero schools anywhere reach 95%</strong>, keeping class sizes balanced (~21.4 avg) and saving a $50M+ campus.
+            </p>
+          </a>
+
+          <a class="card card-interactive" href="options.html?opt=Option_5A_Trigger_West_Redraw" style="color:inherit;">
+            <span class="badge badge-info">If Pausing · Option 5A</span>
+            <h3 style="margin-top:8px;">Delay Vote &amp; Verify 2028 Data</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Keep all schools open until TTSD publishes its 3,953 model and real 2026–28 Kingston Terrace permits confirm growth—then draw Option 1 lines instead of closing.
+            </p>
+          </a>
+
+          <a class="card card-danger card-interactive" href="options.html?opt=Option_0_TTSD_Proposed_B2" style="color:inherit;">
+            <span class="badge badge-err">Why Reject Option 0</span>
+            <h3 style="margin-top:8px;">District Plan Fails Stress Tests</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Crowds Deer Creek to <strong>102.7%</strong> by 2031, cuts 785 kids from walk zones, adds ~20.3 modeled ongoing bus routes + 2-yr Durham/Bridgeport shuttles ($5.60M local / $18.68M total), and triggers a net <strong>-$11.24M taxpayer loss</strong>.
+            </p>
+          </a>
+        </div>
+
+        <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="options.html">Open Interactive Scenario Lab &rarr;</a>
+        </p>
       </div>
     </section>"""
-    return _page_shell("Board Overview (Plain Language)", "index", body)
+    return _page_shell("Board Overview — Full Report Summary", "index", body)
 
 
 def _render_options_html() -> str:
@@ -5683,7 +5921,7 @@ def _render_options_html() -> str:
             <span class="badge badge-err">Why Reject Option 0</span>
             <h3 style="margin-top:8px;">District Plan Fails Stress Tests</h3>
             <p style="font-size:13.5px;margin:0;">
-              Closing Alberta Rider fills Deer Creek to <strong>102.7%</strong> by 2031, pushes <strong>785 kids off walk routes</strong> onto 20+ new bus routes ($5.60M local / $18.68M total), and triggers a -$11.24M total taxpayer loss.
+              Closing Alberta Rider fills Deer Creek to <strong>102.7%</strong> by 2031, pushes <strong>785 kids off walk routes</strong> onto modeled ongoing buses plus 2-yr Durham/Bridgeport shuttles ($5.60M local / $18.68M total), and triggers a -$11.24M total taxpayer loss.
             </p>
           </article>
         </div>
@@ -5811,7 +6049,7 @@ def _render_map_html() -> str:
 
         <div class="grid-4" style="margin-top:18px;">
           <article class="card card-danger">
-            <span class="badge badge-err">1. Lost Walk Zones</span>
+            <span class="badge badge-err">Lost Walk Zones</span>
             <h3 style="margin-top:8px;">785 More Kids Need Buses</h3>
             <p style="font-size:13.5px;margin:0;">
               Under the District’s closure plan, the share of elementary students living within a 1-mile walk drops from <strong>66.1% to 47.8%</strong>—moving 785 more children onto buses and adding about 20 permanent bus routes.
@@ -5819,7 +6057,7 @@ def _render_map_html() -> str:
           </article>
 
           <article class="card card-danger">
-            <span class="badge badge-warn">2. Longer Daily Trips</span>
+            <span class="badge badge-warn">Longer Daily Trips</span>
             <h3 style="margin-top:8px;">Average Ride Jumps 67%</h3>
             <p style="font-size:13.5px;margin:0;">
               Instead of a <strong>0.92-mile</strong> average trip today, the typical ride climbs to <strong>1.54 miles</strong> under the closure plan—pushing 215 streets in Tigard, King City, Metzger, and Tualatin out of their 1-mile walk zone.
@@ -5827,7 +6065,7 @@ def _render_map_html() -> str:
           </article>
 
           <article class="card">
-            <span class="badge badge-info">3. Inside Alberta Rider</span>
+            <span class="badge badge-info">Inside Alberta Rider</span>
             <h3 style="margin-top:8px;">Two Different Zones Mixed</h3>
             <p style="font-size:13.5px;margin:0;">
               Alberta Rider looks smaller on paper only because King City’s 55+ retirement homes (~0 kids) are averaged together with Bull Mountain’s 1,240 larger family houses that are turning over to new families.
@@ -5835,7 +6073,7 @@ def _render_map_html() -> str:
           </article>
 
           <article class="card card-featured">
-            <span class="badge badge-ok">4. Better Map Option</span>
+            <span class="badge badge-ok">Better Map Option</span>
             <h3 style="margin-top:8px;">Option 1 Keeps 65.3% Walking</h3>
             <p style="font-size:13.5px;margin:0;">
               Keeping Alberta Rider open and gently shifting west-side lines lets <strong>65.3% of kids keep walking</strong> (0.93-mile average trip), needs less than 1 extra bus route, and leaves east-side schools untouched.
@@ -5971,7 +6209,7 @@ def _render_forecast_html() -> str:
 
         <div class="grid-4">
           <article class="card">
-            <span class="badge badge-info">1. Track Record</span>
+            <span class="badge badge-info">Track Record</span>
             <h3 style="margin-top:8px;">40.7% Smaller Past Error</h3>
             <p style="font-size:13.5px;margin:0;">
               When tested blindly on real historical years from 2015 to 2025, our method misses district enrollment by an average of 300.9 students, compared with 507.1 students for past consultant reports—which guessed too high in 40 out of 40 tests.
@@ -5979,7 +6217,7 @@ def _render_forecast_html() -> str:
           </article>
 
           <article class="card card-featured">
-            <span class="badge badge-ok">2. Matches FLO Dec. 2025</span>
+            <span class="badge badge-ok">Matches FLO Dec. 2025</span>
             <h3 style="margin-top:8px;">4,223 vs. 4,276 in 2028–2029</h3>
             <p style="font-size:13.5px;margin:0;">
               Our housing-adjusted forecast (4,223.4 students) and FLO Analytics’ December 2025 Middle forecast (4,276 students) closely agree districtwide—and both see Deer Creek growing past 450 students by 2030–2031.
@@ -5987,7 +6225,7 @@ def _render_forecast_html() -> str:
           </article>
 
           <article class="card card-danger">
-            <span class="badge badge-err">3. Unpublished Closure Gap</span>
+            <span class="badge badge-err">Unpublished Closure Gap</span>
             <h3 style="margin-top:8px;">323 Students Below FLO</h3>
             <p style="font-size:13.5px;margin:0;">
               The district’s November 2026 closure report predicts 3,953 kindergarten through fifth-grade students in 2028–2029. That is 270 students below our model, 323 below FLO Analytics’ Middle forecast, and 215 below FLO’s Low forecast.
@@ -5995,7 +6233,7 @@ def _render_forecast_html() -> str:
           </article>
 
           <article class="card">
-            <span class="badge badge-warn">4. Double-Check on Homes</span>
+            <span class="badge badge-warn">Double-Check on Homes</span>
             <h3 style="margin-top:8px;">+177 Net Kids in Deer Creek</h3>
             <p style="font-size:13.5px;margin:0;">
               To make sure new subdivisions are never counted twice, we subtract normal 2016–2025 homebuilding first. Even after that subtraction, 1,577 active new homes near Deer Creek still add nearly 177 extra elementary students by 2031.
@@ -6112,7 +6350,7 @@ def _render_forecast_html() -> str:
 
         <div class="grid-4" style="margin-bottom:18px;">
           <article class="card">
-            <span class="badge badge-info">1. Seat Ceiling (Keep vs. Close)</span>
+            <span class="badge badge-info">Seat Ceiling (Keep vs. Close)</span>
             <h3 style="margin-top:8px;">2,100 Seats Cut to 1,600</h3>
             <p style="font-size:13.5px;margin:0;">
               Closing Alberta Rider cuts west-side space across Art Rutkin, Deer Creek, and Mary Woodward to 1,600 seats. Even the District’s own report (page 54) fills them to <strong>1,361 students (85.1% full)</strong> by 2036–37.
@@ -6120,7 +6358,7 @@ def _render_forecast_html() -> str:
           </article>
 
           <article class="card card-danger">
-            <span class="badge badge-err">2. Expected Pace</span>
+            <span class="badge badge-err">Expected Pace</span>
             <h3 style="margin-top:8px;">74 Over Capacity</h3>
             <p style="font-size:13.5px;margin:0;">
               At Expected Pace, west-side enrollment hits <strong>1,674 students</strong> in 2036–37—<strong>104.6% full</strong> if Alberta Rider closes, vs. <strong>426 open seats (79.7% full)</strong> if it stays open.
@@ -6128,7 +6366,7 @@ def _render_forecast_html() -> str:
           </article>
 
           <article class="card card-danger">
-            <span class="badge badge-warn">3. Faster Homebuilding</span>
+            <span class="badge badge-warn">Faster Homebuilding</span>
             <h3 style="margin-top:8px;">125.1% Full If Closed</h3>
             <p style="font-size:13.5px;margin:0;">
               Faster Homebuilding reaches <strong>2,001 students</strong> in 2036–37 (<strong>125.1% full</strong> closed vs. <strong>95.3% full</strong> with 99 open seats if open). Even Slower Homebuilding hits <strong>1,521 students (95.1% full)</strong>.
@@ -6136,7 +6374,7 @@ def _render_forecast_html() -> str:
           </article>
 
           <article class="card card-featured">
-            <span class="badge badge-info">4. After 2036–37</span>
+            <span class="badge badge-info">After 2036–37</span>
             <h3 style="margin-top:8px;">4,200 Homes Still Unbuilt</h3>
             <p style="font-size:13.5px;margin:0;">
               Roughly <strong>4,200 planned homes</strong> in River Terrace 2.0 and Kingston Terrace will still be unbuilt after 2036 (2,900 faster; 4,250 slower), risking the need to build a brand-new school later.
@@ -6146,7 +6384,7 @@ def _render_forecast_html() -> str:
 
         <div class="how-to-box" style="margin-bottom:14px;">
           <div style="font-size:13.5px;">
-            <strong>How to read the chart &amp; table below:</strong> The chart tests Cards 1–3 year by year from 2031–32 to 2036–37. Watch the <strong>solid blue line</strong> (all four west-side schools combined) against the dashed capacity lines: whenever it climbs above the <strong>red 1,600 line</strong>, three schools cannot fit everyone if Alberta Rider closes. Click the pace or seat buttons below to compare.
+            <strong>How to read the chart &amp; table below:</strong> The chart tests Expected, Slower, and Faster homebuilding year by year from 2031–32 to 2036–37 against the seat limits above. Watch the <strong>solid blue line</strong> (all four west-side schools combined) against the dashed capacity lines: whenever it climbs above the <strong>red 1,600 line</strong>, three schools cannot fit everyone if Alberta Rider closes. Click the pace or seat buttons below to compare.
           </div>
         </div>
 
@@ -6520,6 +6758,9 @@ def _render_reports_html() -> str:
             </tbody>
           </table>
         </div>
+        <h3 id="facility-evidence" style="margin-top:24px;margin-bottom:8px;">School Facility &amp; Capital Comparison (2024 Official Records)</h3>
+        <p style="font-size:13.5px;margin-bottom:10px;">Side-by-side comparison of building age, 2024 Facility Condition Index (FCI), repair backlog, Educational Adequacy scores, May 2025 bond funding, and walk-zone baselines across Alberta Rider, Mary Woodward, and Deer Creek.</p>
+        <div class="table-wrap"><table id="home-facility-table"></table></div>
       </div>
     </section>
 

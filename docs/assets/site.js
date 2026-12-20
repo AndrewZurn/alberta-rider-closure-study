@@ -11,6 +11,69 @@
     { href: "workbench.html", label: "Workbench" }
   ];
 
+  var OPTION_META = {
+    Status_Quo_Baseline: {
+      name: "Do Nothing (Current Lines)",
+      family: "Baseline",
+      shortDesc: "Keep all 11 schools and current 2026–27 boundaries unchanged.",
+      summary: "Keep all 11 schools and today’s boundary lines unchanged through 2031–32."
+    },
+    Option_0_TTSD_Proposed_B2: {
+      name: "District Plan (Close AR)",
+      family: "District Closure",
+      shortDesc: "Close AR in 2028–29 (34% Art Rutkin / 66% Deer Creek) + 8 boundary changes.",
+      summary: "Close Alberta Rider in 2028–29 (shifting kids 34% to Art Rutkin and 66% to Deer Creek), redraw 8 boundary zones districtwide, keep Kingston Terrace at Deer Creek, and host Durham and Bridgeport construction."
+    },
+    Option_1_Keep_AR_West_Redraw: {
+      name: "Rec #1 · Option 1 (West Redraw)",
+      family: "Keep All 11 Open",
+      shortDesc: "Keep all 11 open; route 75% of Kingston Terrace new homes to AR.",
+      summary: "Keep all 11 schools open. Starting 2028–29, send 75% of Deer Creek’s Kingston Terrace growth and 5% of existing homes to Alberta Rider, plus 20% of Alberta Rider’s north edge to Mary Woodward."
+    },
+    Option_1b_West_Redraw_Plus_TWI: {
+      name: "Rec #2 · Option 1b (West + East TWI)",
+      family: "Keep All 11 Open",
+      shortDesc: "Keep all 11 open; add east-side Dual-Language relief (0 schools >=95%).",
+      summary: "Keep all 11 schools open. Pairs Option 1’s west-side boundary fix with east-side Dual-Language boundary adjustments so zero schools reach 95% full."
+    },
+    Option_2_Mothball_Swing_Reopen: {
+      name: "Option 2 (2-Yr Swing + Reopen AR)",
+      family: "Temporary Swing",
+      shortDesc: "Host Durham/Bridgeport construction (save $2.5M), reopen AR in 2030–31.",
+      summary: "Use Alberta Rider temporarily for Durham (2028–29) and Bridgeport (2029–30) construction to save $2.5M in portables, keep the building, and reopen Alberta Rider in 2030–31."
+    },
+    Option_3a_With_B2_Cascade: {
+      name: "Option 3a (50/50 + Portables + East)",
+      family: "50/50 Split Tests",
+      shortDesc: "Close AR, split 50/50 + keep Deer Creek portables + east-side changes.",
+      summary: "Close Alberta Rider in 2028–29, split its students 50/50 between Art Rutkin and Deer Creek while keeping Deer Creek’s 75 portable seats, and keep all east-side boundary changes."
+    },
+    Option_3b_Direct_West_No_Cascade: {
+      name: "Option 3b (50/50 + Portables, West)",
+      family: "50/50 Split Tests",
+      shortDesc: "Close AR, split 50/50 + keep Deer Creek portables (no east shifts).",
+      summary: "Close Alberta Rider in 2028–29, split its students 50/50 between Art Rutkin and Deer Creek while keeping Deer Creek’s 75 portable seats, with no east-side boundary changes."
+    },
+    Option_4_Alt_Closure_Mary_Woodward: {
+      name: "Option 4 (Close 1979 Woodward)",
+      family: "Alt. Closure Test",
+      shortDesc: "Close older Woodward instead; strands $25M promised in 2025 bond.",
+      summary: "Close 1979 Mary Woodward in 2028–29 (splitting students 50% to Alberta Rider, 30% to C.F. Tigard, 20% to Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond."
+    },
+    Option_5A_Trigger_West_Redraw: {
+      name: "Option 5A (Delay -> West Redraw)",
+      family: "Wait & Verify",
+      shortDesc: "Check 2028 data first, then draw Option 1 lines if new homes hit >=60%.",
+      summary: "Pause through 2028–29 until TTSD releases its unpublished model and real homebuilding is checked; trigger Option 1’s west-side boundary fix if Kingston Terrace builds at least 60% of schedule."
+    },
+    Option_5B_Trigger_Closure: {
+      name: "Option 5B (Delay -> Close If Stall)",
+      family: "Wait & Verify",
+      shortDesc: "Check 2028 data first; close AR in 2030–31 only if building stalls <40%.",
+      summary: "Pause through 2028–29; carry out delayed closure with districtwide boundary shifts in 2030–31 only if Kingston Terrace construction stalls below 40%."
+    }
+  };
+
   var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function esc(str) {
     return String(str == null ? "" : str).replace(/[&<>"']/g, function (ch) {
@@ -474,8 +537,7 @@
     });
   }
 
-  /* ================= PAGE 1: INDEX ================= */
-  function initIndexPage() {
+  function renderFacilityComparisonTable() {
     var data = window.TTSD_DATA;
     var tbl = document.getElementById("home-facility-table");
     if (tbl && data.facility_comparison) {
@@ -489,6 +551,12 @@
         }).join("") +
         "</tbody>";
     }
+  }
+
+  /* ================= PAGE 1: INDEX ================= */
+  function initIndexPage() {
+    var data = window.TTSD_DATA;
+    renderFacilityComparisonTable();
 
     var tTbl = document.getElementById("home-transport-table");
     if (tTbl && data.options) {
@@ -514,6 +582,33 @@
             '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "% (" + vt.mean_road_miles_base.toFixed(2) + " mi)</td>" +
             '<td class="num">' + vt.perm_total_routes_base.toFixed(2) + (vt.swing_total_route_years_base > 0 ? " + " + vt.swing_total_route_years_base + " swing rt-yrs" : "") + "</td>" +
             '<td class="num">' + fmtUsdM(netPre) + "</td>" +
+            '<td class="num"><strong class="' + (netLoc < 0 ? "text-err" : (netLoc > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netLoc) + "</strong></td>" +
+            '<td class="num"><strong class="' + (netGrs < 0 ? "text-err" : (netGrs > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netGrs) + "</strong></td>" +
+            "</tr>"
+          );
+        }).join("") +
+        "</tbody>";
+    }
+
+    var allOptTbl = document.getElementById("home-all-options-table");
+    if (allOptTbl && data.options) {
+      allOptTbl.innerHTML =
+        '<thead><tr><th style="min-width:260px;">Scenario (Click to Test)</th><th class="num">Kids<br>Moving</th><th class="num">Alberta<br>Rider</th><th class="num">Deer<br>Creek</th><th class="num">Art<br>Rutkin</th><th class="num">Can Walk<br>&le;1 Mi</th><th class="num">+Bus<br>Routes</th><th class="num">10-Yr<br>Local Net</th><th class="num">10-Yr<br>Total Tax</th></tr></thead><tbody>' +
+        data.options.map(function (opt) {
+          var meta = OPTION_META[opt.option_id] || { name: opt.short_label, family: opt.option_group };
+          var u = opt.variants.v2_Base.schools_util_pct;
+          var vt = opt.v4_transport;
+          var netLoc = vt.net_10yr_after_transport_local_usd;
+          var netGrs = vt.net_10yr_after_transport_gross_usd;
+          return (
+            "<tr>" +
+            '<td><a href="options.html?opt=' + esc(opt.option_id) + '"><strong>' + esc(meta.name) + '</strong></a><div class="text-muted" style="font-size:12.5px;margin-top:2px;line-height:1.35;">' + esc(meta.shortDesc || meta.summary || opt.description) + "</div></td>" +
+            '<td class="num">' + opt.reassigned_2028_29.toFixed(0) + "</td>" +
+            '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
+            '<td class="num"><span class="' + utilBadgeClass(u["Deer Creek"]) + '">' + u["Deer Creek"].toFixed(1) + "%</span></td>" +
+            '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
+            '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "%</td>" +
+            '<td class="num">' + (vt.perm_total_routes_base > 0 ? "+" : "") + vt.perm_total_routes_base.toFixed(1) + (vt.swing_total_route_years_base > 0 ? " (+swing)" : "") + "</td>" +
             '<td class="num"><strong class="' + (netLoc < 0 ? "text-err" : (netLoc > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netLoc) + "</strong></td>" +
             '<td class="num"><strong class="' + (netGrs < 0 ? "text-err" : (netGrs > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netGrs) + "</strong></td>" +
             "</tr>"
@@ -635,18 +730,10 @@
       render();
     });
 
-    var FRIENDLY_PRESETS = {
-      Option_0_TTSD_Proposed_B2: "District Plan (Close AR)",
-      Option_1_Keep_AR_West_Redraw: "Rec #1 · Option 1",
-      Option_1b_West_Redraw_Plus_TWI: "Rec #2 · Option 1b",
-      Option_2_Mothball_Swing_Reopen: "Option 2 (2-Yr Swing)",
-      Option_5A_Trigger_West_Redraw: "Wait & Redraw (Opt 5A)",
-      Status_Quo_Baseline: "Do Nothing (Current Lines)"
-    };
     var presetWrap = document.getElementById("sim-preset-pills");
     presetWrap.innerHTML = PRESETS.map(function (id) {
       var o = data.options.find(function (x) { return x.option_id === id; });
-      var lbl = FRIENDLY_PRESETS[id] || o.short_label;
+      var lbl = (OPTION_META[id] && OPTION_META[id].name) || o.short_label;
       return '<button type="button" class="pill-btn" data-opt="' + esc(id) + '">' + esc(lbl) + "</button>";
     }).join("");
     presetWrap.querySelectorAll("button").forEach(function (b) {
@@ -789,7 +876,7 @@
         '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
         '  <span class="' + vBadge + '">' + esc(vText) + "</span>" +
         "</div>" +
-        '<p style="margin:0;font-size:14px;">' + esc(opt.description) + " Deer Creek sits at " + dcRow.util.toFixed(1) + "%, Art Rutkin at " + artRow.util.toFixed(1) + "%" +
+        '<p style="margin:0;font-size:14px;">' + esc((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].summary) || opt.description) + " Deer Creek sits at " + dcRow.util.toFixed(1) + "%, Art Rutkin at " + artRow.util.toFixed(1) + "%" +
         (arRow.closed ? " (Alberta Rider closes)" : ", Alberta Rider at " + arRow.util.toFixed(1) + "%") +
         ". <strong>" + vt.walk_zone_pct_base.toFixed(1) + "% of kids can walk &le;1 mi</strong> (+" + vt.perm_total_routes_base.toFixed(2) + " permanent bus routes). Net 10-Yr (" + esc(basisTitle) + "): <strong>" + fmtUsdM(netAfterTrans) + "</strong>.</p>" +
         '<div class="tech-detail">2028–29 Reassignments: ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West Side (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Incl. $50M Replacement Risk: " + fmtUsdM(netInclRepl) + ".</div>";
@@ -884,7 +971,7 @@
         var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
         var ge = is2036 ? (opt.outlook_2036_base.west_ge_95 + " / " + opt.outlook_2036_base.west_ge_100) : (opt.variants[scen].schools_ge_95 + " / " + opt.variants[scen].schools_ge_100);
         var netVal = STATE.transBasis === "exclude" ? opt.finance_10yr.net_10yr_true_savings_ex_replacement : (STATE.transBasis === "gross" ? vt.net_10yr_after_transport_gross_usd : vt.net_10yr_after_transport_local_usd);
-        var shortLbl = FRIENDLY_PRESETS[opt.option_id] || opt.short_label;
+        var shortLbl = (OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.short_label;
         return (
           '<tr class="clickable-row ' + (opt.option_id === STATE.optionId ? "row-selected" : "") + '" data-opt-id="' + esc(opt.option_id) + '">' +
           "<td><strong>" + esc(shortLbl) + '</strong><div class="text-muted" style="font-size:11.5px;">' + esc(opt.option_label) + "</div></td>" +
@@ -1154,7 +1241,7 @@
       var bm = sub.submarkets[0], kc = sub.submarkets[1];
       document.getElementById("map-submarket-card").innerHTML =
         '<article class="card" style="border-left:4px solid var(--amber);">' +
-        '  <span class="badge badge-warn">1. Retirement Core</span>' +
+        '  <span class="badge badge-warn">Retirement Core</span>' +
         '  <h3 style="margin-top:8px;">King City 55+ Communities</h3>' +
         '  <p style="font-size:13.5px;margin-bottom:10px;">Age-restricted retirement homes sell frequently from one older homeowner to another, contributing roughly zero elementary students.</p>' +
         '  <div class="grid-2" style="gap:8px;font-size:12.5px;">' +
@@ -1165,7 +1252,7 @@
         "  </div>" +
         "</article>" +
         '<article class="card card-featured">' +
-        '  <span class="badge badge-info">2. Family Housing Next Door</span>' +
+        '  <span class="badge badge-info">Family Housing Next Door</span>' +
         '  <h3 style="margin-top:8px;">Bull Mountain Neighborhoods</h3>' +
         '  <p style="font-size:13.5px;margin-bottom:10px;">Large 1990s–2000s single-family houses near the school are now entering empty-nester turnover, bringing new families with school-age children back onto these streets.</p>' +
         '  <div class="grid-2" style="gap:8px;font-size:12.5px;">' +
@@ -2093,6 +2180,7 @@
 
     document.getElementById("ev-glossary-search").addEventListener("input", function (e) { STATE.glossaryQuery = e.target.value; renderGlossary(); });
     document.getElementById("ev-manifest-search").addEventListener("input", function (e) { STATE.manQuery = e.target.value; renderManifest(); });
+    renderFacilityComparisonTable();
     renderFigures();
     renderGlossary();
     renderManifest();

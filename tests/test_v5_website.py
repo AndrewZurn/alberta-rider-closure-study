@@ -246,12 +246,26 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     index_html = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
     for tok in (
         'data-page="index"',
-        'id="overview-roadmap"',
+        'id="sec-enrollment"',
+        'id="sec-neighborhoods"',
+        'id="sec-walk-bus"',
+        'id="sec-buildings"',
+        'id="sec-scenarios"',
+        'id="home-all-options-table"',
+        'id="sec-conclusion"',
         "Tigard-Tualatin School District",
         "Alberta Rider Elementary School",
         "reports.html#replacement-evidence",
+        "reports.html#facility-evidence",
     ):
         assert tok in index_html, f"Missing {tok!r} in index.html"
+    assert 'id="home-facility-table"' not in index_html
+    assert 'id="overview-roadmap"' not in index_html
+    assert index_html.index('id="sec-scenarios"') < index_html.index('id="sec-conclusion"')
+
+    reports_html = (DOCS_DIR / "reports.html").read_text(encoding="utf-8")
+    assert 'id="home-facility-table"' in reports_html
+    assert 'id="facility-evidence"' in reports_html
 
     forecast_html = (DOCS_DIR / "forecast.html").read_text(encoding="utf-8")
     for tok in (
