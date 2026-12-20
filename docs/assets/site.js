@@ -217,23 +217,6 @@
     return name.indexOf(".") === -1 ? name + ".html" : name;
   }
 
-  function setMode(mode) {
-    var m = mode === "detail" ? "detail" : "brief";
-    document.body.setAttribute("data-mode", m);
-    try { localStorage.setItem("ttsd_reading_mode", m); } catch (e) {}
-    document.querySelectorAll(".mode-btn").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-mode-val") === m);
-    });
-  }
-
-  function setTheme(theme) {
-    var t = theme === "dark" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("ttsd_theme", t); } catch (e) {}
-    var btn = document.getElementById("theme-toggle-btn");
-    if (btn) btn.textContent = t === "dark" ? "Light" : "Dark";
-  }
-
   function renderHeaderFooter() {
     var active = currentFileName();
     var header = document.getElementById("site-header");
@@ -252,12 +235,6 @@
         }).join("") +
         "  </nav>" +
         '  <div class="nav-actions">' +
-        '    <div class="mode-toggle" role="group" aria-label="Reading depth">' +
-        '      <button type="button" class="mode-btn" data-mode-val="brief">Brief</button>' +
-        '      <button type="button" class="mode-btn" data-mode-val="detail">Detail</button>' +
-        "    </div>" +
-        '    <button type="button" class="btn-terms" id="theme-toggle-btn" title="Toggle light/dark theme">Dark</button>' +
-        '    <button type="button" class="btn-terms" id="open-glossary-btn">Terms</button>' +
         '    <button type="button" class="btn-es" id="open-es-btn">Español</button>' +
         "  </div>" +
         "</div>";
@@ -271,25 +248,8 @@
         });
       }
 
-      header.querySelectorAll(".mode-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var val = btn.getAttribute("data-mode-val");
-          setMode(val);
-          showToast(val === "detail" ? "Full Technical Detail enabled" : "Quick Brief mode enabled");
-        });
-      });
-
-      var tBtn = document.getElementById("theme-toggle-btn");
-      if (tBtn) {
-        tBtn.addEventListener("click", function () {
-          var cur = document.documentElement.getAttribute("data-theme") || "light";
-          setTheme(cur === "dark" ? "light" : "dark");
-        });
-      }
       var esBtn = document.getElementById("open-es-btn");
       if (esBtn) esBtn.addEventListener("click", openSpanishDrawer);
-      var glBtn = document.getElementById("open-glossary-btn");
-      if (glBtn) glBtn.addEventListener("click", function () { openGlossaryDrawer(""); });
     }
 
     var footer = document.getElementById("site-footer");
@@ -870,7 +830,7 @@
       var vText = ge100 > 0 ? "Overcrowded (" + ge100 + " school >=100%)" : (ge95 > 0 ? "Tight Capacity (" + ge95 + " school >=95%)" : "Balanced (0 tight schools)");
 
       var banner = document.getElementById("sim-verdict-banner");
-      banner.style.borderLeft = "4px solid " + (ge100 > 0 ? "var(--red)" : (ge95 > 0 ? "var(--amber)" : "var(--green)"));
+      banner.className = "card " + (ge100 > 0 ? "card-danger" : (ge95 > 0 ? "" : "card-featured"));
       banner.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">' +
         '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
@@ -1009,7 +969,7 @@
     var data = window.TTSD_DATA;
     var METRICS = [
       { key: "util_2026_27_pct", label: "How Full Schools Are Today (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "risk" },
-      { key: "incremental_k5_2027_31", label: "Extra Kids From New Homes (by 2031)", fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1); }, tone: "risk" },
+      { key: "incremental_k5_2027_31", label: "Extra Kids From New Homes (by 2031)", fmt: function (v) { return (v >= 0 ? "+" : "") + Math.round(v).toLocaleString(); }, tone: "risk" },
       { key: "acs_65_plus_pct", label: "Households Age 65 or Older (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
       { key: "acs_kids_lt18_pct", label: "Households With Kids Under 18 (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "good" },
       { key: "sfr_1990_2009_pct", label: "Homes Built in 1990–2009 (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
@@ -1179,7 +1139,7 @@
       } else if (o0Wz.status === "twi_only_districtwide") {
         statusNote = "The District Plan turns " + s.name + " into a Dual-Language-only campus, reassigning English neighborhood students (" + (s.name === "Metzger" ? "#1" : "#7/#8") + ") and cutting walkability from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "%.";
       } else if (s.name === "Deer Creek") {
-        statusNote = "Currently " + m.util_2026_27_pct + "% full, but approved nearby homes add +" + m.incremental_k5_2027_31 + " students by 2031–32 (" + m.v2_base_2031_32 + " even with Alberta Rider open) before taking in Area #4.";
+        statusNote = "Currently " + m.util_2026_27_pct + "% full, but approved nearby homes add +" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " students by 2031–32 (" + Math.round(m.v2_base_2031_32).toLocaleString() + " students even with Alberta Rider open) before taking in Area #4.";
       } else if (o0Wz.walk_pct < sqWz.walk_pct - 5) {
         statusNote = "The District Plan cuts 1-mile walk access here from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "% (avg trip " + sqWz.mean_mi.toFixed(2) + " &rarr; " + o0Wz.mean_mi.toFixed(2) + " mi). Option 1 holds it at " + o1Wz.walk_pct.toFixed(1) + "%.";
       } else {
@@ -1187,8 +1147,8 @@
       }
 
       var newHomeNote = Number(m.incremental_k5_2027_31) >= 1
-        ? (m.v2_base_2031_32 + " (+" + m.incremental_k5_2027_31 + " new homes)")
-        : (m.v2_base_2031_32 + " (steady)");
+        ? (Math.round(m.v2_base_2031_32).toLocaleString() + " students (+" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " new homes)")
+        : (Math.round(m.v2_base_2031_32).toLocaleString() + " students (steady)");
 
       document.getElementById("map-school-profile").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">' +
@@ -1197,7 +1157,7 @@
         "</div>" +
         '<p style="font-size:13px;margin:0 0 10px;color:var(--ink-2);">' + statusNote + "</p>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Students vs. Room Today</div><strong class="tabular">' + s.prelim_2026_27 + " / " + cap.closure + " seats</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Students vs. Room Today</div><strong class="tabular">' + s.prelim_2026_27.toLocaleString() + " / " + cap.closure.toLocaleString() + " seats</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2031–32 Projection</div><strong class="tabular">' + newHomeNote + "</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Walk &le;1 Mi (Today &rarr; Plan)</div><strong class="tabular">' + sqWz.walk_pct.toFixed(1) + "% &rarr; " + (o0Wz.status === "closed" ? "Closed" : o0Wz.walk_pct.toFixed(1) + "%") + "</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Age 65+ / Kids &lt;18</div><strong class="tabular">' + m.acs_65_plus_pct + "% / " + m.acs_kids_lt18_pct + "%</strong></div>" +
@@ -1210,7 +1170,7 @@
       document.getElementById("map-shift-card").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
         '  <h3 style="margin:0;font-size:1.05rem;">Moved Area #' + sh.shift_num + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</h3>" +
-        '  <span class="badge badge-info">~' + sh.reported_movers_k3 + " K–3 students</span>" +
+        '  <span class="badge badge-info">~' + sh.reported_movers_k3 + " K–3rd grade students</span>" +
         "</div>" +
         '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick any shifted neighborhood:' + switchNote + "</div>" +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
@@ -1224,8 +1184,7 @@
         '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">1-Mile Walk Impact</div><strong class="tabular text-err">' + sh.parcels_losing_walk_zone.toLocaleString() + ' lose walk</strong> / <strong class="text-ok">' + sh.parcels_gaining_walk_zone.toLocaleString() + " gain</strong></div>" +
         '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Young Kids Living Here</div><strong class="tabular">' + sh.dhc_2020_age_0_9.toFixed(0) + " kids (ages 0–9)</strong></div>" +
         "</div>" +
-        '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Where it is:</strong> ' + esc(sh.neighborhood_desc) + " <strong>Key streets:</strong> " + esc(sh.top_streets) + ".</p>" +
-        '<div class="tech-detail">' + esc(data.map_meta.shift_5_note) + "</div>";
+        '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Where it is:</strong> ' + esc(sh.neighborhood_desc) + " <strong>Key streets:</strong> " + esc(sh.top_streets) + ".</p>";
 
       document.querySelectorAll(".map-pick-shift").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -1240,7 +1199,7 @@
       var sub = data.alberta_rider_submarkets;
       var bm = sub.submarkets[0], kc = sub.submarkets[1];
       document.getElementById("map-submarket-card").innerHTML =
-        '<article class="card" style="border-left:4px solid var(--amber);">' +
+        '<article class="card">' +
         '  <span class="badge badge-warn">Retirement Core</span>' +
         '  <h3 style="margin-top:8px;">King City 55+ Communities</h3>' +
         '  <p style="font-size:13.5px;margin-bottom:10px;">Age-restricted retirement homes sell frequently from one older homeowner to another, contributing roughly zero elementary students.</p>' +
@@ -1248,7 +1207,7 @@
         '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Housing Stock</div><strong class="tabular">' + kc.n_sfr_parcels.toLocaleString() + " houses + " + kc.n_mfr_102_condos.toLocaleString() + " condos</strong></div>" +
         '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Typical Home</div><strong class="tabular">Built ' + kc.sfr_median_year_built + " · " + fmtUsd(kc.sfr_median_sale_price_2022_2025) + "</strong></div>" +
         '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Sold in Last 5 Years</div><strong class="tabular">' + kc.sfr_pct_resale_turnover_5yr_2021_2025 + "% houses · " + kc.mfr_102_pct_turnover_5yr_2021_2025 + "% condos</strong></div>" +
-        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Elementary Children</div><strong class="tabular">~0 K–5 students</strong></div>' +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Elementary Children</div><strong class="tabular">~0 elementary students</strong></div>' +
         "  </div>" +
         "</article>" +
         '<article class="card card-featured">' +
@@ -1294,6 +1253,7 @@
           '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
           (sr[10] ? '<span class="badge badge-err">Loses 1-Mile Walk Zone in District Plan</span>' : (sr[8] <= 1.0 ? '<span class="badge badge-ok">Stays Within 1-Mile Walk Zone</span>' : '<span class="badge badge-neutral">Bus Ride (&gt;1 Mile)</span>')) +
           '    <a class="btn btn-sm" href="#interactive-map">See Red Pin on Map &uarr;</a>' +
+          '    <button type="button" class="btn btn-sm" id="map-clear-pin-btn">Clear Pin</button>' +
           "  </div>" +
           "</div>" +
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
@@ -1301,13 +1261,21 @@
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Area #" + sr[3] + ")" : "") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Keep Alberta Rider)</div><strong>' + esc(sr[5]) + '</strong><div class="tabular">' + sr[11].toFixed(2) + " miles by road</div></div>" +
           "</div>";
+        var clrBtn = document.getElementById("map-clear-pin-btn");
+        if (clrBtn) {
+          clrBtn.addEventListener("click", function () {
+            STATE.selectedStreetIdx = null;
+            renderStreetLookup();
+            renderMap();
+          });
+        }
       } else {
         selCard.classList.add("hidden");
       }
 
       var tbl = document.getElementById("map-street-table");
       tbl.innerHTML =
-        '<thead><tr><th>Street</th><th>City</th><th>Today</th><th>District Plan</th><th>Option 1</th><th class="num">Homes</th><th class="num">Today Mi</th><th class="num">Plan Mi (Change)</th><th class="num">Opt 1 Mi</th><th>Walk Zone</th></tr></thead><tbody>' +
+        '<thead><tr><th>Street</th><th>City</th><th>Today</th><th>District Plan</th><th>Option 1</th><th class="num">Homes</th><th class="num">Miles Today</th><th class="num">Plan Miles (Change)</th><th class="num">Option 1 Miles</th><th>Walk Zone</th></tr></thead><tbody>' +
         shown.map(function (m) {
           var r = m.r;
           var isSel = m.idx === STATE.selectedStreetIdx;
@@ -1319,7 +1287,7 @@
             "<td>" + esc(r[2]) + "</td>" +
             "<td>" + esc(r[4]) + (r[3] > 0 ? ' <span class="badge badge-info">#' + r[3] + "</span>" : "") + "</td>" +
             "<td>" + esc(r[5]) + "</td>" +
-            '<td class="num">' + r[6] + "</td>" +
+            '<td class="num">' + r[6].toLocaleString() + "</td>" +
             '<td class="num">' + r[7].toFixed(2) + "</td>" +
             '<td class="num">' + r[8].toFixed(2) + " (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + ")</td>" +
             '<td class="num">' + r[11].toFixed(2) + "</td>" +
@@ -2193,16 +2161,8 @@
   }
 
   function boot() {
-    var savedTheme = "light";
-    var savedMode = "brief";
-    try {
-      savedTheme = localStorage.getItem("ttsd_theme") || "light";
-      savedMode = localStorage.getItem("ttsd_reading_mode") || "brief";
-    } catch (e) {}
     renderHeaderFooter();
     ensureOverlays();
-    setTheme(savedTheme);
-    setMode(savedMode);
     initGlobalDelegation();
 
     var page = document.body.getAttribute("data-page");

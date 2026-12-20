@@ -286,6 +286,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert 'id="ev-axis-pills"' not in forecast_html
     assert 'id="fc-bt-kpis"' not in forecast_html
     assert 'id="fc-flo-kpis"' not in forecast_html
+    assert "Three Forecasts Side by Side" not in forecast_html
 
     factcheck_html = (DOCS_DIR / "factcheck.html").read_text(encoding="utf-8")
     assert "fc-m-verdict-pills" in factcheck_html
@@ -300,6 +301,10 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     map_html = (DOCS_DIR / "map.html").read_text(encoding="utf-8")
     assert "map-street-search" in map_html
     assert "map-chk-walk" in map_html
+    assert "Step 1" not in map_html
+    assert "Step 2" not in map_html
+    assert "Step 3" not in map_html
+    assert "Charles F. Tigard" in map_html
 
     action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
     assert "act-timer-start" in action_html
@@ -319,6 +324,10 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
     assert '{ href: "handover.html", label: "Handover" }' not in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
+    assert "mode-toggle" not in site_js
+    assert "theme-toggle-btn" not in site_js
+    assert "open-glossary-btn" not in site_js
+    assert "open-es-btn" in site_js
     assert (
         site_js.index('{ href: "index.html", label: "Overview" }')
         < site_js.index('{ href: "forecast.html", label: "Forecast" }')

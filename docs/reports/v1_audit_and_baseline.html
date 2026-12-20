@@ -17,7 +17,6 @@
         <a class="btn btn-sm" href="../reports.html">&larr; Back to Evidence &amp; Data</a>
         <a class="btn btn-sm" href="../index.html">Executive Overview</a>
         <a class="btn btn-sm" href="v1_audit_and_baseline.md" download>Download Raw .md</a>
-        <button type="button" class="btn btn-sm" id="report-theme-btn">Dark Mode</button>
         <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Print Report</button>
       </div>
     </div>
@@ -108,22 +107,5 @@
       </article>
     </div>
   </main>
-  <script>
-    (function () {
-      var t = "light";
-      try { t = localStorage.getItem("ttsd_theme") || "light"; } catch (e) {}
-      document.documentElement.setAttribute("data-theme", t);
-      var btn = document.getElementById("report-theme-btn");
-      if (btn) {
-        btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
-        btn.addEventListener("click", function () {
-          t = t === "dark" ? "light" : "dark";
-          document.documentElement.setAttribute("data-theme", t);
-          try { localStorage.setItem("ttsd_theme", t); } catch (e) {}
-          btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
-        });
-      }
-    })();
-  </script>
 </body>
 </html>

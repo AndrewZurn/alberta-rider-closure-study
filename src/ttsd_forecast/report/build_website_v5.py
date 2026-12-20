@@ -2160,7 +2160,6 @@ def render_markdown_to_report_html(md_text: str, title: str, tag: str, raw_filen
         <a class="btn btn-sm" href="../reports.html">&larr; Back to Evidence &amp; Data</a>
         <a class="btn btn-sm" href="../index.html">Executive Overview</a>
         <a class="btn btn-sm" href="{html.escape(raw_filename)}" download>Download Raw .md</a>
-        <button type="button" class="btn btn-sm" id="report-theme-btn">Dark Mode</button>
         <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Print Report</button>
       </div>
     </div>
@@ -2174,23 +2173,6 @@ def render_markdown_to_report_html(md_text: str, title: str, tag: str, raw_filen
       </article>
     </div>
   </main>
-  <script>
-    (function () {{
-      var t = "light";
-      try {{ t = localStorage.getItem("ttsd_theme") || "light"; }} catch (e) {{}}
-      document.documentElement.setAttribute("data-theme", t);
-      var btn = document.getElementById("report-theme-btn");
-      if (btn) {{
-        btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
-        btn.addEventListener("click", function () {{
-          t = t === "dark" ? "light" : "dark";
-          document.documentElement.setAttribute("data-theme", t);
-          try {{ localStorage.setItem("ttsd_theme", t); }} catch (e) {{}}
-          btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
-        }});
-      }}
-    }})();
-  </script>
 </body>
 </html>
 """
@@ -2248,49 +2230,6 @@ def _build_styles_css() -> str:
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: Charter, Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-[data-theme="dark"] {
-  --bg: #0f172a;
-  --surface: #162033;
-  --surface-2: #1e293b;
-  --surface-blue: #172554;
-  --card-bg: #131c31;
-  --header-bg: rgba(15, 23, 42, 0.96);
-  --input-bg: #1e293b;
-  --hero-bg: linear-gradient(180deg, #162033 0%, #0f172a 100%);
-  --map-bg: #0b1220;
-  --map-label-halo: rgba(15, 23, 42, 0.92);
-  --featured-bg: linear-gradient(180deg, #172554 0%, #131c31 45%);
-  --danger-bg: linear-gradient(180deg, #3b171b 0%, #131c31 45%);
-  --ink: #f1f5f9;
-  --ink-2: #cbd5e1;
-  --muted: #94a3b8;
-  --border: #334155;
-  --border-light: #243044;
-  --blue: #60a5fa;
-  --blue-hover: #3b82f6;
-  --blue-tint: #1e3a5f;
-  --blue-border: #3b82f6;
-  --blue-ink: #93c5fd;
-  --green: #4ade80;
-  --green-tint: #143624;
-  --amber: #fbbf24;
-  --amber-tint: #3b2a12;
-  --red: #f87171;
-  --red-tint: #3f181a;
-  --red-border: #b91c1c;
-  --slate: #cbd5e1;
-  --slate-tint: #1e293b;
-  --chart-blue: #60a5fa;
-  --chart-cyan: #22d3ee;
-  --chart-green: #4ade80;
-  --chart-amber: #fbbf24;
-  --chart-red: #f87171;
-  --chart-purple: #c084fc;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.6);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -2421,28 +2360,7 @@ code {
 .nav-link.active { color: var(--blue); border-bottom-color: var(--blue); }
 .nav-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
-.mode-toggle {
-  display: inline-flex;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px;
-}
-.mode-btn {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 7px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.mode-btn.active { background: var(--card-bg); color: var(--blue-ink); box-shadow: var(--shadow-sm); }
-
-.btn-es, .btn-terms {
+.btn-es {
   border: 1px solid var(--blue-border);
   background: var(--blue-tint);
   color: var(--blue-ink);
@@ -2454,8 +2372,6 @@ code {
   cursor: pointer;
   white-space: nowrap;
 }
-.btn-terms { background: var(--card-bg); border-color: var(--border); color: var(--ink-2); }
-.btn-terms:hover { background: var(--surface-2); }
 
 .mobile-menu-btn {
   display: none;
@@ -2469,19 +2385,8 @@ code {
   cursor: pointer;
 }
 
-/* Progressive Detail Toggle */
-body[data-mode="brief"] .tech-detail,
-body[data-mode="brief"] .tech-inline { display: none; }
-body[data-mode="detail"] .tech-detail {
-  display: block;
-  margin-top: 10px;
-  padding: 10px 13px;
-  background: var(--surface-blue);
-  border-left: 3px solid var(--blue);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: 13px;
-  color: var(--ink-2);
-}
+.tech-detail,
+.tech-inline { display: none; }
 
 /* Grids & Cards */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
@@ -2762,11 +2667,11 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 
 .how-to-box {
   background: var(--card-bg);
-  border: 1px solid var(--blue-border);
-  border-left: 4px solid var(--blue);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px 18px;
+  padding: 16px 20px;
   margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
 }
 .try-btn {
   border: 1px solid var(--blue-border);
@@ -2847,7 +2752,7 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 }
 
 @media print {
-  .site-header, .nav-actions, .mode-toggle, .btn-es, .cite-popover,
+  .site-header, .nav-actions, .btn-es, .cite-popover,
   .hover-tooltip, .drawer-backdrop, .lightbox-backdrop, .toast,
   .report-toc, .no-print { display: none !important; }
   body { font-size: 11pt; color: #000000; background: #ffffff; }
@@ -2859,7 +2764,7 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 
 
 def _build_site_js() -> str:
-    """Return shared UI chrome, theme persistence, and scoped page controllers."""
+    """Return shared UI chrome, overlays, and scoped page controllers."""
     return r"""/* TTSD K-5 Audit Website Controller (Zero CDN / Offline Safe) */
 (function () {
   var NAV_PAGES = [
@@ -3079,23 +2984,6 @@ def _build_site_js() -> str:
     return name.indexOf(".") === -1 ? name + ".html" : name;
   }
 
-  function setMode(mode) {
-    var m = mode === "detail" ? "detail" : "brief";
-    document.body.setAttribute("data-mode", m);
-    try { localStorage.setItem("ttsd_reading_mode", m); } catch (e) {}
-    document.querySelectorAll(".mode-btn").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-mode-val") === m);
-    });
-  }
-
-  function setTheme(theme) {
-    var t = theme === "dark" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("ttsd_theme", t); } catch (e) {}
-    var btn = document.getElementById("theme-toggle-btn");
-    if (btn) btn.textContent = t === "dark" ? "Light" : "Dark";
-  }
-
   function renderHeaderFooter() {
     var active = currentFileName();
     var header = document.getElementById("site-header");
@@ -3114,12 +3002,6 @@ def _build_site_js() -> str:
         }).join("") +
         "  </nav>" +
         '  <div class="nav-actions">' +
-        '    <div class="mode-toggle" role="group" aria-label="Reading depth">' +
-        '      <button type="button" class="mode-btn" data-mode-val="brief">Brief</button>' +
-        '      <button type="button" class="mode-btn" data-mode-val="detail">Detail</button>' +
-        "    </div>" +
-        '    <button type="button" class="btn-terms" id="theme-toggle-btn" title="Toggle light/dark theme">Dark</button>' +
-        '    <button type="button" class="btn-terms" id="open-glossary-btn">Terms</button>' +
         '    <button type="button" class="btn-es" id="open-es-btn">Español</button>' +
         "  </div>" +
         "</div>";
@@ -3133,25 +3015,8 @@ def _build_site_js() -> str:
         });
       }
 
-      header.querySelectorAll(".mode-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var val = btn.getAttribute("data-mode-val");
-          setMode(val);
-          showToast(val === "detail" ? "Full Technical Detail enabled" : "Quick Brief mode enabled");
-        });
-      });
-
-      var tBtn = document.getElementById("theme-toggle-btn");
-      if (tBtn) {
-        tBtn.addEventListener("click", function () {
-          var cur = document.documentElement.getAttribute("data-theme") || "light";
-          setTheme(cur === "dark" ? "light" : "dark");
-        });
-      }
       var esBtn = document.getElementById("open-es-btn");
       if (esBtn) esBtn.addEventListener("click", openSpanishDrawer);
-      var glBtn = document.getElementById("open-glossary-btn");
-      if (glBtn) glBtn.addEventListener("click", function () { openGlossaryDrawer(""); });
     }
 
     var footer = document.getElementById("site-footer");
@@ -3732,7 +3597,7 @@ def _build_site_js() -> str:
       var vText = ge100 > 0 ? "Overcrowded (" + ge100 + " school >=100%)" : (ge95 > 0 ? "Tight Capacity (" + ge95 + " school >=95%)" : "Balanced (0 tight schools)");
 
       var banner = document.getElementById("sim-verdict-banner");
-      banner.style.borderLeft = "4px solid " + (ge100 > 0 ? "var(--red)" : (ge95 > 0 ? "var(--amber)" : "var(--green)"));
+      banner.className = "card " + (ge100 > 0 ? "card-danger" : (ge95 > 0 ? "" : "card-featured"));
       banner.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">' +
         '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
@@ -3871,7 +3736,7 @@ def _build_site_js() -> str:
     var data = window.TTSD_DATA;
     var METRICS = [
       { key: "util_2026_27_pct", label: "How Full Schools Are Today (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "risk" },
-      { key: "incremental_k5_2027_31", label: "Extra Kids From New Homes (by 2031)", fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1); }, tone: "risk" },
+      { key: "incremental_k5_2027_31", label: "Extra Kids From New Homes (by 2031)", fmt: function (v) { return (v >= 0 ? "+" : "") + Math.round(v).toLocaleString(); }, tone: "risk" },
       { key: "acs_65_plus_pct", label: "Households Age 65 or Older (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
       { key: "acs_kids_lt18_pct", label: "Households With Kids Under 18 (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "good" },
       { key: "sfr_1990_2009_pct", label: "Homes Built in 1990–2009 (%)", fmt: function (v) { return v.toFixed(1) + "%"; }, tone: "warn" },
@@ -4041,7 +3906,7 @@ def _build_site_js() -> str:
       } else if (o0Wz.status === "twi_only_districtwide") {
         statusNote = "The District Plan turns " + s.name + " into a Dual-Language-only campus, reassigning English neighborhood students (" + (s.name === "Metzger" ? "#1" : "#7/#8") + ") and cutting walkability from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "%.";
       } else if (s.name === "Deer Creek") {
-        statusNote = "Currently " + m.util_2026_27_pct + "% full, but approved nearby homes add +" + m.incremental_k5_2027_31 + " students by 2031–32 (" + m.v2_base_2031_32 + " even with Alberta Rider open) before taking in Area #4.";
+        statusNote = "Currently " + m.util_2026_27_pct + "% full, but approved nearby homes add +" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " students by 2031–32 (" + Math.round(m.v2_base_2031_32).toLocaleString() + " students even with Alberta Rider open) before taking in Area #4.";
       } else if (o0Wz.walk_pct < sqWz.walk_pct - 5) {
         statusNote = "The District Plan cuts 1-mile walk access here from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "% (avg trip " + sqWz.mean_mi.toFixed(2) + " &rarr; " + o0Wz.mean_mi.toFixed(2) + " mi). Option 1 holds it at " + o1Wz.walk_pct.toFixed(1) + "%.";
       } else {
@@ -4049,8 +3914,8 @@ def _build_site_js() -> str:
       }
 
       var newHomeNote = Number(m.incremental_k5_2027_31) >= 1
-        ? (m.v2_base_2031_32 + " (+" + m.incremental_k5_2027_31 + " new homes)")
-        : (m.v2_base_2031_32 + " (steady)");
+        ? (Math.round(m.v2_base_2031_32).toLocaleString() + " students (+" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " new homes)")
+        : (Math.round(m.v2_base_2031_32).toLocaleString() + " students (steady)");
 
       document.getElementById("map-school-profile").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">' +
@@ -4059,7 +3924,7 @@ def _build_site_js() -> str:
         "</div>" +
         '<p style="font-size:13px;margin:0 0 10px;color:var(--ink-2);">' + statusNote + "</p>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Students vs. Room Today</div><strong class="tabular">' + s.prelim_2026_27 + " / " + cap.closure + " seats</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Students vs. Room Today</div><strong class="tabular">' + s.prelim_2026_27.toLocaleString() + " / " + cap.closure.toLocaleString() + " seats</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2031–32 Projection</div><strong class="tabular">' + newHomeNote + "</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Walk &le;1 Mi (Today &rarr; Plan)</div><strong class="tabular">' + sqWz.walk_pct.toFixed(1) + "% &rarr; " + (o0Wz.status === "closed" ? "Closed" : o0Wz.walk_pct.toFixed(1) + "%") + "</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Age 65+ / Kids &lt;18</div><strong class="tabular">' + m.acs_65_plus_pct + "% / " + m.acs_kids_lt18_pct + "%</strong></div>" +
@@ -4072,7 +3937,7 @@ def _build_site_js() -> str:
       document.getElementById("map-shift-card").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
         '  <h3 style="margin:0;font-size:1.05rem;">Moved Area #' + sh.shift_num + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</h3>" +
-        '  <span class="badge badge-info">~' + sh.reported_movers_k3 + " K–3 students</span>" +
+        '  <span class="badge badge-info">~' + sh.reported_movers_k3 + " K–3rd grade students</span>" +
         "</div>" +
         '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick any shifted neighborhood:' + switchNote + "</div>" +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
@@ -4086,8 +3951,7 @@ def _build_site_js() -> str:
         '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">1-Mile Walk Impact</div><strong class="tabular text-err">' + sh.parcels_losing_walk_zone.toLocaleString() + ' lose walk</strong> / <strong class="text-ok">' + sh.parcels_gaining_walk_zone.toLocaleString() + " gain</strong></div>" +
         '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Young Kids Living Here</div><strong class="tabular">' + sh.dhc_2020_age_0_9.toFixed(0) + " kids (ages 0–9)</strong></div>" +
         "</div>" +
-        '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Where it is:</strong> ' + esc(sh.neighborhood_desc) + " <strong>Key streets:</strong> " + esc(sh.top_streets) + ".</p>" +
-        '<div class="tech-detail">' + esc(data.map_meta.shift_5_note) + "</div>";
+        '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Where it is:</strong> ' + esc(sh.neighborhood_desc) + " <strong>Key streets:</strong> " + esc(sh.top_streets) + ".</p>";
 
       document.querySelectorAll(".map-pick-shift").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -4102,7 +3966,7 @@ def _build_site_js() -> str:
       var sub = data.alberta_rider_submarkets;
       var bm = sub.submarkets[0], kc = sub.submarkets[1];
       document.getElementById("map-submarket-card").innerHTML =
-        '<article class="card" style="border-left:4px solid var(--amber);">' +
+        '<article class="card">' +
         '  <span class="badge badge-warn">Retirement Core</span>' +
         '  <h3 style="margin-top:8px;">King City 55+ Communities</h3>' +
         '  <p style="font-size:13.5px;margin-bottom:10px;">Age-restricted retirement homes sell frequently from one older homeowner to another, contributing roughly zero elementary students.</p>' +
@@ -4110,7 +3974,7 @@ def _build_site_js() -> str:
         '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Housing Stock</div><strong class="tabular">' + kc.n_sfr_parcels.toLocaleString() + " houses + " + kc.n_mfr_102_condos.toLocaleString() + " condos</strong></div>" +
         '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Typical Home</div><strong class="tabular">Built ' + kc.sfr_median_year_built + " · " + fmtUsd(kc.sfr_median_sale_price_2022_2025) + "</strong></div>" +
         '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Sold in Last 5 Years</div><strong class="tabular">' + kc.sfr_pct_resale_turnover_5yr_2021_2025 + "% houses · " + kc.mfr_102_pct_turnover_5yr_2021_2025 + "% condos</strong></div>" +
-        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Elementary Children</div><strong class="tabular">~0 K–5 students</strong></div>' +
+        '    <div class="card-subtle" style="padding:9px;"><div class="text-muted">Elementary Children</div><strong class="tabular">~0 elementary students</strong></div>' +
         "  </div>" +
         "</article>" +
         '<article class="card card-featured">' +
@@ -4156,6 +4020,7 @@ def _build_site_js() -> str:
           '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
           (sr[10] ? '<span class="badge badge-err">Loses 1-Mile Walk Zone in District Plan</span>' : (sr[8] <= 1.0 ? '<span class="badge badge-ok">Stays Within 1-Mile Walk Zone</span>' : '<span class="badge badge-neutral">Bus Ride (&gt;1 Mile)</span>')) +
           '    <a class="btn btn-sm" href="#interactive-map">See Red Pin on Map &uarr;</a>' +
+          '    <button type="button" class="btn btn-sm" id="map-clear-pin-btn">Clear Pin</button>' +
           "  </div>" +
           "</div>" +
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
@@ -4163,13 +4028,21 @@ def _build_site_js() -> str:
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Area #" + sr[3] + ")" : "") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Keep Alberta Rider)</div><strong>' + esc(sr[5]) + '</strong><div class="tabular">' + sr[11].toFixed(2) + " miles by road</div></div>" +
           "</div>";
+        var clrBtn = document.getElementById("map-clear-pin-btn");
+        if (clrBtn) {
+          clrBtn.addEventListener("click", function () {
+            STATE.selectedStreetIdx = null;
+            renderStreetLookup();
+            renderMap();
+          });
+        }
       } else {
         selCard.classList.add("hidden");
       }
 
       var tbl = document.getElementById("map-street-table");
       tbl.innerHTML =
-        '<thead><tr><th>Street</th><th>City</th><th>Today</th><th>District Plan</th><th>Option 1</th><th class="num">Homes</th><th class="num">Today Mi</th><th class="num">Plan Mi (Change)</th><th class="num">Opt 1 Mi</th><th>Walk Zone</th></tr></thead><tbody>' +
+        '<thead><tr><th>Street</th><th>City</th><th>Today</th><th>District Plan</th><th>Option 1</th><th class="num">Homes</th><th class="num">Miles Today</th><th class="num">Plan Miles (Change)</th><th class="num">Option 1 Miles</th><th>Walk Zone</th></tr></thead><tbody>' +
         shown.map(function (m) {
           var r = m.r;
           var isSel = m.idx === STATE.selectedStreetIdx;
@@ -4181,7 +4054,7 @@ def _build_site_js() -> str:
             "<td>" + esc(r[2]) + "</td>" +
             "<td>" + esc(r[4]) + (r[3] > 0 ? ' <span class="badge badge-info">#' + r[3] + "</span>" : "") + "</td>" +
             "<td>" + esc(r[5]) + "</td>" +
-            '<td class="num">' + r[6] + "</td>" +
+            '<td class="num">' + r[6].toLocaleString() + "</td>" +
             '<td class="num">' + r[7].toFixed(2) + "</td>" +
             '<td class="num">' + r[8].toFixed(2) + " (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + ")</td>" +
             '<td class="num">' + r[11].toFixed(2) + "</td>" +
@@ -5055,16 +4928,8 @@ def _build_site_js() -> str:
   }
 
   function boot() {
-    var savedTheme = "light";
-    var savedMode = "brief";
-    try {
-      savedTheme = localStorage.getItem("ttsd_theme") || "light";
-      savedMode = localStorage.getItem("ttsd_reading_mode") || "brief";
-    } catch (e) {}
     renderHeaderFooter();
     ensureOverlays();
-    setTheme(savedTheme);
-    setMode(savedMode);
     initGlobalDelegation();
 
     var page = document.body.getAttribute("data-page");
@@ -5093,7 +4958,7 @@ def _page_shell(title: str, page_id: str, body_html: str) -> str:
   <title>{html.escape(title)} · TTSD K–5 Audit</title>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
-<body data-page="{html.escape(page_id)}" data-mode="brief">
+<body data-page="{html.escape(page_id)}">
   <header id="site-header"></header>
   <main>
 {body_html}
@@ -5384,7 +5249,7 @@ def _render_handover_html() -> str:
           <div>
             <span class="eyebrow">How the Enrollment Forecast Works</span>
             <h2 style="margin-bottom:4px;">Five Plain-English Steps Behind Our Projections</h2>
-            <p style="margin:0;max-width:78ch;font-size:14px;">Every parameter runs strictly out-of-sample from public records, separates demographic momentum from new homebuilding, and benchmarks directly against TTSD’s hired demographers. Toggle <strong>Detail</strong> in the top bar for exact parameters.</p>
+            <p style="margin:0;max-width:78ch;font-size:14px;">Every parameter runs strictly out-of-sample from public records, separates demographic momentum from new homebuilding, and benchmarks directly against TTSD’s hired demographers.</p>
           </div>
           <a class="btn btn-sm" href="forecast.html#methodology">Inspect Full Model &amp; Charts &rarr;</a>
         </div>
@@ -6048,10 +5913,16 @@ def _render_map_html() -> str:
         <span class="eyebrow">Neighborhood Maps, Walk Zones &amp; Street Lookup · 2026–2031</span>
         <h1>How Closing Alberta Rider Redraws Neighborhoods, Walk Zones &amp; Bus Rides</h1>
         <p class="standfirst">
-          Closing a neighborhood school does not affect just one building. The District’s plan redraws attendance lines across <strong>8 neighborhoods districtwide</strong>, pushing hundreds of students out of 1-mile walk zones and onto longer bus rides. Explore the interactive map, see why Alberta Rider’s map hides growing family streets, and check your own street below.
+          Closing a neighborhood school redraws attendance lines across the whole district. The District’s plan shifts <strong>8 elementary neighborhoods</strong> in 2028–29, pushing hundreds of students out of 1-mile walk zones and onto longer bus rides.
         </p>
 
-        <div class="grid-4" style="margin-top:18px;">
+        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+          <li style="margin-bottom:6px;"><strong>Walk zones shrink sharply:</strong> Closing Alberta Rider cuts 1-mile walking access from <strong>66.1% to 47.8%</strong>—moving <strong>785 more children</strong> onto buses across <strong>215 affected streets</strong>.</li>
+          <li style="margin-bottom:6px;"><strong>Why averages mislead:</strong> Alberta Rider looks quieter on paper because <strong>King City’s 55+ retirement homes</strong> (~0 kids) are averaged together with <strong>1,240 family houses</strong> on Bull Mountain that are turning over to young families.</li>
+          <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open and gently shifting west-side lines (<strong>Option 1</strong>) keeps <strong>65.3% of kids walking</strong> and leaves east-side schools alone.</li>
+        </ul>
+
+        <div class="grid-4">
           <article class="card card-danger">
             <span class="badge badge-err">Lost Walk Zones</span>
             <h3 style="margin-top:8px;">785 More Kids Need Buses</h3>
@@ -6089,22 +5960,19 @@ def _render_map_html() -> str:
 
     <section class="band band-surface" id="interactive-map">
       <div class="container">
-        <span class="eyebrow">Step 1 · Interactive District &amp; Neighborhood Map</span>
+        <span class="eyebrow">Interactive District &amp; Neighborhood Map</span>
         <h2 style="margin-bottom:8px;">See Which Neighborhoods Move—and Who Loses Walk Zones</h2>
 
-        <div class="how-to-box" style="margin-bottom:14px;">
-          <div style="font-size:13.5px;">
-            <strong>How to read this map:</strong> Choose a map view below. In the <strong>District Closure Plan</strong>, colored patches show the 8 neighborhoods moved to new schools (<code>#1–#9</code>). <strong>Dashed circles</strong> show who lives within a 1-mile walk of each school. <strong>Click any colored patch, numbered circle, or school</strong> to read its plain-language details on the right—or click a street in Step 3 below to drop a red pin on the map.
-          </div>
-        </div>
-
         <div class="card" style="margin-bottom:16px;">
+          <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+            <strong>How to read this map:</strong> Choose a map view below. In the <strong>District Closure Plan</strong>, colored patches show the 8 elementary neighborhoods moved to new schools (<code>#1–#9</code>; #5 is a middle-school change tracked separately). <strong>Dashed circles</strong> show who lives within a 1-mile walk of each school. <strong>Click any colored patch, numbered circle, or school</strong> to read its details on the right—or click any street below to drop a red pin on the map.
+          </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">MAP VIEW:</span>
               <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="pill-btn active" data-layer="option0">District Closure Plan (Shifts #1–#9)</button>
-                <button type="button" class="pill-btn" data-layer="option1">Option 1 (Keep AR · West Redraw)</button>
+                <button type="button" class="pill-btn" data-layer="option1">Option 1 (Keep Alberta Rider · West Redraw)</button>
                 <button type="button" class="pill-btn" data-layer="current">Neighborhood Facts (Today)</button>
               </div>
             </div>
@@ -6146,7 +6014,7 @@ def _render_map_html() -> str:
 
     <section class="band" id="ar-paradox">
       <div class="container">
-        <span class="eyebrow">Step 2 · What District Averages Hide</span>
+        <span class="eyebrow">What District Averages Hide</span>
         <h2 style="margin-bottom:8px;">Why Alberta Rider Looks Quieter on Paper: Two Neighborhoods Mixed Together</h2>
         <p style="font-size:15px;max-width:82ch;margin-bottom:16px;">
           If you only look at districtwide averages, Alberta Rider’s attendance zone appears older with fewer elementary children. That is an optical illusion created by averaging <strong>King City’s 55+ retirement communities</strong> together with <strong>Bull Mountain’s family neighborhoods</strong> right next door.
@@ -6157,25 +6025,22 @@ def _render_map_html() -> str:
 
     <section class="band band-surface" id="street-lookup">
       <div class="container">
-        <span class="eyebrow">Step 3 · Street-by-Street Walk &amp; Bus Check</span>
+        <span class="eyebrow">Street-by-Street Walk &amp; Bus Check</span>
         <h2 style="margin-bottom:6px;">Look Up Your Street &amp; Walk Zone (1,696 Streets)</h2>
         <p id="map-street-count" class="text-muted" style="margin:0 0 12px;font-size:13.5px;"></p>
 
-        <div class="how-to-box" style="margin-bottom:14px;">
-          <div style="font-size:13.5px;">
-            <strong>How to use this lookup:</strong> Type your street name or city below (no personal names or home addresses are used—only street-level public parcel records), or click one of the quick filters to see the <strong>215 streets losing their 1-mile walk zone</strong>. <strong>Click any street row</strong> below to see a side-by-side comparison and drop a red pin on the map above.
-          </div>
-        </div>
-
         <div class="card" style="margin-bottom:14px;">
+          <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+            <strong>How to use this lookup:</strong> Type your street name or city below (no personal names or home addresses are used—only street-level public parcel records), or click one of the quick filters to see the <strong>215 streets losing their 1-mile walk zone</strong>. <strong>Click any street row</strong> below to see a side-by-side comparison and drop a red pin on the map above.
+          </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <input id="map-street-search" type="search" placeholder="Type street or city (e.g. MADDIE, GAARDE, ROYALTY, SEQUOIA, KINGSTON, KING CITY)..." style="min-width:280px;flex:1;" />
+            <input id="map-street-search" type="search" placeholder="Type street or city (e.g. Gaarde, Royalty, Kingston, or King City)..." style="min-width:280px;flex:1;" />
             <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="pill-btn active" data-sf="all">All 1,696 Streets</button>
               <button type="button" class="pill-btn" data-sf="loses_walk">Loses 1-Mi Walk (215 Streets)</button>
-              <button type="button" class="pill-btn" data-sf="shift_1">#1 Metzger &rarr; CFT</button>
-              <button type="button" class="pill-btn" data-sf="shift_3">#3 AR &rarr; Art Rutkin</button>
-              <button type="button" class="pill-btn" data-sf="shift_4">#4 AR &rarr; Deer Creek</button>
+              <button type="button" class="pill-btn" data-sf="shift_1">#1 Metzger &rarr; Charles F. Tigard</button>
+              <button type="button" class="pill-btn" data-sf="shift_3">#3 Alberta Rider &rarr; Art Rutkin</button>
+              <button type="button" class="pill-btn" data-sf="shift_4">#4 Alberta Rider &rarr; Deer Creek</button>
               <button type="button" class="pill-btn" data-sf="shift_7_8">#7/#8 Bridgeport</button>
               <button type="button" class="pill-btn" data-sf="opt1_changed">Changes Under Option 1</button>
             </div>
@@ -6184,6 +6049,14 @@ def _render_map_html() -> str:
 
         <div id="map-street-selected-card" class="card card-featured hidden" style="margin-bottom:14px;"></div>
         <div class="table-wrap"><table id="map-street-table"></table></div>
+
+        <p class="no-print" style="margin:18px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="reports/v4_boundaries_and_transportation.html">Full Boundaries &amp; Busing Report &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="reports/v2_housing_gis_report.html">Full Housing &amp; Map Report &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="options.html">Compare Scenarios &rarr;</a>
+        </p>
       </div>
     </section>"""
     return _page_shell("Interactive Map & Street Lookup", "map", body)
@@ -6245,7 +6118,7 @@ def _render_forecast_html() -> str:
         <span class="eyebrow">How the Forecast Is Built</span>
         <h2>Five Simple Steps From Official Counts to Future Classrooms</h2>
         <p style="font-size:15px;">
-          Every future year combines current students, county births, and approved new homes—checked against real history first. Want exact formulas? Switch <strong>Detail</strong> on at top right.
+          Every future year combines current students, county births, and approved new homes—checked against real history first.
         </p>
         <div id="fc-method-steps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:16px 0 0;"></div>
       </div>
@@ -6259,13 +6132,10 @@ def _render_forecast_html() -> str:
           Pick the district, a region, or any single school below to compare real past enrollment alongside our forecast and FLO Analytics’ December 2025 forecast.
         </p>
 
-        <div class="how-to-box" style="margin-bottom:16px;">
-          <div style="font-size:13.5px;">
-            <strong>How to read these charts:</strong> On the <strong>left chart</strong>, black is actual history + Nov. 2026 starting count, blue is our forecast with new homes, yellow dotted is FLO Dec. 2025, and the red dot (district view) is the closure report’s 3,953 mark. On the <strong>right chart</strong>, colored bars show why the count shifts by 2031–32 (red/orange = smaller early grades &amp; birth rates, teal = existing home move-ins, green = new home builds).
-          </div>
-        </div>
-
         <div class="card" style="margin-bottom:16px;">
+          <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+            <strong>How to read these charts:</strong> On the <strong>left chart</strong>, black is actual history + Nov. 2026 starting count, blue is our forecast with new homes, yellow dotted is FLO Dec. 2025, and the red dot (district view) is the closure report’s 3,953 mark. On the <strong>right chart</strong>, colored bars show why the count shifts by 2031–32 (red/orange = smaller early grades &amp; birth rates, teal = existing home move-ins, green = new home builds).
+          </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
             <div>
               <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
@@ -6312,7 +6182,6 @@ def _render_forecast_html() -> str:
           Between 2015 and 2025, 11 published consultant reports from Portland State University and FLO Analytics made 40 district forecasts looking 1 to 5 years ahead—and guessed too high in <strong>all 40 cases</strong> (off by 507 students on average). FLO’s December 2025 report fixed most of that error and lands close to our model—making the district’s unpublished November 2026 drop to <strong>3,953</strong> the outlier.
         </p>
 
-        <h3 style="margin-bottom:10px;">Three Forecasts Side by Side</h3>
         <div class="table-wrap" style="margin-bottom:22px;"><table id="fc-method-matrix"></table></div>
 
         <h3 style="margin-bottom:6px;">How Past FLO Reports Missed This Fall (2026–27)</h3>
@@ -6374,8 +6243,8 @@ def _render_forecast_html() -> str:
           </article>
         </div>
 
-        <div class="card" style="margin-bottom:16px;padding:12px 16px;">
-          <p class="text-muted" style="font-size:13px;margin:0 0 10px;">
+        <div class="card" style="margin-bottom:16px;">
+          <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
             <strong>How to read this chart:</strong> Watch the <strong>solid blue line</strong> against the dashed capacity lines—when it crosses the <strong>red 1,600 line</strong>, three schools cannot fit west-side kids if Alberta Rider closes. Click a pace below to compare (even <strong>Slower Homebuilding</strong> still reaches 1,521 students, or 95.1% full).
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
