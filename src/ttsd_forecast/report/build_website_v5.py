@@ -5604,7 +5604,7 @@ def _render_handover_html() -> str:
 def _render_index_html() -> str:
     body = """    <section class="band-hero">
       <div class="container">
-        <span class="eyebrow">Independent Review for the January School Board Vote</span>
+        <span class="eyebrow">Independent Review for the Early 2027 School Board Vote</span>
         <h1>Should the District Permanently Close Alberta Rider Elementary School?</h1>
         <p class="standfirst">
           In early 2027, the Tigard-Tualatin School District Board will vote on whether to permanently close Alberta Rider Elementary School starting in the 2028–2029 school year. Closing a school affects families and neighborhoods for decades, so an irreversible decision deserves a careful look. Because the district’s case rests on one report from FLO Analytics—without exploring ways to keep all eleven schools open—this independent study was conducted to offer a second opinion with our own enrollment forecast, busing review, and practical alternatives.
@@ -5693,30 +5693,26 @@ def _render_index_html() -> str:
         <span class="eyebrow">Neighborhoods &amp; Approved Growth</span>
         <h2 style="margin-bottom:8px;">Two Different Neighborhoods Inside Alberta Rider — Plus 1,577 New Homes Next Door</h2>
         <p style="font-size:15px;max-width:84ch;">
-          Average neighborhood numbers hide what is really happening on west-side streets. Inside Alberta Rider, retirement communities and family subdivisions are mixed into one average—while one mile south inside Deer Creek Elementary, major new subdivisions are already under construction.
+          West-side averages mix retirement streets with growing family areas right next to major new home developments:
         </p>
 
         <div class="grid-2" style="margin-top:16px;">
           <article class="card">
             <span class="badge badge-info">Inside Alberta Rider</span>
-            <h3 style="margin-top:8px;">King City 55+ Mixed With Bull Mountain Family Homes</h3>
-            <p style="font-size:13.5px;margin-bottom:8px;">
-              <strong>King City’s 55+ retirement core</strong> holds 707 single-family houses and 214 condos (~0 K–5 children). Counting retirees pulls Alberta Rider’s zone-wide 65+ share up to <strong>47.2%</strong>.
-            </p>
-            <p style="font-size:13.5px;margin:0;">
-              Right next door on <strong>Bull Mountain</strong> are 1,240 larger family houses (63.9% built 1990–2009; ~$760k median sale price). Those homes lead the district in five-year home resales (<strong>23.5% zone rate</strong>) as original parents age out and new families move in.
-            </p>
+            <h3 style="margin-top:8px;">Two Completely Different Areas Mixed Together</h3>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>King City 55+ retirement core:</strong> 707 retirement houses and 214 condos (~0 elementary kids) pull Alberta Rider’s zone-wide 65+ share up to <strong>47.2%</strong>.</li>
+              <li><strong>Bull Mountain family homes:</strong> Right next door sit <strong>1,240 larger houses</strong> mostly built in the 1990s–2000s (~$760k median price), reselling at a normal <strong>19.8%</strong> 5-year pace as original families gradually age out.</li>
+            </ul>
           </article>
 
           <article class="card card-danger">
             <span class="badge badge-err">Next Door at Deer Creek</span>
-            <h3 style="margin-top:8px;">1,577 Active New Homes Break 1,600-Seat Limit</h3>
-            <p style="font-size:13.5px;margin-bottom:8px;">
-              After subtracting normal 2016–25 homebuilding (9.5 homes/year) so nothing is counted twice, <strong>1,577 approved and under-construction homes</strong> inside Deer Creek (1,186 at Kingston Terrace) add <strong>+176.6 net K–5 students</strong>—putting Deer Creek at 93.3% alone and <strong>102.7% full if Alberta Rider closes</strong>.
-            </p>
-            <p style="font-size:13.5px;margin:0;">
-              Looking ahead to 2036–37 as River Terrace 2.0 and Kingston Terrace build out, west-side enrollment reaches <strong>1,674 to 2,001 students</strong>—exceeding the <strong>1,600 seats</strong> left if Alberta Rider closes, with roughly <strong>4,200 planned homes</strong> still unbuilt after 2036.
-            </p>
+            <h3 style="margin-top:8px;">New Homes Fill Up Remaining West-Side Schools</h3>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>1,577 new homes already approved:</strong> Subtracting normal past homebuilding (9.5 homes/year) so nothing is counted twice, active Deer Creek subdivisions (1,186 underway at Kingston Terrace) push Deer Creek to <strong>93.3%</strong> on its own—and <strong>102.7% full by 2031–32</strong> if Alberta Rider closes.</li>
+              <li><strong>Running out of space by 2036–37:</strong> Closing Alberta Rider leaves <strong>1,600 west-side seats</strong>, while growth reaches <strong>1,674 to 2,001 students</strong>—with roughly <strong>4,200 planned homes</strong> still unbuilt after 2036.</li>
+            </ul>
           </article>
         </div>
 
@@ -5738,25 +5734,28 @@ def _render_index_html() -> str:
           <article class="card card-danger">
             <span class="badge badge-err">Lost 1-Mile Walk Zones</span>
             <h3 style="margin-top:8px;">785 More Kids Ride Longer Buses</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Districtwide students living within a 1-mile walk drop from <strong>66.1% to 47.8%</strong> across <strong>215 affected streets</strong>. Average distance climbs from 0.92 to 1.54 miles—and Bull Mountain homes shifted from Alberta Rider to Art Rutkin nearly triple from 0.61 to 1.62 miles (~30–60 minutes daily on multi-stop buses).
-            </p>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>Walk access drops 66.1% &rarr; 47.8%:</strong> Across <strong>215 affected streets</strong>, 785 fewer elementary students live within a 1-mile walk.</li>
+              <li><strong>Much longer rides:</strong> Average distance climbs from 0.92 to 1.54 miles—and Bull Mountain homes shifted from Alberta Rider to Art Rutkin nearly triple from 0.61 to 1.62 miles.</li>
+            </ul>
           </article>
 
           <article class="card">
             <span class="badge badge-warn">Overlooked East-Side Effect</span>
             <h3 style="margin-top:8px;">Bridgeport &amp; Metzger Lose Walk-In English Zones</h3>
-            <p style="font-size:13.5px;margin:0;">
-              The District’s plan turns both Bridgeport and Metzger into <strong>Dual-Language-only campuses</strong>—sending Metzger’s neighborhood English families to <strong>Charles F. Tigard</strong> and Bridgeport’s to <strong>Tualatin</strong> and <strong>Byrom</strong>. That takes walkable English access away from <strong>2,439 homes</strong> while assuming unpublished 88% and 90% dual-language retention rates starting in 2034–35.
-            </p>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>Dual-Language-only switch:</strong> Sending Metzger’s English families to <strong>Charles F. Tigard</strong> and Bridgeport’s to <strong>Tualatin</strong> and <strong>Byrom</strong> takes walkable English access from <strong>2,439 homes</strong>.</li>
+              <li><strong>Unpublished guesses:</strong> Relies on unreleased 88% and 90% Dual-Language retention figures starting in 2034–35.</li>
+            </ul>
           </article>
 
           <article class="card card-danger">
             <span class="badge badge-err">Real Bus Math vs. Savings</span>
             <h3 style="margin-top:8px;">$18.68M Busing Wipes Out Taxpayer Savings</h3>
-            <p style="font-size:13.5px;margin:0;">
-              The District’s $1.095M/year savings headline counts $374,000/year in classroom pay that follows students, leaving $720,975/year in true building savings (+$7.44M over 10 years before busing). Subtracting our modeled bus costs—~20.3 ongoing bus routes ($5.21M local / $17.35M total) plus 2-year shuttles for Durham &amp; Bridgeport ($0.40M local / $1.33M total)—cuts local savings to +$1.84M and leaves a net <strong>-$11.24M total taxpayer loss</strong>.
-            </p>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);margin:8px 0 0;">
+              <li style="margin-bottom:6px;"><strong>True building savings (+$7.44M / 10 yrs):</strong> Removes $374,000/year in teacher pay that follows kids, leaving $720,975/year before buses.</li>
+              <li><strong>Added busing erases gains:</strong> Our modeled ~20.3 ongoing routes ($5.21M local / $17.35M total) plus 2-year Durham &amp; Bridgeport shuttles ($0.40M local / $1.33M total) cut net local savings to +$1.84M and leave a net <strong>-$11.24M taxpayer loss</strong>.</li>
+            </ul>
           </article>
         </div>
 
@@ -5819,7 +5818,7 @@ def _render_index_html() -> str:
           Before landing on a recommendation, we built and stress-tested <strong>10 real-world scenarios</strong> side by side—from doing nothing today or carrying out the district’s closure plan, to keeping all 11 schools open, using Alberta Rider temporarily during construction, or splitting students 50/50.
         </p>
 
-        <h3 style="margin-bottom:8px;">All 10 Scenarios Side by Side (Click Any Plan to Stress-Test in Scenario Lab)</h3>
+        <h3 style="margin-bottom:8px;">Click Any Scenario Below to Open It in the Scenario Lab</h3>
         <div class="table-wrap"><table id="home-all-options-table"></table></div>
         <div class="card-subtle" style="margin-top:12px;padding:12px 16px;">
           <strong style="display:block;font-size:13px;margin-bottom:6px;">What Years &amp; Columns Show:</strong>
@@ -5838,7 +5837,7 @@ def _render_index_html() -> str:
         <span class="eyebrow">Conclusion &amp; Recommendations</span>
         <h2 style="margin-bottom:8px;">Conclusion: Keep All 11 Schools Open</h2>
         <p style="font-size:15px;max-width:86ch;">
-          Putting enrollment forecasts, Kingston Terrace housing, walk zones, building health, and all 10 scenarios together points to one clear conclusion: <strong>closing Alberta Rider hurts neighborhood walkability, crowds Deer Creek, and costs taxpayers more money overall</strong>. Keeping all eleven schools open with targeted boundary updates solves utilization without sacrificing a 2005 campus.
+          Putting enrollment forecasts, Kingston Terrace housing, walk zones, building health, and all 10 scenarios together points to one clear conclusion: <strong>closing Alberta Rider hurts neighborhood walkability, crowds Deer Creek, and costs taxpayers more money overall</strong>. Keeping all eleven schools open with small boundary updates balances schools without giving up a newer 2005 building.
         </p>
 
         <div class="grid-4" style="margin:16px 0 20px;">
@@ -5862,7 +5861,7 @@ def _render_index_html() -> str:
             <span class="badge badge-info">If Pausing · Option 5A</span>
             <h3 style="margin-top:8px;">Delay Vote &amp; Verify 2028 Data</h3>
             <p style="font-size:13.5px;margin:0;">
-              Keep all schools open until TTSD publishes its 3,953 model and real 2026–28 Kingston Terrace permits confirm growth—then draw Option 1 lines instead of closing.
+              Keep all schools open until the district releases the math behind its 3,953 forecast and real 2026–28 Kingston Terrace permits confirm growth—then draw Option 1 lines instead of closing.
             </p>
           </a>
 
