@@ -278,9 +278,11 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         'id="long-range-2036"',
         'id="fc-flo-school-table"',
         'id="fc-flo-detail-btn"',
-        ">Introduction</h2>",
+        'id="fc-method-matrix"',
+        "early 2027",
     ):
         assert tok in forecast_html, f"Missing {tok!r} in forecast.html"
+    assert ">Introduction</h2>" not in forecast_html
     assert 'id="ev-axis-pills"' not in forecast_html
     assert 'id="fc-bt-kpis"' not in forecast_html
     assert 'id="fc-flo-kpis"' not in forecast_html

@@ -1384,31 +1384,31 @@ FORECAST_METHODOLOGY_STEPS: list[dict[str, str]] = [
     {
         "step": "1",
         "title": "Start From Official Public Counts",
-        "summary": "Begins with 17 years of audited Oregon Department of Education fall student counts (2009–2025) and Oregon Health Authority county birth records. The school district's early November 2026 count (4,338 students) is kept clearly labeled and separate from public charter schools like MITCH and Lifeworks.",
+        "summary": "Starts with 17 years of state fall student counts (2009–2025) and Oregon birth records, keeping the district’s Nov. 2026 count (4,338) separate from charter schools.",
         "tech": "Every historical backtest uses only data from fall years on or before the test start year (zero future leakage), avoiding synthetic smoothing across 2023 boundary splits.",
     },
     {
         "step": "2",
         "title": "Track How Classes Move Up Each Grade",
-        "summary": "Measures how many students stay at each school as kindergarten moves into first grade, first into second, and so on through fifth grade. For small schools where one unusual year could swing the numbers, the math blends in districtwide patterns so a single blip does not skew the next five years.",
+        "summary": "Tracks how many kids stay from one grade to the next (K through 5th) and blends small schools gently with district trends so one odd year doesn’t skew 5 years out.",
         "tech": "Hierarchical Empirical Bayes grade-to-grade progression (decay=0.75, excluding 2020 COVID shock, 2023–24 post-split guards for Art Rutkin and Alberta Rider, pooled variance tau0^2=0.0004 District, tau_c^2=0.0003 Super-Zone).",
     },
     {
         "step": "3",
         "title": "Link Future Kindergarteners to Local Births",
-        "summary": "Looks at how many babies were born in the county five years before each school year, then applies the recent share of families who enroll in district kindergartens. This prevents assuming a sudden bounce-back that has not happened yet.",
+        "summary": "Checks Washington County births from 5 years earlier and recent Kindergarten enrollment shares—avoiding an assumed rebound that hasn’t happened yet.",
         "tech": "Applies decay=0.55 on ex-COVID district kindergarten capture (reaching 0.753) paired with damped post-split school kindergarten shares (decay=0.65), capturing Washington County's 2021 birth bump (6,265) and 2024–25 stabilization (5,949–6,000).",
     },
     {
         "step": "4",
-        "title": "Add Approved New Homes Without Double-Counting",
-        "summary": "Counts expected elementary students from FLO Analytics' list of 68 active housing projects—including 1,577 active units near Deer Creek Elementary—but subtracts each neighborhood's normal 2016–2025 homebuilding pace first so routine growth is never counted twice.",
+        "title": "Add New Homes Without Double-Counting",
+        "summary": "Counts future kids from 68 active housing developments (1,577 units near Deer Creek), subtracting each neighborhood’s past 2016–25 building pace first so nothing is counted twice.",
         "tech": "Uses FLO's empirical absorption (36.9%/yr under construction, 12.2%/yr approved, 0.7%/yr pre-application) and 2025–26 student yields (0.18 single-family, 0.12 townhome, 0.03 market multifamily, 0.36 affordable) minus 2016–25 Metro RLIS single-family baseline (225.2/yr districtwide; 9.5/yr Deer Creek) = +211.6 net excess kindergarten through fifth grade (+176.6 Deer Creek, 0.0 Alberta Rider).",
     },
     {
         "step": "5",
-        "title": "Test Against Past Years & Set Honest Ranges",
-        "summary": "Runs the forecast blindly across 2012–2025 history to see how close it would have been compared with published consultant reports, then builds 50% and 80% forecast ranges directly from real past forecast misses.",
+        "title": "Test Against History & Set Honest Ranges",
+        "summary": "Runs the math blindly across 2012–2025 history against consultant reports and uses real past errors to draw honest 50% and 80% forecast bands.",
         "tech": "Leave-one-out empirical interval calibration hits 49.1% realized 50% coverage and 81.8% realized 80% coverage districtwide (47.7% / 78.1% school-level) without fragile normality assumptions.",
     },
 ]
@@ -1416,40 +1416,40 @@ FORECAST_METHODOLOGY_STEPS: list[dict[str, str]] = [
 
 FORECAST_METHOD_MATRIX: list[dict[str, str]] = [
     {
-        "dimension": "2026–27 Starting Student Count",
-        "ours": "Early November 2026 count (4,338 students across 11 neighborhood schools); earlier 2025–26 audited count (4,595) kept separate",
-        "flo": "Uses the 2025–26 count as its base (which made FLO Analytics' Fall 2026 Middle forecast 185 students too high)",
-        "ttsd_unpub": "Early November 2026 count (prints 4,338 on page 8 of the closure report, and 4,343 on page 6)",
+        "dimension": "Projected 2028–29 Total",
+        "ours": "4,223 students (4,132 without new homes)",
+        "flo": "4,276 students (Low 4,168 to High 4,405)",
+        "ttsd_unpub": "3,953 students (323 below FLO; 270 below us)",
     },
     {
-        "dimension": "How Classes Move Grade to Grade",
-        "ours": "Blends each school's recent history with district patterns, skips the unusual 2020 pandemic year, and adjusts cleanly for the 2023 Art Rutkin opening",
-        "flo": "Standard grade-by-grade advancement paired with neighborhood birth and housing estimates",
-        "ttsd_unpub": "Not shared in the November 2026 closure report (only final summary totals were printed)",
+        "dimension": "New Homes & Deer Creek",
+        "ours": "Adds +177 net kids from 1,577 Deer Creek homes (after subtracting normal building)",
+        "flo": "Tracks 3,784 planned homes; sees Deer Creek reaching 457 (2030) and 543 (2035)",
+        "ttsd_unpub": "Sees Deer Creek reaching only 416 (2031) and 456 (2036), despite nearby builds",
     },
     {
-        "dimension": "New Homes & Double-Counting Check",
-        "ours": "Subtracts each neighborhood's 2016–2025 building pace before adding new projects—still leaving +176.6 extra students in Deer Creek",
-        "flo": "Tracks 3,784 planned housing units across the district and expects Deer Creek to reach 457 students in 2030 and 543 in 2035",
-        "ttsd_unpub": "Assumes Deer Creek grows to only 416 students by 2031–32 and 456 by 2036–37, even with 1,577 active units nearby",
+        "dimension": "2026–27 Starting Count",
+        "ours": "4,338 students (real Nov. 2026 headcount)",
+        "flo": "Started from 2025–26 data (projected 4,523 for this fall, +185 high)",
+        "ttsd_unpub": "4,338 students (Nov. 2026 headcount; one chart prints 4,343)",
     },
     {
-        "dimension": "Accuracy When Tested on Past Years (40 Runs)",
-        "ours": "300.9 students average district error (6.0% off); 40.7% smaller error than past published consultant reports",
-        "flo": "507.1 students average error across all past Portland State University & FLO reports (too high 40 out of 40 times; recent FLO reports improved to 2.6% error)",
-        "ttsd_unpub": "No past accuracy check or error track record published in the closure report",
+        "dimension": "How Grades Move Up",
+        "ours": "Uses school history, skips the 2020 COVID blip, and adjusts for Art Rutkin opening",
+        "flo": "Standard grade-to-grade advancement with local births and housing",
+        "ttsd_unpub": "Not shared — only summary totals were printed",
     },
     {
-        "dimension": "Projected 2028–29 District Total",
-        "ours": "4,223.4 students with planned housing (4,132.4 without new housing projects)",
-        "flo": "4,276 students in the Middle forecast (ranging from 4,168 Low to 4,405 High)",
-        "ttsd_unpub": "3,953 students — that is 270 below our forecast, 323 below FLO Middle, and 215 below FLO Low",
+        "dimension": "Past Accuracy (2015–2025)",
+        "ours": "Avg. miss: 301 kids (40.7% smaller error than past reports)",
+        "flo": "Avg. miss: 507 kids (40/40 too high overall; Dec. 2025 improved to 2.6%)",
+        "ttsd_unpub": "No past accuracy test published",
     },
     {
-        "dimension": "Uncertainty Ranges & Public Transparency",
-        "ours": "Shows realistic 50% and 80% error bands built from past misses; 100% open computer code and 103 public source files",
-        "flo": "Shares Low, Middle, and High scenarios (4 out of 25 past observations fell inside published consultant ranges)",
-        "ttsd_unpub": "Shows only a single line of numbers on pages 35 and 54; underlying data and formulas were not released",
+        "dimension": "Public Math & Sources",
+        "ours": "100% open code, 103 public records, and honest 50% / 80% error ranges",
+        "flo": "Published Low / Middle / High ranges in Dec. 2025 report",
+        "ttsd_unpub": "Underlying math and housing assumptions were never released",
     },
 ]
 
@@ -4238,6 +4238,9 @@ def _build_site_js() -> str:
   function initForecastPage() {
     var data = window.TTSD_DATA;
     var STATE = { entity: "District Neighborhood K-5", showPi: true, showV1: true, showFlo: true, showClosure: true, showVintages: false, lrPacing: "Base", lrKeepAr: true, floDetail: false };
+    function fmtInt(n) { return (Math.round(n) || 0).toLocaleString(); }
+    function fmtSignedInt(n) { var r = Math.round(n) || 0; return (r > 0 ? "+" : "") + r.toLocaleString(); }
+    function fmtDec1(n) { return Number(Number(n).toFixed(1)).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
 
     function buildLinePath(pts, xPx, yPx) {
       var d = "", pen = false;
@@ -4256,8 +4259,8 @@ def _build_site_js() -> str:
       document.getElementById("ev-chart-title").textContent = ent.label + " (2015–2031)";
       var flo35 = ent.flo_dec_2025.find(function (p) { return p.year === 2035; });
       document.getElementById("ev-flo-badge").textContent = flo35
-        ? "FLO Dec. 2025 (2035–36): " + flo35.value.toFixed(0) + " vs. Our Forecast (2031–32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1)
-        : "Our Forecast w/ Homes (2031–32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1);
+        ? "FLO Dec. 2025 (2035–36): " + fmtInt(flo35.value) + " vs. Our Forecast (2031–32): " + fmtInt(ent.v2_base[ent.v2_base.length - 1])
+        : "Our Forecast w/ Homes (2031–32): " + fmtInt(ent.v2_base[ent.v2_base.length - 1]);
 
       var allY = [ent.prelim_2026_27];
       ent.ode_2015_2025.forEach(function (p) { if (p.value != null) allY.push(p.value); });
@@ -4365,15 +4368,15 @@ def _build_site_js() -> str:
           var yr = parseInt(col.getAttribute("data-yr"), 10), sy = yr + "-" + String(yr + 1).slice(-2);
           var lines = ["<strong>" + esc(sy) + "</strong>"];
           var odeP = ent.ode_2015_2025.find(function (p) { return p.year === yr; });
-          if (odeP && odeP.value != null) lines.push("State Audited Count: <strong>" + odeP.value.toFixed(0) + "</strong>");
-          if (yr === 2026) lines.push("Nov. 2026 District Count: <strong>" + ent.prelim_2026_27.toFixed(0) + "</strong>");
+          if (odeP && odeP.value != null) lines.push("State Audited Count: <strong>" + fmtInt(odeP.value) + "</strong>");
+          if (yr === 2026) lines.push("Nov. 2026 District Count: <strong>" + fmtInt(ent.prelim_2026_27) + "</strong>");
           var fIdx = ent.forecast_years.indexOf(yr);
           if (fIdx >= 0) {
-            lines.push("Our Forecast (w/ Homes): <strong>" + ent.v2_base[fIdx].toFixed(1) + "</strong> (80% likely range: " + ent.p10[fIdx].toFixed(0) + "&ndash;" + ent.p90[fIdx].toFixed(0) + ")");
-            lines.push("Without New Homes: " + ent.v1_base[fIdx].toFixed(1));
+            lines.push("Our Forecast (w/ Homes): <strong>" + fmtDec1(ent.v2_base[fIdx]) + "</strong> (80% likely range: " + fmtInt(ent.p10[fIdx]) + "&ndash;" + fmtInt(ent.p90[fIdx]) + ")");
+            lines.push("Without New Homes: " + fmtDec1(ent.v1_base[fIdx]));
           }
           var floP = ent.flo_dec_2025.find(function (p) { return p.year === yr; });
-          if (floP) lines.push("FLO Analytics (Dec. 2025): " + floP.value.toFixed(0));
+          if (floP) lines.push("FLO Analytics (Dec. 2025): " + fmtInt(floP.value));
           if (isDist && yr === 2028) lines.push("Closure Report (Unpublished): <strong>3,953</strong>");
           showTip(e, lines.join("<br>"));
         });
@@ -4390,27 +4393,27 @@ def _build_site_js() -> str:
         var pctChg26 = ((end2031Val - ent.prelim_2026_27) / Math.max(1, ent.prelim_2026_27)) * 100;
         var absPct26 = Math.abs(pctChg26).toFixed(1) + "%";
         var trendPhrase = Math.abs(pctChg26) < 2.5
-          ? "Levels off (" + (pctChg26 >= 0 ? "up " : "down ") + absPct26 + " from today; " + v2_28.toFixed(1) + " in 2028–29)"
-          : (pctChg26 > 0 ? "Up " + absPct26 + " from today (" + v2_28.toFixed(1) + " in 2028–29)" : "Down " + absPct26 + " from today (" + v2_28.toFixed(1) + " in 2028–29)");
+          ? "Levels off (" + (pctChg26 >= 0 ? "up " : "down ") + absPct26 + " from today; " + fmtInt(v2_28) + " in 2028–29)"
+          : (pctChg26 > 0 ? "Up " + absPct26 + " from today (" + fmtInt(v2_28) + " in 2028–29)" : "Down " + absPct26 + " from today (" + fmtInt(v2_28) + " in 2028–29)");
         var startLbl = firstOde && firstOde.year === 2015
           ? "Ten Years Ago (2015–16)"
           : (firstOde ? "Opened in " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) : "Starting Count");
         var startSub = (ode19 && ode19.value != null && firstOde && firstOde.year < 2019)
-          ? "2019–20 count before COVID: " + Math.round(ode19.value).toLocaleString()
-          : (ode25 && ode25.value != null ? "2025–26 state count: " + Math.round(ode25.value).toLocaleString() : "Official state student count");
+          ? "2019–20 count before COVID: " + fmtInt(ode19.value)
+          : (ode25 && ode25.value != null ? "2025–26 state count: " + fmtInt(ode25.value) : "Official state student count");
         var novSub = (firstOde && firstOde.year <= 2019)
           ? pctOfStart + "% of the " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) + " student count"
-          : (firstOde ? ((ent.prelim_2026_27 - firstOde.value >= 0 ? "Up " : "Down ") + Math.abs(Math.round(ent.prelim_2026_27 - firstOde.value)).toLocaleString() + " since " + firstOde.year + " opening") : "District November count");
+          : (firstOde ? ((ent.prelim_2026_27 - firstOde.value >= 0 ? "Up " : "Down ") + fmtInt(Math.abs(ent.prelim_2026_27 - firstOde.value)) + " since " + firstOde.year + " opening") : "District November count");
         trajKpis.innerHTML =
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(startLbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + (firstOde ? Math.round(firstOde.value).toLocaleString() + " students" : "—") + '</div><div class="text-muted" style="font-size:12px;">' + esc(startSub) + "</div></div>" +
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Where Things Stand Today (Nov. 2026)</div><div class="kpi-val" style="font-size:1.3rem;">' + Math.round(ent.prelim_2026_27).toLocaleString() + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(novSub) + "</div></div>" +
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Our Forecast in 5 Years (2031–32)</div><div class="kpi-val text-blue" style="font-size:1.3rem;">' + end2031Val.toFixed(1) + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(trendPhrase) + "</div></div>";
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(startLbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + (firstOde ? fmtInt(firstOde.value) + " students" : "—") + '</div><div class="text-muted" style="font-size:12px;">' + esc(startSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Where Things Stand Today (Nov. 2026)</div><div class="kpi-val" style="font-size:1.3rem;">' + fmtInt(ent.prelim_2026_27) + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(novSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Our Forecast in 5 Years (2031–32)</div><div class="kpi-val text-blue" style="font-size:1.3rem;">' + fmtInt(end2031Val) + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(trendPhrase) + "</div></div>";
       }
 
       var dc = ent.decomposition;
       var decompSub = document.getElementById("ev-decomp-sub");
       if (decompSub) {
-        decompSub.textContent = "Why our forecast moves from " + Math.round(dc.prelim_2026_27).toLocaleString() + " students in Nov. 2026 to " + dc.v2_base_2031_32.toFixed(1) + " in 2031–32.";
+        decompSub.textContent = "Why our forecast moves from " + fmtInt(dc.prelim_2026_27) + " students in Nov. 2026 to " + fmtInt(dc.v2_base_2031_32) + " in 2031–32.";
       }
       var comps = [
         { label: "Smaller Early Grades", val: dc.cohort_aging, color: "var(--chart-red)", tip: "Today's smaller kindergarten class size compared with larger 1st–5th grades currently in school." },
@@ -4455,14 +4458,14 @@ def _build_site_js() -> str:
       var lrKpiEl = document.getElementById("fc-lr-kpis");
       if (lrKpiEl) {
         lrKpiEl.innerHTML =
-          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West-Side Total (' + esc(paceLbl) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + endVal.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">vs. District Report (page 54): 1,361</div></div>' +
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West-Side Total (' + esc(paceLbl) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + fmtInt(endVal) + '</strong><div class="text-muted" style="font-size:11px;">vs. District Closure Report: 1,361</div></div>' +
           '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">West-Side Building Space</div><strong class="tabular" style="font-size:1.25rem;">' + cap.toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">' + (STATE.lrKeepAr ? "4 schools (keep Alberta Rider)" : "3 schools (Alberta Rider closed)") + "</div></div>" +
-          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Open Seats / Deficit</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">' + pct + "% Full</div></div>" +
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Open Seats / Deficit</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + fmtSignedInt(diff) + '</strong><div class="text-muted" style="font-size:11px;">' + pct + "% Full</div></div>" +
           '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Homes Still Unbuilt After 2036</div><strong class="tabular" style="font-size:1.25rem;">' + Number(sc.unbuilt_concept_units_post_2036 || 0).toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">River Terrace 2.0 + Kingston Terrace</div></div>';
       }
 
       var titleEl = document.getElementById("fc-lr-chart-title");
-      if (titleEl) titleEl.textContent = "West-Side K–5 Enrollment vs. Seats (" + paceLbl + ")";
+      if (titleEl) titleEl.textContent = "West-Side Elementary Enrollment vs. Seats (" + paceLbl + ")";
       var badgeEl = document.getElementById("fc-lr-status-badge");
       if (badgeEl) {
         badgeEl.className = "badge " + (diff < 0 ? "badge-err" : (parseFloat(pct) >= 90 ? "badge-warn" : "badge-ok"));
@@ -4474,7 +4477,7 @@ def _build_site_js() -> str:
       if (legEl) {
         legEl.innerHTML =
           '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3px;background:var(--chart-blue);display:inline-block;border-radius:2px;"></span>Our Forecast (' + esc(paceLbl) + ')</span>' +
-          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dotted var(--chart-amber);display:inline-block;"></span>District Report p. 54 (3 schools)</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dotted var(--chart-amber);display:inline-block;"></span>District Closure Report (3 schools)</span>' +
           '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--green);display:inline-block;"></span>2,100 Seats (Keep AR)</span>' +
           '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (!STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--red);display:inline-block;"></span>1,600 Seats (Close AR)</span>';
       }
@@ -4522,14 +4525,14 @@ def _build_site_js() -> str:
 
       var schools = ["Alberta Rider", "Art Rutkin", "Deer Creek", "Mary Woodward", "West-Side Total"];
       document.getElementById("fc-lr-table").innerHTML =
-        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Extra From New Homes</th><th class="num">District Report (p. 54)</th></tr></thead><tbody>' +
+        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Extra From New Homes</th><th class="num">District Closure Report</th></tr></thead><tbody>' +
         schools.map(function (s) {
           var row = sc[s];
           var isTot = s === "West-Side Total";
           var val36 = row.projected[5];
           var totCls = isTot ? (diff < 0 ? ' class="text-err"' : ' class="text-ok"') : "";
           var rowStyle = isTot ? ' style="background:var(--surface);border-top:2px solid var(--border);"' : "";
-          return "<tr" + rowStyle + "><td><strong>" + esc(s) + '</strong></td><td class="num">' + row.projected[0].toFixed(1) + '</td><td class="num">' + row.projected[2].toFixed(1) + '</td><td class="num"><strong' + totCls + ">" + val36.toFixed(1) + '</strong></td><td class="num">+' + row.housing_excess[5].toFixed(1) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? row.ttsd_p54[5].toFixed(0) : "— (Closes)") + "</td></tr>";
+          return "<tr" + rowStyle + "><td><strong>" + esc(s) + '</strong></td><td class="num">' + fmtInt(row.projected[0]) + '</td><td class="num">' + fmtInt(row.projected[2]) + '</td><td class="num"><strong' + totCls + ">" + fmtInt(val36) + '</strong></td><td class="num">' + fmtSignedInt(row.housing_excess[5]) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? fmtInt(row.ttsd_p54[5]) : "— (Closes)") + "</td></tr>";
         }).join("") +
         "</tbody>";
     }
@@ -4550,9 +4553,12 @@ def _build_site_js() -> str:
       }).join("");
 
       document.getElementById("fc-method-matrix").innerHTML =
-        "<thead><tr><th>What We Compared</th><th>Our Independent Forecast</th><th>FLO Analytics (Dec. 2025 Report)</th><th>District Closure Report (Unpublished Nov. 2026)</th></tr></thead><tbody>" +
-        fa.method_comparison_matrix.map(function (row) {
-          return "<tr><td><strong>" + esc(row.dimension) + "</strong></td><td>" + esc(row.ours) + "</td><td>" + esc(row.flo) + "</td><td>" + esc(row.ttsd_unpub) + "</td></tr>";
+        '<thead><tr><th style="min-width:170px;">What We Compared</th><th>Our Forecast</th><th>FLO Analytics (Dec. 2025)</th><th>Closure Report (Unpublished)</th></tr></thead><tbody>' +
+        fa.method_comparison_matrix.map(function (row, idx) {
+          var isTop = idx === 0;
+          var rs = isTop ? ' style="background:var(--surface-blue);font-weight:600;"' : "";
+          var ttCls = isTop ? ' class="text-err"' : "";
+          return "<tr" + rs + "><td><strong>" + esc(row.dimension) + "</strong></td><td>" + esc(row.ours) + "</td><td>" + esc(row.flo) + '</td><td' + ttCls + ">" + esc(row.ttsd_unpub) + "</td></tr>";
         }).join("") +
         "</tbody>";
 
@@ -4588,21 +4594,21 @@ def _build_site_js() -> str:
             '<thead><tr><th>School or District Total</th><th class="num">Nov. 2026 Count</th><th class="num">FLO 2026 (Miss)</th><th class="num">Our 2028–29</th><th class="num">FLO 2028–29</th><th class="num">Our 2030–31</th><th class="num">FLO 2030–31</th><th class="num">2030 Difference</th><th class="num">No New Homes \'31–32</th><th class="num">Our 2031–32</th><th class="num">FLO End (\'31 or \'35)</th></tr></thead><tbody>' +
             fa.school_vs_flo_table.map(function (r) {
               var entKey = r.is_district ? "District Neighborhood K-5" : r.name;
-              var floMiss = r.flo_2026_miss != null ? ((r.flo_2026_miss >= 0 ? "+" : "") + r.flo_2026_miss.toFixed(0)) : "—";
-              var diff30 = r.diff_2030 != null ? ((r.diff_2030 >= 0 ? "+" : "") + r.diff_2030.toFixed(1)) : "—";
-              var floEnd = r.flo_2031 != null ? (r.flo_2031.toFixed(0) + " ('31)") : (r.flo_2035 != null ? (r.flo_2035.toFixed(0) + " ('35)") : "—");
+              var floMiss = r.flo_2026_miss != null ? fmtSignedInt(r.flo_2026_miss) : "—";
+              var diff30 = r.diff_2030 != null ? ((r.diff_2030 > 0 ? "+" : "") + fmtDec1(r.diff_2030)) : "—";
+              var floEnd = r.flo_2031 != null ? (fmtInt(r.flo_2031) + " ('31)") : (r.flo_2035 != null ? (fmtInt(r.flo_2035) + " ('35)") : "—");
               return (
                 '<tr class="clickable-row' + (r.is_district ? " row-selected" : "") + '" data-ent="' + esc(entKey) + '">' +
                 "<td><strong>" + esc(r.name) + "</strong></td>" +
                 '<td class="num">' + (r.prelim_2026 != null ? r.prelim_2026.toLocaleString() : "—") + "</td>" +
                 '<td class="num">' + (r.flo_2026 != null ? r.flo_2026.toLocaleString() : "—") + ' <span class="text-muted">(' + esc(floMiss) + ")</span></td>" +
-                '<td class="num">' + r.our_v2_2028.toFixed(1) + "</td>" +
+                '<td class="num">' + fmtDec1(r.our_v2_2028) + "</td>" +
                 '<td class="num">' + (r.flo_2028 != null ? r.flo_2028.toLocaleString() : "—") + "</td>" +
-                '<td class="num"><strong>' + r.our_v2_2030.toFixed(1) + "</strong></td>" +
+                '<td class="num"><strong>' + fmtDec1(r.our_v2_2030) + "</strong></td>" +
                 '<td class="num">' + (r.flo_2030 != null ? r.flo_2030.toLocaleString() : "—") + "</td>" +
                 '<td class="num tabular">' + esc(diff30) + "</td>" +
-                '<td class="num text-muted">' + r.our_v1_2031.toFixed(1) + "</td>" +
-                '<td class="num"><strong>' + r.our_v2_2031.toFixed(1) + "</strong></td>" +
+                '<td class="num text-muted">' + fmtDec1(r.our_v1_2031) + "</td>" +
+                '<td class="num"><strong>' + fmtDec1(r.our_v2_2031) + "</strong></td>" +
                 '<td class="num">' + esc(floEnd) + "</td>" +
                 "</tr>"
               );
@@ -5818,7 +5824,6 @@ def _render_index_html() -> str:
           Before landing on a recommendation, we built and stress-tested <strong>10 real-world scenarios</strong> side by side—from doing nothing today or carrying out the district’s closure plan, to keeping all 11 schools open, using Alberta Rider temporarily during construction, or splitting students 50/50.
         </p>
 
-        <h3 style="margin-bottom:8px;">Click Any Scenario Below to Open It in the Scenario Lab</h3>
         <div class="table-wrap"><table id="home-all-options-table"></table></div>
         <div class="card-subtle" style="margin-top:12px;padding:12px 16px;">
           <strong style="display:block;font-size:13px;margin-bottom:6px;">What Years &amp; Columns Show:</strong>
@@ -6190,36 +6195,29 @@ def _render_forecast_html() -> str:
         <span class="eyebrow">Independent Enrollment Forecast · 2015–2037 · Walkthrough &amp; Comparison</span>
         <h1>How We Forecast Student Enrollment — And How It Compares to FLO Analytics</h1>
         <p class="standfirst">
-          The school district’s recommendation to permanently close Alberta Rider Elementary School depends heavily on how many kindergarten through fifth-grade students will fill classrooms over the next ten years. Before making a lasting decision in January, Board members and families deserve a clear explanation of where the student numbers come from, why our independent forecast largely agrees with FLO Analytics’ December 2025 report, and why the district’s unpublished November 2026 closure numbers stand out.
+          The school district’s recommendation to permanently close Alberta Rider depends heavily on how many elementary students will fill classrooms over the next ten years. Before an irreversible early 2027 vote, families and Board members deserve a clear look at where the numbers come from, why our model largely agrees with FLO Analytics’ December 2025 report, and why the district’s unpublished November 2026 forecast drops so much lower.
         </p>
 
-        <div class="card" style="margin:18px 0 20px;">
-          <h2 style="margin-bottom:8px;">Introduction</h2>
-          <p style="font-size:15px;">
-            An enrollment forecast estimates how many children will attend each elementary school in future years. Even a small miss matters: if a forecast guesses too low, closing a school can quickly overcrowd the neighborhood schools left open—forcing the district either to buy expensive portable classrooms or later spend $75 million to $105 million or more to build a new building from scratch.
-          </p>
-          <p style="font-size:15px;">
-            <strong>How we walk you through the data on this page:</strong> Rather than dropping complex charts on you all at once, this page takes four simple steps. First, you will see the five straightforward steps our forecast uses to count students from public records and new homes. Second, you can inspect any school’s 2015–2031 chart and see which forces push enrollment up or down. Third, we compare our results side by side against FLO Analytics (December 2025) and the district’s unpublished November 2026 update. Finally, you can test what happens on the west side through 2036–2037 as major subdivisions finish building.
-          </p>
-          <p style="font-size:15px;margin-bottom:0;">
-            <strong>What all three reviews agree on—and where they split:</strong> Both our independent forecast and FLO Analytics’ published December 2025 report expect district elementary enrollment to stabilize around <strong>4,223 to 4,276 students</strong> in 2028–2029, with strong growth next door at Deer Creek Elementary. Only the district’s unpublished November 2026 closure report predicts a sharp drop down to <strong>3,953 students</strong>, without sharing the math or housing assumptions behind that lower line.
-          </p>
-        </div>
+        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+          <li style="margin-bottom:6px;"><strong>Why forecasts matter:</strong> Guessing too low closes a needed campus, crowds schools left open, or later forces <strong>$78M–$107M+</strong> in construction (<strong>$115M–$145M+</strong> with bond interest) to build a new school.</li>
+          <li style="margin-bottom:6px;"><strong>Where FLO Dec. 2025 agrees:</strong> Both our forecast (<strong>4,223</strong>) and FLO Analytics’ published Dec. 2025 report (<strong>4,276</strong>) stabilize around ~4,220–4,280 students in 2028–29, with strong growth at Deer Creek.</li>
+          <li><strong>Why 3,953 stands out:</strong> Only the district’s unpublished Nov. 2026 update drops to <strong>3,953 students</strong>—without sharing the math or housing numbers behind it.</li>
+        </ul>
 
         <div class="grid-4">
           <article class="card">
             <span class="badge badge-info">Track Record</span>
             <h3 style="margin-top:8px;">40.7% Smaller Past Error</h3>
             <p style="font-size:13.5px;margin:0;">
-              When tested blindly on real historical years from 2015 to 2025, our method misses district enrollment by an average of 300.9 students, compared with 507.1 students for past consultant reports—which guessed too high in 40 out of 40 tests.
+              Using only data available when past consultant reports came out (2015–2025), we checked 40 real district forecasts against actual attendance. Consultants guessed too high all 40 times (off by 507 kids on average vs. 301 for our model).
             </p>
           </article>
 
           <article class="card card-featured">
             <span class="badge badge-ok">Matches FLO Dec. 2025</span>
-            <h3 style="margin-top:8px;">4,223 vs. 4,276 in 2028–2029</h3>
+            <h3 style="margin-top:8px;">4,223 vs. 4,276 in 2028–29</h3>
             <p style="font-size:13.5px;margin:0;">
-              Our housing-adjusted forecast (4,223.4 students) and FLO Analytics’ December 2025 Middle forecast (4,276 students) closely agree districtwide—and both see Deer Creek growing past 450 students by 2030–2031.
+              Our housing-adjusted forecast (4,223) closely matches FLO Analytics’ Dec. 2025 Middle forecast (4,276), and both see Deer Creek growing past 450 students by 2030–31.
             </p>
           </article>
 
@@ -6227,7 +6225,7 @@ def _render_forecast_html() -> str:
             <span class="badge badge-err">Unpublished Closure Gap</span>
             <h3 style="margin-top:8px;">323 Students Below FLO</h3>
             <p style="font-size:13.5px;margin:0;">
-              The district’s November 2026 closure report predicts 3,953 kindergarten through fifth-grade students in 2028–2029. That is 270 students below our model, 323 below FLO Analytics’ Middle forecast, and 215 below FLO’s Low forecast.
+              The Nov. 2026 closure report predicts just 3,953 elementary students in 2028–29—that is 270 below our model, 323 below FLO Middle, and 215 below FLO Low.
             </p>
           </article>
 
@@ -6235,7 +6233,7 @@ def _render_forecast_html() -> str:
             <span class="badge badge-warn">Double-Check on Homes</span>
             <h3 style="margin-top:8px;">+177 Net Kids in Deer Creek</h3>
             <p style="font-size:13.5px;margin:0;">
-              To make sure new subdivisions are never counted twice, we subtract normal 2016–2025 homebuilding first. Even after that subtraction, 1,577 active new homes near Deer Creek still add nearly 177 extra elementary students by 2031.
+              After subtracting normal 2016–25 homebuilding first so nothing is counted twice, 1,577 active new homes near Deer Creek add nearly 177 extra elementary kids by 2031.
             </p>
           </article>
         </div>
@@ -6244,10 +6242,10 @@ def _render_forecast_html() -> str:
 
     <section class="band band-surface" id="methodology">
       <div class="container">
-        <span class="eyebrow">Step 1 · How the Forecast Is Built</span>
+        <span class="eyebrow">How the Forecast Is Built</span>
         <h2>Five Simple Steps From Official Counts to Future Classrooms</h2>
         <p style="font-size:15px;">
-          Good forecasts do not guess. Every year of future enrollment comes from combining real children already in school, babies already born in Washington County, and approved new homes being built nearby—always checking against past history first. Want to see exact formulas? Toggle <strong>Detail</strong> mode at the top right of the screen to reveal technical notes under each step.
+          Every future year combines current students, county births, and approved new homes—checked against real history first. Want exact formulas? Switch <strong>Detail</strong> on at top right.
         </p>
         <div id="fc-method-steps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:16px 0 0;"></div>
       </div>
@@ -6255,15 +6253,15 @@ def _render_forecast_html() -> str:
 
     <section class="band" id="interactive-forecast">
       <div class="container">
-        <span class="eyebrow">Step 2 · Interactive School-by-School Data</span>
+        <span class="eyebrow">Interactive School-by-School Data</span>
         <h2>Walk Through the Numbers for Any Elementary School</h2>
         <p style="font-size:15px;">
-          Pick the whole district, a region, or any single elementary school below to see its actual past enrollment alongside our forecast and FLO Analytics’ December 2025 forecast.
+          Pick the district, a region, or any single school below to compare real past enrollment alongside our forecast and FLO Analytics’ December 2025 forecast.
         </p>
 
         <div class="how-to-box" style="margin-bottom:16px;">
           <div style="font-size:13.5px;">
-            <strong>How to read these charts:</strong> On the <strong>left chart</strong>, the black line shows past state counts and our November 2026 starting point, the solid blue line is our forecast with planned new homes, the yellow dotted line is FLO Analytics’ December 2025 forecast, and the red dot (district view) is the closure report’s lower 2028–29 number (3,953). On the <strong>right chart</strong>, four colored bars show what moves this school’s own forecast from November 2026 to 2031–32: red/orange shows smaller early grades and birth rates, blue shows existing home move-ins, and green shows new home builds. Hover over any bar or year for details.
+            <strong>How to read these charts:</strong> On the <strong>left chart</strong>, black is actual history + Nov. 2026 starting count, blue is our forecast with new homes, yellow dotted is FLO Dec. 2025, and the red dot (district view) is the closure report’s 3,953 mark. On the <strong>right chart</strong>, colored bars show why the count shifts by 2031–32 (red/orange = smaller early grades &amp; birth rates, teal = existing home move-ins, green = new home builds).
           </div>
         </div>
 
@@ -6286,14 +6284,14 @@ def _render_forecast_html() -> str:
         <div class="split-layout">
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-              <h2 id="ev-chart-title" style="margin:0;font-size:1.12rem;"></h2>
+              <h3 id="ev-chart-title" style="margin:0;font-size:1.08rem;"></h3>
               <span id="ev-flo-badge" class="badge badge-warn"></span>
             </div>
             <div id="ev-traj-legend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--ink);"></div>
             <svg id="ev-traj-svg" viewBox="0 0 740 340" style="width:100%;height:auto;display:block;"></svg>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:4px;">What Is Driving Change (2026 to 2031)</h3>
+            <h3 style="margin:0 0 4px;font-size:1.08rem;">What Is Driving Change (2026 to 2031)</h3>
             <p id="ev-decomp-sub" class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Why our forecast moves up or down between November 2026 and 2031–32.</p>
             <svg id="ev-decomp-svg" viewBox="0 0 430 200" style="width:100%;height:auto;display:block;"></svg>
           </div>
@@ -6308,32 +6306,27 @@ def _render_forecast_html() -> str:
 
     <section class="band band-surface" id="flo-comparison">
       <div class="container">
-        <span class="eyebrow">Step 3 · Side-by-Side Comparison With FLO Analytics</span>
-        <h2 style="margin-bottom:8px;">Bringing Together Our Forecast, FLO Analytics &amp; the Closure Report</h2>
-        <p style="font-size:15px;margin-bottom:14px;">
-          <strong>Why we test against Portland State University and FLO Analytics:</strong> For the past decade, the school district relied on official demographic reports first from Portland State University and more recently from FLO Analytics. When we compared those 11 published reports against what actually walked through the schoolhouse doors, we found that <strong>40 out of 40 districtwide forecasts overshot actual enrollment</strong> by an average of 507.1 students.
+        <span class="eyebrow">Side-by-Side Comparison With FLO Analytics</span>
+        <h2 style="margin-bottom:8px;">Our Forecast vs. FLO Analytics &amp; the Closure Report</h2>
+        <p style="font-size:15px;margin-bottom:16px;max-width:86ch;">
+          Between 2015 and 2025, 11 published consultant reports from Portland State University and FLO Analytics made 40 district forecasts looking 1 to 5 years ahead—and guessed too high in <strong>all 40 cases</strong> (off by 507 students on average). FLO’s December 2025 report fixed most of that error and lands close to our model—making the district’s unpublished November 2026 drop to <strong>3,953</strong> the outlier.
         </p>
 
-        <p style="font-size:15px;margin-bottom:18px;">
-          <strong>FLO Analytics’ December 2025 report fixed most of that overshoot—and largely agrees with us:</strong> In December 2025, FLO Analytics lowered its error rate to 2.6% on audited years and projected <strong>4,276 elementary students</strong> in 2028–2029 and <strong>4,285</strong> in 2030–2031. Our independent model projects <strong>4,223.4</strong> and <strong>4,265.6</strong> in those same years—very close agreement, and both models expect strong growth at Deer Creek Elementary. The sharp puzzle is the district’s <strong>November 2026 closure report</strong>, which uses an unpublished update dropping 2028–2029 down to <strong>3,953 students</strong> without releasing the underlying numbers for review.
-        </p>
-
-        <h3 style="margin-bottom:10px;">Three Forecasts Side by Side: What Each One Does</h3>
+        <h3 style="margin-bottom:10px;">Three Forecasts Side by Side</h3>
         <div class="table-wrap" style="margin-bottom:22px;"><table id="fc-method-matrix"></table></div>
 
-        <h3 style="margin-bottom:8px;">Part 1 · What Consultants Said vs. What Actually Happened (2015–2026)</h3>
-        <p style="font-size:14.5px;margin-bottom:12px;">
-          Before looking ahead, it helps to check how past predictions matched real attendance. All four reports FLO Analytics published since 2022–23 predicted higher Fall 2026 enrollment than the <strong>4,338 students</strong> who actually enrolled—and across all 40 past tests going back to 2015, our independent method cut average mistakes by more than 40%.
+        <h3 style="margin-bottom:6px;">How Past FLO Reports Missed This Fall (2026–27)</h3>
+        <p style="font-size:14px;margin-bottom:12px;">
+          All four FLO Analytics reports since 2022–23 predicted more elementary students for Fall 2026 than the <strong>4,338</strong> who actually enrolled:
         </p>
 
         <div class="card" style="margin-bottom:20px;">
-          <strong style="display:block;font-size:13.5px;margin-bottom:10px;">What FLO Analytics Predicted for This Fall (2026–27) vs. Real Enrollment (4,338)</strong>
           <div id="fc-flo-track-cards" class="grid-4"></div>
         </div>
 
-        <h3 style="margin-bottom:8px;">Part 2 · What Our Forecast vs. FLO Analytics Says Going Forward (2028–2031)</h3>
-        <p style="font-size:14.5px;margin-bottom:14px;">
-          <strong>Bottom Line Comparing School by School:</strong> Look at <strong>Deer Creek Elementary</strong> and <strong>Alberta Rider Elementary</strong> below. Our model starts from real November 2026 enrollment (332 at Deer Creek, not FLO’s 394) and still projects <strong>478 students</strong> at Deer Creek by 2030–31 alongside FLO Analytics’ <strong>457</strong>—both independent forecasts agree strong growth hits right next door to Alberta Rider. <em>Click any row below to jump up and view that school’s line chart.</em>
+        <h3 style="margin-bottom:6px;">School-by-School Outlook (2028–2031)</h3>
+        <p style="font-size:14px;margin-bottom:14px;">
+          Starting from real Nov. 2026 enrollment (332 at Deer Creek vs. FLO’s 394 estimate), our model still puts <strong>Deer Creek at 478 students</strong> by 2030–31 alongside FLO Analytics’ <strong>457</strong>—confirming rapid growth right next door to Alberta Rider. <em>Click any row to view that school’s chart above.</em>
         </p>
         <div class="table-wrap"><table id="fc-flo-school-table"></table></div>
         <div style="margin-top:8px;text-align:right;" class="no-print">
@@ -6344,7 +6337,7 @@ def _render_forecast_html() -> str:
 
     <section class="band" id="long-range-2036">
       <div class="container">
-        <span class="eyebrow">Step 4 · Looking Further Ahead (2031–2037)</span>
+        <span class="eyebrow">Looking Further Ahead (2031–2037)</span>
         <h2 style="margin-bottom:14px;">Why Keeping Alberta Rider Matters as West-Side Subdivisions Finish</h2>
 
         <div class="grid-4" style="margin-bottom:18px;">
@@ -6352,7 +6345,7 @@ def _render_forecast_html() -> str:
             <span class="badge badge-info">Seat Ceiling (Keep vs. Close)</span>
             <h3 style="margin-top:8px;">2,100 Seats Cut to 1,600</h3>
             <p style="font-size:13.5px;margin:0;">
-              Closing Alberta Rider cuts west-side space across Art Rutkin, Deer Creek, and Mary Woodward to 1,600 seats. Even the District’s own report (page 54) fills them to <strong>1,361 students (85.1% full)</strong> by 2036–37.
+              Closing Alberta Rider cuts west-side space across Art Rutkin, Deer Creek, and Woodward to 1,600 seats. Even the District’s closure report fills them to <strong>1,361 kids (85.1%)</strong> by 2036–37.
             </p>
           </article>
 
@@ -6360,7 +6353,7 @@ def _render_forecast_html() -> str:
             <span class="badge badge-err">Expected Pace</span>
             <h3 style="margin-top:8px;">74 Over Capacity</h3>
             <p style="font-size:13.5px;margin:0;">
-              At Expected Pace, west-side enrollment hits <strong>1,674 students</strong> in 2036–37—<strong>104.6% full</strong> if Alberta Rider closes, vs. <strong>426 open seats (79.7% full)</strong> if it stays open.
+              West-side enrollment hits <strong>1,674 students</strong> in 2036–37—putting schools at <strong>104.6% full</strong> if closed vs. <strong>79.7% (426 open seats)</strong> if Alberta Rider stays open.
             </p>
           </article>
 
@@ -6368,7 +6361,7 @@ def _render_forecast_html() -> str:
             <span class="badge badge-warn">Faster Homebuilding</span>
             <h3 style="margin-top:8px;">125.1% Full If Closed</h3>
             <p style="font-size:13.5px;margin:0;">
-              Faster Homebuilding reaches <strong>2,001 students</strong> in 2036–37 (<strong>125.1% full</strong> closed vs. <strong>95.3% full</strong> with 99 open seats if open). Even Slower Homebuilding hits <strong>1,521 students (95.1% full)</strong>.
+              Faster homebuilding pushes west-side enrollment to <strong>2,001 students</strong> in 2036–37—<strong>125.1% full</strong> (401 over capacity) if Alberta Rider closes vs. <strong>95.3% (99 open seats)</strong> if it stays open.
             </p>
           </article>
 
@@ -6376,18 +6369,15 @@ def _render_forecast_html() -> str:
             <span class="badge badge-info">After 2036–37</span>
             <h3 style="margin-top:8px;">4,200 Homes Still Unbuilt</h3>
             <p style="font-size:13.5px;margin:0;">
-              Roughly <strong>4,200 planned homes</strong> in River Terrace 2.0 and Kingston Terrace will still be unbuilt after 2036 (2,900 faster; 4,250 slower), risking the need to build a brand-new school later.
+              Roughly <strong>4,200 planned homes</strong> in River Terrace 2.0 and Kingston Terrace will still remain unbuilt after 2036—risking the need to build a brand-new school later.
             </p>
           </article>
         </div>
 
-        <div class="how-to-box" style="margin-bottom:14px;">
-          <div style="font-size:13.5px;">
-            <strong>How to read the chart &amp; table below:</strong> The chart tests Expected, Slower, and Faster homebuilding year by year from 2031–32 to 2036–37 against the seat limits above. Watch the <strong>solid blue line</strong> (all four west-side schools combined) against the dashed capacity lines: whenever it climbs above the <strong>red 1,600 line</strong>, three schools cannot fit everyone if Alberta Rider closes. Click the pace or seat buttons below to compare.
-          </div>
-        </div>
-
         <div class="card" style="margin-bottom:16px;padding:12px 16px;">
+          <p class="text-muted" style="font-size:13px;margin:0 0 10px;">
+            <strong>How to read this chart:</strong> Watch the <strong>solid blue line</strong> against the dashed capacity lines—when it crosses the <strong>red 1,600 line</strong>, three schools cannot fit west-side kids if Alberta Rider closes. Click a pace below to compare (even <strong>Slower Homebuilding</strong> still reaches 1,521 students, or 95.1% full).
+          </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">HOMEBUILDING PACE:</span>
@@ -6418,28 +6408,20 @@ def _render_forecast_html() -> str:
           </div>
           <div>
             <h3 style="margin:0 0 4px;font-size:1.05rem;">West-Side Breakdown by School (2031–2037)</h3>
-            <p class="text-muted" style="font-size:12.5px;margin:0 0 10px;">Updates with the selected pace. Note: District Report (page 54) skips Alberta Rider because its plan closes it.</p>
+            <p class="text-muted" style="font-size:12.5px;margin:0 0 10px;">Updates with the selected pace. District Closure Report skips Alberta Rider because its plan closes it.</p>
             <div class="table-wrap"><table id="fc-lr-table"></table></div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="band band-surface">
-      <div class="container">
-        <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div>
-            <h3 style="margin-bottom:4px;font-size:1rem;">Full Technical Reports &amp; Spreadsheets</h3>
-            <p class="text-muted" style="margin:0;font-size:13.5px;">Want to check the underlying numbers and math behind these charts? Open the detailed reports or download the raw spreadsheets below.</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-sm" href="reports/v1_audit_and_baseline.html">Full Past-Accuracy Report</a>
-            <a class="btn btn-sm" href="reports/v2_housing_gis_report.html">Full Housing &amp; Map Report</a>
-            <a class="btn btn-sm" href="data/v1_backtest_comparison.csv" download>Download Accuracy Table</a>
-            <a class="btn btn-sm" href="data/psu_vintages.csv" download>Download Consultant Reports Data</a>
-            <a class="btn btn-sm" href="reports.html">All Reports &amp; Files &rarr;</a>
-          </div>
-        </div>
+        <p class="no-print" style="margin:18px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="reports/v1_audit_and_baseline.html">Full Past-Accuracy Report &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="reports/v2_housing_gis_report.html">Full Housing &amp; Map Report &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="data/v1_backtest_comparison.csv" download>Download Accuracy CSV &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="reports.html">All Reports &amp; Data &rarr;</a>
+        </p>
       </div>
     </section>"""
     return _page_shell("Enrollment Forecast & FLO Comparison (2015–2037)", "forecast", body)

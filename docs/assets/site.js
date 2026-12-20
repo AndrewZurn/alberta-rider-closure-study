@@ -1376,6 +1376,9 @@
   function initForecastPage() {
     var data = window.TTSD_DATA;
     var STATE = { entity: "District Neighborhood K-5", showPi: true, showV1: true, showFlo: true, showClosure: true, showVintages: false, lrPacing: "Base", lrKeepAr: true, floDetail: false };
+    function fmtInt(n) { return (Math.round(n) || 0).toLocaleString(); }
+    function fmtSignedInt(n) { var r = Math.round(n) || 0; return (r > 0 ? "+" : "") + r.toLocaleString(); }
+    function fmtDec1(n) { return Number(Number(n).toFixed(1)).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
 
     function buildLinePath(pts, xPx, yPx) {
       var d = "", pen = false;
@@ -1394,8 +1397,8 @@
       document.getElementById("ev-chart-title").textContent = ent.label + " (2015–2031)";
       var flo35 = ent.flo_dec_2025.find(function (p) { return p.year === 2035; });
       document.getElementById("ev-flo-badge").textContent = flo35
-        ? "FLO Dec. 2025 (2035–36): " + flo35.value.toFixed(0) + " vs. Our Forecast (2031–32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1)
-        : "Our Forecast w/ Homes (2031–32): " + ent.v2_base[ent.v2_base.length - 1].toFixed(1);
+        ? "FLO Dec. 2025 (2035–36): " + fmtInt(flo35.value) + " vs. Our Forecast (2031–32): " + fmtInt(ent.v2_base[ent.v2_base.length - 1])
+        : "Our Forecast w/ Homes (2031–32): " + fmtInt(ent.v2_base[ent.v2_base.length - 1]);
 
       var allY = [ent.prelim_2026_27];
       ent.ode_2015_2025.forEach(function (p) { if (p.value != null) allY.push(p.value); });
@@ -1503,15 +1506,15 @@
           var yr = parseInt(col.getAttribute("data-yr"), 10), sy = yr + "-" + String(yr + 1).slice(-2);
           var lines = ["<strong>" + esc(sy) + "</strong>"];
           var odeP = ent.ode_2015_2025.find(function (p) { return p.year === yr; });
-          if (odeP && odeP.value != null) lines.push("State Audited Count: <strong>" + odeP.value.toFixed(0) + "</strong>");
-          if (yr === 2026) lines.push("Nov. 2026 District Count: <strong>" + ent.prelim_2026_27.toFixed(0) + "</strong>");
+          if (odeP && odeP.value != null) lines.push("State Audited Count: <strong>" + fmtInt(odeP.value) + "</strong>");
+          if (yr === 2026) lines.push("Nov. 2026 District Count: <strong>" + fmtInt(ent.prelim_2026_27) + "</strong>");
           var fIdx = ent.forecast_years.indexOf(yr);
           if (fIdx >= 0) {
-            lines.push("Our Forecast (w/ Homes): <strong>" + ent.v2_base[fIdx].toFixed(1) + "</strong> (80% likely range: " + ent.p10[fIdx].toFixed(0) + "&ndash;" + ent.p90[fIdx].toFixed(0) + ")");
-            lines.push("Without New Homes: " + ent.v1_base[fIdx].toFixed(1));
+            lines.push("Our Forecast (w/ Homes): <strong>" + fmtDec1(ent.v2_base[fIdx]) + "</strong> (80% likely range: " + fmtInt(ent.p10[fIdx]) + "&ndash;" + fmtInt(ent.p90[fIdx]) + ")");
+            lines.push("Without New Homes: " + fmtDec1(ent.v1_base[fIdx]));
           }
           var floP = ent.flo_dec_2025.find(function (p) { return p.year === yr; });
-          if (floP) lines.push("FLO Analytics (Dec. 2025): " + floP.value.toFixed(0));
+          if (floP) lines.push("FLO Analytics (Dec. 2025): " + fmtInt(floP.value));
           if (isDist && yr === 2028) lines.push("Closure Report (Unpublished): <strong>3,953</strong>");
           showTip(e, lines.join("<br>"));
         });
@@ -1528,27 +1531,27 @@
         var pctChg26 = ((end2031Val - ent.prelim_2026_27) / Math.max(1, ent.prelim_2026_27)) * 100;
         var absPct26 = Math.abs(pctChg26).toFixed(1) + "%";
         var trendPhrase = Math.abs(pctChg26) < 2.5
-          ? "Levels off (" + (pctChg26 >= 0 ? "up " : "down ") + absPct26 + " from today; " + v2_28.toFixed(1) + " in 2028–29)"
-          : (pctChg26 > 0 ? "Up " + absPct26 + " from today (" + v2_28.toFixed(1) + " in 2028–29)" : "Down " + absPct26 + " from today (" + v2_28.toFixed(1) + " in 2028–29)");
+          ? "Levels off (" + (pctChg26 >= 0 ? "up " : "down ") + absPct26 + " from today; " + fmtInt(v2_28) + " in 2028–29)"
+          : (pctChg26 > 0 ? "Up " + absPct26 + " from today (" + fmtInt(v2_28) + " in 2028–29)" : "Down " + absPct26 + " from today (" + fmtInt(v2_28) + " in 2028–29)");
         var startLbl = firstOde && firstOde.year === 2015
           ? "Ten Years Ago (2015–16)"
           : (firstOde ? "Opened in " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) : "Starting Count");
         var startSub = (ode19 && ode19.value != null && firstOde && firstOde.year < 2019)
-          ? "2019–20 count before COVID: " + Math.round(ode19.value).toLocaleString()
-          : (ode25 && ode25.value != null ? "2025–26 state count: " + Math.round(ode25.value).toLocaleString() : "Official state student count");
+          ? "2019–20 count before COVID: " + fmtInt(ode19.value)
+          : (ode25 && ode25.value != null ? "2025–26 state count: " + fmtInt(ode25.value) : "Official state student count");
         var novSub = (firstOde && firstOde.year <= 2019)
           ? pctOfStart + "% of the " + firstOde.year + "–" + String(firstOde.year + 1).slice(-2) + " student count"
-          : (firstOde ? ((ent.prelim_2026_27 - firstOde.value >= 0 ? "Up " : "Down ") + Math.abs(Math.round(ent.prelim_2026_27 - firstOde.value)).toLocaleString() + " since " + firstOde.year + " opening") : "District November count");
+          : (firstOde ? ((ent.prelim_2026_27 - firstOde.value >= 0 ? "Up " : "Down ") + fmtInt(Math.abs(ent.prelim_2026_27 - firstOde.value)) + " since " + firstOde.year + " opening") : "District November count");
         trajKpis.innerHTML =
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(startLbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + (firstOde ? Math.round(firstOde.value).toLocaleString() + " students" : "—") + '</div><div class="text-muted" style="font-size:12px;">' + esc(startSub) + "</div></div>" +
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Where Things Stand Today (Nov. 2026)</div><div class="kpi-val" style="font-size:1.3rem;">' + Math.round(ent.prelim_2026_27).toLocaleString() + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(novSub) + "</div></div>" +
-          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Our Forecast in 5 Years (2031–32)</div><div class="kpi-val text-blue" style="font-size:1.3rem;">' + end2031Val.toFixed(1) + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(trendPhrase) + "</div></div>";
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">' + esc(startLbl) + '</div><div class="kpi-val" style="font-size:1.3rem;">' + (firstOde ? fmtInt(firstOde.value) + " students" : "—") + '</div><div class="text-muted" style="font-size:12px;">' + esc(startSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Where Things Stand Today (Nov. 2026)</div><div class="kpi-val" style="font-size:1.3rem;">' + fmtInt(ent.prelim_2026_27) + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(novSub) + "</div></div>" +
+          '<div class="card" style="padding:12px 14px;"><div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Our Forecast in 5 Years (2031–32)</div><div class="kpi-val text-blue" style="font-size:1.3rem;">' + fmtInt(end2031Val) + ' students</div><div class="text-muted" style="font-size:12px;">' + esc(trendPhrase) + "</div></div>";
       }
 
       var dc = ent.decomposition;
       var decompSub = document.getElementById("ev-decomp-sub");
       if (decompSub) {
-        decompSub.textContent = "Why our forecast moves from " + Math.round(dc.prelim_2026_27).toLocaleString() + " students in Nov. 2026 to " + dc.v2_base_2031_32.toFixed(1) + " in 2031–32.";
+        decompSub.textContent = "Why our forecast moves from " + fmtInt(dc.prelim_2026_27) + " students in Nov. 2026 to " + fmtInt(dc.v2_base_2031_32) + " in 2031–32.";
       }
       var comps = [
         { label: "Smaller Early Grades", val: dc.cohort_aging, color: "var(--chart-red)", tip: "Today's smaller kindergarten class size compared with larger 1st–5th grades currently in school." },
@@ -1593,14 +1596,14 @@
       var lrKpiEl = document.getElementById("fc-lr-kpis");
       if (lrKpiEl) {
         lrKpiEl.innerHTML =
-          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West-Side Total (' + esc(paceLbl) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + endVal.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">vs. District Report (page 54): 1,361</div></div>' +
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 West-Side Total (' + esc(paceLbl) + ')</div><strong class="tabular" style="font-size:1.25rem;">' + fmtInt(endVal) + '</strong><div class="text-muted" style="font-size:11px;">vs. District Closure Report: 1,361</div></div>' +
           '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">West-Side Building Space</div><strong class="tabular" style="font-size:1.25rem;">' + cap.toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">' + (STATE.lrKeepAr ? "4 schools (keep Alberta Rider)" : "3 schools (Alberta Rider closed)") + "</div></div>" +
-          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Open Seats / Deficit</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">' + pct + "% Full</div></div>" +
+          '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">2036–37 Open Seats / Deficit</div><strong class="tabular ' + (diff < 0 ? "text-err" : "text-ok") + '" style="font-size:1.25rem;">' + fmtSignedInt(diff) + '</strong><div class="text-muted" style="font-size:11px;">' + pct + "% Full</div></div>" +
           '<div class="card-subtle" style="padding:10px;"><div class="text-muted" style="font-size:11.5px;">Homes Still Unbuilt After 2036</div><strong class="tabular" style="font-size:1.25rem;">' + Number(sc.unbuilt_concept_units_post_2036 || 0).toLocaleString() + '</strong><div class="text-muted" style="font-size:11px;">River Terrace 2.0 + Kingston Terrace</div></div>';
       }
 
       var titleEl = document.getElementById("fc-lr-chart-title");
-      if (titleEl) titleEl.textContent = "West-Side K–5 Enrollment vs. Seats (" + paceLbl + ")";
+      if (titleEl) titleEl.textContent = "West-Side Elementary Enrollment vs. Seats (" + paceLbl + ")";
       var badgeEl = document.getElementById("fc-lr-status-badge");
       if (badgeEl) {
         badgeEl.className = "badge " + (diff < 0 ? "badge-err" : (parseFloat(pct) >= 90 ? "badge-warn" : "badge-ok"));
@@ -1612,7 +1615,7 @@
       if (legEl) {
         legEl.innerHTML =
           '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3px;background:var(--chart-blue);display:inline-block;border-radius:2px;"></span>Our Forecast (' + esc(paceLbl) + ')</span>' +
-          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dotted var(--chart-amber);display:inline-block;"></span>District Report p. 54 (3 schools)</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dotted var(--chart-amber);display:inline-block;"></span>District Closure Report (3 schools)</span>' +
           '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--green);display:inline-block;"></span>2,100 Seats (Keep AR)</span>' +
           '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (!STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--red);display:inline-block;"></span>1,600 Seats (Close AR)</span>';
       }
@@ -1660,14 +1663,14 @@
 
       var schools = ["Alberta Rider", "Art Rutkin", "Deer Creek", "Mary Woodward", "West-Side Total"];
       document.getElementById("fc-lr-table").innerHTML =
-        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Extra From New Homes</th><th class="num">District Report (p. 54)</th></tr></thead><tbody>' +
+        '<thead><tr><th>West-Side School</th><th class="num">2031–32</th><th class="num">2033–34</th><th class="num">2036–37</th><th class="num">Extra From New Homes</th><th class="num">District Closure Report</th></tr></thead><tbody>' +
         schools.map(function (s) {
           var row = sc[s];
           var isTot = s === "West-Side Total";
           var val36 = row.projected[5];
           var totCls = isTot ? (diff < 0 ? ' class="text-err"' : ' class="text-ok"') : "";
           var rowStyle = isTot ? ' style="background:var(--surface);border-top:2px solid var(--border);"' : "";
-          return "<tr" + rowStyle + "><td><strong>" + esc(s) + '</strong></td><td class="num">' + row.projected[0].toFixed(1) + '</td><td class="num">' + row.projected[2].toFixed(1) + '</td><td class="num"><strong' + totCls + ">" + val36.toFixed(1) + '</strong></td><td class="num">+' + row.housing_excess[5].toFixed(1) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? row.ttsd_p54[5].toFixed(0) : "— (Closes)") + "</td></tr>";
+          return "<tr" + rowStyle + "><td><strong>" + esc(s) + '</strong></td><td class="num">' + fmtInt(row.projected[0]) + '</td><td class="num">' + fmtInt(row.projected[2]) + '</td><td class="num"><strong' + totCls + ">" + fmtInt(val36) + '</strong></td><td class="num">' + fmtSignedInt(row.housing_excess[5]) + '</td><td class="num">' + (row.ttsd_p54[5] != null ? fmtInt(row.ttsd_p54[5]) : "— (Closes)") + "</td></tr>";
         }).join("") +
         "</tbody>";
     }
@@ -1688,9 +1691,12 @@
       }).join("");
 
       document.getElementById("fc-method-matrix").innerHTML =
-        "<thead><tr><th>What We Compared</th><th>Our Independent Forecast</th><th>FLO Analytics (Dec. 2025 Report)</th><th>District Closure Report (Unpublished Nov. 2026)</th></tr></thead><tbody>" +
-        fa.method_comparison_matrix.map(function (row) {
-          return "<tr><td><strong>" + esc(row.dimension) + "</strong></td><td>" + esc(row.ours) + "</td><td>" + esc(row.flo) + "</td><td>" + esc(row.ttsd_unpub) + "</td></tr>";
+        '<thead><tr><th style="min-width:170px;">What We Compared</th><th>Our Forecast</th><th>FLO Analytics (Dec. 2025)</th><th>Closure Report (Unpublished)</th></tr></thead><tbody>' +
+        fa.method_comparison_matrix.map(function (row, idx) {
+          var isTop = idx === 0;
+          var rs = isTop ? ' style="background:var(--surface-blue);font-weight:600;"' : "";
+          var ttCls = isTop ? ' class="text-err"' : "";
+          return "<tr" + rs + "><td><strong>" + esc(row.dimension) + "</strong></td><td>" + esc(row.ours) + "</td><td>" + esc(row.flo) + '</td><td' + ttCls + ">" + esc(row.ttsd_unpub) + "</td></tr>";
         }).join("") +
         "</tbody>";
 
@@ -1726,21 +1732,21 @@
             '<thead><tr><th>School or District Total</th><th class="num">Nov. 2026 Count</th><th class="num">FLO 2026 (Miss)</th><th class="num">Our 2028–29</th><th class="num">FLO 2028–29</th><th class="num">Our 2030–31</th><th class="num">FLO 2030–31</th><th class="num">2030 Difference</th><th class="num">No New Homes \'31–32</th><th class="num">Our 2031–32</th><th class="num">FLO End (\'31 or \'35)</th></tr></thead><tbody>' +
             fa.school_vs_flo_table.map(function (r) {
               var entKey = r.is_district ? "District Neighborhood K-5" : r.name;
-              var floMiss = r.flo_2026_miss != null ? ((r.flo_2026_miss >= 0 ? "+" : "") + r.flo_2026_miss.toFixed(0)) : "—";
-              var diff30 = r.diff_2030 != null ? ((r.diff_2030 >= 0 ? "+" : "") + r.diff_2030.toFixed(1)) : "—";
-              var floEnd = r.flo_2031 != null ? (r.flo_2031.toFixed(0) + " ('31)") : (r.flo_2035 != null ? (r.flo_2035.toFixed(0) + " ('35)") : "—");
+              var floMiss = r.flo_2026_miss != null ? fmtSignedInt(r.flo_2026_miss) : "—";
+              var diff30 = r.diff_2030 != null ? ((r.diff_2030 > 0 ? "+" : "") + fmtDec1(r.diff_2030)) : "—";
+              var floEnd = r.flo_2031 != null ? (fmtInt(r.flo_2031) + " ('31)") : (r.flo_2035 != null ? (fmtInt(r.flo_2035) + " ('35)") : "—");
               return (
                 '<tr class="clickable-row' + (r.is_district ? " row-selected" : "") + '" data-ent="' + esc(entKey) + '">' +
                 "<td><strong>" + esc(r.name) + "</strong></td>" +
                 '<td class="num">' + (r.prelim_2026 != null ? r.prelim_2026.toLocaleString() : "—") + "</td>" +
                 '<td class="num">' + (r.flo_2026 != null ? r.flo_2026.toLocaleString() : "—") + ' <span class="text-muted">(' + esc(floMiss) + ")</span></td>" +
-                '<td class="num">' + r.our_v2_2028.toFixed(1) + "</td>" +
+                '<td class="num">' + fmtDec1(r.our_v2_2028) + "</td>" +
                 '<td class="num">' + (r.flo_2028 != null ? r.flo_2028.toLocaleString() : "—") + "</td>" +
-                '<td class="num"><strong>' + r.our_v2_2030.toFixed(1) + "</strong></td>" +
+                '<td class="num"><strong>' + fmtDec1(r.our_v2_2030) + "</strong></td>" +
                 '<td class="num">' + (r.flo_2030 != null ? r.flo_2030.toLocaleString() : "—") + "</td>" +
                 '<td class="num tabular">' + esc(diff30) + "</td>" +
-                '<td class="num text-muted">' + r.our_v1_2031.toFixed(1) + "</td>" +
-                '<td class="num"><strong>' + r.our_v2_2031.toFixed(1) + "</strong></td>" +
+                '<td class="num text-muted">' + fmtDec1(r.our_v1_2031) + "</td>" +
+                '<td class="num"><strong>' + fmtDec1(r.our_v2_2031) + "</strong></td>" +
                 '<td class="num">' + esc(floEnd) + "</td>" +
                 "</tr>"
               );
