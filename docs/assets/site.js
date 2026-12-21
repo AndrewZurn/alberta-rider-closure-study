@@ -1950,7 +1950,9 @@
     }
 
     var sel = document.getElementById("ev-entity-select");
-    sel.innerHTML = Object.keys(data.forecast_entities).map(function (k) {
+    sel.innerHTML = Object.keys(data.forecast_entities).filter(function (k) {
+      return k !== "west_side_super_zone";
+    }).map(function (k) {
       return '<option value="' + esc(k) + '">' + esc(data.forecast_entities[k].label) + "</option>";
     }).join("");
     sel.value = STATE.entity;

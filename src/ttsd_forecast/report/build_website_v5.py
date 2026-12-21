@@ -5141,7 +5141,9 @@ def _build_site_js() -> str:
     }
 
     var sel = document.getElementById("ev-entity-select");
-    sel.innerHTML = Object.keys(data.forecast_entities).map(function (k) {
+    sel.innerHTML = Object.keys(data.forecast_entities).filter(function (k) {
+      return k !== "west_side_super_zone";
+    }).map(function (k) {
       return '<option value="' + esc(k) + '">' + esc(data.forecast_entities[k].label) + "</option>";
     }).join("");
     sel.value = STATE.entity;
@@ -6678,7 +6680,7 @@ def _render_forecast_html() -> str:
         <span class="eyebrow">Interactive School-by-School Data</span>
         <h2>Walk Through the Numbers for Any Elementary School</h2>
         <p style="font-size:15px;">
-          Pick the district, a region, or any single school below to compare real past enrollment alongside our forecast and FLO Analytics’ December 2025 forecast.
+          Pick the whole district or any individual school below to compare real past enrollment alongside our forecast and FLO Analytics’ December 2025 forecast.
         </p>
 
         <div class="card" style="margin-bottom:16px;">
@@ -6687,7 +6689,7 @@ def _render_forecast_html() -> str:
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
             <div>
-              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE SCHOOL OR AREA:</label>
+              <label for="ev-entity-select" style="font-size:12px;font-weight:700;color:var(--muted);margin-right:8px;">CHOOSE DISTRICT OR SCHOOL:</label>
               <select id="ev-entity-select"></select>
             </div>
             <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">

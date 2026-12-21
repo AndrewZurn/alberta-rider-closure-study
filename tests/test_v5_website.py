@@ -369,6 +369,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Option 1 - Recommendation" in site_js
     assert "Option 0 - District Proposal" in site_js
     assert "Option 2 - 2-Yr Construction Swing" in site_js
+    assert 'k !== "west_side_super_zone"' in site_js
     assert '{ href: "handover.html", label: "Handover" }' not in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
     assert '{ href: "action.html", label: "FAQ & Board Q&A" }' in site_js
