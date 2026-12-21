@@ -11,26 +11,18 @@
   <main>
     <section class="band-hero">
       <div class="container">
-        <span class="eyebrow">Conclusion &amp; Board Recommendations · Comparing All 10 Choices</span>
+        <span class="eyebrow">Conclusion &amp; Board Recommendations · 5 Core Scenarios (+ Stress Tests)</span>
         <h1>Conclusion: Keep All 11 Schools Open — With Smarter, Cheaper Ways to Balance Classrooms</h1>
         <p class="standfirst">
-          Putting together the enrollment forecast, neighborhood maps, busing costs, and public-record fact-check points to one clear conclusion: <strong>closing Alberta Rider creates more crowding, longer bus rides, and higher total taxpayer costs than it solves</strong>. Below are our practical recommendations—followed by an interactive Scenario Lab where you can change the assumptions and verify the math yourself.
+          Putting together the enrollment forecast, neighborhood maps, busing costs, and public-record fact-check points to one clear conclusion: <strong>closing Alberta Rider creates more crowding, longer bus rides, and higher total taxpayer costs than it solves</strong>. Below are our practical recommendations—followed by an interactive Scenario Lab where you can test our 5 core choices plus all 5 additional stress tests yourself.
         </p>
 
         <div class="grid-4" style="margin-top:18px;">
           <article class="card card-featured card-interactive" data-pick-opt="Option_1_North_of_Beef_Bend" style="cursor:pointer;">
             <span class="badge badge-ok">Recommendation #1 · Option 1</span>
-            <h3 style="margin-top:8px;">North of Beef Bend + Shift #6</h3>
+            <h3 style="margin-top:8px;">North of Beef Bend + Tualatin E. of 99W</h3>
             <p style="font-size:13.5px;margin:0;">
-              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin east of 99W (Shift #6) to Tualatin ES (76%), leaving SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), keeping <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
-            </p>
-          </article>
-
-          <article class="card card-featured card-interactive" data-pick-opt="Option_1b_West_Redraw_Plus_TWI" style="cursor:pointer;">
-            <span class="badge badge-ok">Recommendation #2 · Option 1b</span>
-            <h3 style="margin-top:8px;">Zero Crowded Schools Districtwide</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Pairs the west-side redraw with east-side dual-language adjustments so <strong>zero schools anywhere exceed 95%</strong>, keeping class sizes balanced (~21.4 avg) and saving a $50M+ building.
+              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin homes east of 99W to Tualatin ES (76%), without Dual-Language-only conversions. Keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), holding <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
             </p>
           </article>
 
@@ -38,7 +30,15 @@
             <span class="badge badge-info">If Pausing · Option 5A</span>
             <h3 style="margin-top:8px;">Wait &amp; Check 2026–28 Data First</h3>
             <p style="font-size:13.5px;margin:0;">
-              Hold any irreversible closure until TTSD publishes its missing 3,953 model and real 2026–28 Kingston Terrace home builds—then adjust neighborhood lines instead of tearing down capacity.
+              Hold any irreversible closure until TTSD publishes its missing 3,953 model and real 2026–28 Kingston Terrace home builds confirm growth—then apply Option 1 lines instead of closing.
+            </p>
+          </article>
+
+          <article class="card card-interactive" data-pick-opt="Option_2_Mothball_Swing_Reopen" style="cursor:pointer;">
+            <span class="badge badge-info">If Swing Space Needed · Option 2</span>
+            <h3 style="margin-top:8px;">2-Yr Construction Swing + Reopen</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Use Alberta Rider temporarily for Durham (2028–29) and Bridgeport (2029–30) construction to save $2.5M in portables, keep ownership of the 2005 building, and reopen it in 2030–31.
             </p>
           </article>
 
@@ -65,14 +65,14 @@
           </div>
           <div id="sim-howto-body" style="margin-top:10px;">
             <div class="grid-3" style="gap:12px;font-size:13px;margin-bottom:10px;">
-              <div><strong>1. Compare Plans:</strong> Switch between the District’s closure plan (<code>Option 0</code>) and keeping Alberta Rider open (<code>Option 1</code> or <code>Option 1b</code>) to watch Deer Creek and districtwide crowding drop immediately.</div>
+              <div><strong>1. Compare Plans:</strong> Switch between the District’s closure plan (<code>Option 0</code>) and keeping all 11 schools open (<code>Option 1</code> or <code>Option 5A</code>) to watch Deer Creek crowding and extra busing drop immediately.</div>
               <div><strong>2. Check Real Bus Costs:</strong> Toggle between <em>Net Local 30%</em> (after 70% State Grant) and <em>Total Taxpayer 100%</em> to see how extra bus routes wipe out closure savings.</div>
               <div><strong>3. Stress-Test Growth:</strong> Slide <em>Kingston Terrace Home Speed</em> down to 75% or switch school size rules—every setting keeps the exact same <code>4,282.9</code> kids in 2031–32 so schools never vanish on paper.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TRY A QUICK TEST:</span>
-              <button type="button" class="try-btn" id="try-opt1">Load Rec #1: Option 1</button>
-              <button type="button" class="try-btn" id="try-opt1b">Load Rec #2: Option 1b (Zero Overcrowding)</button>
+              <button type="button" class="try-btn" id="try-opt1">Load Rec #1: Option 1 (Keep All 11 Open)</button>
+              <button type="button" class="try-btn" id="try-opt5a">Load Option 5A (Pause &amp; Verify → Opt 1)</button>
               <button type="button" class="try-btn" id="try-slow-kt">District Plan if New Homes Slow 25%</button>
               <button type="button" class="try-btn" id="try-lrfp">District Plan vs. Larger Room Size (6,425)</button>
             </div>
@@ -80,7 +80,7 @@
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);">PICK A PLAN TO TEST:</div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);">PICK ONE OF THE 5 CORE SCENARIOS:</div>
           <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset to District Plan</button>
         </div>
         <div id="sim-preset-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
@@ -88,7 +88,7 @@
         <div class="card" style="margin-bottom:16px;">
           <div class="grid-4" style="align-items:end;">
             <div>
-              <label for="sim-opt-select" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">ALL 10 POLICY CHOICES</label>
+              <label for="sim-opt-select" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">SCENARIO TO TEST (CORE + STRESS TESTS)</label>
               <select id="sim-opt-select" style="width:100%;"></select>
             </div>
             <div>
@@ -151,7 +151,7 @@
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <span class="eyebrow">Side-by-Side Comparison · All 10 Policy Choices</span>
+            <span class="eyebrow">Side-by-Side Comparison · 5 Core Scenarios + 5 Stress Tests</span>
             <h2 style="margin-bottom:4px;">Final Scorecard: How Each Option Stacks Up</h2>
             <p style="margin:0;font-size:13.5px;">Click any row to load that plan into the interactive lab above. Costs reflect whichever Bus Cost setting you picked above.</p>
           </div>

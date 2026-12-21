@@ -216,13 +216,18 @@ def test_site_data_js_syntax_schema_projection_and_zero_pii() -> None:
     assert opt1["v4_transport"]["walk_zone_pct_base"] == pytest.approx(65.28, abs=0.1)
     assert opt1["v4_transport"]["perm_total_routes_base"] == pytest.approx(0.73, abs=0.05)
 
-    # Verify new Option_1_North_of_Beef_Bend scenario keeps AR, DC & Tualatin well balanced through 2036-37 Base
+    # Verify Option_1_North_of_Beef_Bend & synced Option_5A keep AR, DC & Tualatin well balanced through 2036-37 Base
     opt1_nb = next(o for o in payload["options"] if o["option_id"] == "Option_1_North_of_Beef_Bend")
     assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Alberta Rider"] == pytest.approx(66.0, abs=0.5)
     assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Deer Creek"] == pytest.approx(56.6, abs=0.5)
     assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Tualatin"] == pytest.approx(75.5, abs=0.5)
     assert opt1_nb["outlook_2036_base"]["west_utils"]["Deer Creek"] < 80.0
     assert opt1_nb["v4_transport"]["walk_zone_pct_base"] == pytest.approx(65.0, abs=0.3)
+
+    opt5a = next(o for o in payload["options"] if o["option_id"] == "Option_5A_Trigger_West_Redraw")
+    assert opt5a["reassigned_2028_29"] == 0.0
+    assert opt5a["variants"] == opt1_nb["variants"]
+    assert opt5a["v4_transport"] == opt1_nb["v4_transport"]
 
 
 def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
@@ -334,9 +339,15 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Step 2" not in map_html
     assert "Step 3" not in map_html
     assert "Charles F. Tigard" in map_html
-    assert "Option 1 (North of Beef Bend + #6)" in map_html
+    assert "Option 1 (North of Beef Bend + Tualatin E. of 99W)" in map_html
+    assert "Shift #6" not in map_html
+    assert "Shift #6" not in index_html
+    assert "Shift #6" not in options_html
+    assert "try-opt5a" in options_html
+    assert "try-opt1b" not in options_html
 
     action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
+    assert "Shift #6" not in action_html
     assert 'id="faq"' in action_html
     assert 'id="act-qa-list"' in action_html
     assert "act-timer-start" in action_html

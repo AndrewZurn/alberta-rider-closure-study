@@ -102,14 +102,15 @@ OPTION_SPECS: Final[tuple[PolicyOptionSpec, ...]] = (
     PolicyOptionSpec(
         option_id="Option_1_North_of_Beef_Bend",
         option_group="Option_1",
-        option_label="Option 1: Keep AR Open (North of Beef Bend + Shift #6 to Tualatin)",
+        option_label="Option 1: Keep All 11 Open (North of Beef Bend + Tualatin East of 99W)",
         description=(
-            "Keep all 11 schools open. Starting 2028-29, move 49 close-in Deer Creek streets north of "
-            "SW Beef Bend Rd (618 homes, ~23.85% of DC baseline) to Alberta Rider and Shift #6 East of 99W "
-            "(41 Tualatin streets / 458 homes, 77 K-3 reported) to Tualatin ES, keeping Deer Creek ES, "
-            "SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek."
+            "Keep all 11 schools open without Dual-Language-only hub conversions. Starting 2028-29, "
+            "move 49 close-in Deer Creek streets north of SW Beef Bend Rd (618 homes, ~23.85% of DC "
+            "baseline) to Alberta Rider and 41 Tualatin streets east of Hwy 99W (458 homes, 77 K-3 "
+            "reported) to Tualatin ES, keeping Deer Creek ES, SW 130th Ter, and all 1,577 Kingston "
+            "Terrace homes in Deer Creek."
         ),
-        policy_tags="no_closure;north_of_beef_bend_plus_shift6;kt_stays_deer_creek",
+        policy_tags="no_closure;north_of_beef_bend_plus_east_of_99w;kt_stays_deer_creek",
     ),
     PolicyOptionSpec(
         option_id="Option_1_Keep_AR_West_Redraw",
@@ -193,10 +194,10 @@ OPTION_SPECS: Final[tuple[PolicyOptionSpec, ...]] = (
     PolicyOptionSpec(
         option_id="Option_5A_Trigger_West_Redraw",
         option_group="Option_5",
-        option_label="Option 5A: Delay Vote to 2029-30 -> Trigger West Redraw (KT >=60%)",
+        option_label="Option 5A: Pause Vote to 2029-30 -> Apply Option 1 (North of Beef Bend + Tualatin E. of 99W)",
         description=(
             "Hold Status Quo through 2028-29 pending Nov 2026 forecast, 2026-27 ODE & 2026-28 KT "
-            "closings; trigger Option 1 West Redraw in 2029-30 if KT realizes >=60%."
+            "closings; trigger Option 1 (North of Beef Bend + Tualatin East of 99W) in 2029-30 if KT realizes >=60%."
         ),
         policy_tags="no_closure;delay_to_2029_30;kt_trigger_ge60pct",
     ),
@@ -463,7 +464,7 @@ def _option_flows_for_year(
         if yr <= 2028:
             return {}, {}
         return _option_flows_for_year(
-            "Option_1_Keep_AR_West_Redraw", yr, base_2026_grades, prelim_df
+            "Option_1_North_of_Beef_Bend", yr, base_2026_grades, prelim_df
         )
 
     if option_id == "Option_5B_Trigger_Closure":
@@ -479,19 +480,6 @@ def _option_flows_for_year(
 
 
 def _school_closed_flag(option_id: str, school: str, yr: int) -> bool:
-    if option_id == "Option_1_North_of_Beef_Bend":
-        if yr < 2028:
-            return {}, {}
-        dc_nb_share = 618.0 / 2591.0
-        dc_k3 = float(base_2026_grades["Deer Creek"][["K", "1", "2", "3"]].sum())
-        p_dc_tua = min(1.0, 77.0 / max(dc_k3, 1.0))
-        v1_f = {
-            ("Deer Creek", "Alberta Rider"): {g: dc_nb_share for g in GRADES_K5},
-            ("Deer Creek", "Tualatin"): {g: p_dc_tua for g in GRADES_K5},
-        }
-        h_f = {}
-        return v1_f, h_f
-
     if option_id in (
         "Option_0_TTSD_Proposed_B2",
         "Option_3a_With_B2_Cascade",

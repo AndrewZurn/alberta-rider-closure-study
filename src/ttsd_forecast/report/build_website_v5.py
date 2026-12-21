@@ -578,7 +578,7 @@ CITATIONS: Final[dict[str, dict[str, str]]] = {
     "v4_transport": {
         "title": "ORS 327.043 Walk Zones & ORS 327.013 Transportation Audit (v4)",
         "source": "ClosureBoundaryReport11526.pdf pp. 28–34 · 26,881 Metro RLIS Parcels · 1,696 Streets",
-        "summary": "Option 0 reduces <=1.0 mi walk-zone access from 66.1% to 47.8% (-785 students) and adds 20.29 permanent routes + 14 swing route-years ($5.60M local / $18.68M gross), cutting net 10-yr savings to +$1.84M local (-$11.24M gross). Option 1 (North of Beef Bend + Shift #6) preserves 65.0% walk access with 0.93 extra routes ($0.21M local); archived KT Growth Test keeps 65.3% with 0.73 routes.",
+        "summary": "Option 0 reduces <=1.0 mi walk-zone access from 66.1% to 47.8% (-785 students) and adds 20.29 permanent routes + 14 swing route-years ($5.60M local / $18.68M gross), cutting net 10-yr savings to +$1.84M local (-$11.24M gross). Option 1 (North of Beef Bend + Tualatin East of 99W) preserves 65.0% walk access with 0.93 extra routes ($0.21M local); archived KT Growth Test keeps 65.3% with 0.73 routes.",
         "link": "reports/v4_boundaries_and_transportation.html",
         "internal_label": "Read v4 Transport Report →",
         "external_url": f"{CLOSURE_PDF_URL}#page=28",
@@ -686,7 +686,7 @@ CITATIONS: Final[dict[str, dict[str, str]]] = {
     "v3_options": {
         "title": "Options 0–5 Policy Engine (Exact Headcount Conservation)",
         "source": "TTSD Closure Report p. 8 & Independent Options 0–5 Model",
-        "summary": "Option 1 (North of Beef Bend + Shift #6) keeps all 11 open with 0.93 extra bus routes ($0.21M local) and 65.0% walk access (archived KT Growth Test: 0.73 routes, 65.3% walk); Option 1b eliminates all >=95% schools; Option 2 captures $2.50M swing savings and reopens AR at 77.6%.",
+        "summary": "Option 1 (North of Beef Bend + Tualatin East of 99W) keeps all 11 open with 0.93 extra bus routes ($0.21M local) and 65.0% walk access (archived KT Growth Test: 0.73 routes, 65.3% walk); Option 1b keeps AR open while adding East TWI hubs; Option 2 captures $2.50M swing savings and reopens AR at 77.6%.",
         "link": "options.html",
         "internal_label": "Simulate Options →",
         "external_url": f"{CLOSURE_PDF_URL}#page=8",
@@ -735,19 +735,19 @@ SPANISH_SUMMARY: Final[dict[str, Any]] = {
     "core_problem": "Sin embargo, cerrar permanentemente Alberta Rider (2005) en 2028-29 bajo la Opción 0 empujaría a Deer Creek al 102.7% en 2031-32 por 1,577 viviendas activas en Kingston Terrace, dejaría un déficit de 74 a 401 asientos en el oeste en 2036-37, reduciría el acceso caminable <=1.0 milla del 66.1% al 47.8% (-785 estudiantes) y sumaría $18.68M en transporte bruto ($5.60M locales), dejando solo +$1.84M locales netos (-$11.24M brutos).",
     "recommendations": [
         {
-            "badge": "Menor Transporte y Disrupción · Opción 1",
-            "title": "Mantener las 11 escuelas abiertas + Norte de Beef Bend y Cambio #6",
-            "detail": "Mueve 49 calles al norte de Beef Bend Rd hacia Alberta Rider (66.0%) y el Cambio #6 al este de la 99W hacia Tualatin (75.5%), deja SW 130th Ter y Kingston Terrace en Deer Creek (56.6% en 2031–32; 76.3% en 2036–37), preserva el 65.0% caminable y añade <1 ruta ($0.21M locales en 10 años).",
+            "badge": "Recomendación #1 · Opción 1",
+            "title": "Mantener las 11 escuelas abiertas (Norte de Beef Bend + Tualatin al este de 99W)",
+            "detail": "Mueve 49 calles al norte de Beef Bend Rd hacia Alberta Rider (66.0%) y el área de Tualatin al este de la autopista 99W hacia Tualatin ES (75.5%)—sin convertir escuelas en exclusivas de TWI. Deja SW 130th Ter y Kingston Terrace en Deer Creek (56.6% en 2031–32; 76.3% en 2036–37), preserva el 65.0% caminable y añade <1 ruta ($0.21M locales en 10 años).",
         },
         {
-            "badge": "Cero Escuelas >=95% · Opción 1b",
-            "title": "Redibujo oeste + Alivio TWI en el este (sin cerrar Alberta Rider)",
-            "detail": "Equilibra el oeste entre 68.1% y 83.5%, logra CERO escuelas >=95% en todo el distrito, mantiene clases de ~21.4 estudiantes y protege una escuela de 2005 valorada en más de $50M.",
+            "badge": "Si Se Pausa · Opción 5A",
+            "title": "Aplazar el voto hasta publicar el modelo de 3,953 y verificar 2026–28",
+            "detail": "La Opción 5A exige publicar primero el pronóstico de 3,953 estudiantes y verificar la construcción real en Kingston Terrace, para luego aplicar los límites de la Opción 1 sin cerrar ninguna escuela.",
         },
         {
-            "badge": "Híbrida o Pausa · Opción 2 / 5A",
-            "title": "Uso temporal 2 años (2028–30) o aplazar el voto hasta publicar los datos",
-            "detail": "La Opción 2 captura $2.50M de ahorro en aulas portátiles (neto de $1.33M brutos / $0.40M locales en autobuses temporales) y reabre Alberta Rider en 2030-31. La Opción 5A exige publicar primero el pronóstico de 3,953 estudiantes y mapas de parcelas.",
+            "badge": "Si Se Usa Durante Obras · Opción 2",
+            "title": "Uso temporal 2 años (2028–30) para Durham y Bridgeport y reapertura",
+            "detail": "La Opción 2 captura $2.50M de ahorro en aulas portátiles durante las obras de Durham y Bridgeport (neto de $1.33M brutos / $0.40M locales en autobuses temporales) y reabre Alberta Rider en 2030-31.",
         },
     ],
     "twi_note": "Impacto en programas de Doble Inmersión (TWI — Bridgeport y Metzger): En la propuesta Opción 0 (cascada B2), Bridgeport y Metzger se vuelven escuelas exclusivas de TWI y eliminan el acceso caminable local a escuelas en inglés para 2,439 lotes residenciales (#1 Metzger y #7/#8 Bridgeport), además de caer en 2034-35 bajo supuestos no publicados de 'retención del 88% y 90%'.",
@@ -781,8 +781,8 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
             "We all agree districtwide elementary enrollment has dropped since 2019, and that standing still leaves seats unevenly distributed. Tonight, I want to share three verified facts from our independent audit of ODE enrollment, Washington County taxlots, and FLO Analytics' housing pipeline that show why permanently closing Alberta Rider in 2028-29 solves yesterday's problem while creating a costly capacity crisis just three years later.",
             "First, Alberta Rider's decline is not families leaving the school. Nearly half of its post-2019 drop came from opening Art Rutkin in 2023. Since that split, continuing student retention at Alberta Rider has stayed above 100 percent, with 92.5 percent resident capture. Nor is housing turnover frozen: Alberta Rider actually ranks number one in the district for 5-year existing-home resales at 23.5 percent—because one-third of its zone sits in King City 55-plus communities, while Bull Mountain's 1990s-2000s homes are only now turning over.",
             "Second, the growth TTSD says is 'five-plus years away' is already under construction right next door in Deer Creek. FLO's 2025-26 pipeline lists 1,577 active units in Deer Creek, including 1,186 units under construction at Kingston Terrace Town Center. Even after subtracting historical baseline building to avoid double-counting, Deer Creek adds 177 net new K-5 students by 2031-32. Under Option 0, closing Alberta Rider pushes Deer Creek to 102.7 percent capacity by 2031-32—and up to 111 percent under faster absorption—forcing portables or another boundary upheaval within four years. By 2036-37, as River Terrace 2.0 and Kingston Terrace build out, closing Alberta Rider leaves the West Side 74 to 401 seats short of capacity, before 4,200 remaining concept homes are even built.",
-            "Third, there are far better options that protect taxpayers and students alike. Keeping all 11 schools open under Option 1b—pairing a targeted west-side boundary redraw with east-side TWI relief—balances all four west-side schools between 68 and 84 percent, eliminates every 95-plus-percent crowded school districtwide, and achieves virtually the same 21.4-student average class size as closure, with zero grades under 38 students. Or, if the Board needs the $2.5 million swing-site portable savings for Durham and Bridgeport, Option 2 uses Alberta Rider as temporary swing space for two years, retains ownership of our 2005 building worth $50 million-plus to replace, and reopens it in 2030-31.",
-            "Before voting in early 2027, please release the unpublished 3,953-student forecast and parcel maps, and choose Option 1b, Option 5A, or Option 2 over irreversible closure. Thank you.",
+            "Third, there are far better options that protect taxpayers and students alike. Keeping all 11 schools open under Option 1—moving close-in homes north of Beef Bend Road to Alberta Rider and Tualatin homes east of Highway 99W to Tualatin Elementary, while leaving SW 130th Terrace and all 1,577 Kingston Terrace homes in Deer Creek—balances all three schools between 57 and 76 percent through 2036–37, preserves 65.0 percent walk-zone access, adds less than one extra bus route, and skips costly Dual-Language-only hub busing. Or, if the Board needs the $2.5 million swing-site portable savings for Durham and Bridgeport, Option 2 uses Alberta Rider as temporary swing space for two years, retains ownership of our 2005 building worth $50 million-plus to replace, and reopens it in 2030-31.",
+            "Before voting in early 2027, please release the unpublished 3,953-student forecast and parcel maps, and choose Option 1, Option 5A, or Option 2 over irreversible closure. Thank you.",
         ],
     },
     "one_min": {
@@ -791,14 +791,14 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         "duration_sec": 60,
         "delivery_note": "Designed for 60-second time limits while preserving core capacity, financial, and solution numbers.",
         "paragraphs": [
-            "Good evening Board members. Using ODE data, 31,000 county taxlots, and FLO's own 2025-26 housing pipeline, our independent audit found a critical flaw in closing Alberta Rider permanently. FLO tracks 1,577 active units in neighboring Deer Creek—including 1,186 under construction at Kingston Terrace Town Center. Under Option 0, Deer Creek reaches 102.7 percent capacity by 2031-32, and closing Alberta Rider leaves the West Side 74 to 401 seats short by 2036-37 as River Terrace 2.0 builds out. Meanwhile, closing a 2005 school worth $50 million-plus nets only $7.4 million over 10 years after excluding staffing that follows students. You have better choices: Option 1b keeps all 11 schools open with zero buildings over 95 percent, and Option 2 captures the $2.5 million Durham/Bridgeport swing savings while reopening Alberta Rider in 2030-31. Please release the unpublished forecast and protect our 2005 west-side school. Thank you.",
+            "Good evening Board members. Using ODE data, 31,000 county taxlots, and FLO's own 2025-26 housing pipeline, our independent audit found a critical flaw in closing Alberta Rider permanently. FLO tracks 1,577 active units in neighboring Deer Creek—including 1,186 under construction at Kingston Terrace Town Center. Under Option 0, Deer Creek reaches 102.7 percent capacity by 2031-32, and closing Alberta Rider leaves the West Side 74 to 401 seats short by 2036-37 as River Terrace 2.0 builds out. Meanwhile, closing a 2005 school worth $50 million-plus nets only $7.4 million over 10 years after excluding staffing that follows students. You have better choices: Option 1 keeps all 11 schools open by moving homes north of Beef Bend Road to Alberta Rider and Tualatin east of Highway 99W to Tualatin Elementary (preserving 65 percent walking with under one extra bus route), and Option 2 captures the $2.5 million Durham/Bridgeport swing savings while reopening Alberta Rider in 2030-31. Please release the unpublished forecast and protect our 2005 west-side school. Thank you.",
         ],
     },
     "qa_rebuttals": [
         {
             "num": "Q1",
             "question": "Alberta Rider is only at 58% (290 students) — how can we justify keeping a half-empty building open?",
-            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below their 2024 LRFP main capacities of 525 and 575). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (North of Beef Bend + Shift #6) keeps SW 130th Ter, Deer Creek ES, and all 1,577 Kingston Terrace homes in Deer Creek while moving 49 streets north of Beef Bend (618 homes, ~75 kids) to Alberta Rider (66.0%) and TTSD's own Shift #6 east of 99W in Tualatin (41 streets / 458 homes, ~118 kids, 0 lost walk zones) to Tualatin ES (75.5%), keeping Deer Creek at 56.6% in 2031–32 (76.3% in 2036–37 Base) and holding 65.0% walking with ~0.93 extra bus routes ($0.21M 10-yr local).",
+            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below their 2024 LRFP main capacities of 525 and 575). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (North of Beef Bend + Tualatin East of 99W) keeps SW 130th Ter, Deer Creek ES, and all 1,577 Kingston Terrace homes in Deer Creek while moving 49 streets north of Beef Bend (618 homes, ~75 kids) to Alberta Rider (66.0%) and 41 streets in Tualatin city limits east of Hwy 99W (458 homes, ~118 kids, 0 lost walk zones—a move TTSD's own proposal already draws) to Tualatin ES (75.5%), keeping Deer Creek at 56.6% in 2031–32 (76.3% in 2036–37 Base) and holding 65.0% walking with ~0.93 extra bus routes ($0.21M 10-yr local).",
         },
         {
             "num": "Q2",
@@ -853,7 +853,7 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         {
             "num": "Q12",
             "question": "What is the added busing cost across every policy model (Options 0–5)?",
-            "answer": "Under Oregon's ORS 327.013 split (70% state / 30% local, at 50 riders/route and $95,000/route-yr), 10-year added busing costs vary sharply by model: Option 0 (TTSD B2 Cascade) adds 20.29 permanent routes + 14 swing route-years = $18.68M gross / $5.60M local (leaving +$1.84M local net / -$11.24M gross); Option 1 (North of Beef Bend + Shift #6) adds ~0.93 routes = $0.71M gross / $0.21M local (and original Option 5A adds 0.73 routes = $0.55M gross / $0.17M local); Option 1b (West + East TWI) adds 15.44 routes = $11.74M gross / $3.52M local; Option 2 (2-yr Swing + Reopen) totals $15.46M gross / $4.64M local; Option 3a (50/50 + Portables + B2) totals $18.87M gross / $5.66M local; Option 3b (50/50 + Portables, No B2) totals $5.91M gross / $1.77M local; Option 4 (Close Woodward) adds $2.50M gross / $0.75M local; and Option 5B (Delayed Closure) adds $13.49M gross / $4.05M local.",
+            "answer": "Under Oregon's ORS 327.013 split (70% state / 30% local, at 50 riders/route and $95,000/route-yr), 10-year added busing costs vary sharply by model: Option 0 (TTSD B2 Cascade) adds 20.29 permanent routes + 14 swing route-years = $18.68M gross / $5.60M local (leaving +$1.84M local net / -$11.24M gross); Option 1 (North of Beef Bend + Tualatin East of 99W) and synced Option 5A add ~0.93 routes = $0.71M gross / $0.21M local (preserving Metzger and Bridgeport as walkable neighborhood schools instead of Dual-Language-only hubs); Option 1b (Option 1 + East TWI hubs) adds 15.44 routes = $11.74M gross / $3.52M local; Option 2 (2-yr Swing + Reopen) totals $15.46M gross / $4.64M local; Option 3a (50/50 + Portables + B2) totals $18.87M gross / $5.66M local; Option 3b (50/50 + Portables, No B2) totals $5.91M gross / $1.77M local; Option 4 (Close Woodward) adds $2.50M gross / $0.75M local; and Option 5B (Delayed Closure) adds $13.49M gross / $4.05M local.",
         },
         {
             "num": "Q13",
@@ -1703,7 +1703,7 @@ def _inject_option1_north_beef_bend(site_data: dict[str, Any]) -> dict[str, Any]
                 {
                     "name": "Deer Creek",
                     "boundary_modified": True,
-                    "redraw_notes": "Yields north-of-Beef-Bend homes to Alberta Rider and Shift #6 East-of-99W in Tualatin to Tualatin ES; keeps Deer Creek ES, SW 130th Ter & Kingston Terrace.",
+                    "redraw_notes": "Yields north-of-Beef-Bend homes to Alberta Rider and Tualatin East of 99W to Tualatin ES; keeps Deer Creek ES, SW 130th Ter & Kingston Terrace.",
                     "area_sq_km": round(area_mi * 2.58999, 2),
                     "area_sq_mi": area_mi,
                     "svg_path": _poly_to_svg(dc_rem),
@@ -1718,7 +1718,7 @@ def _inject_option1_north_beef_bend(site_data: dict[str, Any]) -> dict[str, Any]
                 {
                     "name": "Tualatin",
                     "boundary_modified": True,
-                    "redraw_notes": "Absorbs District Shift #6 (Map E, 41 Tualatin streets east of Hwy 99W) from Deer Creek with zero lost walk zones.",
+                    "redraw_notes": "Absorbs 41 Tualatin streets east of Hwy 99W (already routed to Tualatin ES in TTSD Map E) from Deer Creek with zero lost walk zones.",
                     "area_sq_km": round(area_mi * 2.58999, 2),
                     "area_sq_mi": area_mi,
                     "svg_path": _poly_to_svg(tu_new),
@@ -1914,9 +1914,9 @@ def _inject_option1_north_beef_bend(site_data: dict[str, Any]) -> dict[str, Any]
     opt_nb = {
         "option_id": "Option_1_North_of_Beef_Bend",
         "option_group": "Option_1",
-        "short_label": "Opt 1: North of Beef Bend + #6",
-        "option_label": "Option 1: Keep AR Open (North of Beef Bend → AR + Shift #6 → Tualatin)",
-        "description": "Keep all 11 schools open. Move 49 streets north of SW Beef Bend Rd (618 homes) to Alberta Rider and Shift #6 East of 99W in Tualatin (41 streets / 458 homes) to Tualatin ES, keeping Deer Creek ES, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek.",
+        "short_label": "Opt 1: North of Beef Bend + Tualatin E. of 99W",
+        "option_label": "Option 1: Keep All 11 Open (North of Beef Bend → AR + Tualatin E. of 99W → Tualatin ES)",
+        "description": "Keep all 11 schools open without Dual-Language-only hubs. Move 49 streets north of SW Beef Bend Rd (618 homes) to Alberta Rider and 41 Tualatin streets east of Hwy 99W (458 homes) to Tualatin ES, keeping Deer Creek ES, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek.",
         "open_schools": 11,
         "closed_school": "",
         "reassigned_2028_29": reassigned_28,
@@ -1933,7 +1933,7 @@ def _inject_option1_north_beef_bend(site_data: dict[str, Any]) -> dict[str, Any]
             "replacement_school_capital_risk_if_disposed": 0.0,
             "net_10yr_true_savings_ex_replacement": 0.0,
             "net_10yr_risk_adjusted_incl_replacement": 0.0,
-            "feeder_split_impact": "Tualatin Shift #6: Twality MS -> Hazelbrook MS (keeps Tualatin HS)",
+            "feeder_split_impact": "Tualatin East of 99W: Twality MS -> Hazelbrook MS (keeps Tualatin HS)",
         },
         "variants": variants_nb,
         "outlook_2036_base": outlook_nb,
@@ -1993,6 +1993,18 @@ def _inject_option1_north_beef_bend(site_data: dict[str, Any]) -> dict[str, Any]
         },
     }
 
+    opt_5a = copy.deepcopy(opt_nb)
+    opt_5a["option_id"] = "Option_5A_Trigger_West_Redraw"
+    opt_5a["option_group"] = "Option_5"
+    opt_5a["short_label"] = "Opt 5A: Pause → Opt 1"
+    opt_5a["option_label"] = "Option 5A: Pause Vote to 2029–30 → Apply Option 1 (North of Beef Bend + Tualatin E. of 99W)"
+    opt_5a["description"] = (
+        "Hold Status Quo through 2028–29 pending TTSD’s unpublished 3,953 model and 2026–28 "
+        "building checks; apply Option 1 (North of Beef Bend → AR and Tualatin East of 99W → "
+        "Tualatin ES) in 2029–30 if new homebuilding reaches >=60%."
+    )
+    opt_5a["reassigned_2028_29"] = 0.0
+
     existing_opts = [o for o in site_data["options"] if o["option_id"] != "Option_1_North_of_Beef_Bend"]
     new_opts: list[dict[str, Any]] = []
     inserted = False
@@ -2000,7 +2012,10 @@ def _inject_option1_north_beef_bend(site_data: dict[str, Any]) -> dict[str, Any]
         if o["option_id"] == "Option_1_Keep_AR_West_Redraw" and not inserted:
             new_opts.append(opt_nb)
             inserted = True
-        new_opts.append(o)
+        if o["option_id"] == "Option_5A_Trigger_West_Redraw":
+            new_opts.append(opt_5a)
+        else:
+            new_opts.append(o)
     if not inserted:
         new_opts.append(opt_nb)
 
@@ -3192,16 +3207,16 @@ def _build_site_js() -> str:
       summary: "Keep all 11 schools and today’s boundary lines unchanged through 2031–32."
     },
     Option_0_TTSD_Proposed_B2: {
-      name: "District Plan (Close AR)",
+      name: "District Plan (Close AR + Dual-Language Hubs)",
       family: "District Closure",
-      shortDesc: "Close AR in 2028–29 (34% Art Rutkin / 66% Deer Creek) + 8 boundary changes.",
-      summary: "Close Alberta Rider in 2028–29 (shifting kids 34% to Art Rutkin and 66% to Deer Creek), redraw 8 boundary zones districtwide, keep Kingston Terrace at Deer Creek, and host Durham and Bridgeport construction."
+      shortDesc: "Close AR in 2028–29 (34% Art Rutkin / 66% Deer Creek), convert Metzger & Bridgeport to Dual-Language-only, and move 8 zones.",
+      summary: "Close Alberta Rider in 2028–29 (shifting kids 34% to Art Rutkin and 66% to Deer Creek), convert Metzger & Bridgeport into Dual-Language-only hubs, move 8 boundary zones districtwide, keep Kingston Terrace at Deer Creek, and host Durham & Bridgeport construction."
     },
     Option_1_North_of_Beef_Bend: {
-      name: "Rec #1 · Option 1 (North of Beef Bend + #6)",
+      name: "Rec #1 · Option 1 (North of Beef Bend + Tualatin E. of 99W)",
       family: "Keep All 11 Open",
-      shortDesc: "Keep all 11 open; move strictly North of Beef Bend to AR and Shift #6 East of 99W to Tualatin ES; keep KT in DC.",
-      summary: "Keep all 11 schools open. Move 49 streets strictly north of SW Beef Bend Rd (618 homes) to Alberta Rider and TTSD Shift #6 East of Hwy 99W in Tualatin (41 streets / 458 homes, 0 lost walk zones) to Tualatin ES—keeping Deer Creek Elementary, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek."
+      shortDesc: "Keep all 11 open without Dual-Language-only hubs; move homes North of Beef Bend → AR and Tualatin East of 99W → Tualatin ES; keep KT in Deer Creek.",
+      summary: "Keep all 11 schools open without Dual-Language-only conversions. Move 49 streets strictly north of SW Beef Bend Rd (618 homes) to Alberta Rider and 41 Tualatin streets east of Hwy 99W (458 homes, 0 lost walk zones) to Tualatin ES—keeping Deer Creek ES, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek."
     },
     Option_1_Keep_AR_West_Redraw: {
       name: "Option 1 (KT Growth Test)",
@@ -3210,15 +3225,15 @@ def _build_site_js() -> str:
       summary: "Earlier conceptual test routing 75% of Kingston Terrace growth to Alberta Rider."
     },
     Option_1b_West_Redraw_Plus_TWI: {
-      name: "Rec #2 · Option 1b (West + East TWI)",
-      family: "Keep All 11 Open",
-      shortDesc: "Keep all 11 open; add east-side Dual-Language relief (0 schools >=95%).",
-      summary: "Keep all 11 schools open. Pairs Option 1’s west-side boundary fix with east-side Dual-Language boundary adjustments so zero schools reach 95% full."
+      name: "Option 1b (Keep AR + Dual-Language Hubs)",
+      family: "Other Stress Tests",
+      shortDesc: "Keep all 11 open, but still run TTSD’s Metzger/Bridgeport Dual-Language-only conversions (-$11.74M busing).",
+      summary: "Stress test keeping all 11 schools open while also adopting TTSD’s Metzger and Bridgeport Dual-Language-only magnet conversions—cutting district walk zones to 53.5% and adding 15.44 extra bus routes."
     },
     Option_2_Mothball_Swing_Reopen: {
-      name: "Option 2 (2-Yr Swing + Reopen AR)",
+      name: "Option 2 (2-Yr Construction Swing + Reopen AR)",
       family: "Temporary Swing",
-      shortDesc: "Host Durham/Bridgeport construction (save $2.5M), reopen AR in 2030–31.",
+      shortDesc: "Host Durham & Bridgeport construction for 2 yrs (save $2.5M), keep the building, and reopen AR in 2030–31.",
       summary: "Use Alberta Rider temporarily for Durham (2028–29) and Bridgeport (2029–30) construction to save $2.5M in portables, keep the building, and reopen Alberta Rider in 2030–31."
     },
     Option_3a_With_B2_Cascade: {
@@ -3240,10 +3255,10 @@ def _build_site_js() -> str:
       summary: "Close 1979 Mary Woodward in 2028–29 (splitting students 50% to Alberta Rider, 30% to C.F. Tigard, 20% to Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond."
     },
     Option_5A_Trigger_West_Redraw: {
-      name: "Option 5A (Delay -> West Redraw)",
+      name: "Option 5A (Pause & Verify 2028 Data -> Option 1)",
       family: "Wait & Verify",
-      shortDesc: "Check 2028 data first, then draw Option 1 lines if new homes hit >=60%.",
-      summary: "Pause through 2028–29 until TTSD releases its unpublished model and real homebuilding is checked; trigger Option 1’s west-side boundary fix if Kingston Terrace builds at least 60% of schedule."
+      shortDesc: "Wait for TTSD’s 3,953 model & 2026–28 builds, then apply Option 1 lines if growth hits >=60%.",
+      summary: "Pause through 2028–29 until TTSD releases its unpublished model and real homebuilding is verified; then apply Option 1’s North of Beef Bend and Tualatin East of 99W boundaries instead of closing."
     },
     Option_5B_Trigger_Closure: {
       name: "Option 5B (Delay -> Close If Stall)",
@@ -3693,9 +3708,29 @@ def _build_site_js() -> str:
     }
   }
 
+  var CORE_OPTION_IDS = [
+    "Status_Quo_Baseline",
+    "Option_0_TTSD_Proposed_B2",
+    "Option_1_North_of_Beef_Bend",
+    "Option_2_Mothball_Swing_Reopen",
+    "Option_5A_Trigger_West_Redraw"
+  ];
+
   function getVisibleOptions(data) {
     return (data.options || []).filter(function (o) {
       return o.option_id !== "Option_1_Keep_AR_West_Redraw";
+    });
+  }
+
+  function getCoreOptions(data) {
+    var byId = {};
+    getVisibleOptions(data).forEach(function (o) { byId[o.option_id] = o; });
+    return CORE_OPTION_IDS.map(function (id) { return byId[id]; }).filter(Boolean);
+  }
+
+  function getStressTestOptions(data) {
+    return getVisibleOptions(data).filter(function (o) {
+      return CORE_OPTION_IDS.indexOf(o.option_id) === -1;
     });
   }
 
@@ -3739,8 +3774,8 @@ def _build_site_js() -> str:
     var allOptTbl = document.getElementById("home-all-options-table");
     if (allOptTbl && data.options) {
       allOptTbl.innerHTML =
-        '<thead><tr><th style="min-width:260px;">Scenario (Click to Test)</th><th class="num">Kids<br>Moving</th><th class="num">Alberta<br>Rider</th><th class="num">Deer<br>Creek</th><th class="num">Art<br>Rutkin</th><th class="num">Can Walk<br>&le;1 Mi</th><th class="num">+Bus<br>Routes</th><th class="num">10-Yr<br>Local Net</th><th class="num">10-Yr<br>Total Tax</th></tr></thead><tbody>' +
-        getVisibleOptions(data).map(function (opt) {
+        '<thead><tr><th style="min-width:255px;">Scenario (Click to Test)</th><th class="num">Kids<br>Moving</th><th class="num">Alberta<br>Rider</th><th class="num">Deer<br>Creek</th><th class="num">Tualatin</th><th class="num">Art<br>Rutkin</th><th class="num">Can Walk<br>&le;1 Mi</th><th class="num">+Bus<br>Routes</th><th class="num">10-Yr<br>Local Net</th><th class="num">10-Yr<br>Total Tax</th></tr></thead><tbody>' +
+        getCoreOptions(data).map(function (opt) {
           var meta = OPTION_META[opt.option_id] || { name: opt.short_label, family: opt.option_group };
           var u = opt.variants.v2_Base.schools_util_pct;
           var vt = opt.v4_transport;
@@ -3752,6 +3787,7 @@ def _build_site_js() -> str:
             '<td class="num">' + opt.reassigned_2028_29.toFixed(0) + "</td>" +
             '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
             '<td class="num"><span class="' + utilBadgeClass(u["Deer Creek"]) + '">' + u["Deer Creek"].toFixed(1) + "%</span></td>" +
+            '<td class="num"><span class="' + utilBadgeClass(u["Tualatin"]) + '">' + u["Tualatin"].toFixed(1) + "%</span></td>" +
             '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
             '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "%</td>" +
             '<td class="num">' + (vt.perm_total_routes_base > 0 ? "+" : "") + vt.perm_total_routes_base.toFixed(1) + (vt.swing_total_route_years_base > 0 ? " (+swing)" : "") + "</td>" +
@@ -3767,16 +3803,7 @@ def _build_site_js() -> str:
   /* ================= PAGE 2: OPTIONS & COST SIMULATOR ================= */
   function initOptionsPage() {
     var data = window.TTSD_DATA;
-    var PRESETS = [
-      "Option_0_TTSD_Proposed_B2",
-      "Option_1_North_of_Beef_Bend",
-      "Option_1b_West_Redraw_Plus_TWI",
-      "Option_2_Mothball_Swing_Reopen",
-      "Option_5A_Trigger_West_Redraw",
-      "Option_3a_With_B2_Cascade",
-      "Option_4_Alt_Closure_Mary_Woodward",
-      "Status_Quo_Baseline"
-    ];
+    var PRESETS = CORE_OPTION_IDS.slice();
     var TABLE_SCENS = [
       { id: "v2_Base", label: "Expected Growth (Base)" },
       { id: "v2_Conservative", label: "Slower Homes" },
@@ -3841,9 +3868,9 @@ def _build_site_js() -> str:
       applyPreset("Option_1_North_of_Beef_Bend", 100, "closure");
       showToast("Loaded Rec #1: Option 1 (North of Beef Bend)");
     });
-    document.getElementById("try-opt1b").addEventListener("click", function () {
-      applyPreset("Option_1b_West_Redraw_Plus_TWI", 100, "closure");
-      showToast("Loaded Rec #2: Option 1b (zero schools >=95%)");
+    document.getElementById("try-opt5a").addEventListener("click", function () {
+      applyPreset("Option_5A_Trigger_West_Redraw", 100, "closure");
+      showToast("Loaded Option 5A: Pause & Verify 2028 Data -> Option 1");
     });
     document.getElementById("try-lrfp").addEventListener("click", function () {
       applyPreset("Option_0_TTSD_Proposed_B2", 100, "lrfp_main");
@@ -3865,11 +3892,19 @@ def _build_site_js() -> str:
       });
     });
 
-    var visibleOpts = getVisibleOptions(data);
+    var coreOpts = getCoreOptions(data);
+    var stressOpts = getStressTestOptions(data);
     var sel = document.getElementById("sim-opt-select");
-    sel.innerHTML = visibleOpts.map(function (o) {
-      return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
-    }).join("");
+    sel.innerHTML =
+      '<optgroup label="Core 5 Scenarios">' +
+      coreOpts.map(function (o) {
+        return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
+      }).join("") +
+      '</optgroup><optgroup label="Other Tested Scenarios (Stress Tests &amp; Alternate Closures)">' +
+      stressOpts.map(function (o) {
+        return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
+      }).join("") +
+      "</optgroup>";
     sel.value = STATE.optionId;
     sel.addEventListener("change", function () {
       STATE.optionId = sel.value;
@@ -4112,13 +4147,14 @@ def _build_site_js() -> str:
       document.querySelectorAll("#sim-table-scen-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-scen") === scen); });
       var tbLabel = STATE.transBasis === "exclude" ? "10-Yr Net (No Bus)" : (STATE.transBasis === "gross" ? "10-Yr Net (100% Tax)" : "10-Yr Net (30% Local)");
       var head =
-        '<thead><tr><th>Policy Choice</th><th class="num">Kids Moving</th><th class="num">Alberta Rider</th><th class="num">Art Rutkin</th><th class="num">Deer Creek</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Bus Routes</th><th class="num">Tight / Over</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
-      var rowsHtml = visibleOpts.map(function (opt) {
+        '<thead><tr><th>Policy Choice</th><th class="num">Kids Moving</th><th class="num">Alberta Rider</th><th class="num">Art Rutkin</th><th class="num">Deer Creek</th><th class="num">Tualatin</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Bus Routes</th><th class="num">Tight / Over</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
+      function rowHtml(opt) {
         var vt = opt.v4_transport;
         var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
         var ge = is2036 ? (opt.outlook_2036_base.west_ge_95 + " / " + opt.outlook_2036_base.west_ge_100) : (opt.variants[scen].schools_ge_95 + " / " + opt.variants[scen].schools_ge_100);
         var netVal = STATE.transBasis === "exclude" ? opt.finance_10yr.net_10yr_true_savings_ex_replacement : (STATE.transBasis === "gross" ? vt.net_10yr_after_transport_gross_usd : vt.net_10yr_after_transport_local_usd);
         var shortLbl = (OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.short_label;
+        var tuaCell = (u && u.Tualatin != null) ? '<span class="' + utilBadgeClass(u.Tualatin) + '">' + u.Tualatin.toFixed(1) + "%</span>" : '<span class="text-muted">&mdash;</span>';
         return (
           '<tr class="clickable-row ' + (opt.option_id === STATE.optionId ? "row-selected" : "") + '" data-opt-id="' + esc(opt.option_id) + '">' +
           "<td><strong>" + esc(shortLbl) + '</strong><div class="text-muted" style="font-size:11.5px;">' + esc(opt.option_label) + "</div></td>" +
@@ -4126,6 +4162,7 @@ def _build_site_js() -> str:
           '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
           '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
           '<td class="num"><span class="' + utilBadgeClass(u["Deer Creek"]) + '">' + u["Deer Creek"].toFixed(1) + "%</span></td>" +
+          '<td class="num">' + tuaCell + "</td>" +
           '<td class="num">' + (opt.sim.mw_closes ? '<span class="text-muted">Closed</span>' : u["Mary Woodward"].toFixed(1) + "%") + "</td>" +
           '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "%</td>" +
           '<td class="num">' + vt.perm_total_routes_base.toFixed(1) + "</td>" +
@@ -4133,10 +4170,12 @@ def _build_site_js() -> str:
           '<td class="num"><strong class="' + (netVal < 0 ? "text-err" : (netVal > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netVal) + "</strong></td>" +
           "</tr>"
         );
-      }).join("");
+      }
+      var divider = '<tr><td colspan="11" style="background:var(--surface-2);font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:7px 12px;">Other Tested Scenarios (Stress Tests &amp; Alternate Closures — Click Any Row to Test)</td></tr>';
+      var rowsHtml = coreOpts.map(rowHtml).join("") + divider + stressOpts.map(rowHtml).join("");
       var tbl = document.getElementById("sim-scorecard-table");
       tbl.innerHTML = head + "<tbody>" + rowsHtml + "</tbody>";
-      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+      tbl.querySelectorAll("tbody tr[data-opt-id]").forEach(function (tr) {
         tr.addEventListener("click", function () {
           STATE.optionId = tr.getAttribute("data-opt-id");
           document.getElementById("sim-opt-select").value = STATE.optionId;
@@ -4214,7 +4253,7 @@ def _build_site_js() -> str:
         },
         B: {
           key: "B",
-          title: "Area B (Shift #6): Tualatin East of 99W → Tualatin ES",
+          title: "Area B: Tualatin East of Hwy 99W → Tualatin ES",
           from: "Deer Creek",
           to: "Tualatin",
           streets: nbMeta.streets_b,
@@ -4222,7 +4261,7 @@ def _build_site_js() -> str:
           bx: nbMeta.bx_b,
           by: nbMeta.by_b,
           color: "#0f766e",
-          where: "TTSD’s own Map E inside Tualatin city limits east of Hwy 99W—lifts under-capacity Tualatin ES (55.8% → 75.5%) with zero walk zones lost.",
+          where: "The Tualatin city-limits neighborhood east of Hwy 99W (already routed to Tualatin ES in TTSD’s proposal)—lifts under-capacity Tualatin ES (55.8% → 75.5%) with zero walk zones lost.",
           sample: "SW 111th Ave, SW 110th Ave, SW Kiowa St, SW Hazelbrook Rd, SW Pueblo St"
         }
       };
@@ -4234,8 +4273,8 @@ def _build_site_js() -> str:
           viewTitle.textContent = "District Closure Plan: 8 Moved Neighborhoods (#1–#9)";
           viewDesc.textContent = "Colored areas show neighborhoods reassigned in 2028–29. Dashed circles show who can walk within 1 mile. Click any patch or numbered badge to see how far families move.";
         } else if (STATE.layer === "option1") {
-          viewTitle.textContent = "Option 1: North of Beef Bend + Shift #6 to Tualatin";
-          viewDesc.textContent = "Dashed gray = today’s borders. Solid green = Option 1 borders. Area A (blue) moves north of Beef Bend to AR; Area B (teal, Shift #6) moves Tualatin east of 99W to Tualatin ES.";
+          viewTitle.textContent = "Option 1: North of Beef Bend → AR + Tualatin East of 99W → Tualatin ES";
+          viewDesc.textContent = "Dashed gray = today’s borders. Solid green = Option 1 borders. Area A (blue) moves homes north of Beef Bend to AR; Area B (teal) moves Tualatin homes east of Hwy 99W to Tualatin ES.";
         } else {
           viewTitle.textContent = "Neighborhood Facts Today: " + mDef.label;
           viewDesc.textContent = "Darker shading highlights higher values across today’s 11 elementary attendance areas (ranging from " + mDef.fmt(minV) + " to " + mDef.fmt(maxV) + "). Click any school to inspect details.";
@@ -4439,13 +4478,13 @@ def _build_site_js() -> str:
             sample: "SW Peachtree Dr, SW Colyer Way, SW Willow Top Ln, SW Barrington Ter"
           },
           B: {
-            title: "Area B (Shift #6): Tualatin East of 99W → Tualatin ES",
+            title: "Area B: Tualatin East of Hwy 99W → Tualatin ES",
             badge: "~118 K–5 (77 K–3)",
             stat1Lbl: "Homes in Area B",
             stat1Val: nbMetaC.streets_b + " streets · " + nbMetaC.homes_b.toLocaleString() + " homes",
             stat2Lbl: "Walk-Zone Impact",
             stat2Val: "0 walk zones lost (" + nbMetaC.mean_mi_b_dc.toFixed(2) + " → " + nbMetaC.mean_mi_b_tu.toFixed(2) + " mi)",
-            why: "Uses TTSD’s own Map E inside Tualatin city limits east of Hwy 99W—lifting half-full Tualatin ES (55.8% → 75.5%) and relieving Twality MS (Hazelbrook MS → Tualatin HS).",
+            why: "Uses the same Tualatin city-limits boundary east of Hwy 99W already drawn in TTSD’s proposal—lifting half-full Tualatin ES (55.8% → 75.5%) with zero walk zones lost (moving middle school from Twality to Hazelbrook while keeping Tualatin HS).",
             sample: "SW 111th Ave, SW 110th Ave, SW Kiowa St, SW Hazelbrook Rd, SW Pueblo St"
           }
         };
@@ -4458,7 +4497,7 @@ def _build_site_js() -> str:
           '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick an Option 1 boundary move (dashed gray = old · solid green = Option 1):</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
           '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "A" ? " active" : "") + '" data-area="A">Area A: Beef Bend → AR (~75)</button>' +
-          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "B" ? " active" : "") + '" data-area="B">Area B: Shift #6 → Tualatin (~118)</button>' +
+          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "B" ? " active" : "") + '" data-area="B">Area B: Tualatin E. of 99W → Tualatin (~118)</button>' +
           "</div>" +
           '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:10px;">' +
           '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">' + esc(curA.stat1Lbl) + '</div><strong class="tabular">' + esc(curA.stat1Val) + "</strong></div>" +
@@ -4584,7 +4623,7 @@ def _build_site_js() -> str:
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">School Today (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " miles by road</div></div>" +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Area #" + sr[3] + ")" : "") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Beef Bend + #6)</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " miles by road</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Beef Bend + E. of 99W)</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " miles by road</div></div>" +
           "</div>";
         var clrBtn = document.getElementById("map-clear-pin-btn");
         if (clrBtn) {
@@ -4622,7 +4661,7 @@ def _build_site_js() -> str:
         }).join("") +
         "</tbody>";
 
-      tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+      tbl.querySelectorAll("tbody tr[data-opt-id]").forEach(function (tr) {
         tr.addEventListener("click", function () {
           STATE.selectedStreetIdx = parseInt(tr.getAttribute("data-st-idx"), 10);
           var sr = rows[STATE.selectedStreetIdx];
@@ -5845,7 +5884,7 @@ def _render_handover_html() -> str:
             <h3 style="margin-top:8px;">Testing Options 0–5 &amp; Long-Range West-Side Capacity</h3>
             <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
               <li style="margin-bottom:6px;"><strong>Option 0 (TTSD Closure):</strong> Drives Deer Creek to <code>102.7%</code> by <code>2031–32</code> and creates a <code>-74</code> to <code>-401</code> west-side seat shortage by <code>2036–37</code> as River Terrace 2.0 + Kingston Terrace build out.</li>
-              <li style="margin-bottom:6px;"><strong>Options 1 &amp; 1b (Keep All 11 Open):</strong> Opt 1 shifts <code>192</code> students (North of Beef Bend + Shift #6) to balance Alberta Rider (<code>66.0%</code>), Deer Creek (<code>56.6%</code> &rarr; <code>76.3%</code> in <code>2036–37</code>), and Tualatin (<code>75.5%</code>); Opt 1b adds east <button type="button" class="term-chip" data-term="TWI">TWI</button> relief for <code>0</code> schools <code>&ge;95%</code> and ~<code>21.4</code> avg class size.</li>
+              <li style="margin-bottom:6px;"><strong>Options 1 &amp; 1b (Keep All 11 Open):</strong> Opt 1 shifts <code>192</code> students (North of Beef Bend + Tualatin East of 99W) without Dual-Language-only conversions to balance Alberta Rider (<code>66.0%</code>), Deer Creek (<code>56.6%</code> &rarr; <code>76.3%</code> in <code>2036–37</code>), and Tualatin (<code>75.5%</code>); Opt 1b tests keeping AR open alongside East <button type="button" class="term-chip" data-term="TWI">TWI</button> hubs.</li>
               <li><strong>Options 2, 4 &amp; 5A:</strong> Opt 2 saves <code>$2.50M</code> as a 2-yr swing host then reopens AR in <code>2030–31</code> (<code>77.6%</code>); Opt 4 (close 1979 Woodward) strands <code>$25M</code> in bond scope; Opt 5A delays until data verify. <code>0</code> grades fall below <code>38</code> students in <code>2031–32</code>.</li>
             </ul>
             <div class="tech-detail">Milestone 3 (<code>v3</code>): <code>10</code> primary variants with exact headcount conservation (<code>max |diff| = 9.09e-13</code>); Figures <code>12–13</code>.</div>
@@ -6019,7 +6058,7 @@ def _render_index_html() -> str:
             <span class="badge badge-ok">Better Choices</span>
             <h3 style="margin-top:8px;">Keep All 11 Schools Open</h3>
             <p style="font-size:13.5px;margin:0;">
-              Moving homes strictly north of Beef Bend to Alberta Rider (~75 kids) plus Tualatin Shift #6 east of 99W (~118 kids) balances all three schools cleanly through 2036–37, keeps 65.0% walking, adds &lt;1 bus route, and protects a $50M+ 2005 campus.
+              Moving homes strictly north of Beef Bend to Alberta Rider (~75 kids) plus Tualatin homes east of Hwy 99W to Tualatin ES (~118 kids) balances all three schools cleanly through 2036–37, skips costly Dual-Language-only hub busing, keeps 65.0% walking, and adds &lt;1 bus route.
             </p>
           </article>
         </div>
@@ -6188,20 +6227,21 @@ def _render_index_html() -> str:
 
     <section class="band band-surface" id="sec-scenarios">
       <div class="container">
-        <span class="eyebrow">All Scenarios We Created &amp; Tested</span>
+        <span class="eyebrow">5 Core Scenarios Side by Side</span>
         <h2 style="margin-bottom:8px;">What Choices Did We Compare Before Reaching a Conclusion?</h2>
         <p style="font-size:15px;max-width:86ch;">
-          Before landing on a recommendation, we built and stress-tested <strong>10 real-world scenarios</strong> side by side—from doing nothing today or carrying out the district’s closure plan, to keeping all 11 schools open, using Alberta Rider temporarily during construction, or splitting students 50/50.
+          We compared <strong>5 main Board paths</strong> side by side—doing nothing today, carrying out the district’s full plan (closing Alberta Rider plus converting Metzger and Bridgeport into Dual-Language-only hubs), keeping all 11 schools open with clean boundary lines (<strong>Option 1</strong>), hosting Durham and Bridgeport construction for 2 years before reopening (<strong>Option 2</strong>), or pausing to verify 2028 home builds first (<strong>Option 5A</strong>).
         </p>
 
         <div class="table-wrap"><table id="home-all-options-table"></table></div>
         <div class="card-subtle" style="margin-top:12px;padding:12px 16px;">
           <strong style="display:block;font-size:13px;margin-bottom:6px;">What Years &amp; Columns Show:</strong>
           <ul style="padding-left:18px;margin:0;font-size:13px;color:var(--ink-2);">
-            <li style="margin-bottom:4px;"><strong>Kids Moving (2028–29):</strong> Students switched to a new school when lines change (0 for Delay plans that start in 2029–31).</li>
+            <li style="margin-bottom:4px;"><strong>Kids Moving (2028–29):</strong> Students switched to a new school when lines change (0 for Option 5A, which acts after checking 2028 data).</li>
             <li style="margin-bottom:4px;"><strong>School % Full &amp; Walk Access (2031–32):</strong> Projected building fullness and 1-mile walking share at expected homebuilding (<span class="text-err">red</span> = over 100% full).</li>
             <li style="margin-bottom:4px;"><strong>+Bus Routes:</strong> Extra ongoing bus routes needed (+swing = 2-year construction shuttles for Durham &amp; Bridgeport).</li>
-            <li><strong>10-Yr Net (2027–2036):</strong> Local (30% share) vs. Total tax dollars (100%) after busing—excluding any $50M+ future replacement school.</li>
+            <li style="margin-bottom:4px;"><strong>10-Yr Net (2027–2036):</strong> Local (30% share) vs. Total tax dollars (100%) after busing—excluding any $50M+ future replacement school.</li>
+            <li><strong>Want to test more?</strong> Stress tests (keeping Alberta Rider open <em>plus</em> Dual-Language hubs, 50/50 splits, closing Woodward, or delayed closure) live in the <a href="options.html#scorecard">Interactive Scenario Lab &rarr;</a></li>
           </ul>
         </div>
       </div>
@@ -6212,23 +6252,15 @@ def _render_index_html() -> str:
         <span class="eyebrow">Conclusion &amp; Recommendations</span>
         <h2 style="margin-bottom:8px;">Conclusion: Keep All 11 Schools Open</h2>
         <p style="font-size:15px;max-width:86ch;">
-          Putting enrollment forecasts, Kingston Terrace housing, walk zones, building health, and all 10 scenarios together points to one clear conclusion: <strong>closing Alberta Rider hurts neighborhood walkability, crowds Deer Creek, and costs taxpayers more money overall</strong>. Keeping all eleven schools open with small boundary updates balances schools without giving up a newer 2005 building.
+          Putting enrollment forecasts, Kingston Terrace housing, walk zones, building health, and these scenarios together points to one clear conclusion: <strong>closing Alberta Rider hurts neighborhood walkability, crowds Deer Creek, and costs taxpayers more money overall</strong>. Keeping all eleven schools open with small boundary updates balances schools without giving up a newer 2005 building.
         </p>
 
         <div class="grid-4" style="margin:16px 0 20px;">
           <a class="card card-featured card-interactive" href="options.html?opt=Option_1_North_of_Beef_Bend" style="color:inherit;">
             <span class="badge badge-ok">Recommendation #1 · Option 1</span>
-            <h3 style="margin-top:8px;">North of Beef Bend + Shift #6</h3>
+            <h3 style="margin-top:8px;">North of Beef Bend + Tualatin E. of 99W</h3>
             <p style="font-size:13.5px;margin:0;">
-              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin east of 99W (Shift #6) to Tualatin ES (76%), leaving SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), keeping <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
-            </p>
-          </a>
-
-          <a class="card card-featured card-interactive" href="options.html?opt=Option_1b_West_Redraw_Plus_TWI" style="color:inherit;">
-            <span class="badge badge-ok">Recommendation #2 · Option 1b</span>
-            <h3 style="margin-top:8px;">Zero Crowded Schools Anywhere</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Pairs the west-side redraw with east-side dual-language relief so <strong>zero schools anywhere reach 95%</strong>, keeping class sizes balanced (~21.4 avg) and saving a $50M+ campus.
+              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin homes east of 99W to Tualatin ES (76%), skipping Dual-Language-only conversions. Keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), holds <strong>65.0% walking</strong>, and adds &lt;1 bus route ($0.21M local / 10 yrs).
             </p>
           </a>
 
@@ -6236,7 +6268,15 @@ def _render_index_html() -> str:
             <span class="badge badge-info">If Pausing · Option 5A</span>
             <h3 style="margin-top:8px;">Delay Vote &amp; Verify 2028 Data</h3>
             <p style="font-size:13.5px;margin:0;">
-              Keep all schools open until the district releases the math behind its 3,953 forecast and real 2026–28 Kingston Terrace permits confirm growth—then draw Option 1 lines instead of closing.
+              Keep all schools open until the district releases the math behind its 3,953 forecast and real 2026–28 Kingston Terrace permits confirm growth—then apply Option 1 lines instead of closing.
+            </p>
+          </a>
+
+          <a class="card card-interactive" href="options.html?opt=Option_2_Mothball_Swing_Reopen" style="color:inherit;">
+            <span class="badge badge-info">If Swing Space Needed · Option 2</span>
+            <h3 style="margin-top:8px;">2-Yr Construction Swing + Reopen</h3>
+            <p style="font-size:13.5px;margin:0;">
+              If TTSD needs Alberta Rider temporarily to house Durham and Bridgeport during construction (saving $2.5M in portables), keep ownership of the 2005 building and reopen it in 2030–31.
             </p>
           </a>
 
@@ -6244,7 +6284,7 @@ def _render_index_html() -> str:
             <span class="badge badge-err">Why Reject Option 0</span>
             <h3 style="margin-top:8px;">District Plan Fails Stress Tests</h3>
             <p style="font-size:13.5px;margin:0;">
-              Crowds Deer Creek to <strong>102.7%</strong> by 2031, cuts 785 kids from walk zones, adds ~20.3 modeled ongoing bus routes + 2-yr Durham/Bridgeport shuttles ($5.60M local / $18.68M total), and triggers a net <strong>-$11.24M taxpayer loss</strong>.
+              Crowds Deer Creek to <strong>102.7%</strong> by 2031, cuts 785 kids from walk zones (47.8%), adds ~20.3 modeled ongoing bus routes + 2-yr shuttles ($5.60M local / $18.68M total), and triggers a net <strong>-$11.24M taxpayer loss</strong>.
             </p>
           </a>
         </div>
@@ -6260,26 +6300,18 @@ def _render_index_html() -> str:
 def _render_options_html() -> str:
     body = """    <section class="band-hero">
       <div class="container">
-        <span class="eyebrow">Conclusion &amp; Board Recommendations · Comparing All 10 Choices</span>
+        <span class="eyebrow">Conclusion &amp; Board Recommendations · 5 Core Scenarios (+ Stress Tests)</span>
         <h1>Conclusion: Keep All 11 Schools Open — With Smarter, Cheaper Ways to Balance Classrooms</h1>
         <p class="standfirst">
-          Putting together the enrollment forecast, neighborhood maps, busing costs, and public-record fact-check points to one clear conclusion: <strong>closing Alberta Rider creates more crowding, longer bus rides, and higher total taxpayer costs than it solves</strong>. Below are our practical recommendations—followed by an interactive Scenario Lab where you can change the assumptions and verify the math yourself.
+          Putting together the enrollment forecast, neighborhood maps, busing costs, and public-record fact-check points to one clear conclusion: <strong>closing Alberta Rider creates more crowding, longer bus rides, and higher total taxpayer costs than it solves</strong>. Below are our practical recommendations—followed by an interactive Scenario Lab where you can test our 5 core choices plus all 5 additional stress tests yourself.
         </p>
 
         <div class="grid-4" style="margin-top:18px;">
           <article class="card card-featured card-interactive" data-pick-opt="Option_1_North_of_Beef_Bend" style="cursor:pointer;">
             <span class="badge badge-ok">Recommendation #1 · Option 1</span>
-            <h3 style="margin-top:8px;">North of Beef Bend + Shift #6</h3>
+            <h3 style="margin-top:8px;">North of Beef Bend + Tualatin E. of 99W</h3>
             <p style="font-size:13.5px;margin:0;">
-              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin east of 99W (Shift #6) to Tualatin ES (76%), leaving SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), keeping <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
-            </p>
-          </article>
-
-          <article class="card card-featured card-interactive" data-pick-opt="Option_1b_West_Redraw_Plus_TWI" style="cursor:pointer;">
-            <span class="badge badge-ok">Recommendation #2 · Option 1b</span>
-            <h3 style="margin-top:8px;">Zero Crowded Schools Districtwide</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Pairs the west-side redraw with east-side dual-language adjustments so <strong>zero schools anywhere exceed 95%</strong>, keeping class sizes balanced (~21.4 avg) and saving a $50M+ building.
+              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin homes east of 99W to Tualatin ES (76%), without Dual-Language-only conversions. Keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), holding <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
             </p>
           </article>
 
@@ -6287,7 +6319,15 @@ def _render_options_html() -> str:
             <span class="badge badge-info">If Pausing · Option 5A</span>
             <h3 style="margin-top:8px;">Wait &amp; Check 2026–28 Data First</h3>
             <p style="font-size:13.5px;margin:0;">
-              Hold any irreversible closure until TTSD publishes its missing 3,953 model and real 2026–28 Kingston Terrace home builds—then adjust neighborhood lines instead of tearing down capacity.
+              Hold any irreversible closure until TTSD publishes its missing 3,953 model and real 2026–28 Kingston Terrace home builds confirm growth—then apply Option 1 lines instead of closing.
+            </p>
+          </article>
+
+          <article class="card card-interactive" data-pick-opt="Option_2_Mothball_Swing_Reopen" style="cursor:pointer;">
+            <span class="badge badge-info">If Swing Space Needed · Option 2</span>
+            <h3 style="margin-top:8px;">2-Yr Construction Swing + Reopen</h3>
+            <p style="font-size:13.5px;margin:0;">
+              Use Alberta Rider temporarily for Durham (2028–29) and Bridgeport (2029–30) construction to save $2.5M in portables, keep ownership of the 2005 building, and reopen it in 2030–31.
             </p>
           </article>
 
@@ -6314,14 +6354,14 @@ def _render_options_html() -> str:
           </div>
           <div id="sim-howto-body" style="margin-top:10px;">
             <div class="grid-3" style="gap:12px;font-size:13px;margin-bottom:10px;">
-              <div><strong>1. Compare Plans:</strong> Switch between the District’s closure plan (<code>Option 0</code>) and keeping Alberta Rider open (<code>Option 1</code> or <code>Option 1b</code>) to watch Deer Creek and districtwide crowding drop immediately.</div>
+              <div><strong>1. Compare Plans:</strong> Switch between the District’s closure plan (<code>Option 0</code>) and keeping all 11 schools open (<code>Option 1</code> or <code>Option 5A</code>) to watch Deer Creek crowding and extra busing drop immediately.</div>
               <div><strong>2. Check Real Bus Costs:</strong> Toggle between <em>Net Local 30%</em> (after 70% State Grant) and <em>Total Taxpayer 100%</em> to see how extra bus routes wipe out closure savings.</div>
               <div><strong>3. Stress-Test Growth:</strong> Slide <em>Kingston Terrace Home Speed</em> down to 75% or switch school size rules—every setting keeps the exact same <code>4,282.9</code> kids in 2031–32 so schools never vanish on paper.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TRY A QUICK TEST:</span>
-              <button type="button" class="try-btn" id="try-opt1">Load Rec #1: Option 1</button>
-              <button type="button" class="try-btn" id="try-opt1b">Load Rec #2: Option 1b (Zero Overcrowding)</button>
+              <button type="button" class="try-btn" id="try-opt1">Load Rec #1: Option 1 (Keep All 11 Open)</button>
+              <button type="button" class="try-btn" id="try-opt5a">Load Option 5A (Pause &amp; Verify → Opt 1)</button>
               <button type="button" class="try-btn" id="try-slow-kt">District Plan if New Homes Slow 25%</button>
               <button type="button" class="try-btn" id="try-lrfp">District Plan vs. Larger Room Size (6,425)</button>
             </div>
@@ -6329,7 +6369,7 @@ def _render_options_html() -> str:
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);">PICK A PLAN TO TEST:</div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);">PICK ONE OF THE 5 CORE SCENARIOS:</div>
           <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset to District Plan</button>
         </div>
         <div id="sim-preset-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
@@ -6337,7 +6377,7 @@ def _render_options_html() -> str:
         <div class="card" style="margin-bottom:16px;">
           <div class="grid-4" style="align-items:end;">
             <div>
-              <label for="sim-opt-select" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">ALL 10 POLICY CHOICES</label>
+              <label for="sim-opt-select" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">SCENARIO TO TEST (CORE + STRESS TESTS)</label>
               <select id="sim-opt-select" style="width:100%;"></select>
             </div>
             <div>
@@ -6400,7 +6440,7 @@ def _render_options_html() -> str:
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <span class="eyebrow">Side-by-Side Comparison · All 10 Policy Choices</span>
+            <span class="eyebrow">Side-by-Side Comparison · 5 Core Scenarios + 5 Stress Tests</span>
             <h2 style="margin-bottom:4px;">Final Scorecard: How Each Option Stacks Up</h2>
             <p style="margin:0;font-size:13.5px;">Click any row to load that plan into the interactive lab above. Costs reflect whichever Bus Cost setting you picked above.</p>
           </div>
@@ -6424,7 +6464,7 @@ def _render_map_html() -> str:
         <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Walk zones shrink sharply:</strong> Closing Alberta Rider cuts 1-mile walking access from <strong>66.1% to 47.8%</strong>—moving <strong>785 more children</strong> onto buses across <strong>215 affected streets</strong>.</li>
           <li style="margin-bottom:6px;"><strong>Why averages mislead:</strong> Alberta Rider looks quieter on paper because <strong>King City’s 55+ retirement homes</strong> (~0 kids) are averaged together with <strong>1,240 family houses</strong> on Bull Mountain that are turning over to young families.</li>
-          <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open by moving homes strictly north of Beef Bend Rd to Alberta Rider and Shift #6 (Tualatin east of 99W) to Tualatin ES (<strong>Option 1</strong>) keeps <strong>65.0% of kids walking</strong> and leaves Kingston Terrace in Deer Creek.</li>
+          <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open by moving homes strictly north of Beef Bend Rd to Alberta Rider and Tualatin homes east of Hwy 99W to Tualatin ES (<strong>Option 1</strong>) keeps <strong>65.0% of kids walking</strong> and leaves Kingston Terrace in Deer Creek.</li>
         </ul>
 
         <div class="grid-4">
@@ -6456,7 +6496,7 @@ def _render_map_html() -> str:
             <span class="badge badge-ok">Better Map Option</span>
             <h3 style="margin-top:8px;">Option 1 Keeps 65.0% Walking</h3>
             <p style="font-size:13.5px;margin:0;">
-              Moving north of Beef Bend to Alberta Rider (~75 kids) and Shift #6 to Tualatin ES (~118 kids, 0 walk loss) keeps <strong>65.0% of kids walking</strong> (0.93-mile average trip), keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek, and adds &lt;1 bus route.
+              Moving north of Beef Bend to Alberta Rider (~75 kids) and Tualatin homes east of Hwy 99W to Tualatin ES (~118 kids, 0 walk loss) keeps <strong>65.0% of kids walking</strong> (0.93-mile average trip), keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek, and adds &lt;1 bus route.
             </p>
           </article>
         </div>
@@ -6470,14 +6510,14 @@ def _render_map_html() -> str:
 
         <div class="card" style="margin-bottom:16px;">
           <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-            <strong>How to read this map:</strong> Choose a view below. In the <strong>District Closure Plan</strong>, colored patches show 8 moved elementary neighborhoods (<code>#1–#9</code>; #5 is a middle-school change). In <strong>Option 1 (North of Beef Bend + #6)</strong>, <strong>dashed gray lines</strong> show today’s borders, <strong>solid green lines</strong> show the new borders, <strong>Area A</strong> (blue) moves homes north of Beef Bend to Alberta Rider, and <strong>Area B</strong> (teal, Shift #6) moves Tualatin east of 99W to Tualatin ES. <strong>Click any patch, circle, or school</strong> for details—or click a street below to drop a red pin.
+            <strong>How to read this map:</strong> Choose a view below. In the <strong>District Closure Plan</strong>, colored patches show 8 moved elementary neighborhoods (<code>#1–#9</code>; #5 is a middle-school change). In <strong>Option 1 (North of Beef Bend + Tualatin E. of 99W)</strong>, <strong>dashed gray lines</strong> show today’s borders, <strong>solid green lines</strong> show the new borders, <strong>Area A</strong> (blue) moves homes north of Beef Bend to Alberta Rider, and <strong>Area B</strong> (teal) moves Tualatin homes east of Hwy 99W to Tualatin ES. <strong>Click any patch, circle, or school</strong> for details—or click a street below to drop a red pin.
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">MAP VIEW:</span>
               <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="pill-btn active" data-layer="option0">District Closure Plan (Shifts #1–#9)</button>
-                <button type="button" class="pill-btn" data-layer="option1">Option 1 (North of Beef Bend + #6)</button>
+                <button type="button" class="pill-btn" data-layer="option1">Option 1 (North of Beef Bend + Tualatin E. of 99W)</button>
                 <button type="button" class="pill-btn" data-layer="current">Neighborhood Facts (Today)</button>
               </div>
             </div>
