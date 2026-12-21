@@ -168,9 +168,10 @@ def test_site_data_js_syntax_schema_projection_and_zero_pii() -> None:
     assert len(payload["shifts"]) == 8
     assert len(payload["option1_boundaries"]) == 11
     assert len(payload["option1_nb_boundaries"]) == 11
-    assert len(payload["option1_nb_streets"]) == 90
+    assert len(payload["option1_nb_streets"]) == 107
     assert payload["option1_nb_meta"]["homes_a"] == 618
     assert payload["option1_nb_meta"]["homes_b"] == 458
+    assert payload["option1_nb_meta"]["homes_c"] == 304
     assert len(payload["street_lookup"]["rows"]) == 1696
     assert len(payload["claims"]) == 20
     assert len(payload["technical_questions"]) == 8
@@ -220,7 +221,10 @@ def test_site_data_js_syntax_schema_projection_and_zero_pii() -> None:
     opt1_nb = next(o for o in payload["options"] if o["option_id"] == "Option_1_North_of_Beef_Bend")
     assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Alberta Rider"] == pytest.approx(66.0, abs=0.5)
     assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Deer Creek"] == pytest.approx(56.6, abs=0.5)
-    assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Tualatin"] == pytest.approx(75.5, abs=0.5)
+    assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Bridgeport"] == pytest.approx(84.2, abs=0.5)
+    assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Tualatin"] == pytest.approx(87.1, abs=0.5)
+    assert opt1_nb["variants"]["v2_Base"]["peak_school_util_pct"] < 90.0
+    assert opt1_nb["variants"]["v2_Base"]["schools_ge_95"] == 0
     assert opt1_nb["outlook_2036_base"]["west_utils"]["Deer Creek"] < 80.0
     assert opt1_nb["v4_transport"]["walk_zone_pct_base"] == pytest.approx(65.0, abs=0.3)
 
