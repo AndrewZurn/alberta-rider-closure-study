@@ -272,12 +272,12 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         'id="sec-conclusion"',
         "Tigard-Tualatin School District",
         "Alberta Rider Elementary School",
-        "Option_1_North_of_Beef_Bend",
         "reports.html#replacement-evidence",
         "reports.html#facility-evidence",
     ):
         assert tok in index_html, f"Missing {tok!r} in index.html"
     assert "Option_1_Keep_AR_West_Redraw" not in index_html
+    assert "options.html?opt=" not in index_html.split('id="sec-conclusion"', 1)[1]
     assert 'id="home-facility-table"' not in index_html
     assert 'id="overview-roadmap"' not in index_html
     assert index_html.index('id="sec-scenarios"') < index_html.index('id="sec-conclusion"')

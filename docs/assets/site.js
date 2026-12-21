@@ -234,7 +234,6 @@
         '    <span class="brand-mark">AR</span>' +
         '    <span>TTSD K–5 Audit<span class="brand-sub">Public-Data Review · Early-2027 Vote</span></span>' +
         "  </a>" +
-        '  <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false">Menu</button>' +
         '  <nav class="nav-links" id="nav-links" aria-label="Primary navigation">' +
         NAV_PAGES.map(function (p) {
           return '<a class="nav-link' + (active === p.href ? " active" : "") + '" href="' + p.href + '">' + esc(p.label) + "</a>";
@@ -242,6 +241,7 @@
         "  </nav>" +
         '  <div class="nav-actions">' +
         '    <button type="button" class="btn-es" id="open-es-btn">Español</button>' +
+        '    <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false">Menu</button>' +
         "  </div>" +
         "</div>";
 

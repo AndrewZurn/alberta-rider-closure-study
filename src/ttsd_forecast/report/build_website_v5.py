@@ -3152,12 +3152,13 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 }
 
 @media (max-width: 1280px) {
-  .mobile-menu-btn { display: inline-flex; }
-  .nav-links { display: none; width: 100%; padding-bottom: 10px; }
-  .nav-links.open { display: flex; flex-direction: column; align-items: stretch; }
-  .nav-inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
-  .nav-link { padding: 9px 10px; border-bottom: 0; border-left: 3px solid transparent; font-size: 13px; }
-  .nav-link.active { border-left-color: var(--blue); background: var(--blue-tint); border-radius: 6px; }
+  .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .nav-inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; gap: 8px; }
+  .nav-actions { margin-left: auto; gap: 6px; }
+  .nav-links { order: 10; display: none; width: 100%; padding: 8px 0 4px; border-top: 1px solid var(--border-light); margin-top: 4px; }
+  .nav-links.open { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .nav-link { width: min(100%, 340px); text-align: center; padding: 9px 14px; border-bottom: 0; border-radius: 8px; font-size: 13.5px; }
+  .nav-link.active { background: var(--blue-tint); }
 }
 
 @media (max-width: 1180px) {
@@ -3170,6 +3171,8 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
 @media (max-width: 640px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
   .band { padding: 26px 0; }
+  .brand { gap: 7px; font-size: 13px; }
+  .brand-sub { font-size: 9.5px; }
 }
 
 @media print {
@@ -3422,7 +3425,6 @@ def _build_site_js() -> str:
         '    <span class="brand-mark">AR</span>' +
         '    <span>TTSD K–5 Audit<span class="brand-sub">Public-Data Review · Early-2027 Vote</span></span>' +
         "  </a>" +
-        '  <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false">Menu</button>' +
         '  <nav class="nav-links" id="nav-links" aria-label="Primary navigation">' +
         NAV_PAGES.map(function (p) {
           return '<a class="nav-link' + (active === p.href ? " active" : "") + '" href="' + p.href + '">' + esc(p.label) + "</a>";
@@ -3430,6 +3432,7 @@ def _build_site_js() -> str:
         "  </nav>" +
         '  <div class="nav-actions">' +
         '    <button type="button" class="btn-es" id="open-es-btn">Español</button>' +
+        '    <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false">Menu</button>' +
         "  </div>" +
         "</div>";
 
@@ -5688,7 +5691,7 @@ def _render_overview_old_html() -> str:
       <div class="container">
         <span class="eyebrow">4. Building Quality, Bond Dollars &amp; Net-of-Busing Scoreboard</span>
         <h2>Why closing a 2005 building while spending $25M on a 1979 building raises hard questions</h2>
-        <p style="max-width:80ch;">
+        <p>
           TTSD notes Alberta Rider sits at 58% utilization—yet in Nov. 2026 Alberta Rider actually served <strong>5 more students than Mary Woodward (290 vs. 285)</strong>
           <button type="button" class="cite-chip" data-cite="fca_ear_2024">2024 FCA &amp; EAR</button>.
           While Measure 34-342 explicitly named Mary Woodward in its May 2025 ballot summary, <strong>$24.15M of Woodward’s $25M stays unspent</strong>
@@ -5793,7 +5796,7 @@ def _render_handover_html() -> str:
           <div>
             <span class="eyebrow">How the Enrollment Forecast Works</span>
             <h2 style="margin-bottom:4px;">Five Plain-English Steps Behind Our Projections</h2>
-            <p style="margin:0;max-width:78ch;font-size:14px;">Every parameter runs strictly out-of-sample from public records, separates demographic momentum from new homebuilding, and benchmarks directly against TTSD’s hired demographers.</p>
+            <p style="margin:0;font-size:14px;">Every parameter runs strictly out-of-sample from public records, separates demographic momentum from new homebuilding, and benchmarks directly against TTSD’s hired demographers.</p>
           </div>
           <a class="btn btn-sm" href="forecast.html#methodology">Inspect Full Model &amp; Charts &rarr;</a>
         </div>
@@ -5846,7 +5849,7 @@ def _render_handover_html() -> str:
         <div style="margin-bottom:16px;">
           <span class="eyebrow">Scope of the Audit</span>
           <h2 style="margin-bottom:4px;">The 5 Areas of Analysis &amp; What Each Found</h2>
-          <p style="margin:0;max-width:78ch;font-size:14px;">The work is organized into five cumulative layers—moving from audited enrollment history, to neighborhood housing, to policy options, to street-level busing, to legal and public-meeting fact-checking.</p>
+          <p style="margin:0;font-size:14px;">The work is organized into five cumulative layers—moving from audited enrollment history, to neighborhood housing, to policy options, to street-level busing, to legal and public-meeting fact-checking.</p>
         </div>
 
         <div class="grid-2">
@@ -5928,7 +5931,7 @@ def _render_handover_html() -> str:
         <div style="margin-bottom:16px;">
           <span class="eyebrow">Website Map for Reviewers</span>
           <h2 style="margin-bottom:4px;">Where to Go on This Website</h2>
-          <p style="margin:0;max-width:78ch;font-size:14px;">Each tab in the top bar answers a specific set of review questions. Pick any area below to jump straight to the interactive view you want to verify.</p>
+          <p style="margin:0;font-size:14px;">Each tab in the top bar answers a specific set of review questions. Pick any area below to jump straight to the interactive view you want to verify.</p>
         </div>
 
         <div class="grid-4">
@@ -6025,7 +6028,7 @@ def _render_index_html() -> str:
           In early 2027, the Tigard-Tualatin School District Board will vote on whether to permanently close Alberta Rider Elementary School starting in the 2028–2029 school year. Closing a school affects families and neighborhoods for decades, so an irreversible decision deserves a careful look. Because the district’s case rests on one report from FLO Analytics—without exploring ways to keep all eleven schools open—this independent study was conducted to offer a second opinion with our own enrollment forecast, busing review, and practical alternatives.
         </p>
 
-        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+        <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>What this work examines:</strong> Built from <strong>103 official public records</strong>—17 years of state student counts (2009–2025), Oregon birth records, U.S. Census data, 31,000+ county home records, and TTSD facility files (all open source on <a href="https://github.com/AndrewZurn/alberta-rider-closure-study" target="_blank" rel="noopener noreferrer">GitHub</a>).</li>
           <li style="margin-bottom:6px;"><strong>Why forecast dates matter:</strong> FLO Analytics’ latest published report (<strong>December 2025</strong>) projected <strong>4,276 elementary students</strong> in 2028–29, whereas TTSD’s <strong>November 5, 2026</strong> closure report uses an unpublished update dropping to <strong>3,953</strong> without releasing the math.</li>
           <li><strong>Where both sides agree:</strong> District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338 in Nov. 2026), so leaving boundaries untouched leaves Alberta Rider around half full—we do need a better plan than standing still.</li>
@@ -6071,7 +6074,7 @@ def _render_index_html() -> str:
       <div class="container">
         <span class="eyebrow">Enrollment &amp; Forecasts</span>
         <h2 style="margin-bottom:8px;">Why Enrollment Dropped at Alberta Rider — and Which Forecast to Trust</h2>
-        <p style="font-size:15px;max-width:84ch;">
+        <p style="font-size:15px;">
           District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338 in Nov. 2026), pointing to two clear facts behind the closure debate:
         </p>
 
@@ -6107,7 +6110,7 @@ def _render_index_html() -> str:
       <div class="container">
         <span class="eyebrow">Neighborhoods &amp; Approved Growth</span>
         <h2 style="margin-bottom:8px;">Two Different Neighborhoods Inside Alberta Rider — Plus 1,577 New Homes Next Door</h2>
-        <p style="font-size:15px;max-width:84ch;">
+        <p style="font-size:15px;">
           West-side averages mix retirement streets with growing family areas right next to major new home developments:
         </p>
 
@@ -6141,7 +6144,7 @@ def _render_index_html() -> str:
       <div class="container">
         <span class="eyebrow">Walk Zones, Busing Costs &amp; East-Side Ripple Effects</span>
         <h2 style="margin-bottom:8px;">Closing One Campus Removes 785 Walkers, Reshapes East-Side Schools &amp; Drains Tax Dollars</h2>
-        <p style="font-size:15px;max-width:84ch;">
+        <p style="font-size:15px;">
           To absorb closure across the district, the District’s plan redraws <strong>8 boundary zones</strong> across Tigard, King City, Metzger, and Tualatin. Those boundary shifts reshape daily life far beyond Alberta Rider—especially on east-side campuses and in the transportation budget.
         </p>
 
@@ -6184,7 +6187,7 @@ def _render_index_html() -> str:
       <div class="container">
         <span class="eyebrow">Building Health, Bond Promises &amp; Property Taxes</span>
         <h2 style="margin-bottom:8px;">Why Closing 2005 Alberta Rider Risks a $100M+ Replacement Bond</h2>
-        <p style="font-size:15px;max-width:84ch;">
+        <p style="font-size:15px;">
           Giving up a newer 2005 building only to need another school by 2036 puts every local taxpayer on the hook—even households without kids at home.
         </p>
 
@@ -6231,7 +6234,7 @@ def _render_index_html() -> str:
       <div class="container">
         <span class="eyebrow">5 Core Scenarios Side by Side</span>
         <h2 style="margin-bottom:8px;">What Choices Did We Compare Before Reaching a Conclusion?</h2>
-        <p style="font-size:15px;max-width:86ch;">
+        <p style="font-size:15px;">
           Here are the <strong>5 main Board paths</strong> compared side by side. You can explore <strong>all 10 scenarios we tested</strong>—and test different homebuilding speeds or bus assumptions—in the <a href="options.html">Interactive Scenario Lab &rarr;</a>
         </p>
 
@@ -6252,42 +6255,42 @@ def _render_index_html() -> str:
       <div class="container">
         <span class="eyebrow">Conclusion &amp; Recommendations</span>
         <h2 style="margin-bottom:8px;">Conclusion: Keep All 11 Schools Open</h2>
-        <p style="font-size:15px;max-width:86ch;">
+        <p style="font-size:15px;">
           Putting enrollment forecasts, Kingston Terrace housing, walk zones, building health, and these scenarios together points to one clear conclusion: <strong>closing Alberta Rider hurts neighborhood walkability, crowds Deer Creek, and costs taxpayers more money overall</strong>. Keeping all eleven schools open with small boundary updates balances schools without giving up a newer 2005 building.
         </p>
 
         <div class="grid-4" style="margin:16px 0 20px;">
-          <a class="card card-featured card-interactive" href="options.html?opt=Option_1_North_of_Beef_Bend" style="color:inherit;">
+          <article class="card card-featured">
             <span class="badge badge-ok">Recommendation #1 · Option 1</span>
             <h3 style="margin-top:8px;">North of Beef Bend + Tualatin E. of 99W</h3>
             <p style="font-size:13.5px;margin:0;">
               Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin homes east of 99W to Tualatin ES (76%), skipping Dual-Language-only conversions. Keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), holds <strong>65.0% walking</strong>, and adds &lt;1 bus route ($0.21M local / 10 yrs).
             </p>
-          </a>
+          </article>
 
-          <a class="card card-interactive" href="options.html?opt=Option_5A_Trigger_West_Redraw" style="color:inherit;">
+          <article class="card">
             <span class="badge badge-info">If Pausing · Option 5A</span>
             <h3 style="margin-top:8px;">Delay Vote &amp; Verify 2028 Data</h3>
             <p style="font-size:13.5px;margin:0;">
               Keep all schools open until the district releases the math behind its 3,953 forecast and real 2026–28 Kingston Terrace permits confirm growth—then apply Option 1 lines instead of closing.
             </p>
-          </a>
+          </article>
 
-          <a class="card card-interactive" href="options.html?opt=Option_2_Mothball_Swing_Reopen" style="color:inherit;">
+          <article class="card">
             <span class="badge badge-info">If Swing Space Needed · Option 2</span>
             <h3 style="margin-top:8px;">2-Yr Construction Swing + Reopen</h3>
             <p style="font-size:13.5px;margin:0;">
               If TTSD needs Alberta Rider temporarily to house Durham and Bridgeport during construction (saving $2.5M in portables), keep ownership of the 2005 building and reopen it in 2030–31.
             </p>
-          </a>
+          </article>
 
-          <a class="card card-danger card-interactive" href="options.html?opt=Option_0_TTSD_Proposed_B2" style="color:inherit;">
+          <article class="card card-danger">
             <span class="badge badge-err">Why Reject Option 0</span>
             <h3 style="margin-top:8px;">District Plan Fails Stress Tests</h3>
             <p style="font-size:13.5px;margin:0;">
               Crowds Deer Creek to <strong>102.7%</strong> by 2031, cuts 785 kids from walk zones (47.8%), adds ~20.3 modeled ongoing bus routes + 2-yr shuttles ($5.60M local / $18.68M total), and triggers a net <strong>-$11.24M taxpayer loss</strong>.
             </p>
-          </a>
+          </article>
         </div>
 
         <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
@@ -6462,7 +6465,7 @@ def _render_map_html() -> str:
           Closing a neighborhood school redraws attendance lines across the whole district. The District’s plan shifts <strong>8 elementary neighborhoods</strong> in 2028–29, pushing hundreds of students out of 1-mile walk zones and onto longer bus rides.
         </p>
 
-        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+        <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Walk zones shrink sharply:</strong> Closing Alberta Rider cuts 1-mile walking access from <strong>66.1% to 47.8%</strong>—moving <strong>785 more children</strong> onto buses across <strong>215 affected streets</strong>.</li>
           <li style="margin-bottom:6px;"><strong>Why averages mislead:</strong> Alberta Rider looks quieter on paper because <strong>King City’s 55+ retirement homes</strong> (~0 kids) are averaged together with <strong>1,240 family houses</strong> on Bull Mountain that are turning over to young families.</li>
           <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open by moving homes strictly north of Beef Bend Rd to Alberta Rider and Tualatin homes east of Hwy 99W to Tualatin ES (<strong>Option 1</strong>) keeps <strong>65.0% of kids walking</strong> and leaves Kingston Terrace in Deer Creek.</li>
@@ -6562,7 +6565,7 @@ def _render_map_html() -> str:
       <div class="container">
         <span class="eyebrow">What District Averages Hide</span>
         <h2 style="margin-bottom:8px;">Why Alberta Rider Looks Quieter on Paper: Two Neighborhoods Mixed Together</h2>
-        <p style="font-size:15px;max-width:82ch;margin-bottom:16px;">
+        <p style="font-size:15px;margin-bottom:16px;">
           If you only look at districtwide averages, Alberta Rider’s attendance zone appears older with fewer elementary children. That is an optical illusion created by averaging <strong>King City’s 55+ retirement communities</strong> together with <strong>Bull Mountain’s family neighborhoods</strong> right next door.
         </p>
         <div id="map-submarket-card" class="grid-2"></div>
@@ -6617,7 +6620,7 @@ def _render_forecast_html() -> str:
           The school district’s recommendation to permanently close Alberta Rider depends heavily on how many elementary students will fill classrooms over the next ten years. Before an irreversible early 2027 vote, families and Board members deserve a clear look at where the numbers come from, why our model largely agrees with FLO Analytics’ December 2025 report, and why the district’s unpublished November 2026 forecast drops so much lower.
         </p>
 
-        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+        <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Why forecasts matter:</strong> Guessing too low closes a needed campus, crowds schools left open, or later forces <strong>$78M–$107M+</strong> in construction (<strong>$115M–$145M+</strong> with bond interest) to build a new school.</li>
           <li style="margin-bottom:6px;"><strong>Where FLO Dec. 2025 agrees:</strong> Both our forecast (<strong>4,223</strong>) and FLO Analytics’ published Dec. 2025 report (<strong>4,276</strong>) stabilize around ~4,220–4,280 students in 2028–29, with strong growth at Deer Creek.</li>
           <li><strong>Why 3,953 stands out:</strong> Only the district’s unpublished Nov. 2026 update drops to <strong>3,953 students</strong>—without sharing the math or housing numbers behind it.</li>
@@ -6724,7 +6727,7 @@ def _render_forecast_html() -> str:
       <div class="container">
         <span class="eyebrow">Side-by-Side Comparison With FLO Analytics</span>
         <h2 style="margin-bottom:8px;">Our Forecast vs. FLO Analytics &amp; the Closure Report</h2>
-        <p style="font-size:15px;margin-bottom:16px;max-width:86ch;">
+        <p style="font-size:15px;margin-bottom:16px;">
           Between 2015 and 2025, 11 published consultant reports from Portland State University and FLO Analytics made 40 district forecasts looking 1 to 5 years ahead—and guessed too high in <strong>all 40 cases</strong> (off by 507 students on average). FLO’s December 2025 report fixed most of that error and lands close to our model—making the district’s unpublished November 2026 drop to <strong>3,953</strong> the outlier.
         </p>
 
@@ -6851,7 +6854,7 @@ def _render_factcheck_html() -> str:
           Every fact-check below ties directly to a linked public source—the District’s 62-page Closure Report, Tigard City Council records, Oregon enrollment and birth files, county property and election records, or the parent petition. Claims without a public link were removed.
         </p>
 
-        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+        <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Where numbers match:</strong> District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338), resident births fell 9 straight years before ticking up to 891, and leaving lines alone leaves Alberta Rider ~half full.</li>
           <li style="margin-bottom:6px;"><strong>Where records disagree or are missing:</strong> Page 5’s county birth chart shows roughly 300 fewer births/year than audited state health records (2024–25), while the numbers behind <strong>3,953</strong> students, blended classes, and <strong>$2.5M</strong> swing savings were never published.</li>
           <li><strong>8 requests &amp; FAQ home:</strong> Copy our <a href="#questions-for-ttsd"><strong>8 Questions for TTSD</strong></a> below, or browse all 18 plain-English Q&amp;As on <a href="action.html#faq"><strong>FAQ &amp; Board Q&amp;A</strong></a>.</li>
@@ -7088,7 +7091,7 @@ def _render_reports_html() -> str:
       <div class="container">
         <span class="eyebrow">Capital Replacement Evidence · Art Rutkin Benchmark &amp; 2036 Escalation</span>
         <h2>What Art Rutkin Elementary Cost to Build—and What Replacing a School in 2036 Would Cost</h2>
-        <p style="max-width:82ch;font-size:14px;">
+        <p style="font-size:14px;">
           Our policy options model uses a <strong>$50.0 million</strong> replacement-school benchmark (<code>ART_RUTKIN_2023_BUILD_BENCHMARK_USD</code>) to reflect the risk of permanently disposing of the 2005 Alberta Rider campus ahead of a projected <strong>74 to 401 seat</strong> west-side shortage by <code>2036–37</code>. Below is the documented construction timeline for Art Rutkin Elementary alongside compound cost escalation math through <code>2036</code>.
         </p>
 
