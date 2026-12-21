@@ -3852,55 +3852,32 @@ def _build_site_js() -> str:
     }
 
     syncSplit();
-    var howBtn = document.getElementById("sim-howto-toggle");
-    var howBody = document.getElementById("sim-howto-body");
-    howBtn.addEventListener("click", function () {
-      var h = howBody.classList.toggle("hidden");
-      howBtn.textContent = h ? "Show Guide" : "Hide Guide";
-    });
     document.getElementById("try-slow-kt").addEventListener("click", function () {
       applyPreset("Option_0_TTSD_Proposed_B2", 75, "closure");
       showToast("Loaded District Plan with 25% slower Kingston Terrace building");
     });
-    document.getElementById("try-opt1").addEventListener("click", function () {
-      applyPreset("Option_1_North_of_Beef_Bend", 100, "closure");
-      showToast("Loaded Option 1 - Recommendation");
-    });
-    document.getElementById("try-opt5a").addEventListener("click", function () {
-      applyPreset("Option_5A_Trigger_West_Redraw", 100, "closure");
-      showToast("Loaded Option 5A: Pause & Verify 2028 Data -> Option 1");
-    });
     document.getElementById("try-lrfp").addEventListener("click", function () {
       applyPreset("Option_0_TTSD_Proposed_B2", 100, "lrfp_main");
-      showToast("Loaded District Plan vs. 2024 LRFP capacity (6,425)");
+      showToast("Loaded District Plan vs. 2024 classroom counts (6,425 seats)");
     });
     document.getElementById("sim-reset-btn").addEventListener("click", function () {
       STATE.lrPacing = "Base";
       applyPreset("Option_0_TTSD_Proposed_B2", 100, "closure", "local");
     });
 
-    document.querySelectorAll("[data-pick-opt]").forEach(function (card) {
-      card.addEventListener("click", function () {
-        var oid = card.getAttribute("data-pick-opt");
-        if (oid) {
-          applyPreset(oid, 100, "closure");
-          var labEl = document.getElementById("live-lab");
-          if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      });
-    });
-
     var coreOpts = getCoreOptions(data);
     var stressOpts = getStressTestOptions(data);
     var sel = document.getElementById("sim-opt-select");
     sel.innerHTML =
-      '<optgroup label="Core 5 Scenarios">' +
+      '<optgroup label="5 Main Scenarios (Overview)">' +
       coreOpts.map(function (o) {
-        return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
+        var lbl = (OPTION_META[o.option_id] && OPTION_META[o.option_id].name) || o.option_label;
+        return '<option value="' + esc(o.option_id) + '">' + esc(lbl) + "</option>";
       }).join("") +
-      '</optgroup><optgroup label="Other Tested Scenarios (Stress Tests &amp; Alternate Closures)">' +
+      '</optgroup><optgroup label="5 Other Tested Scenarios">' +
       stressOpts.map(function (o) {
-        return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
+        var lbl = (OPTION_META[o.option_id] && OPTION_META[o.option_id].name) || o.option_label;
+        return '<option value="' + esc(o.option_id) + '">' + esc(lbl) + "</option>";
       }).join("") +
       "</optgroup>";
     sel.value = STATE.optionId;
@@ -4049,17 +4026,18 @@ def _build_site_js() -> str:
       var vBadge = ge100 > 0 || west36Util >= 100 ? "badge badge-err" : (ge95 > 0 || west36Util >= 95 ? "badge badge-warn" : "badge badge-ok");
       var vText = ge100 > 0 ? "Overcrowded (" + ge100 + " school >=100%)" : (ge95 > 0 ? "Tight Capacity (" + ge95 + " school >=95%)" : "Balanced (0 tight schools)");
 
+      var activeTitle = (OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.option_label;
       var banner = document.getElementById("sim-verdict-banner");
       banner.className = "card " + (ge100 > 0 ? "card-danger" : (ge95 > 0 ? "" : "card-featured"));
       banner.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">' +
-        '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
+        '  <strong style="font-size:15.5px;">' + esc(activeTitle) + "</strong>" +
         '  <span class="' + vBadge + '">' + esc(vText) + "</span>" +
         "</div>" +
         '<p style="margin:0;font-size:14px;">' + esc((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].summary) || opt.description) + " Deer Creek sits at " + dcRow.util.toFixed(1) + "%, Art Rutkin at " + artRow.util.toFixed(1) + "%" +
         (arRow.closed ? " (Alberta Rider closes)" : ", Alberta Rider at " + arRow.util.toFixed(1) + "%") +
         ". <strong>" + vt.walk_zone_pct_base.toFixed(1) + "% of kids can walk &le;1 mi</strong> (+" + vt.perm_total_routes_base.toFixed(2) + " permanent bus routes). Net 10-Yr (" + esc(basisTitle) + "): <strong>" + fmtUsdM(netAfterTrans) + "</strong>.</p>" +
-        '<div class="tech-detail">2028–29 Reassignments: ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West Side (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Incl. $50M Replacement Risk: " + fmtUsdM(netInclRepl) + ".</div>";
+        '<div class="tech-detail">Kids moving (2028–29): ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West Side (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Net incl. $50M Replacement School Risk: " + fmtUsdM(netInclRepl) + ".</div>";
 
       var distUtil = totalCap > 0 ? (100.0 * totalHc / totalCap) : 0;
       document.getElementById("sim-dist-badge").innerHTML =
@@ -4106,7 +4084,7 @@ def _build_site_js() -> str:
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Avg Trip to School</div><strong class="tabular" style="font-size:1.1rem;">' + vt.mean_road_miles_base.toFixed(2) + ' mi</strong><div class="text-muted" style="font-size:11px;">Walk range ' + vt.walk_zone_pct_high_circ.toFixed(1) + "%–" + vt.walk_zone_pct_low_circ.toFixed(1) + "%</div></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Added Bus Riders</div><strong class="tabular ' + (dBus > 100 ? "text-err" : "") + '" style="font-size:1.1rem;">' + (dBus >= 0 ? "+" : "") + dBus.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">Total ' + vt.bus_eligible_students_base.toFixed(0) + " riders</div></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">New Perm. Bus Routes</div><strong class="tabular" style="font-size:1.1rem;">+' + vt.perm_total_routes_base.toFixed(2) + '</strong><div class="text-muted" style="font-size:11px;">' + vt.perm_corridor_delta_routes_base.toFixed(2) + " zone + " + vt.perm_twi_hub_shuttle_routes_base.toFixed(2) + " Dual-Lang</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Temp. Construction Buses</div><strong class="tabular" style="font-size:1.1rem;">' + vt.swing_total_route_years_base + ' route-yrs</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "Durham " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base : "Zero shuttle routes") + "</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Temp. Construction Buses</div><strong class="tabular" style="font-size:1.1rem;">' + (vt.swing_total_route_years_base > 0 ? vt.swing_total_route_years_base + " bus-yrs" : "None") + '</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "2-yr shuttles (Durham " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base + ")" : "Zero construction shuttles") + "</div></div>" +
         "</div>";
 
       document.getElementById("sim-finance-card").innerHTML =
@@ -4118,22 +4096,20 @@ def _build_site_js() -> str:
         (fin.bond_2025_stranded_exposure > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-err"><span>Lost 2025 Bond Spend (Woodward):</span><strong class="tabular">-' + fmtUsdM(fin.bond_2025_stranded_exposure).replace("+$", "$") + "</strong></div>" : "") +
         '  <div style="display:flex;justify-content:space-between;" class="' + (dcRiskTriggered ? "text-err" : "text-muted") + '"><span>Deer Creek Portable Risk (' + dcRow.util.toFixed(1) + '% full):</span><strong class="tabular">' + (dcRiskTriggered ? "-$1.15M" : "$0.00M") + "</strong></div>" +
         '  <div style="display:flex;justify-content:space-between;" class="' + (permTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Permanent New Bus Routes (' + vt.active_operating_years + ' yrs):</span><strong class="tabular">-' + fmtUsdM(permTransUsd).replace("+$", "$") + "</strong></div>" +
-        '  <div style="display:flex;justify-content:space-between;" class="' + (swingTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Temp. Construction Shuttles (' + vt.swing_total_route_years_base + ' route-yrs):</span><strong class="tabular">-' + fmtUsdM(swingTransUsd).replace("+$", "$") + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (swingTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Temp. Construction Shuttles (' + (vt.swing_years > 0 ? "2 yrs" : "0 yrs") + '):</span><strong class="tabular">-' + fmtUsdM(swingTransUsd).replace("+$", "$") + "</strong></div>" +
         '  <div style="border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;"><span>Net 10-Yr Result (' + esc(basisTitle) + '):</span><span class="tabular ' + (netAfterTrans < 0 ? "text-err" : (netAfterTrans > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netAfterTrans) + "</span></div>" +
         '  <div style="display:flex;justify-content:space-between;font-size:12px;"><span>$50M+ Building Kept? (Incl. Repl. Risk):</span><strong class="tabular ' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "text-err" : "text-ok") + '">' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "At Risk (" + fmtUsdM(netInclRepl) + ")" : "Kept (+$50M)") + "</strong></div>" +
         "</div>";
 
-      var splitGap = Math.max(0, totalSections - totalOptSections);
-      var livePressure = 2.0 * totalSmall + 1.0 * totalAwk + 0.5 * splitGap;
       var meanClass = totalSections > 0 ? (totalHc / totalSections) : 0;
       var lrNameMap = { Low: "Slower", Base: "Expected", High: "Faster" };
       document.getElementById("sim-split-card").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Classrooms &amp; 2036–37 Seat Outlook</h3><span class="badge ' + (totalSmall === 0 ? "badge-ok" : "badge-warn") + '">' + totalSmall + " small grades (&lt;38)</span></div>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Homerooms &amp; Class Size</div><strong class="tabular" style="font-size:1.1rem;">' + totalSections + " (" + meanClass.toFixed(1) + " avg)</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Rooms Short / Split Risk</div><strong class="tabular" style="font-size:1.1rem;">' + overRooms + " / " + livePressure.toFixed(1) + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Schools Over Room Cap</div><strong class="tabular ' + (overRooms > 1 ? "text-warn" : "") + '" style="font-size:1.1rem;">' + overRooms + ' of 11</strong></div>' +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West (' + esc(lrNameMap[STATE.lrPacing] || STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.1rem;">' + west36Sim.toFixed(0) + " (" + west36Util.toFixed(1) + "%)</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West Seat Cushion</div><strong class="tabular ' + (west36Headroom < 0 ? "text-err" : "text-ok") + '" style="font-size:1.1rem;">' + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " / " + westCap + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West Headroom</div><strong class="tabular ' + (west36Headroom < 0 ? "text-err" : "text-ok") + '" style="font-size:1.1rem;">' + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " / " + westCap + " seats</strong></div>" +
         "</div>";
 
       renderScorecard();
@@ -4171,18 +4147,21 @@ def _build_site_js() -> str:
           "</tr>"
         );
       }
-      var divider = '<tr><td colspan="11" style="background:var(--surface-2);font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:7px 12px;">Other Tested Scenarios (Stress Tests &amp; Alternate Closures — Click Any Row to Test)</td></tr>';
-      var rowsHtml = coreOpts.map(rowHtml).join("") + divider + stressOpts.map(rowHtml).join("");
       var tbl = document.getElementById("sim-scorecard-table");
-      tbl.innerHTML = head + "<tbody>" + rowsHtml + "</tbody>";
-      tbl.querySelectorAll("tbody tr[data-opt-id]").forEach(function (tr) {
-        tr.addEventListener("click", function () {
-          STATE.optionId = tr.getAttribute("data-opt-id");
-          document.getElementById("sim-opt-select").value = STATE.optionId;
-          syncSplit();
-          render();
-          var labEl = document.getElementById("live-lab");
-          if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      tbl.innerHTML = head + "<tbody>" + coreOpts.map(rowHtml).join("") + "</tbody>";
+      var otherTbl = document.getElementById("sim-other-table");
+      if (otherTbl) otherTbl.innerHTML = head + "<tbody>" + stressOpts.map(rowHtml).join("") + "</tbody>";
+      [tbl, otherTbl].forEach(function (tEl) {
+        if (!tEl) return;
+        tEl.querySelectorAll("tbody tr[data-opt-id]").forEach(function (tr) {
+          tr.addEventListener("click", function () {
+            STATE.optionId = tr.getAttribute("data-opt-id");
+            document.getElementById("sim-opt-select").value = STATE.optionId;
+            syncSplit();
+            render();
+            var labEl = document.getElementById("live-lab");
+            if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
         });
       });
     }
@@ -6345,86 +6324,32 @@ def _render_index_html() -> str:
 
 
 def _render_options_html() -> str:
-    body = """    <section class="band-hero">
+    body = """    <section class="band-hero" style="padding:24px 0;">
       <div class="container">
-        <span class="eyebrow">Conclusion &amp; Board Recommendations · 5 Core Scenarios (+ Stress Tests)</span>
-        <h1>Conclusion: Keep All 11 Schools Open — With Smarter, Cheaper Ways to Balance Classrooms</h1>
+        <span class="eyebrow">Interactive Scenario Lab</span>
+        <h1>Test Scenarios, Homebuilding Speed &amp; Bus Costs</h1>
         <p class="standfirst">
-          Putting together the enrollment forecast, neighborhood maps, busing costs, and public-record fact-check points to one clear conclusion: <strong>closing Alberta Rider creates more crowding, longer bus rides, and higher total taxpayer costs than it solves</strong>. Below are our practical recommendations—followed by an interactive Scenario Lab where you can test our 5 core choices plus all 5 additional stress tests yourself.
+          Test the <strong>5 main scenarios</strong> shown on Overview—plus all <strong>5 other options we tested</strong>—and adjust Kingston Terrace homebuilding speed, building capacity rules, or how bus costs are counted.
         </p>
-
-        <div class="grid-4" style="margin-top:18px;">
-          <article class="card card-featured card-interactive" data-pick-opt="Option_1_North_of_Beef_Bend" style="cursor:pointer;">
-            <span class="badge badge-ok">Recommendation #1 · Option 1</span>
-            <h3 style="margin-top:8px;">North of Beef Bend + Tualatin E. of 99W</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin homes east of 99W to Tualatin ES (76%), without Dual-Language-only conversions. Keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), holding <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
-            </p>
-          </article>
-
-          <article class="card card-interactive" data-pick-opt="Option_5A_Trigger_West_Redraw" style="cursor:pointer;">
-            <span class="badge badge-info">If Pausing · Option 5A</span>
-            <h3 style="margin-top:8px;">Wait &amp; Check 2026–28 Data First</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Hold any irreversible closure until TTSD publishes its missing 3,953 model and real 2026–28 Kingston Terrace home builds confirm growth—then apply Option 1 lines instead of closing.
-            </p>
-          </article>
-
-          <article class="card card-interactive" data-pick-opt="Option_2_Mothball_Swing_Reopen" style="cursor:pointer;">
-            <span class="badge badge-info">If Swing Space Needed · Option 2</span>
-            <h3 style="margin-top:8px;">2-Yr Construction Swing + Reopen</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Use Alberta Rider temporarily for Durham (2028–29) and Bridgeport (2029–30) construction to save $2.5M in portables, keep ownership of the 2005 building, and reopen it in 2030–31.
-            </p>
-          </article>
-
-          <article class="card card-danger card-interactive" data-pick-opt="Option_0_TTSD_Proposed_B2" style="cursor:pointer;">
-            <span class="badge badge-err">Why Reject Option 0</span>
-            <h3 style="margin-top:8px;">District Plan Fails Stress Tests</h3>
-            <p style="font-size:13.5px;margin:0;">
-              Closing Alberta Rider fills Deer Creek to <strong>102.7%</strong> by 2031, pushes <strong>785 kids off walk routes</strong> onto modeled ongoing buses plus 2-yr Durham/Bridgeport shuttles ($5.60M local / $18.68M total), and triggers a -$11.24M total taxpayer loss.
-            </p>
-          </article>
-        </div>
       </div>
     </section>
 
-    <section class="band band-surface" id="live-lab" style="padding:26px 0;">
+    <section class="band band-surface" id="live-lab" style="padding:24px 0;">
       <div class="container">
-        <span class="eyebrow">Interactive Scenario Lab · Stress-Test the Conclusion</span>
-        <h2 style="margin-bottom:10px;">Test Any Plan, Homebuilding Speed, or Bus Cost Yourself</h2>
-
-        <div class="how-to-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div><span class="badge badge-info">30-Second Guide</span> <strong style="margin-left:8px;">How to Read &amp; Test These Scenarios</strong></div>
-            <button type="button" class="btn btn-sm no-print" id="sim-howto-toggle">Hide Guide</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);">5 MAIN SCENARIOS (SAME AS OVERVIEW):</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="try-btn" id="try-slow-kt">Slower Growth (-25%)</button>
+            <button type="button" class="try-btn" id="try-lrfp">2024 Room Sizes (6,425)</button>
+            <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset</button>
           </div>
-          <div id="sim-howto-body" style="margin-top:10px;">
-            <div class="grid-3" style="gap:12px;font-size:13px;margin-bottom:10px;">
-              <div><strong>1. Compare Plans:</strong> Switch between the District’s closure plan (<code>Option 0</code>) and keeping all 11 schools open (<code>Option 1</code> or <code>Option 5A</code>) to watch Deer Creek crowding and extra busing drop immediately.</div>
-              <div><strong>2. Check Real Bus Costs:</strong> Toggle between <em>Net Local 30%</em> (after 70% State Grant) and <em>Total Taxpayer 100%</em> to see how extra bus routes wipe out closure savings.</div>
-              <div><strong>3. Stress-Test Growth:</strong> Slide <em>Kingston Terrace Home Speed</em> down to 75% or switch school size rules—every setting keeps the exact same <code>4,282.9</code> kids in 2031–32 so schools never vanish on paper.</div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TRY A QUICK TEST:</span>
-              <button type="button" class="try-btn" id="try-opt1">Load Option 1 - Recommendation</button>
-              <button type="button" class="try-btn" id="try-opt5a">Load Option 5A - Pause &amp; Verify</button>
-              <button type="button" class="try-btn" id="try-slow-kt">District Plan if New Homes Slow 25%</button>
-              <button type="button" class="try-btn" id="try-lrfp">District Plan vs. Larger Room Size (6,425)</button>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);">PICK ONE OF THE 5 CORE SCENARIOS:</div>
-          <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset to District Plan</button>
         </div>
         <div id="sim-preset-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
 
         <div class="card" style="margin-bottom:16px;">
           <div class="grid-4" style="align-items:end;">
             <div>
-              <label for="sim-opt-select" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">SCENARIO TO TEST (CORE + STRESS TESTS)</label>
+              <label for="sim-opt-select" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">CHOOSE ANY SCENARIO (ALL 10)</label>
               <select id="sim-opt-select" style="width:100%;"></select>
             </div>
             <div>
@@ -6444,14 +6369,14 @@ def _render_options_html() -> str:
               <div id="sim-split-note" style="font-size:11.5px;color:var(--muted);"></div>
             </div>
             <div>
-              <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">BUILDING CAPACITY RULE <button type="button" class="term-chip" data-term="Capacity">?</button></div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">BUILDING CAPACITY RULE</div>
               <div id="sim-cap-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
             </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">HOW TO COUNT BUS COSTS <button type="button" class="term-chip" data-term="ORS 327.013">?</button>:</span>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">HOW TO COUNT BUS COSTS:</span>
               <div id="sim-trans-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -6487,16 +6412,23 @@ def _render_options_html() -> str:
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <span class="eyebrow">Side-by-Side Comparison · 5 Core Scenarios + 5 Stress Tests</span>
-            <h2 style="margin-bottom:4px;">Final Scorecard: How Each Option Stacks Up</h2>
-            <p style="margin:0;font-size:13.5px;">Click any row to load that plan into the interactive lab above. Costs reflect whichever Bus Cost setting you picked above.</p>
+            <span class="eyebrow">5 Main Scenarios (Same as Overview)</span>
+            <h2 style="margin-bottom:4px;">Main Scenario Scorecard (Click Any Row to Test)</h2>
+            <p style="margin:0;font-size:13.5px;">These are the same five Board paths summarized on Overview. Costs follow whichever bus setting you picked above.</p>
           </div>
           <div id="sim-table-scen-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
         <div class="table-wrap"><table id="sim-scorecard-table"></table></div>
+
+        <div id="other-scenarios" style="margin-top:32px;">
+          <span class="eyebrow">5 Other Options Evaluated</span>
+          <h3 style="margin-bottom:4px;">Other Alternatives &amp; Stress Tests We Looked At</h3>
+          <p class="text-muted" style="margin:0 0 12px;font-size:13.5px;">We also tested these five backup paths—every one either adds unnecessary busing, leaves Deer Creek crowded, or strands $25M in voter-approved Mary Woodward bond upgrades. Click any row to load it above.</p>
+          <div class="table-wrap"><table id="sim-other-table"></table></div>
+        </div>
       </div>
     </section>"""
-    return _page_shell("Conclusion & Scenario Lab", "options", body)
+    return _page_shell("Scenario Lab — Compare All Options", "options", body)
 
 
 def _render_map_html() -> str:

@@ -338,7 +338,12 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "sim-trans-btns" in options_html
     assert "sim-walk-card" in options_html
     assert 'id="live-lab"' in options_html
-    assert "Option_1_North_of_Beef_Bend" in options_html
+    assert 'id="sim-scorecard-table"' in options_html
+    assert 'id="sim-other-table"' in options_html
+    assert 'id="other-scenarios"' in options_html
+    assert "sim-howto-toggle" not in options_html
+    assert "term-chip" not in options_html
+    assert "Interactive Scenario Lab" in options_html
     assert "Option_1_Keep_AR_West_Redraw" not in options_html
 
     map_html = (DOCS_DIR / "map.html").read_text(encoding="utf-8")
@@ -359,7 +364,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Shift #6" not in map_html
     assert "Shift #6" not in index_html
     assert "Shift #6" not in options_html
-    assert "try-opt5a" in options_html
+    assert "try-slow-kt" in options_html
     assert "try-opt1b" not in options_html
 
     action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
@@ -385,6 +390,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         assert tok in handover_html, f"Missing {tok!r} in handover.html"
 
     site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
+    assert "Option_1_North_of_Beef_Bend" in site_js
     assert "Option 1 - Recommendation" in site_js
     assert "Option 0 - District Proposal" in site_js
     assert "Option 2 - 2-Yr Construction Swing" in site_js

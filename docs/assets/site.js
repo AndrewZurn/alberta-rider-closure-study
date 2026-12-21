@@ -661,55 +661,32 @@
     }
 
     syncSplit();
-    var howBtn = document.getElementById("sim-howto-toggle");
-    var howBody = document.getElementById("sim-howto-body");
-    howBtn.addEventListener("click", function () {
-      var h = howBody.classList.toggle("hidden");
-      howBtn.textContent = h ? "Show Guide" : "Hide Guide";
-    });
     document.getElementById("try-slow-kt").addEventListener("click", function () {
       applyPreset("Option_0_TTSD_Proposed_B2", 75, "closure");
       showToast("Loaded District Plan with 25% slower Kingston Terrace building");
     });
-    document.getElementById("try-opt1").addEventListener("click", function () {
-      applyPreset("Option_1_North_of_Beef_Bend", 100, "closure");
-      showToast("Loaded Option 1 - Recommendation");
-    });
-    document.getElementById("try-opt5a").addEventListener("click", function () {
-      applyPreset("Option_5A_Trigger_West_Redraw", 100, "closure");
-      showToast("Loaded Option 5A: Pause & Verify 2028 Data -> Option 1");
-    });
     document.getElementById("try-lrfp").addEventListener("click", function () {
       applyPreset("Option_0_TTSD_Proposed_B2", 100, "lrfp_main");
-      showToast("Loaded District Plan vs. 2024 LRFP capacity (6,425)");
+      showToast("Loaded District Plan vs. 2024 classroom counts (6,425 seats)");
     });
     document.getElementById("sim-reset-btn").addEventListener("click", function () {
       STATE.lrPacing = "Base";
       applyPreset("Option_0_TTSD_Proposed_B2", 100, "closure", "local");
     });
 
-    document.querySelectorAll("[data-pick-opt]").forEach(function (card) {
-      card.addEventListener("click", function () {
-        var oid = card.getAttribute("data-pick-opt");
-        if (oid) {
-          applyPreset(oid, 100, "closure");
-          var labEl = document.getElementById("live-lab");
-          if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      });
-    });
-
     var coreOpts = getCoreOptions(data);
     var stressOpts = getStressTestOptions(data);
     var sel = document.getElementById("sim-opt-select");
     sel.innerHTML =
-      '<optgroup label="Core 5 Scenarios">' +
+      '<optgroup label="5 Main Scenarios (Overview)">' +
       coreOpts.map(function (o) {
-        return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
+        var lbl = (OPTION_META[o.option_id] && OPTION_META[o.option_id].name) || o.option_label;
+        return '<option value="' + esc(o.option_id) + '">' + esc(lbl) + "</option>";
       }).join("") +
-      '</optgroup><optgroup label="Other Tested Scenarios (Stress Tests &amp; Alternate Closures)">' +
+      '</optgroup><optgroup label="5 Other Tested Scenarios">' +
       stressOpts.map(function (o) {
-        return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
+        var lbl = (OPTION_META[o.option_id] && OPTION_META[o.option_id].name) || o.option_label;
+        return '<option value="' + esc(o.option_id) + '">' + esc(lbl) + "</option>";
       }).join("") +
       "</optgroup>";
     sel.value = STATE.optionId;
@@ -858,17 +835,18 @@
       var vBadge = ge100 > 0 || west36Util >= 100 ? "badge badge-err" : (ge95 > 0 || west36Util >= 95 ? "badge badge-warn" : "badge badge-ok");
       var vText = ge100 > 0 ? "Overcrowded (" + ge100 + " school >=100%)" : (ge95 > 0 ? "Tight Capacity (" + ge95 + " school >=95%)" : "Balanced (0 tight schools)");
 
+      var activeTitle = (OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.option_label;
       var banner = document.getElementById("sim-verdict-banner");
       banner.className = "card " + (ge100 > 0 ? "card-danger" : (ge95 > 0 ? "" : "card-featured"));
       banner.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">' +
-        '  <strong style="font-size:15.5px;">' + esc(opt.option_label) + "</strong>" +
+        '  <strong style="font-size:15.5px;">' + esc(activeTitle) + "</strong>" +
         '  <span class="' + vBadge + '">' + esc(vText) + "</span>" +
         "</div>" +
         '<p style="margin:0;font-size:14px;">' + esc((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].summary) || opt.description) + " Deer Creek sits at " + dcRow.util.toFixed(1) + "%, Art Rutkin at " + artRow.util.toFixed(1) + "%" +
         (arRow.closed ? " (Alberta Rider closes)" : ", Alberta Rider at " + arRow.util.toFixed(1) + "%") +
         ". <strong>" + vt.walk_zone_pct_base.toFixed(1) + "% of kids can walk &le;1 mi</strong> (+" + vt.perm_total_routes_base.toFixed(2) + " permanent bus routes). Net 10-Yr (" + esc(basisTitle) + "): <strong>" + fmtUsdM(netAfterTrans) + "</strong>.</p>" +
-        '<div class="tech-detail">2028–29 Reassignments: ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West Side (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Incl. $50M Replacement Risk: " + fmtUsdM(netInclRepl) + ".</div>";
+        '<div class="tech-detail">Kids moving (2028–29): ' + opt.reassigned_2028_29.toFixed(0) + " · 2036–37 West Side (" + esc(STATE.lrPacing) + "): " + west36Util.toFixed(1) + "% (" + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " seats) · Net incl. $50M Replacement School Risk: " + fmtUsdM(netInclRepl) + ".</div>";
 
       var distUtil = totalCap > 0 ? (100.0 * totalHc / totalCap) : 0;
       document.getElementById("sim-dist-badge").innerHTML =
@@ -915,7 +893,7 @@
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Avg Trip to School</div><strong class="tabular" style="font-size:1.1rem;">' + vt.mean_road_miles_base.toFixed(2) + ' mi</strong><div class="text-muted" style="font-size:11px;">Walk range ' + vt.walk_zone_pct_high_circ.toFixed(1) + "%–" + vt.walk_zone_pct_low_circ.toFixed(1) + "%</div></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Added Bus Riders</div><strong class="tabular ' + (dBus > 100 ? "text-err" : "") + '" style="font-size:1.1rem;">' + (dBus >= 0 ? "+" : "") + dBus.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">Total ' + vt.bus_eligible_students_base.toFixed(0) + " riders</div></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">New Perm. Bus Routes</div><strong class="tabular" style="font-size:1.1rem;">+' + vt.perm_total_routes_base.toFixed(2) + '</strong><div class="text-muted" style="font-size:11px;">' + vt.perm_corridor_delta_routes_base.toFixed(2) + " zone + " + vt.perm_twi_hub_shuttle_routes_base.toFixed(2) + " Dual-Lang</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Temp. Construction Buses</div><strong class="tabular" style="font-size:1.1rem;">' + vt.swing_total_route_years_base + ' route-yrs</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "Durham " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base : "Zero shuttle routes") + "</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Temp. Construction Buses</div><strong class="tabular" style="font-size:1.1rem;">' + (vt.swing_total_route_years_base > 0 ? vt.swing_total_route_years_base + " bus-yrs" : "None") + '</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "2-yr shuttles (Durham " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base + ")" : "Zero construction shuttles") + "</div></div>" +
         "</div>";
 
       document.getElementById("sim-finance-card").innerHTML =
@@ -927,22 +905,20 @@
         (fin.bond_2025_stranded_exposure > 0 ? '  <div style="display:flex;justify-content:space-between;" class="text-err"><span>Lost 2025 Bond Spend (Woodward):</span><strong class="tabular">-' + fmtUsdM(fin.bond_2025_stranded_exposure).replace("+$", "$") + "</strong></div>" : "") +
         '  <div style="display:flex;justify-content:space-between;" class="' + (dcRiskTriggered ? "text-err" : "text-muted") + '"><span>Deer Creek Portable Risk (' + dcRow.util.toFixed(1) + '% full):</span><strong class="tabular">' + (dcRiskTriggered ? "-$1.15M" : "$0.00M") + "</strong></div>" +
         '  <div style="display:flex;justify-content:space-between;" class="' + (permTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Permanent New Bus Routes (' + vt.active_operating_years + ' yrs):</span><strong class="tabular">-' + fmtUsdM(permTransUsd).replace("+$", "$") + "</strong></div>" +
-        '  <div style="display:flex;justify-content:space-between;" class="' + (swingTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Temp. Construction Shuttles (' + vt.swing_total_route_years_base + ' route-yrs):</span><strong class="tabular">-' + fmtUsdM(swingTransUsd).replace("+$", "$") + "</strong></div>" +
+        '  <div style="display:flex;justify-content:space-between;" class="' + (swingTransUsd > 0 ? "text-err" : "text-muted") + '"><span>Temp. Construction Shuttles (' + (vt.swing_years > 0 ? "2 yrs" : "0 yrs") + '):</span><strong class="tabular">-' + fmtUsdM(swingTransUsd).replace("+$", "$") + "</strong></div>" +
         '  <div style="border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;"><span>Net 10-Yr Result (' + esc(basisTitle) + '):</span><span class="tabular ' + (netAfterTrans < 0 ? "text-err" : (netAfterTrans > 0 ? "text-ok" : "")) + '">' + fmtUsdM(netAfterTrans) + "</span></div>" +
         '  <div style="display:flex;justify-content:space-between;font-size:12px;"><span>$50M+ Building Kept? (Incl. Repl. Risk):</span><strong class="tabular ' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "text-err" : "text-ok") + '">' + (fin.replacement_school_capital_risk_if_disposed > 0 ? "At Risk (" + fmtUsdM(netInclRepl) + ")" : "Kept (+$50M)") + "</strong></div>" +
         "</div>";
 
-      var splitGap = Math.max(0, totalSections - totalOptSections);
-      var livePressure = 2.0 * totalSmall + 1.0 * totalAwk + 0.5 * splitGap;
       var meanClass = totalSections > 0 ? (totalHc / totalSections) : 0;
       var lrNameMap = { Low: "Slower", Base: "Expected", High: "Faster" };
       document.getElementById("sim-split-card").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Classrooms &amp; 2036–37 Seat Outlook</h3><span class="badge ' + (totalSmall === 0 ? "badge-ok" : "badge-warn") + '">' + totalSmall + " small grades (&lt;38)</span></div>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Homerooms &amp; Class Size</div><strong class="tabular" style="font-size:1.1rem;">' + totalSections + " (" + meanClass.toFixed(1) + " avg)</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Rooms Short / Split Risk</div><strong class="tabular" style="font-size:1.1rem;">' + overRooms + " / " + livePressure.toFixed(1) + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Schools Over Room Cap</div><strong class="tabular ' + (overRooms > 1 ? "text-warn" : "") + '" style="font-size:1.1rem;">' + overRooms + ' of 11</strong></div>' +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West (' + esc(lrNameMap[STATE.lrPacing] || STATE.lrPacing) + ')</div><strong class="tabular" style="font-size:1.1rem;">' + west36Sim.toFixed(0) + " (" + west36Util.toFixed(1) + "%)</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West Seat Cushion</div><strong class="tabular ' + (west36Headroom < 0 ? "text-err" : "text-ok") + '" style="font-size:1.1rem;">' + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " / " + westCap + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2036–37 West Headroom</div><strong class="tabular ' + (west36Headroom < 0 ? "text-err" : "text-ok") + '" style="font-size:1.1rem;">' + (west36Headroom >= 0 ? "+" : "") + west36Headroom.toFixed(0) + " / " + westCap + " seats</strong></div>" +
         "</div>";
 
       renderScorecard();
@@ -980,18 +956,21 @@
           "</tr>"
         );
       }
-      var divider = '<tr><td colspan="11" style="background:var(--surface-2);font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:7px 12px;">Other Tested Scenarios (Stress Tests &amp; Alternate Closures — Click Any Row to Test)</td></tr>';
-      var rowsHtml = coreOpts.map(rowHtml).join("") + divider + stressOpts.map(rowHtml).join("");
       var tbl = document.getElementById("sim-scorecard-table");
-      tbl.innerHTML = head + "<tbody>" + rowsHtml + "</tbody>";
-      tbl.querySelectorAll("tbody tr[data-opt-id]").forEach(function (tr) {
-        tr.addEventListener("click", function () {
-          STATE.optionId = tr.getAttribute("data-opt-id");
-          document.getElementById("sim-opt-select").value = STATE.optionId;
-          syncSplit();
-          render();
-          var labEl = document.getElementById("live-lab");
-          if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      tbl.innerHTML = head + "<tbody>" + coreOpts.map(rowHtml).join("") + "</tbody>";
+      var otherTbl = document.getElementById("sim-other-table");
+      if (otherTbl) otherTbl.innerHTML = head + "<tbody>" + stressOpts.map(rowHtml).join("") + "</tbody>";
+      [tbl, otherTbl].forEach(function (tEl) {
+        if (!tEl) return;
+        tEl.querySelectorAll("tbody tr[data-opt-id]").forEach(function (tr) {
+          tr.addEventListener("click", function () {
+            STATE.optionId = tr.getAttribute("data-opt-id");
+            document.getElementById("sim-opt-select").value = STATE.optionId;
+            syncSplit();
+            render();
+            var labEl = document.getElementById("live-lab");
+            if (labEl && labEl.scrollIntoView) labEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
         });
       });
     }
