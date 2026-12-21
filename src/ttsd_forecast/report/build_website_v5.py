@@ -3201,21 +3201,21 @@ def _build_site_js() -> str:
 
   var OPTION_META = {
     Status_Quo_Baseline: {
-      name: "Do Nothing (Current Lines)",
+      name: "Do Nothing",
       family: "Baseline",
       shortDesc: "Keep all 11 schools and current 2026–27 boundaries unchanged.",
       summary: "Keep all 11 schools and today’s boundary lines unchanged through 2031–32."
     },
     Option_0_TTSD_Proposed_B2: {
-      name: "District Plan (Close AR + Dual-Language Hubs)",
+      name: "Option 0 - District Proposal",
       family: "District Closure",
-      shortDesc: "Close AR in 2028–29 (34% Art Rutkin / 66% Deer Creek), convert Metzger & Bridgeport to Dual-Language-only, and move 8 zones.",
+      shortDesc: "Close Alberta Rider in 2028–29 (34% Art Rutkin / 66% Deer Creek), convert Metzger & Bridgeport into Dual-Language-only hubs, and move 8 zones.",
       summary: "Close Alberta Rider in 2028–29 (shifting kids 34% to Art Rutkin and 66% to Deer Creek), convert Metzger & Bridgeport into Dual-Language-only hubs, move 8 boundary zones districtwide, keep Kingston Terrace at Deer Creek, and host Durham & Bridgeport construction."
     },
     Option_1_North_of_Beef_Bend: {
-      name: "Rec #1 · Option 1 (North of Beef Bend + Tualatin E. of 99W)",
+      name: "Option 1 - Recommendation",
       family: "Keep All 11 Open",
-      shortDesc: "Keep all 11 open without Dual-Language-only hubs; move homes North of Beef Bend → AR and Tualatin East of 99W → Tualatin ES; keep KT in Deer Creek.",
+      shortDesc: "Keep all 11 schools open without Dual-Language-only hubs. Move homes north of Beef Bend Rd to Alberta Rider and Tualatin homes east of 99W to Tualatin ES; keep SW 130th Ter and all 1,577 Kingston Terrace homes in Deer Creek.",
       summary: "Keep all 11 schools open without Dual-Language-only conversions. Move 49 streets strictly north of SW Beef Bend Rd (618 homes) to Alberta Rider and 41 Tualatin streets east of Hwy 99W (458 homes, 0 lost walk zones) to Tualatin ES—keeping Deer Creek ES, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek."
     },
     Option_1_Keep_AR_West_Redraw: {
@@ -3225,45 +3225,45 @@ def _build_site_js() -> str:
       summary: "Earlier conceptual test routing 75% of Kingston Terrace growth to Alberta Rider."
     },
     Option_1b_West_Redraw_Plus_TWI: {
-      name: "Option 1b (Keep AR + Dual-Language Hubs)",
+      name: "Option 1b - Keep AR + Dual-Language Hubs",
       family: "Other Stress Tests",
-      shortDesc: "Keep all 11 open, but still run TTSD’s Metzger/Bridgeport Dual-Language-only conversions (-$11.74M busing).",
+      shortDesc: "Keep all 11 schools open, but also convert Metzger & Bridgeport into Dual-Language-only hubs (-$11.74M busing; 53.5% walking).",
       summary: "Stress test keeping all 11 schools open while also adopting TTSD’s Metzger and Bridgeport Dual-Language-only magnet conversions—cutting district walk zones to 53.5% and adding 15.44 extra bus routes."
     },
     Option_2_Mothball_Swing_Reopen: {
-      name: "Option 2 (2-Yr Construction Swing + Reopen AR)",
+      name: "Option 2 - 2-Yr Construction Swing",
       family: "Temporary Swing",
-      shortDesc: "Host Durham & Bridgeport construction for 2 yrs (save $2.5M), keep the building, and reopen AR in 2030–31.",
+      shortDesc: "Host Durham (2028–29) and Bridgeport (2029–30) construction at Alberta Rider to save $2.5M in portables, keep the building, and reopen it in 2030–31.",
       summary: "Use Alberta Rider temporarily for Durham (2028–29) and Bridgeport (2029–30) construction to save $2.5M in portables, keep the building, and reopen Alberta Rider in 2030–31."
     },
     Option_3a_With_B2_Cascade: {
-      name: "Option 3a (50/50 + Portables + East)",
+      name: "Option 3a - 50/50 Split + Portables + East",
       family: "50/50 Split Tests",
-      shortDesc: "Close AR, split 50/50 + keep Deer Creek portables + east-side changes.",
+      shortDesc: "Close Alberta Rider, split students 50/50 between Art Rutkin and Deer Creek with Deer Creek’s 75 portable seats kept, plus east-side changes.",
       summary: "Close Alberta Rider in 2028–29, split its students 50/50 between Art Rutkin and Deer Creek while keeping Deer Creek’s 75 portable seats, and keep all east-side boundary changes."
     },
     Option_3b_Direct_West_No_Cascade: {
-      name: "Option 3b (50/50 + Portables, West)",
+      name: "Option 3b - 50/50 Split + Portables Only",
       family: "50/50 Split Tests",
-      shortDesc: "Close AR, split 50/50 + keep Deer Creek portables (no east shifts).",
+      shortDesc: "Close Alberta Rider, split students 50/50 between Art Rutkin and Deer Creek with Deer Creek’s 75 portable seats kept, and skip east-side changes.",
       summary: "Close Alberta Rider in 2028–29, split its students 50/50 between Art Rutkin and Deer Creek while keeping Deer Creek’s 75 portable seats, with no east-side boundary changes."
     },
     Option_4_Alt_Closure_Mary_Woodward: {
-      name: "Option 4 (Close 1979 Woodward)",
+      name: "Option 4 - Close 1979 Woodward",
       family: "Alt. Closure Test",
-      shortDesc: "Close older Woodward instead; strands $25M promised in 2025 bond.",
+      shortDesc: "Close older Mary Woodward instead (50% AR / 30% C.F. Tigard / 20% Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond.",
       summary: "Close 1979 Mary Woodward in 2028–29 (splitting students 50% to Alberta Rider, 30% to C.F. Tigard, 20% to Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond."
     },
     Option_5A_Trigger_West_Redraw: {
-      name: "Option 5A (Pause & Verify 2028 Data -> Option 1)",
+      name: "Option 5A - Pause & Verify",
       family: "Wait & Verify",
-      shortDesc: "Wait for TTSD’s 3,953 model & 2026–28 builds, then apply Option 1 lines if growth hits >=60%.",
+      shortDesc: "Hold today’s lines until TTSD releases its 3,953 model and 2026–28 home builds are verified, then apply Option 1 boundaries if growth hits >=60%.",
       summary: "Pause through 2028–29 until TTSD releases its unpublished model and real homebuilding is verified; then apply Option 1’s North of Beef Bend and Tualatin East of 99W boundaries instead of closing."
     },
     Option_5B_Trigger_Closure: {
-      name: "Option 5B (Delay -> Close If Stall)",
+      name: "Option 5B - Pause & Close If Stalled",
       family: "Wait & Verify",
-      shortDesc: "Check 2028 data first; close AR in 2030–31 only if building stalls <40%.",
+      shortDesc: "Hold today’s lines through 2028–29; carry out TTSD’s delayed closure in 2030–31 only if Kingston Terrace building stalls below 40%.",
       summary: "Pause through 2028–29; carry out delayed closure with districtwide boundary shifts in 2030–31 only if Kingston Terrace construction stalls below 40%."
     }
   };
@@ -3866,7 +3866,7 @@ def _build_site_js() -> str:
     });
     document.getElementById("try-opt1").addEventListener("click", function () {
       applyPreset("Option_1_North_of_Beef_Bend", 100, "closure");
-      showToast("Loaded Rec #1: Option 1 (North of Beef Bend)");
+      showToast("Loaded Option 1 - Recommendation");
     });
     document.getElementById("try-opt5a").addEventListener("click", function () {
       applyPreset("Option_5A_Trigger_West_Redraw", 100, "closure");
@@ -4153,11 +4153,13 @@ def _build_site_js() -> str:
         var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
         var ge = is2036 ? (opt.outlook_2036_base.west_ge_95 + " / " + opt.outlook_2036_base.west_ge_100) : (opt.variants[scen].schools_ge_95 + " / " + opt.variants[scen].schools_ge_100);
         var netVal = STATE.transBasis === "exclude" ? opt.finance_10yr.net_10yr_true_savings_ex_replacement : (STATE.transBasis === "gross" ? vt.net_10yr_after_transport_gross_usd : vt.net_10yr_after_transport_local_usd);
-        var shortLbl = (OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.short_label;
+        var metaObj = OPTION_META[opt.option_id] || {};
+        var shortLbl = metaObj.name || opt.short_label;
+        var descTxt = metaObj.shortDesc || opt.option_label;
         var tuaCell = (u && u.Tualatin != null) ? '<span class="' + utilBadgeClass(u.Tualatin) + '">' + u.Tualatin.toFixed(1) + "%</span>" : '<span class="text-muted">&mdash;</span>';
         return (
           '<tr class="clickable-row ' + (opt.option_id === STATE.optionId ? "row-selected" : "") + '" data-opt-id="' + esc(opt.option_id) + '">' +
-          "<td><strong>" + esc(shortLbl) + '</strong><div class="text-muted" style="font-size:11.5px;">' + esc(opt.option_label) + "</div></td>" +
+          "<td><strong>" + esc(shortLbl) + '</strong><div class="text-muted" style="font-size:12px;margin-top:2px;line-height:1.35;">' + esc(descTxt) + "</div></td>" +
           '<td class="num">' + opt.reassigned_2028_29.toFixed(0) + "</td>" +
           '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
           '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
@@ -6230,7 +6232,7 @@ def _render_index_html() -> str:
         <span class="eyebrow">5 Core Scenarios Side by Side</span>
         <h2 style="margin-bottom:8px;">What Choices Did We Compare Before Reaching a Conclusion?</h2>
         <p style="font-size:15px;max-width:86ch;">
-          We compared <strong>5 main Board paths</strong> side by side—doing nothing today, carrying out the district’s full plan (closing Alberta Rider plus converting Metzger and Bridgeport into Dual-Language-only hubs), keeping all 11 schools open with clean boundary lines (<strong>Option 1</strong>), hosting Durham and Bridgeport construction for 2 years before reopening (<strong>Option 2</strong>), or pausing to verify 2028 home builds first (<strong>Option 5A</strong>).
+          Here are the <strong>5 main Board paths</strong> compared side by side. You can explore <strong>all 10 scenarios we tested</strong>—and test different homebuilding speeds or bus assumptions—in the <a href="options.html">Interactive Scenario Lab &rarr;</a>
         </p>
 
         <div class="table-wrap"><table id="home-all-options-table"></table></div>
@@ -6240,8 +6242,7 @@ def _render_index_html() -> str:
             <li style="margin-bottom:4px;"><strong>Kids Moving (2028–29):</strong> Students switched to a new school when lines change (0 for Option 5A, which acts after checking 2028 data).</li>
             <li style="margin-bottom:4px;"><strong>School % Full &amp; Walk Access (2031–32):</strong> Projected building fullness and 1-mile walking share at expected homebuilding (<span class="text-err">red</span> = over 100% full).</li>
             <li style="margin-bottom:4px;"><strong>+Bus Routes:</strong> Extra ongoing bus routes needed (+swing = 2-year construction shuttles for Durham &amp; Bridgeport).</li>
-            <li style="margin-bottom:4px;"><strong>10-Yr Net (2027–2036):</strong> Local (30% share) vs. Total tax dollars (100%) after busing—excluding any $50M+ future replacement school.</li>
-            <li><strong>Want to test more?</strong> Stress tests (keeping Alberta Rider open <em>plus</em> Dual-Language hubs, 50/50 splits, closing Woodward, or delayed closure) live in the <a href="options.html#scorecard">Interactive Scenario Lab &rarr;</a></li>
+            <li><strong>10-Yr Net (2027–2036):</strong> Local (30% share) vs. Total tax dollars (100%) after busing—excluding any $50M+ future replacement school.</li>
           </ul>
         </div>
       </div>
@@ -6360,8 +6361,8 @@ def _render_options_html() -> str:
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TRY A QUICK TEST:</span>
-              <button type="button" class="try-btn" id="try-opt1">Load Rec #1: Option 1 (Keep All 11 Open)</button>
-              <button type="button" class="try-btn" id="try-opt5a">Load Option 5A (Pause &amp; Verify → Opt 1)</button>
+              <button type="button" class="try-btn" id="try-opt1">Load Option 1 - Recommendation</button>
+              <button type="button" class="try-btn" id="try-opt5a">Load Option 5A - Pause &amp; Verify</button>
               <button type="button" class="try-btn" id="try-slow-kt">District Plan if New Homes Slow 25%</button>
               <button type="button" class="try-btn" id="try-lrfp">District Plan vs. Larger Room Size (6,425)</button>
             </div>

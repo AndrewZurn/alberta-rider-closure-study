@@ -366,6 +366,9 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         assert tok in handover_html, f"Missing {tok!r} in handover.html"
 
     site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
+    assert "Option 1 - Recommendation" in site_js
+    assert "Option 0 - District Proposal" in site_js
+    assert "Option 2 - 2-Yr Construction Swing" in site_js
     assert '{ href: "handover.html", label: "Handover" }' not in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
     assert '{ href: "action.html", label: "FAQ & Board Q&A" }' in site_js
