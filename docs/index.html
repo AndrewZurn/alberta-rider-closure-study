@@ -237,6 +237,39 @@
             <li><strong>10-Yr Net (2027–2036):</strong> Local (30% share) vs. Total tax dollars (100%) after busing—excluding any $50M+ future replacement school.</li>
           </ul>
         </div>
+
+        <div class="grid-2" style="margin-top:16px;align-items:stretch;">
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="eyebrow" style="margin:0;">Interactive Boundary Preview</span>
+                <div id="home-map-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="pill-btn active" data-layer="option0">Option 0 (District Plan)</button>
+                  <button type="button" class="pill-btn" data-layer="option1">Option 1 (Keep All 11)</button>
+                  <button type="button" class="pill-btn" data-layer="current">Today's Lines</button>
+                </div>
+              </div>
+              <p id="home-map-sub" class="text-muted" style="font-size:13px;margin:8px 0 0;">Closes Alberta Rider; redraws 8 neighborhood zones (1–8) and cuts 785 walk-zone seats.</p>
+              <svg id="home-mini-map-svg" viewBox="0 0 760 520" role="img" aria-label="District boundary comparison map" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--border);margin-top:10px;"></svg>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;">
+              <div id="home-map-legend" class="text-muted" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+              <a href="map.html" style="font-weight:700;white-space:nowrap;">Open Full Interactive Map &rarr;</a>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="eyebrow" style="margin:0;">Extra Bus Routes &amp; 1-Mile Walk Share</span>
+              <h3 style="margin:6px 0 4px;">Bus Cost &amp; Walk Access Across All 5 Paths</h3>
+              <p class="text-muted" style="font-size:13px;margin:0;">10-year taxpayer busing cost and 1-mile walk access side by side. Hover any row for local vs. state shares.</p>
+              <svg id="home-bus-svg" viewBox="0 0 540 280" role="img" aria-label="Ten-year busing cost and 1-mile walk access chart" style="width:100%;height:auto;display:block;margin-top:10px;"></svg>
+            </div>
+            <p class="text-muted" style="font-size:12px;margin:10px 0 0;">
+              Oregon reimburses ~70% of busing from the State School Fund and ~30% comes from TTSD's local operating budget—so <strong>taxpayers pay 100% of the total cost</strong>. <a href="options.html" style="font-weight:600;">Explore all 10 scenarios &rarr;</a>
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 

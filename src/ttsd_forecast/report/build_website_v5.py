@@ -3704,6 +3704,240 @@ def _build_site_js() -> str:
         }).join("") +
         "</tbody>";
     }
+
+    var homeMapSvg = document.getElementById("home-mini-map-svg");
+    var SHIFT_ZONE_NUM = { 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 7: 6, 8: 7, 9: 8 };
+    var MINI_LABEL_OFF = {
+      "Metzger": [0, -10],
+      "Mary Woodward": [0, -10],
+      "Charles F. Tigard": [0, -10],
+      "Alberta Rider": [0, -13],
+      "Art Rutkin": [0, 14],
+      "James Templeton": [0, -10],
+      "Durham": [8, 14],
+      "Deer Creek": [0, 14],
+      "Tualatin": [-8, -10],
+      "Bridgeport": [-4, -11],
+      "Edward Byrom": [6, 14]
+    };
+
+    function bindHomeTip(node, html) {
+      node.addEventListener("mousemove", function (e) { showTip(e, html); });
+      node.addEventListener("mouseleave", hideTip);
+    }
+
+    function renderHomeMiniMap(layer) {
+      if (!homeMapSvg) return;
+      var homeMapLayer = layer || "option0";
+      document.querySelectorAll("#home-map-pills button").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-layer") === homeMapLayer);
+      });
+
+      var subEl = document.getElementById("home-map-sub");
+      var legEl = document.getElementById("home-map-legend");
+      var nbMeta = data.option1_nb_meta || {};
+      var opt1Obj = data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; });
+      var opt1Util = opt1Obj && opt1Obj.variants && opt1Obj.variants.v2_Base ? opt1Obj.variants.v2_Base.schools_util_pct : null;
+      var opt1Bounds = data.option1_nb_boundaries || [];
+      var walkR = (data.map_meta && data.map_meta.walk_circle_svg_r) || 51.8;
+
+      if (subEl) {
+        if (homeMapLayer === "option0") {
+          subEl.textContent = "Closes Alberta Rider; redraws 8 neighborhood zones (1–8) and cuts 785 walk-zone seats.";
+        } else if (homeMapLayer === "option1") {
+          subEl.textContent = "Keeps all 11 schools open; shifts Area A (Beef Bend N) to Alberta Rider & Area B (E of 99W) to Tualatin.";
+        } else {
+          subEl.textContent = "Today's 11 neighborhood zones shaded by how full each school is in 2026–27.";
+        }
+      }
+
+      var svgParts = ['<rect x="0" y="0" width="760" height="520" fill="var(--map-bg)"/>'];
+
+      if (homeMapLayer === "option1") {
+        data.schools.forEach(function (s) {
+          svgParts.push('<path d="' + s.map.svg_path + '" fill="var(--surface)" stroke="var(--muted)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3,2"/>');
+        });
+        opt1Bounds.forEach(function (b, idx) {
+          var u1 = opt1Util && opt1Util[b.name] != null ? Number(opt1Util[b.name]) : 0;
+          var fill1 = u1 ? "color-mix(in srgb, " + utilColor(u1) + " 24%, var(--card-bg))" : "var(--card-bg)";
+          svgParts.push('<path class="hmap-poly" data-kind="opt1" data-idx="' + idx + '" d="' + b.svg_path + '" fill="' + fill1 + '" stroke="#137333" stroke-width="1.8" style="cursor:pointer;"/>');
+        });
+        if (nbMeta.moved_a_svg_path) {
+          svgParts.push('<path class="hmap-poly" data-kind="area" data-area="A" d="' + nbMeta.moved_a_svg_path + '" fill="#1a73e8" fill-opacity="0.45" stroke="#1a73e8" stroke-width="2" style="cursor:pointer;"/>');
+        }
+        if (nbMeta.moved_b_svg_path) {
+          svgParts.push('<path class="hmap-poly" data-kind="area" data-area="B" d="' + nbMeta.moved_b_svg_path + '" fill="#0f766e" fill-opacity="0.45" stroke="#0f766e" stroke-width="2" style="cursor:pointer;"/>');
+        }
+      } else {
+        data.schools.forEach(function (s, idx) {
+          var isClosedAR = homeMapLayer === "option0" && s.name === "Alberta Rider";
+          var uNow = Number(s.metrics.util_2026_27_pct || 0);
+          var fill = isClosedAR
+            ? "color-mix(in srgb, var(--chart-red) 14%, var(--card-bg))"
+            : (homeMapLayer === "current"
+              ? "color-mix(in srgb, " + utilColor(uNow) + " 30%, var(--card-bg))"
+              : "var(--card-bg)");
+          var stroke = isClosedAR ? "#d93025" : "var(--ink)";
+          svgParts.push('<path class="hmap-poly" data-kind="school" data-idx="' + idx + '" d="' + s.map.svg_path + '" fill="' + fill + '" stroke="' + stroke + '" stroke-opacity="0.45" stroke-width="1.2" style="cursor:pointer;"/>');
+        });
+      }
+
+      if (homeMapLayer === "option0") {
+        data.shifts.forEach(function (sh, idx) {
+          var zNum = SHIFT_ZONE_NUM[sh.shift_num] || (idx + 1);
+          svgParts.push('<path class="hmap-poly" data-kind="shift" data-idx="' + idx + '" d="' + sh.svg_path + '" fill="' + sh.color + '" fill-opacity="0.72" stroke="#ffffff" stroke-width="1.3" style="cursor:pointer;"/>');
+          svgParts.push('<circle class="hmap-poly" data-kind="shift" data-idx="' + idx + '" cx="' + sh.label_x + '" cy="' + sh.label_y + '" r="9.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+          svgParts.push('<text x="' + sh.label_x + '" y="' + (sh.label_y + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" pointer-events="none">' + zNum + "</text>");
+        });
+      } else if (homeMapLayer === "option1") {
+        if (nbMeta.bx_a != null && nbMeta.moved_a_svg_path) {
+          svgParts.push('<circle class="hmap-poly" data-kind="area" data-area="A" cx="' + nbMeta.bx_a + '" cy="' + nbMeta.by_a + '" r="10.5" fill="#1a73e8" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+          svgParts.push('<text x="' + nbMeta.bx_a + '" y="' + (nbMeta.by_a + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" pointer-events="none">A</text>');
+        }
+        if (nbMeta.bx_b != null && nbMeta.moved_b_svg_path) {
+          svgParts.push('<circle class="hmap-poly" data-kind="area" data-area="B" cx="' + nbMeta.bx_b + '" cy="' + nbMeta.by_b + '" r="10.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+          svgParts.push('<text x="' + nbMeta.bx_b + '" y="' + (nbMeta.by_b + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" pointer-events="none">B</text>');
+        }
+      }
+
+      data.schools.forEach(function (s) {
+        var isClosedAR = homeMapLayer === "option0" && s.name === "Alberta Rider";
+        svgParts.push('<circle cx="' + s.map.pin_x + '" cy="' + s.map.pin_y + '" r="' + walkR + '" fill="none" stroke="' + (isClosedAR ? "#d93025" : "var(--ink)") + '" stroke-opacity="' + (isClosedAR ? "0.65" : "0.26") + '" stroke-width="' + (isClosedAR ? "1.5" : "1") + '" stroke-dasharray="3,3" pointer-events="none"/>');
+      });
+
+      data.schools.forEach(function (s, idx) {
+        var isClosedAR = homeMapLayer === "option0" && s.name === "Alberta Rider";
+        var dotColor = isClosedAR ? "#d93025" : (homeMapLayer === "option1" ? "#137333" : "#1a73e8");
+        var off = MINI_LABEL_OFF[s.name] || [0, 14];
+        var lx = s.map.pin_x + off[0];
+        var ly = s.map.pin_y + off[1];
+        svgParts.push('<circle class="hmap-poly" data-kind="school" data-idx="' + idx + '" cx="' + s.map.pin_x + '" cy="' + s.map.pin_y + '" r="' + (isClosedAR ? "5.5" : "4.5") + '" fill="' + dotColor + '" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+        svgParts.push('<text x="' + lx + '" y="' + ly + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (isClosedAR ? "#c5221f" : "var(--ink)") + '" style="paint-order:stroke;stroke:var(--map-label-halo);stroke-width:3px;stroke-linejoin:round;" pointer-events="none">' + esc(s.short_name || s.name) + (isClosedAR ? " (Closed)" : "") + "</text>");
+      });
+
+      homeMapSvg.innerHTML = svgParts.join("");
+
+      homeMapSvg.querySelectorAll(".hmap-poly").forEach(function (el) {
+        var kind = el.getAttribute("data-kind");
+        if (kind === "shift") {
+          var sh = data.shifts[Number(el.getAttribute("data-idx"))];
+          var zNum = SHIFT_ZONE_NUM[sh.shift_num] || sh.shift_num;
+          bindHomeTip(el, "<strong>Zone " + zNum + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</strong><br>" + sh.n_res_parcels.toLocaleString() + " homes &middot; Avg trip: " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
+        } else if (kind === "area") {
+          var isA = el.getAttribute("data-area") === "A";
+          if (isA) {
+            bindHomeTip(el, "<strong>Area A: North of Beef Bend &rarr; Alberta Rider</strong><br>" + (nbMeta.streets_a || 49) + " streets &middot; " + (nbMeta.homes_a || 618) + " homes (" + (nbMeta.walk_homes_a || 320) + " within 1 mi)");
+          } else {
+            bindHomeTip(el, "<strong>Area B: Tualatin E. of 99W &rarr; Tualatin</strong><br>" + (nbMeta.streets_b || 41) + " streets &middot; " + (nbMeta.homes_b || 458) + " homes (0 walk zones lost)");
+          }
+        } else if (kind === "opt1") {
+          var b = opt1Bounds[Number(el.getAttribute("data-idx"))];
+          var u1 = opt1Util && opt1Util[b.name] != null ? Number(opt1Util[b.name]).toFixed(1) + "% projected (2028–31)" : "";
+          bindHomeTip(el, "<strong>" + esc(b.name) + " (Option 1)</strong><br>" + (u1 ? u1 + "<br>" : "") + esc(b.redraw_notes || ""));
+        } else if (kind === "school") {
+          var s = data.schools[Number(el.getAttribute("data-idx"))];
+          var closedTxt = (homeMapLayer === "option0" && s.name === "Alberta Rider") ? "<br><span style=\"color:#d93025;font-weight:700;\">Closed in Option 0 (red dashed 1-mi walk zone lost)</span>" : "";
+          bindHomeTip(el, "<strong>" + esc(s.name) + "</strong><br>Today (2026–27): " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + Number(s.metrics.util_2026_27_pct).toFixed(1) + "% full)" + closedTxt);
+        }
+      });
+
+      if (legEl) {
+        if (homeMapLayer === "option0") {
+          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e37400;margin-right:4px;vertical-align:-1px;"></i>Zones 1–8 = Moved neighborhoods</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed #d93025;margin-right:4px;vertical-align:-1px;"></i>Red dashed ring = Lost 1-mi walk zone</span>';
+        } else if (homeMapLayer === "option1") {
+          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#1a73e8;margin-right:4px;vertical-align:-1px;"></i>Area A (Beef Bend N &rarr; AR)</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#0f766e;margin-right:4px;vertical-align:-1px;"></i>Area B (Tualatin E of 99W &rarr; Tualatin)</span><span><i style="display:inline-block;width:12px;height:0;border-top:2px solid #137333;margin-right:4px;vertical-align:3px;"></i>Option 1 lines</span>';
+        } else {
+          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--ink);opacity:0.5;margin-right:4px;vertical-align:-1px;"></i>1-mi walk ring</span><span>Darker shading = fuller campus in 2026–27 (hover any zone)</span>';
+        }
+      }
+    }
+
+    function renderHomeBusChart() {
+      var busSvg = document.getElementById("home-bus-svg");
+      if (!busSvg) return;
+      var SHORT_NAME = {
+        "Status_Quo_Baseline": "Do Nothing (Today)",
+        "Option_1_North_of_Beef_Bend": "Option 1 · Keep All 11",
+        "Option_5A_Trigger_West_Redraw": "Option 5A · Trigger Pause",
+        "Option_2_Mothball_Swing_Reopen": "Option 2 · 2-Yr Swing",
+        "Option_0_TTSD_Proposed_B2": "Option 0 · District Plan"
+      };
+      var core = getCoreOptions(data).slice().sort(function (a, b) {
+        var ga = Number((a.v4_transport && a.v4_transport.total_10yr_transport_gross_usd) || 0);
+        var gb = Number((b.v4_transport && b.v4_transport.total_10yr_transport_gross_usd) || 0);
+        if (ga !== gb) return ga - gb;
+        return a.option_id === "Option_1_North_of_Beef_Bend" ? -1 : 1;
+      });
+      var maxGross = Math.max.apply(null, core.map(function (o) { return Number((o.v4_transport && o.v4_transport.total_10yr_transport_gross_usd) || 0); })) || 1;
+      var barX = 158, maxBarW = 228;
+      var parts = [
+        '<text x="4" y="16" font-size="10" font-weight="700" fill="var(--muted)">SCENARIO</text>',
+        '<text x="158" y="16" font-size="10" font-weight="700" fill="var(--muted)">10-YR TAXPAYER BUS COST</text>',
+        '<text x="394" y="16" font-size="10" font-weight="700" fill="var(--muted)">COST</text>',
+        '<text x="536" y="16" text-anchor="end" font-size="10" font-weight="700" fill="var(--muted)">1-MI WALK</text>',
+        '<line x1="0" y1="24" x2="540" y2="24" stroke="var(--border-light)" stroke-width="1"/>'
+      ];
+
+      core.forEach(function (opt, idx) {
+        var tr = opt.v4_transport || {};
+        var gross = Number(tr.total_10yr_transport_gross_usd || 0);
+        var perm = Number(tr.perm_total_routes_base || 0);
+        var swingYrs = Number(tr.swing_total_route_years_base || 0);
+        var walkPct = Number(tr.walk_zone_pct_base || 0);
+        var rowY = 32 + idx * 46;
+        var barW = gross > 0 ? Math.max(8, Math.round((gross / maxGross) * maxBarW)) : 0;
+        var barColor = gross === 0 ? "#137333" : (gross < 2000000 ? "#137333" : (opt.option_id === "Option_0_TTSD_Proposed_B2" ? "#d93025" : "#e37400"));
+        var walkColor = walkPct >= 64 ? "#137333" : (walkPct >= 52 ? "#b06000" : "#c5221f");
+        var routeSub = opt.option_id === "Option_5A_Trigger_West_Redraw"
+          ? "0 in 2028 · +0.9 after trigger"
+          : (perm === 0
+            ? "0 extra routes"
+            : (swingYrs > 0 ? "+" + perm.toFixed(1) + " perm + " + swingYrs + " shuttle" : "+" + perm.toFixed(1) + " extra route"));
+        var lbl = SHORT_NAME[opt.option_id] || ((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.option_id);
+
+        parts.push('<g class="home-bus-row" data-idx="' + idx + '" style="cursor:pointer;">');
+        parts.push('<rect x="0" y="' + rowY + '" width="540" height="42" rx="6" fill="transparent"/>');
+        parts.push('<text x="4" y="' + (rowY + 15) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(lbl) + "</text>");
+        parts.push('<text x="4" y="' + (rowY + 29) + '" font-size="10" fill="var(--muted)">' + esc(routeSub) + "</text>");
+        parts.push('<rect x="' + barX + '" y="' + (rowY + 8) + '" width="' + maxBarW + '" height="20" rx="4" fill="var(--surface)" stroke="var(--border-light)"/>');
+        if (barW > 0) {
+          parts.push('<rect x="' + barX + '" y="' + (rowY + 8) + '" width="' + barW + '" height="20" rx="4" fill="' + barColor + '"/>');
+        }
+        parts.push('<text x="394" y="' + (rowY + 22) + '" font-size="12" font-weight="800" fill="' + (gross > 2000000 ? barColor : "var(--ink)") + '">' + (gross === 0 ? "$0" : fmtUsdM(gross)) + "</text>");
+        parts.push('<text x="536" y="' + (rowY + 22) + '" text-anchor="end" font-size="11.5" font-weight="700" fill="' + walkColor + '">' + walkPct.toFixed(1) + "%</text>");
+        parts.push("</g>");
+      });
+
+      parts.push('<line x1="' + barX + '" y1="264" x2="' + (barX + maxBarW) + '" y2="264" stroke="var(--border)" stroke-width="1"/>');
+      parts.push('<text x="' + barX + '" y="276" font-size="9.5" fill="var(--muted)">$0</text>');
+      parts.push('<text x="' + (barX + Math.round(maxBarW * 0.5)) + '" y="276" text-anchor="middle" font-size="9.5" fill="var(--muted)">' + fmtUsdM(maxGross * 0.5) + "</text>");
+      parts.push('<text x="' + (barX + maxBarW) + '" y="276" text-anchor="end" font-size="9.5" fill="var(--muted)">' + fmtUsdM(maxGross) + "</text>");
+
+      busSvg.innerHTML = parts.join("");
+
+      busSvg.querySelectorAll(".home-bus-row").forEach(function (rowEl) {
+        var opt = core[Number(rowEl.getAttribute("data-idx"))];
+        var tr = opt.v4_transport || {};
+        var gross = Number(tr.total_10yr_transport_gross_usd || 0);
+        var local = Number(tr.total_10yr_transport_local_usd || 0);
+        var state = Math.max(0, gross - local);
+        var tip = "<strong>" + esc((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.option_id) + "</strong><br>" +
+          "10-Yr Taxpayer Total: <strong>" + (gross === 0 ? "$0" : fmtUsdM(gross)) + "</strong>" +
+          (gross > 0 ? " (" + fmtUsdM(local) + " local TTSD + " + fmtUsdM(state) + " state SSF)" : "") + "<br>" +
+          "Routes: +" + Number(tr.perm_total_routes_base || 0).toFixed(1) + " permanent" +
+          (tr.swing_total_route_years_base ? " + " + tr.swing_total_route_years_base + " shuttle route-yrs" : "") + "<br>" +
+          "1-Mile Walk Access: <strong>" + Number(tr.walk_zone_pct_base || 0).toFixed(1) + "%</strong> &middot; Avg trip: " + Number(tr.mean_road_miles_base || 0).toFixed(2) + " mi";
+        bindHomeTip(rowEl, tip);
+      });
+    }
+
+    document.querySelectorAll("#home-map-pills button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        renderHomeMiniMap(btn.getAttribute("data-layer"));
+      });
+    });
+    renderHomeMiniMap("option0");
+    renderHomeBusChart();
   }
 
   var CORE_OPTION_IDS = [
@@ -3796,6 +4030,240 @@ def _build_site_js() -> str:
         }).join("") +
         "</tbody>";
     }
+
+    var homeMapSvg = document.getElementById("home-mini-map-svg");
+    var SHIFT_ZONE_NUM = { 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 7: 6, 8: 7, 9: 8 };
+    var MINI_LABEL_OFF = {
+      "Metzger": [0, -10],
+      "Mary Woodward": [0, -10],
+      "Charles F. Tigard": [0, -10],
+      "Alberta Rider": [0, -13],
+      "Art Rutkin": [0, 14],
+      "James Templeton": [0, -10],
+      "Durham": [8, 14],
+      "Deer Creek": [0, 14],
+      "Tualatin": [-8, -10],
+      "Bridgeport": [-4, -11],
+      "Edward Byrom": [6, 14]
+    };
+
+    function bindHomeTip(node, html) {
+      node.addEventListener("mousemove", function (e) { showTip(e, html); });
+      node.addEventListener("mouseleave", hideTip);
+    }
+
+    function renderHomeMiniMap(layer) {
+      if (!homeMapSvg) return;
+      var homeMapLayer = layer || "option0";
+      document.querySelectorAll("#home-map-pills button").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-layer") === homeMapLayer);
+      });
+
+      var subEl = document.getElementById("home-map-sub");
+      var legEl = document.getElementById("home-map-legend");
+      var nbMeta = data.option1_nb_meta || {};
+      var opt1Obj = data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; });
+      var opt1Util = opt1Obj && opt1Obj.variants && opt1Obj.variants.v2_Base ? opt1Obj.variants.v2_Base.schools_util_pct : null;
+      var opt1Bounds = data.option1_nb_boundaries || [];
+      var walkR = (data.map_meta && data.map_meta.walk_circle_svg_r) || 51.8;
+
+      if (subEl) {
+        if (homeMapLayer === "option0") {
+          subEl.textContent = "Closes Alberta Rider; redraws 8 neighborhood zones (1–8) and cuts 785 walk-zone seats.";
+        } else if (homeMapLayer === "option1") {
+          subEl.textContent = "Keeps all 11 schools open; shifts Area A (Beef Bend N) to Alberta Rider & Area B (E of 99W) to Tualatin.";
+        } else {
+          subEl.textContent = "Today's 11 neighborhood zones shaded by how full each school is in 2026–27.";
+        }
+      }
+
+      var svgParts = ['<rect x="0" y="0" width="760" height="520" fill="var(--map-bg)"/>'];
+
+      if (homeMapLayer === "option1") {
+        data.schools.forEach(function (s) {
+          svgParts.push('<path d="' + s.map.svg_path + '" fill="var(--surface)" stroke="var(--muted)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3,2"/>');
+        });
+        opt1Bounds.forEach(function (b, idx) {
+          var u1 = opt1Util && opt1Util[b.name] != null ? Number(opt1Util[b.name]) : 0;
+          var fill1 = u1 ? "color-mix(in srgb, " + utilColor(u1) + " 24%, var(--card-bg))" : "var(--card-bg)";
+          svgParts.push('<path class="hmap-poly" data-kind="opt1" data-idx="' + idx + '" d="' + b.svg_path + '" fill="' + fill1 + '" stroke="#137333" stroke-width="1.8" style="cursor:pointer;"/>');
+        });
+        if (nbMeta.moved_a_svg_path) {
+          svgParts.push('<path class="hmap-poly" data-kind="area" data-area="A" d="' + nbMeta.moved_a_svg_path + '" fill="#1a73e8" fill-opacity="0.45" stroke="#1a73e8" stroke-width="2" style="cursor:pointer;"/>');
+        }
+        if (nbMeta.moved_b_svg_path) {
+          svgParts.push('<path class="hmap-poly" data-kind="area" data-area="B" d="' + nbMeta.moved_b_svg_path + '" fill="#0f766e" fill-opacity="0.45" stroke="#0f766e" stroke-width="2" style="cursor:pointer;"/>');
+        }
+      } else {
+        data.schools.forEach(function (s, idx) {
+          var isClosedAR = homeMapLayer === "option0" && s.name === "Alberta Rider";
+          var uNow = Number(s.metrics.util_2026_27_pct || 0);
+          var fill = isClosedAR
+            ? "color-mix(in srgb, var(--chart-red) 14%, var(--card-bg))"
+            : (homeMapLayer === "current"
+              ? "color-mix(in srgb, " + utilColor(uNow) + " 30%, var(--card-bg))"
+              : "var(--card-bg)");
+          var stroke = isClosedAR ? "#d93025" : "var(--ink)";
+          svgParts.push('<path class="hmap-poly" data-kind="school" data-idx="' + idx + '" d="' + s.map.svg_path + '" fill="' + fill + '" stroke="' + stroke + '" stroke-opacity="0.45" stroke-width="1.2" style="cursor:pointer;"/>');
+        });
+      }
+
+      if (homeMapLayer === "option0") {
+        data.shifts.forEach(function (sh, idx) {
+          var zNum = SHIFT_ZONE_NUM[sh.shift_num] || (idx + 1);
+          svgParts.push('<path class="hmap-poly" data-kind="shift" data-idx="' + idx + '" d="' + sh.svg_path + '" fill="' + sh.color + '" fill-opacity="0.72" stroke="#ffffff" stroke-width="1.3" style="cursor:pointer;"/>');
+          svgParts.push('<circle class="hmap-poly" data-kind="shift" data-idx="' + idx + '" cx="' + sh.label_x + '" cy="' + sh.label_y + '" r="9.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+          svgParts.push('<text x="' + sh.label_x + '" y="' + (sh.label_y + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" pointer-events="none">' + zNum + "</text>");
+        });
+      } else if (homeMapLayer === "option1") {
+        if (nbMeta.bx_a != null && nbMeta.moved_a_svg_path) {
+          svgParts.push('<circle class="hmap-poly" data-kind="area" data-area="A" cx="' + nbMeta.bx_a + '" cy="' + nbMeta.by_a + '" r="10.5" fill="#1a73e8" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+          svgParts.push('<text x="' + nbMeta.bx_a + '" y="' + (nbMeta.by_a + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" pointer-events="none">A</text>');
+        }
+        if (nbMeta.bx_b != null && nbMeta.moved_b_svg_path) {
+          svgParts.push('<circle class="hmap-poly" data-kind="area" data-area="B" cx="' + nbMeta.bx_b + '" cy="' + nbMeta.by_b + '" r="10.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+          svgParts.push('<text x="' + nbMeta.bx_b + '" y="' + (nbMeta.by_b + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" pointer-events="none">B</text>');
+        }
+      }
+
+      data.schools.forEach(function (s) {
+        var isClosedAR = homeMapLayer === "option0" && s.name === "Alberta Rider";
+        svgParts.push('<circle cx="' + s.map.pin_x + '" cy="' + s.map.pin_y + '" r="' + walkR + '" fill="none" stroke="' + (isClosedAR ? "#d93025" : "var(--ink)") + '" stroke-opacity="' + (isClosedAR ? "0.65" : "0.26") + '" stroke-width="' + (isClosedAR ? "1.5" : "1") + '" stroke-dasharray="3,3" pointer-events="none"/>');
+      });
+
+      data.schools.forEach(function (s, idx) {
+        var isClosedAR = homeMapLayer === "option0" && s.name === "Alberta Rider";
+        var dotColor = isClosedAR ? "#d93025" : (homeMapLayer === "option1" ? "#137333" : "#1a73e8");
+        var off = MINI_LABEL_OFF[s.name] || [0, 14];
+        var lx = s.map.pin_x + off[0];
+        var ly = s.map.pin_y + off[1];
+        svgParts.push('<circle class="hmap-poly" data-kind="school" data-idx="' + idx + '" cx="' + s.map.pin_x + '" cy="' + s.map.pin_y + '" r="' + (isClosedAR ? "5.5" : "4.5") + '" fill="' + dotColor + '" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer;"/>');
+        svgParts.push('<text x="' + lx + '" y="' + ly + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (isClosedAR ? "#c5221f" : "var(--ink)") + '" style="paint-order:stroke;stroke:var(--map-label-halo);stroke-width:3px;stroke-linejoin:round;" pointer-events="none">' + esc(s.short_name || s.name) + (isClosedAR ? " (Closed)" : "") + "</text>");
+      });
+
+      homeMapSvg.innerHTML = svgParts.join("");
+
+      homeMapSvg.querySelectorAll(".hmap-poly").forEach(function (el) {
+        var kind = el.getAttribute("data-kind");
+        if (kind === "shift") {
+          var sh = data.shifts[Number(el.getAttribute("data-idx"))];
+          var zNum = SHIFT_ZONE_NUM[sh.shift_num] || sh.shift_num;
+          bindHomeTip(el, "<strong>Zone " + zNum + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</strong><br>" + sh.n_res_parcels.toLocaleString() + " homes &middot; Avg trip: " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
+        } else if (kind === "area") {
+          var isA = el.getAttribute("data-area") === "A";
+          if (isA) {
+            bindHomeTip(el, "<strong>Area A: North of Beef Bend &rarr; Alberta Rider</strong><br>" + (nbMeta.streets_a || 49) + " streets &middot; " + (nbMeta.homes_a || 618) + " homes (" + (nbMeta.walk_homes_a || 320) + " within 1 mi)");
+          } else {
+            bindHomeTip(el, "<strong>Area B: Tualatin E. of 99W &rarr; Tualatin</strong><br>" + (nbMeta.streets_b || 41) + " streets &middot; " + (nbMeta.homes_b || 458) + " homes (0 walk zones lost)");
+          }
+        } else if (kind === "opt1") {
+          var b = opt1Bounds[Number(el.getAttribute("data-idx"))];
+          var u1 = opt1Util && opt1Util[b.name] != null ? Number(opt1Util[b.name]).toFixed(1) + "% projected (2028–31)" : "";
+          bindHomeTip(el, "<strong>" + esc(b.name) + " (Option 1)</strong><br>" + (u1 ? u1 + "<br>" : "") + esc(b.redraw_notes || ""));
+        } else if (kind === "school") {
+          var s = data.schools[Number(el.getAttribute("data-idx"))];
+          var closedTxt = (homeMapLayer === "option0" && s.name === "Alberta Rider") ? "<br><span style=\"color:#d93025;font-weight:700;\">Closed in Option 0 (red dashed 1-mi walk zone lost)</span>" : "";
+          bindHomeTip(el, "<strong>" + esc(s.name) + "</strong><br>Today (2026–27): " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + Number(s.metrics.util_2026_27_pct).toFixed(1) + "% full)" + closedTxt);
+        }
+      });
+
+      if (legEl) {
+        if (homeMapLayer === "option0") {
+          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e37400;margin-right:4px;vertical-align:-1px;"></i>Zones 1–8 = Moved neighborhoods</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed #d93025;margin-right:4px;vertical-align:-1px;"></i>Red dashed ring = Lost 1-mi walk zone</span>';
+        } else if (homeMapLayer === "option1") {
+          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#1a73e8;margin-right:4px;vertical-align:-1px;"></i>Area A (Beef Bend N &rarr; AR)</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#0f766e;margin-right:4px;vertical-align:-1px;"></i>Area B (Tualatin E of 99W &rarr; Tualatin)</span><span><i style="display:inline-block;width:12px;height:0;border-top:2px solid #137333;margin-right:4px;vertical-align:3px;"></i>Option 1 lines</span>';
+        } else {
+          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--ink);opacity:0.5;margin-right:4px;vertical-align:-1px;"></i>1-mi walk ring</span><span>Darker shading = fuller campus in 2026–27 (hover any zone)</span>';
+        }
+      }
+    }
+
+    function renderHomeBusChart() {
+      var busSvg = document.getElementById("home-bus-svg");
+      if (!busSvg) return;
+      var SHORT_NAME = {
+        "Status_Quo_Baseline": "Do Nothing (Today)",
+        "Option_1_North_of_Beef_Bend": "Option 1 · Keep All 11",
+        "Option_5A_Trigger_West_Redraw": "Option 5A · Trigger Pause",
+        "Option_2_Mothball_Swing_Reopen": "Option 2 · 2-Yr Swing",
+        "Option_0_TTSD_Proposed_B2": "Option 0 · District Plan"
+      };
+      var core = getCoreOptions(data).slice().sort(function (a, b) {
+        var ga = Number((a.v4_transport && a.v4_transport.total_10yr_transport_gross_usd) || 0);
+        var gb = Number((b.v4_transport && b.v4_transport.total_10yr_transport_gross_usd) || 0);
+        if (ga !== gb) return ga - gb;
+        return a.option_id === "Option_1_North_of_Beef_Bend" ? -1 : 1;
+      });
+      var maxGross = Math.max.apply(null, core.map(function (o) { return Number((o.v4_transport && o.v4_transport.total_10yr_transport_gross_usd) || 0); })) || 1;
+      var barX = 158, maxBarW = 228;
+      var parts = [
+        '<text x="4" y="16" font-size="10" font-weight="700" fill="var(--muted)">SCENARIO</text>',
+        '<text x="158" y="16" font-size="10" font-weight="700" fill="var(--muted)">10-YR TAXPAYER BUS COST</text>',
+        '<text x="394" y="16" font-size="10" font-weight="700" fill="var(--muted)">COST</text>',
+        '<text x="536" y="16" text-anchor="end" font-size="10" font-weight="700" fill="var(--muted)">1-MI WALK</text>',
+        '<line x1="0" y1="24" x2="540" y2="24" stroke="var(--border-light)" stroke-width="1"/>'
+      ];
+
+      core.forEach(function (opt, idx) {
+        var tr = opt.v4_transport || {};
+        var gross = Number(tr.total_10yr_transport_gross_usd || 0);
+        var perm = Number(tr.perm_total_routes_base || 0);
+        var swingYrs = Number(tr.swing_total_route_years_base || 0);
+        var walkPct = Number(tr.walk_zone_pct_base || 0);
+        var rowY = 32 + idx * 46;
+        var barW = gross > 0 ? Math.max(8, Math.round((gross / maxGross) * maxBarW)) : 0;
+        var barColor = gross === 0 ? "#137333" : (gross < 2000000 ? "#137333" : (opt.option_id === "Option_0_TTSD_Proposed_B2" ? "#d93025" : "#e37400"));
+        var walkColor = walkPct >= 64 ? "#137333" : (walkPct >= 52 ? "#b06000" : "#c5221f");
+        var routeSub = opt.option_id === "Option_5A_Trigger_West_Redraw"
+          ? "0 in 2028 · +0.9 after trigger"
+          : (perm === 0
+            ? "0 extra routes"
+            : (swingYrs > 0 ? "+" + perm.toFixed(1) + " perm + " + swingYrs + " shuttle" : "+" + perm.toFixed(1) + " extra route"));
+        var lbl = SHORT_NAME[opt.option_id] || ((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.option_id);
+
+        parts.push('<g class="home-bus-row" data-idx="' + idx + '" style="cursor:pointer;">');
+        parts.push('<rect x="0" y="' + rowY + '" width="540" height="42" rx="6" fill="transparent"/>');
+        parts.push('<text x="4" y="' + (rowY + 15) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(lbl) + "</text>");
+        parts.push('<text x="4" y="' + (rowY + 29) + '" font-size="10" fill="var(--muted)">' + esc(routeSub) + "</text>");
+        parts.push('<rect x="' + barX + '" y="' + (rowY + 8) + '" width="' + maxBarW + '" height="20" rx="4" fill="var(--surface)" stroke="var(--border-light)"/>');
+        if (barW > 0) {
+          parts.push('<rect x="' + barX + '" y="' + (rowY + 8) + '" width="' + barW + '" height="20" rx="4" fill="' + barColor + '"/>');
+        }
+        parts.push('<text x="394" y="' + (rowY + 22) + '" font-size="12" font-weight="800" fill="' + (gross > 2000000 ? barColor : "var(--ink)") + '">' + (gross === 0 ? "$0" : fmtUsdM(gross)) + "</text>");
+        parts.push('<text x="536" y="' + (rowY + 22) + '" text-anchor="end" font-size="11.5" font-weight="700" fill="' + walkColor + '">' + walkPct.toFixed(1) + "%</text>");
+        parts.push("</g>");
+      });
+
+      parts.push('<line x1="' + barX + '" y1="264" x2="' + (barX + maxBarW) + '" y2="264" stroke="var(--border)" stroke-width="1"/>');
+      parts.push('<text x="' + barX + '" y="276" font-size="9.5" fill="var(--muted)">$0</text>');
+      parts.push('<text x="' + (barX + Math.round(maxBarW * 0.5)) + '" y="276" text-anchor="middle" font-size="9.5" fill="var(--muted)">' + fmtUsdM(maxGross * 0.5) + "</text>");
+      parts.push('<text x="' + (barX + maxBarW) + '" y="276" text-anchor="end" font-size="9.5" fill="var(--muted)">' + fmtUsdM(maxGross) + "</text>");
+
+      busSvg.innerHTML = parts.join("");
+
+      busSvg.querySelectorAll(".home-bus-row").forEach(function (rowEl) {
+        var opt = core[Number(rowEl.getAttribute("data-idx"))];
+        var tr = opt.v4_transport || {};
+        var gross = Number(tr.total_10yr_transport_gross_usd || 0);
+        var local = Number(tr.total_10yr_transport_local_usd || 0);
+        var state = Math.max(0, gross - local);
+        var tip = "<strong>" + esc((OPTION_META[opt.option_id] && OPTION_META[opt.option_id].name) || opt.option_id) + "</strong><br>" +
+          "10-Yr Taxpayer Total: <strong>" + (gross === 0 ? "$0" : fmtUsdM(gross)) + "</strong>" +
+          (gross > 0 ? " (" + fmtUsdM(local) + " local TTSD + " + fmtUsdM(state) + " state SSF)" : "") + "<br>" +
+          "Routes: +" + Number(tr.perm_total_routes_base || 0).toFixed(1) + " permanent" +
+          (tr.swing_total_route_years_base ? " + " + tr.swing_total_route_years_base + " shuttle route-yrs" : "") + "<br>" +
+          "1-Mile Walk Access: <strong>" + Number(tr.walk_zone_pct_base || 0).toFixed(1) + "%</strong> &middot; Avg trip: " + Number(tr.mean_road_miles_base || 0).toFixed(2) + " mi";
+        bindHomeTip(rowEl, tip);
+      });
+    }
+
+    document.querySelectorAll("#home-map-pills button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        renderHomeMiniMap(btn.getAttribute("data-layer"));
+      });
+    });
+    renderHomeMiniMap("option0");
+    renderHomeBusChart();
   }
 
   /* ================= PAGE 2: OPTIONS & COST SIMULATOR ================= */
@@ -6295,6 +6763,39 @@ def _render_index_html() -> str:
             <li style="margin-bottom:4px;"><strong>+Bus Routes:</strong> Extra ongoing bus routes needed (+swing = 2-year construction shuttles for Durham &amp; Bridgeport).</li>
             <li><strong>10-Yr Net (2027–2036):</strong> Local (30% share) vs. Total tax dollars (100%) after busing—excluding any $50M+ future replacement school.</li>
           </ul>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;align-items:stretch;">
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="eyebrow" style="margin:0;">Interactive Boundary Preview</span>
+                <div id="home-map-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="pill-btn active" data-layer="option0">Option 0 (District Plan)</button>
+                  <button type="button" class="pill-btn" data-layer="option1">Option 1 (Keep All 11)</button>
+                  <button type="button" class="pill-btn" data-layer="current">Today's Lines</button>
+                </div>
+              </div>
+              <p id="home-map-sub" class="text-muted" style="font-size:13px;margin:8px 0 0;">Closes Alberta Rider; redraws 8 neighborhood zones (1–8) and cuts 785 walk-zone seats.</p>
+              <svg id="home-mini-map-svg" viewBox="0 0 760 520" role="img" aria-label="District boundary comparison map" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--border);margin-top:10px;"></svg>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;">
+              <div id="home-map-legend" class="text-muted" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+              <a href="map.html" style="font-weight:700;white-space:nowrap;">Open Full Interactive Map &rarr;</a>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="eyebrow" style="margin:0;">Extra Bus Routes &amp; 1-Mile Walk Share</span>
+              <h3 style="margin:6px 0 4px;">Bus Cost &amp; Walk Access Across All 5 Paths</h3>
+              <p class="text-muted" style="font-size:13px;margin:0;">10-year taxpayer busing cost and 1-mile walk access side by side. Hover any row for local vs. state shares.</p>
+              <svg id="home-bus-svg" viewBox="0 0 540 280" role="img" aria-label="Ten-year busing cost and 1-mile walk access chart" style="width:100%;height:auto;display:block;margin-top:10px;"></svg>
+            </div>
+            <p class="text-muted" style="font-size:12px;margin:10px 0 0;">
+              Oregon reimburses ~70% of busing from the State School Fund and ~30% comes from TTSD's local operating budget—so <strong>taxpayers pay 100% of the total cost</strong>. <a href="options.html" style="font-weight:600;">Explore all 10 scenarios &rarr;</a>
+            </p>
+          </div>
         </div>
       </div>
     </section>

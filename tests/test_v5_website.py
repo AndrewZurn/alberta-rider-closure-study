@@ -266,6 +266,9 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         'id="sec-enrollment"',
         'id="sec-neighborhoods"',
         'id="sec-walk-bus"',
+        'id="home-map-pills"',
+        'id="home-mini-map-svg"',
+        'id="home-bus-svg"',
         'id="sec-buildings"',
         'id="sec-scenarios"',
         'id="home-all-options-table"',
@@ -281,7 +284,8 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "options.html?opt=" not in index_html.split('id="sec-conclusion"', 1)[1]
     assert 'id="home-facility-table"' not in index_html
     assert 'id="overview-roadmap"' not in index_html
-    assert index_html.index('id="sec-scenarios"') < index_html.index('id="sec-conclusion"')
+    assert index_html.index('id="sec-scenarios"') < index_html.index('id="home-mini-map-svg"') < index_html.index('id="sec-conclusion"')
+    assert index_html.index('id="sec-scenarios"') < index_html.index('id="home-bus-svg"') < index_html.index('id="sec-conclusion"')
 
     reports_html = (DOCS_DIR / "reports.html").read_text(encoding="utf-8")
     assert 'id="home-facility-table"' in reports_html
@@ -400,6 +404,8 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert 'k !== "west_side_super_zone"' in site_js
     assert 'tbody tr[data-opt-id]' in site_js
     assert 'tbody tr[data-st-idx]' in site_js
+    assert "renderHomeMiniMap" in site_js
+    assert "renderHomeBusChart" in site_js
     assert '{ href: "handover.html", label: "Handover" }' not in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
     assert '{ href: "action.html", label: "FAQ" }' in site_js
