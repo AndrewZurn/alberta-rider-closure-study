@@ -4240,7 +4240,12 @@ def _build_site_js() -> str:
       var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
 
       var opt1Obj = data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; }) || data.options.find(function (o) { return o.option_id === "Option_1_Keep_AR_West_Redraw"; });
+      var opt2Obj = data.options.find(function (o) { return o.option_id === "Option_2_Mothball_Swing_Reopen"; });
+      var opt5aObj = data.options.find(function (o) { return o.option_id === "Option_5A_Trigger_West_Redraw"; });
       var opt1Util = opt1Obj && opt1Obj.variants && opt1Obj.variants.v2_Base ? opt1Obj.variants.v2_Base.schools_util_pct : null;
+      var opt2Util = opt2Obj && opt2Obj.variants && opt2Obj.variants.v2_Base ? opt2Obj.variants.v2_Base.schools_util_pct : null;
+      var isOpt1Map = STATE.layer === "option1" || STATE.layer === "option5a";
+      var OPT2_SHIFTS = [1, 2, 7, 8, 9];
       var nbMeta = data.option1_nb_meta || { bx_a: 300.2, by_a: 250.4, bx_b: 403.5, by_b: 309.5, streets_a: 49, homes_a: 618, streets_b: 41, homes_b: 458, walk_homes_a: 320, mean_mi_a_ar: 1.02, moved_a_svg_path: "", moved_b_svg_path: "" };
       var OPT1_AREAS = {
         A: {
@@ -4275,21 +4280,27 @@ def _build_site_js() -> str:
       var viewDesc = document.getElementById("map-view-desc");
       if (viewTitle && viewDesc) {
         if (STATE.layer === "option0") {
-          viewTitle.textContent = "District Closure Plan: 8 Moved Neighborhoods (#1–#9)";
+          viewTitle.textContent = "Option 0 - District Proposal: 8 Moved Neighborhoods (#1–#9)";
           viewDesc.textContent = "Colored areas show neighborhoods reassigned in 2028–29. Dashed circles show who can walk within 1 mile. Click any patch or numbered badge to see how far families move.";
         } else if (STATE.layer === "option1") {
-          viewTitle.textContent = "Option 1: North of Beef Bend → AR + Tualatin East of 99W → Tualatin ES";
+          viewTitle.textContent = "Option 1 - Recommendation: North of Beef Bend + Tualatin East of 99W";
           viewDesc.textContent = "Dashed gray = today’s borders. Solid green = Option 1 borders. Area A (blue) moves homes north of Beef Bend to AR; Area B (teal) moves Tualatin homes east of Hwy 99W to Tualatin ES.";
+        } else if (STATE.layer === "option2") {
+          viewTitle.textContent = "Option 2 - 2-Yr Construction Swing: Reopen AR (2030–31) + East Hubs";
+          viewDesc.textContent = "In 2028–30 AR hosts Durham & Bridgeport construction under District Plan borders (#1–#9). Starting 2030–31, AR reopens while East-Side Dual-Language shifts (#1, #2, #7, #8, #9) remain.";
+        } else if (STATE.layer === "option5a") {
+          viewTitle.textContent = "Option 5A - Pause & Verify: Hold Today → Trigger Option 1 in 2029–30";
+          viewDesc.textContent = "Holds Do Nothing lines in 2028–29 while verifying the 3,953 model & 2026–28 home builds, then applies the exact Option 1 borders (Area A + Area B green lines) shown here.";
         } else {
-          viewTitle.textContent = "Neighborhood Facts Today: " + mDef.label;
-          viewDesc.textContent = "Darker shading highlights higher values across today’s 11 elementary attendance areas (ranging from " + mDef.fmt(minV) + " to " + mDef.fmt(maxV) + "). Click any school to inspect details.";
+          viewTitle.textContent = "Do Nothing (2026–27 Lines): " + mDef.label;
+          viewDesc.textContent = "Today’s 11 attendance boundaries unchanged (0 moved neighborhoods). Darker shading shows " + mDef.label.toLowerCase() + " (from " + mDef.fmt(minV) + " to " + mDef.fmt(maxV) + "). Click any school to inspect details.";
         }
       }
 
       var svg = document.getElementById("map-svg");
       var html = '<rect x="0" y="0" width="760" height="520" fill="var(--map-bg)" />';
 
-      if (STATE.layer === "option1") {
+      if (isOpt1Map) {
         var nbBnds = data.option1_nb_boundaries || data.option1_boundaries;
         var curDc = data.schools.find(function (x) { return x.name === "Deer Creek"; });
         var curAr = data.schools.find(function (x) { return x.name === "Alberta Rider"; });
@@ -4320,8 +4331,9 @@ def _build_site_js() -> str:
         });
       }
 
-      if (STATE.layer === "option0") {
+      if (STATE.layer === "option0" || STATE.layer === "option2") {
         data.shifts.forEach(function (sh) {
+          if (STATE.layer === "option2" && OPT2_SHIFTS.indexOf(sh.shift_num) === -1) return;
           var isSelSh = sh.shift_num === STATE.selectedShift;
           html += '<path class="map-shift-poly" data-shift="' + sh.shift_num + '" d="' + esc(sh.svg_path) + '" fill="' + esc(sh.color) + '" fill-opacity="' + (isSelSh ? "0.52" : "0.28") + '" fill-rule="evenodd" stroke="' + esc(sh.color) + '" stroke-width="' + (isSelSh ? "2.6" : "1.3") + '" style="cursor:pointer;" />';
         });
@@ -4335,15 +4347,16 @@ def _build_site_js() -> str:
         });
       }
 
-      if (STATE.layer === "option0") {
+      if (STATE.layer === "option0" || STATE.layer === "option2") {
         var SH_OFF = { 1: { dx: 24, dy: -16 }, 2: { dx: 18, dy: 6 }, 4: { dx: 24, dy: 24 }, 7: { dx: -22, dy: -18 } };
         data.shifts.forEach(function (sh) {
+          if (STATE.layer === "option2" && OPT2_SHIFTS.indexOf(sh.shift_num) === -1) return;
           var so = SH_OFF[sh.shift_num] || { dx: 0, dy: 0 };
           var bx = sh.label_x + so.dx, by = sh.label_y + so.dy;
           html += '<g class="map-shift-poly" data-shift="' + sh.shift_num + '" style="cursor:pointer;"><circle cx="' + bx + '" cy="' + by + '" r="8.5" fill="' + esc(sh.color) + '" stroke="#ffffff" stroke-width="1.5" />' +
             '<text x="' + bx + '" y="' + (by + 3.2) + '" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">#' + sh.shift_num + "</text></g>";
         });
-      } else if (STATE.layer === "option1") {
+      } else if (isOpt1Map) {
         ["A", "B"].forEach(function (ak) {
           var ar = OPT1_AREAS[ak], isSelA = STATE.selectedOpt1Area === ak;
           html += '<g class="map-opt1-area" data-area="' + ak + '" style="cursor:pointer;"><circle cx="' + ar.bx + '" cy="' + ar.by + '" r="' + (isSelA ? "10" : "8.5") + '" fill="' + ar.color + '" stroke="#ffffff" stroke-width="1.8" />' +
@@ -4358,11 +4371,13 @@ def _build_site_js() -> str:
         var isSel = s.name === STATE.selectedSchool;
         var subTxt = STATE.layer === "current"
           ? mDef.fmt(Number(s.metrics[mDef.key] || 0))
-          : (STATE.layer === "option1" && opt1Util && opt1Util[s.name] != null
+          : (isOpt1Map && opt1Util && opt1Util[s.name] != null
               ? (opt1Util[s.name].toFixed(1) + "% ('31)")
-              : (STATE.layer === "option0" && (s.name === "Alberta Rider" || s.name === "Metzger" || s.name === "Bridgeport")
-                  ? (s.name === "Alberta Rider" ? "Closes (Plan)" : "Dual-Lang Only")
-                  : (s.metrics.util_2026_27_pct + "% full")));
+              : (STATE.layer === "option2" && opt2Util && opt2Util[s.name] != null
+                  ? (s.name === "Alberta Rider" ? ("Reopens " + opt2Util[s.name].toFixed(1) + "%") : ((s.name === "Metzger" || s.name === "Bridgeport") ? ("Dual-Lang " + opt2Util[s.name].toFixed(1) + "%") : (opt2Util[s.name].toFixed(1) + "% ('31)")))
+                  : (STATE.layer === "option0" && (s.name === "Alberta Rider" || s.name === "Metzger" || s.name === "Bridgeport")
+                      ? (s.name === "Alberta Rider" ? "Closes (Plan)" : "Dual-Lang Only")
+                      : (s.metrics.util_2026_27_pct + "% full"))));
         html += '<g style="pointer-events:none;paint-order:stroke fill;stroke:var(--map-label-halo);stroke-width:3.5px;stroke-linejoin:round;">' +
           '<text x="' + lx + '" y="' + (ly - 4) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="' + (isSel ? "800" : "600") + '">' + esc(s.short_name) + "</text>" +
           '<text x="' + lx + '" y="' + (ly + 9) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">' + esc(subTxt) + "</text>" +
@@ -4384,12 +4399,24 @@ def _build_site_js() -> str:
           '<text x="' + sx + '" y="' + (sy - 13) + '" text-anchor="middle" fill="var(--red)" font-size="10.5" font-weight="800" style="paint-order:stroke fill;stroke:var(--map-label-halo);stroke-width:3px;">' + esc(sr[0]) + "</text></g>";
       }
 
-      var legTitle = STATE.layer === "current" ? mDef.label : (STATE.layer === "option0" ? "District Closure Plan (#1–#9)" : "Option 1: Keep Alberta Rider");
+      var legTitle = STATE.layer === "current"
+        ? mDef.label
+        : (STATE.layer === "option0"
+            ? "Option 0 - District Proposal (#1–#9)"
+            : (STATE.layer === "option2"
+                ? "Option 2 - 2-Yr Swing + Reopen AR"
+                : (STATE.layer === "option5a" ? "Option 5A - Pause → Option 1" : "Option 1 - Recommendation")));
       var legSub = STATE.layer === "current"
         ? ("Low " + mDef.fmt(minV) + " · High " + mDef.fmt(maxV))
-        : (STATE.layer === "option1" ? "Dashed gray = Old · Solid green = New line" : (STATE.showWalkCircles ? "Dashed circles = 1-mile walk zone" : "Click any area or # badge"));
-      var legSub2 = STATE.layer === "option1" ? "Blue A = N of Beef Bend → AR · Teal B = #6 → Tualatin" : "Click any school or colored zone to inspect";
-      html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="256" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
+        : (isOpt1Map
+            ? "Dashed gray = Old · Solid green = New line"
+            : (STATE.layer === "option2"
+                ? "AR hosts construction '28–'30, then reopens"
+                : (STATE.showWalkCircles ? "Dashed circles = 1-mile walk zone" : "Click any area or # badge")));
+      var legSub2 = isOpt1Map
+        ? "Blue A = N of Beef Bend → AR · Teal B = E of 99W → Tualatin"
+        : (STATE.layer === "option2" ? "Active East Dual-Language hubs: #1, #2, #7, #8, #9" : "Click any school or colored zone to inspect");
+      html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="292" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
         '<text x="11" y="21" fill="var(--ink)" font-size="11" font-weight="700">' + esc(legTitle) + "</text>" +
         '<text x="11" y="38" fill="var(--muted)" font-size="10.5">' + esc(legSub) + "</text>" +
         '<text x="11" y="53" fill="var(--muted)" font-size="10">' + esc(legSub2) + "</text></g>";
@@ -4400,7 +4427,11 @@ def _build_site_js() -> str:
         var s = data.schools.find(function (x) { return x.name === sName; });
         el.addEventListener("click", function () { STATE.selectedSchool = sName; renderMap(); });
         el.addEventListener("mousemove", function (e) {
-          showTip(e, "<strong>" + esc(s.name) + " Elementary</strong><br>Today: " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + s.metrics.util_2026_27_pct + "% full)" + (STATE.layer === "option1" && opt1Util ? "<br>Option 1 in 2031–32: <strong>" + opt1Util[s.name].toFixed(1) + "% full</strong>" : "<br>" + esc(mDef.label) + ": " + esc(mDef.fmt(Number(s.metrics[mDef.key] || 0)))));
+          var extra = "";
+          if (isOpt1Map && opt1Util && opt1Util[s.name] != null) extra = "<br>" + (STATE.layer === "option5a" ? "Option 5A" : "Option 1") + " in 2031–32: <strong>" + opt1Util[s.name].toFixed(1) + "% full</strong>";
+          else if (STATE.layer === "option2" && opt2Util && opt2Util[s.name] != null) extra = "<br>Option 2 in 2031–32: <strong>" + opt2Util[s.name].toFixed(1) + "% full</strong>";
+          else extra = "<br>" + esc(mDef.label) + ": " + esc(mDef.fmt(Number(s.metrics[mDef.key] || 0)));
+          showTip(e, "<strong>" + esc(s.name) + " Elementary</strong><br>Today: " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + s.metrics.util_2026_27_pct + "% full)" + extra);
         });
         el.addEventListener("mouseleave", hideTip);
       });
@@ -4432,23 +4463,41 @@ def _build_site_js() -> str:
       var sqWz = data.options.find(function (o) { return o.option_id === "Status_Quo_Baseline"; }).v4_transport.schools_walkzone[s.name];
       var o0Wz = data.options.find(function (o) { return o.option_id === "Option_0_TTSD_Proposed_B2"; }).v4_transport.schools_walkzone[s.name];
       var o1Wz = (data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; }) || data.options.find(function (o) { return o.option_id === "Option_1_Keep_AR_West_Redraw"; })).v4_transport.schools_walkzone[s.name];
+      var o2Wz = data.options.find(function (o) { return o.option_id === "Option_2_Mothball_Swing_Reopen"; }).v4_transport.schools_walkzone[s.name];
+
+      var activeWz = STATE.layer === "option0" ? o0Wz : (STATE.layer === "option2" ? o2Wz : (STATE.layer === "current" ? sqWz : o1Wz));
+      var viewShort = STATE.layer === "current" ? "Do Nothing" : (STATE.layer === "option0" ? "Option 0" : (STATE.layer === "option2" ? "Option 2" : (STATE.layer === "option5a" ? "Option 5A" : "Option 1")));
 
       var statusNote = "";
-      if (o0Wz.status === "closed") {
-        statusNote = "The District Plan closes this " + cap.year_built + " building—shifting its " + sqWz.walk_pct.toFixed(1) + "% walkable zone onto longer trips. Option 1 keeps it open with " + o1Wz.walk_pct.toFixed(1) + "% walking.";
+      if (STATE.layer === "option2") {
+        if (s.name === "Alberta Rider") {
+          statusNote = "Option 2 hosts Durham (2028–29) and Bridgeport (2029–30) construction here for 2 years, then reopens Alberta Rider in 2030–31 at 77.6% full.";
+        } else if (o2Wz.status === "twi_only_districtwide") {
+          statusNote = "Option 2 keeps TTSD’s East-Side Dual-Language-only hub switch at " + s.name + "—cutting walkability from " + sqWz.walk_pct.toFixed(1) + "% to " + o2Wz.walk_pct.toFixed(1) + "%.";
+        } else {
+          statusNote = "Under Option 2, 1-mile walk access sits at " + o2Wz.walk_pct.toFixed(1) + "% in 2031–32 once Alberta Rider reopens (vs. " + sqWz.walk_pct.toFixed(1) + "% today).";
+        }
+      } else if (STATE.layer === "current") {
+        statusNote = "Under Do Nothing (2026–27 lines), " + sqWz.walk_pct.toFixed(1) + "% of students live within 1 mile today (" + sqWz.mean_mi.toFixed(2) + " mi avg trip). Nearby home builds add +" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " students by 2031–32.";
+      } else if (o0Wz.status === "closed") {
+        statusNote = "Option 0 closes this " + cap.year_built + " building—shifting its " + sqWz.walk_pct.toFixed(1) + "% walkable zone onto longer trips. " + (STATE.layer === "option5a" ? "Option 5A holds 2028–29 and keeps it open at " : "Option 1 keeps it open with ") + o1Wz.walk_pct.toFixed(1) + "% walking.";
       } else if (o0Wz.status === "twi_only_districtwide") {
-        statusNote = "The District Plan turns " + s.name + " into a Dual-Language-only campus, reassigning English neighborhood students (" + (s.name === "Metzger" ? "#1" : "#7/#8") + ") and cutting walkability from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "%.";
+        statusNote = "Option 0 turns " + s.name + " into a Dual-Language-only campus, cutting walkability from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "%. Option 1 / 5A keeps neighborhood walk access intact (" + o1Wz.walk_pct.toFixed(1) + "%).";
       } else if (s.name === "Deer Creek") {
-        statusNote = "Currently " + m.util_2026_27_pct + "% full, but approved nearby homes add +" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " students by 2031–32 (" + Math.round(m.v2_base_2031_32).toLocaleString() + " students even with Alberta Rider open) before taking in Area #4.";
+        statusNote = "Currently " + m.util_2026_27_pct + "% full, with nearby subdivisions adding +" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " students by 2031–32. Option 1 & Option 5A keep Deer Creek at 56.6% in 2031–32 (76.3% in 2036–37) vs. 102.7% under Option 0.";
       } else if (o0Wz.walk_pct < sqWz.walk_pct - 5) {
-        statusNote = "The District Plan cuts 1-mile walk access here from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "% (avg trip " + sqWz.mean_mi.toFixed(2) + " &rarr; " + o0Wz.mean_mi.toFixed(2) + " mi). Option 1 holds it at " + o1Wz.walk_pct.toFixed(1) + "%.";
+        statusNote = "Option 0 cuts 1-mile walk access here from " + sqWz.walk_pct.toFixed(1) + "% to " + o0Wz.walk_pct.toFixed(1) + "% (avg trip " + sqWz.mean_mi.toFixed(2) + " &rarr; " + o0Wz.mean_mi.toFixed(2) + " mi). Option 1 / 5A holds it at " + o1Wz.walk_pct.toFixed(1) + "%.";
       } else {
-        statusNote = "Walkable share stays " + sqWz.walk_pct.toFixed(1) + "% today vs. " + o0Wz.walk_pct.toFixed(1) + "% under the District Plan and " + o1Wz.walk_pct.toFixed(1) + "% in Option 1.";
+        statusNote = "Walkable share sits at " + sqWz.walk_pct.toFixed(1) + "% today vs. " + o0Wz.walk_pct.toFixed(1) + "% under Option 0 and " + o1Wz.walk_pct.toFixed(1) + "% in Option 1 / 5A.";
       }
 
       var newHomeNote = Number(m.incremental_k5_2027_31) >= 1
         ? (Math.round(m.v2_base_2031_32).toLocaleString() + " students (+" + Math.round(m.incremental_k5_2027_31).toLocaleString() + " new homes)")
         : (Math.round(m.v2_base_2031_32).toLocaleString() + " students (steady)");
+
+      var walkBoxVal = STATE.layer === "current"
+        ? (sqWz.walk_pct.toFixed(1) + "% (" + sqWz.mean_mi.toFixed(2) + " mi)")
+        : (sqWz.walk_pct.toFixed(1) + "% &rarr; " + (activeWz.status === "closed" ? "Closed" : activeWz.walk_pct.toFixed(1) + "%"));
 
       document.getElementById("map-school-profile").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">' +
@@ -4459,16 +4508,34 @@ def _build_site_js() -> str:
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Students vs. Room Today</div><strong class="tabular">' + s.prelim_2026_27.toLocaleString() + " / " + cap.closure.toLocaleString() + " seats</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">2031–32 Projection</div><strong class="tabular">' + newHomeNote + "</strong></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Walk &le;1 Mi (Today &rarr; Plan)</div><strong class="tabular">' + sqWz.walk_pct.toFixed(1) + "% &rarr; " + (o0Wz.status === "closed" ? "Closed" : o0Wz.walk_pct.toFixed(1) + "%") + "</strong></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Walk &le;1 Mi (Today &rarr; ' + esc(viewShort) + ')</div><strong class="tabular">' + walkBoxVal + "</strong></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Age 65+ / Kids &lt;18</div><strong class="tabular">' + m.acs_65_plus_pct + "% / " + m.acs_kids_lt18_pct + "%</strong></div>" +
         "</div>";
     }
 
     function renderShiftCard() {
-      if (STATE.layer === "option1") {
+      if (STATE.layer === "current") {
+        var sqRec = data.options.find(function (o) { return o.option_id === "Status_Quo_Baseline"; });
+        var sqUt = sqRec ? sqRec.variants.v2_Base.schools_util_pct : { "Alberta Rider": 51.1, "Deer Creek": 93.3, Tualatin: 55.8, Bridgeport: 99.7 };
+        document.getElementById("map-shift-card").innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '  <h3 style="margin:0;font-size:1.05rem;">Do Nothing: Current 2026–27 Lines Unchanged</h3>' +
+          '  <span class="badge badge-neutral">0 families move</span>' +
+          "</div>" +
+          '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:10px;">' +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2028–29 Moves</div><strong class="tabular">0 students (0 streets)</strong></div>' +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Walk &le;1 Mi / Busing</div><strong class="tabular">66.1% walk · +0.0 routes</strong></div>' +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2031–32 Balance</div><strong class="tabular">AR ' + sqUt["Alberta Rider"].toFixed(1) + "% · DC " + sqUt["Deer Creek"].toFixed(1) + "% · Tua " + sqUt.Tualatin.toFixed(1) + "%</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">10-Yr Net Impact</div><strong class="tabular">$0.00M (baseline)</strong></div>' +
+          "</div>" +
+          '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Tradeoff:</strong> Leaves every family at today’s school, but lets Alberta Rider slip to <strong>51.1%</strong> while new homes push Deer Creek to <strong>93.3%</strong> in 2031–32 (and <strong>113.3%</strong> by 2036–37). Use the metric selector above to inspect neighborhood demographics.</p>';
+        return;
+      }
+
+      if (STATE.layer === "option1" || STATE.layer === "option5a") {
         var nbMetaC = data.option1_nb_meta || { streets_a: 49, homes_a: 618, walk_homes_a: 320, mean_mi_a_ar: 1.02, mean_mi_a_dc: 0.76, streets_b: 41, homes_b: 458, walk_homes_b: 0, mean_mi_b_tu: 1.91, mean_mi_b_dc: 1.79 };
-        var opt1Rec = data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; });
-        var o1Moves = opt1Rec ? opt1Rec.reassigned_2028_29.toFixed(0) : "192";
+        var is5a = STATE.layer === "option5a";
+        var opt1Rec = data.options.find(function (o) { return o.option_id === (is5a ? "Option_5A_Trigger_West_Redraw" : "Option_1_North_of_Beef_Bend"); });
         var o1Ut = opt1Rec ? opt1Rec.variants.v2_Base.schools_util_pct : { "Alberta Rider": 66.0, "Deer Creek": 56.6, Tualatin: 75.5 };
         var o1Ut36 = opt1Rec ? opt1Rec.outlook_2036_base.west_utils : { "Alberta Rider": 67.2, "Deer Creek": 76.3 };
         var INFO = {
@@ -4497,9 +4564,10 @@ def _build_site_js() -> str:
         document.getElementById("map-shift-card").innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
           '  <h3 style="margin:0;font-size:1.05rem;">' + esc(curA.title) + "</h3>" +
-          '  <span class="badge badge-ok">~' + esc(o1Moves) + " students total (A + B)</span>" +
+          '  <span class="badge badge-ok">' + (is5a ? "0 in 2028–29 · ~192 when triggered" : "~192 students total (A + B)") + "</span>" +
           "</div>" +
-          '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick an Option 1 boundary move (dashed gray = old · solid green = Option 1):</div>' +
+          (is5a ? '<div style="font-size:12px;color:var(--blue-ink);background:var(--blue-tint);padding:7px 10px;border-radius:6px;margin-bottom:8px;"><strong>Timing:</strong> Holds <em>Do Nothing</em> lines in 2028–29 until TTSD releases the 3,953 model &amp; checks 2026–28 builds, then activates these exact Option 1 borders in 2029–30.</div>' : "") +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick a boundary move (dashed gray = old · solid green = new):</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
           '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "A" ? " active" : "") + '" data-area="A">Area A: Beef Bend → AR (~75)</button>' +
           '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "B" ? " active" : "") + '" data-area="B">Area B: Tualatin E. of 99W → Tualatin (~118)</button>' +
@@ -4527,6 +4595,36 @@ def _build_site_js() -> str:
         }
         return;
       }
+
+      if (STATE.layer === "option2") {
+        var o2Allowed = [1, 2, 7, 8, 9];
+        var sh2 = data.shifts.find(function (x) { return x.shift_num === STATE.selectedShift && o2Allowed.indexOf(x.shift_num) !== -1; }) || data.shifts[0];
+        document.getElementById("map-shift-card").innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '  <h3 style="margin:0;font-size:1.05rem;">Option 2: 2-Yr Construction Swing + Reopen AR</h3>' +
+          '  <span class="badge badge-info">Reopens 2030–31 at 77.6%</span>' +
+          "</div>" +
+          '<p style="font-size:12.5px;margin:0 0 8px;color:var(--ink-2);"><strong>Two phases:</strong> In 2028–30, AR temporarily hosts Durham &amp; Bridgeport construction (saving $2.5M in portables). Starting 2030–31, AR reopens and takes west growth while East Dual-Language hubs (<strong>#' + o2Allowed.join(", #") + "</strong>) remain active (<strong>53.5% walking</strong>, <strong>+15.44</strong> ongoing + <strong>14</strong> swing routes).</p>" +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Inspect an ongoing East-Side shift (#1, #2, #7, #8, #9):</div>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
+          o2Allowed.map(function (num) {
+            return '<button type="button" class="pill-btn map-pick-o2-shift' + (num === sh2.shift_num ? " active" : "") + '" data-sh="' + num + '" style="padding:3px 9px;font-size:11.5px;">#' + num + "</button>";
+          }).join("") +
+          "</div>" +
+          '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:8px;">' +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Ongoing Area #' + sh2.shift_num + '</div><strong class="tabular">' + esc(sh2.sending_school) + " &rarr; " + esc(sh2.receiving_school) + "</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Homes / Walk Loss</div><strong class="tabular">' + sh2.n_res_parcels.toLocaleString() + " homes · " + sh2.parcels_losing_walk_zone.toLocaleString() + " lose walk</strong></div>" +
+          "</div>" +
+          '<p style="font-size:12px;margin:0;color:var(--muted);"><strong>Where it is:</strong> ' + esc(sh2.neighborhood_desc) + ".</p>";
+        document.querySelectorAll(".map-pick-o2-shift").forEach(function (b) {
+          b.addEventListener("click", function () {
+            STATE.selectedShift = parseInt(b.getAttribute("data-sh"), 10);
+            renderMap();
+          });
+        });
+        return;
+      }
+
       var sh = data.shifts.find(function (x) { return x.shift_num === STATE.selectedShift; }) || data.shifts[0];
       var switchNote = STATE.layer !== "option0" ? ' <span class="text-muted" style="font-weight:400;">(clicking # highlights it on map)</span>' : "";
       document.getElementById("map-shift-card").innerHTML =
@@ -4628,7 +4726,7 @@ def _build_site_js() -> str:
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">School Today (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " miles by road</div></div>" +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Area #" + sr[3] + ")" : "") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Beef Bend + E. of 99W)</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " miles by road</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 - Recommendation</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " miles by road</div></div>" +
           "</div>";
         var clrBtn = document.getElementById("map-clear-pin-btn");
         if (clrBtn) {
@@ -4666,7 +4764,7 @@ def _build_site_js() -> str:
         }).join("") +
         "</tbody>";
 
-      tbl.querySelectorAll("tbody tr[data-opt-id]").forEach(function (tr) {
+      tbl.querySelectorAll("tbody tr[data-st-idx]").forEach(function (tr) {
         tr.addEventListener("click", function () {
           STATE.selectedStreetIdx = parseInt(tr.getAttribute("data-st-idx"), 10);
           var sr = rows[STATE.selectedStreetIdx];
@@ -5167,7 +5265,7 @@ def _build_site_js() -> str:
   /* ================= PAGE 5: FACT-CHECK & PUBLIC RECORDS ================= */
   function initFactCheckPage() {
     var data = window.TTSD_DATA;
-    var STATE = { rVerdict: "all", rQuery: "", sCategory: "all", sQuery: "" };
+    var STATE = { rVerdict: "all", rSource: "all", rQuery: "", sCategory: "all", sQuery: "" };
     var vc = data.meta.verdict_counts;
     var CAT_LABELS = {
       births_and_demographics: "Births & Census",
@@ -5182,102 +5280,105 @@ def _build_site_js() -> str:
       timeline_and_governance: "Timeline & Vote"
     };
 
+    var pdfBase = data.meta.closure_report_pdf_url || "";
+    var ALL_CHECKS = (data.claims || []).map(function (c) {
+      return {
+        sourceType: "report",
+        verdictKey: c.verdict,
+        badgeCls: verdictBadgeClass(c.verdict),
+        badgeTxt: verdictLabel(c.verdict),
+        extUrl: pdfBase + "#page=" + c.pdf_page,
+        extLbl: "Closure Report p. " + c.pdf_page,
+        tagLbl: CAT_LABELS[c.category] || c.category.replace(/_/g, " "),
+        title: c.claim_summary,
+        summary: c.explanation,
+        facts: [],
+        links: []
+      };
+    }).concat((data.meeting_claims || []).map(function (c) {
+      var vk = c.verdict_group === "verified" ? "verified" : (c.verdict_group === "unverifiable" ? "unverifiable_publicly" : "verified_with_caveat");
+      return {
+        sourceType: "outside",
+        verdictKey: vk,
+        badgeCls: verdictBadgeClass(vk),
+        badgeTxt: c.verdict_label,
+        extUrl: "",
+        extLbl: "",
+        tagLbl: c.stakeholder + " · " + c.meeting_ref,
+        title: c.claim_quote,
+        summary: c.plain_english_summary,
+        facts: c.verified_facts || [],
+        links: c.sources || []
+      };
+    }));
+
+    var cntMap = { all: ALL_CHECKS.length, discrepancy: 0, unverifiable_publicly: 0, verified_with_caveat: 0, verified: 0 };
+    var srcCnt = { all: ALL_CHECKS.length, report: 0, outside: 0 };
+    ALL_CHECKS.forEach(function (ch) {
+      if (cntMap[ch.verdictKey] != null) cntMap[ch.verdictKey] += 1;
+      srcCnt[ch.sourceType] = (srcCnt[ch.sourceType] || 0) + 1;
+    });
+
     document.getElementById("fc-summary-cards").innerHTML = [
-      { label: "Tested Closure Claims", val: String(data.claims.length) + " Claims", sub: (vc.verified || 3) + " exact · " + (vc.verified_with_caveat || 12) + " need missing context", cls: "text-blue", cardCls: "card" },
-      { label: "Data Error Found", val: String(vc.discrepancy || 1) + " Mismatch", sub: "County birth chart (p. 5) is ~300/yr off", cls: "text-err", cardCls: "card card-danger" },
-      { label: "Missing Public Math", val: String(vc.unverifiable_publicly || 4) + " Unreleased", sub: "Split-grade counts, $2.5M swing & 3,953 model", cls: "text-warn", cardCls: "card" },
-      { label: "Questions for TTSD", val: String(data.technical_questions.length) + " Requests", sub: "Missing records to release before the vote", cls: "card-ok text-ok", cardCls: "card card-featured" }
+      { label: "Total Fact-Checks", val: String(ALL_CHECKS.length) + " Checks", sub: srcCnt.report + " Closure Report + " + srcCnt.outside + " Timeline, Bond & City", cls: "text-blue", cardCls: "card" },
+      { label: "Data Error Found", val: String(cntMap.discrepancy) + " Mismatch", sub: "County birth chart (p. 5) is ~300/yr off", cls: "text-err", cardCls: "card card-danger" },
+      { label: "Missing Public Math", val: String(cntMap.unverifiable_publicly) + " Unreleased", sub: "3,953 model, split classes, $1.09M & $2.5M", cls: "text-warn", cardCls: "card" },
+      { label: "Verified / Context", val: String(cntMap.verified + cntMap.verified_with_caveat) + " Grounded", sub: cntMap.verified + " exact matches + " + cntMap.verified_with_caveat + " needing context", cls: "card-ok text-ok", cardCls: "card card-featured" }
     ].map(function (c) {
       return '<div class="' + c.cardCls + '"><div class="text-muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">' + esc(c.label) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
     }).join("");
 
-    function renderReportClaims() {
-      var pdfBase = data.meta.closure_report_pdf_url || "";
+    function renderFactChecks() {
       var pills = [
-        { id: "all", lbl: "All (" + data.claims.length + ")" },
-        { id: "discrepancy", lbl: "Data Mismatch (" + vc.discrepancy + ")" },
-        { id: "unverifiable_publicly", lbl: "Not Released (" + vc.unverifiable_publicly + ")" },
-        { id: "verified_with_caveat", lbl: "Needs Context (" + vc.verified_with_caveat + ")" },
-        { id: "verified", lbl: "Exact Match (" + vc.verified + ")" }
+        { id: "all", lbl: "All (" + cntMap.all + ")" },
+        { id: "discrepancy", lbl: "Data Mismatch (" + cntMap.discrepancy + ")" },
+        { id: "unverifiable_publicly", lbl: "Not Public (" + cntMap.unverifiable_publicly + ")" },
+        { id: "verified_with_caveat", lbl: "Needs Context (" + cntMap.verified_with_caveat + ")" },
+        { id: "verified", lbl: "Exact Match (" + cntMap.verified + ")" }
       ];
       var pWrap = document.getElementById("fc-r-verdict-pills");
       pWrap.innerHTML = pills.map(function (p) { return '<button type="button" class="pill-btn' + (STATE.rVerdict === p.id ? " active" : "") + '" data-v="' + p.id + '">' + esc(p.lbl) + "</button>"; }).join("");
-      pWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.rVerdict = b.getAttribute("data-v"); renderReportClaims(); }); });
+      pWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.rVerdict = b.getAttribute("data-v"); renderFactChecks(); }); });
+
+      var srcPills = [
+        { id: "all", lbl: "All Sources (" + srcCnt.all + ")" },
+        { id: "report", lbl: "Closure Report (" + srcCnt.report + ")" },
+        { id: "outside", lbl: "Timeline, Bond & City (" + srcCnt.outside + ")" }
+      ];
+      var sWrap = document.getElementById("fc-r-source-pills");
+      if (sWrap) {
+        sWrap.innerHTML = srcPills.map(function (p) { return '<button type="button" class="pill-btn' + (STATE.rSource === p.id ? " active" : "") + '" data-src="' + p.id + '">' + esc(p.lbl) + "</button>"; }).join("");
+        sWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.rSource = b.getAttribute("data-src"); renderFactChecks(); }); });
+      }
 
       var q = STATE.rQuery.trim().toLowerCase();
-      var filtered = data.claims.filter(function (c) {
-        if (STATE.rVerdict !== "all" && c.verdict !== STATE.rVerdict) return false;
-        if (q && [c.claim_summary, c.explanation, CAT_LABELS[c.category] || ""].join(" ").toLowerCase().indexOf(q) === -1) return false;
+      var filtered = ALL_CHECKS.filter(function (c) {
+        if (STATE.rVerdict !== "all" && c.verdictKey !== STATE.rVerdict) return false;
+        if (STATE.rSource !== "all" && c.sourceType !== STATE.rSource) return false;
+        if (q && [c.title, c.summary, c.tagLbl, c.facts.join(" ")].join(" ").toLowerCase().indexOf(q) === -1) return false;
         return true;
       });
       var list = document.getElementById("fc-report-list");
       list.innerHTML = filtered.length ? filtered.map(function (c) {
-        var catLbl = CAT_LABELS[c.category] || c.category.replace(/_/g, " ");
+        var factsHtml = c.facts.length ? ('<ul style="padding-left:18px;font-size:13.5px;margin:8px 0 0;color:var(--ink-2);">' + c.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>") : "";
+        var linksHtml = c.links.length ? ('<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' + c.links.map(function (src) {
+          var ext = src.kind === "external" || src.url.indexOf("http") === 0;
+          return '<a class="btn btn-sm" href="' + esc(src.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(src.label) + (ext ? " &#8599;" : " &rarr;") + "</a>";
+        }).join("") + "</div>") : "";
         return (
           '<article class="card">' +
           '  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">' +
-          '    <span class="' + verdictBadgeClass(c.verdict) + '">' + esc(verdictLabel(c.verdict)) + "</span>" +
-          '    <a class="ext-badge" href="' + esc(pdfBase + "#page=" + c.pdf_page) + '" target="_blank" rel="noopener noreferrer">District Report p. ' + esc(c.pdf_page) + " &#8599;</a>" +
-          '    <span class="badge badge-neutral">' + esc(catLbl) + "</span>" +
+          '    <span class="' + c.badgeCls + '">' + esc(c.badgeTxt) + "</span>" +
+          (c.extUrl ? '    <a class="ext-badge" href="' + esc(c.extUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.extLbl) + " &#8599;</a>" : "") +
+          '    <span class="badge badge-neutral">' + esc(c.tagLbl) + "</span>" +
           "  </div>" +
-          '  <h3 style="font-size:1rem;">' + esc(c.claim_summary) + "</h3>" +
-          '  <p style="font-size:13.5px;margin-bottom:0;">' + esc(c.explanation) + "</p>" +
+          '  <h3 style="font-size:1rem;">' + (c.sourceType === "outside" ? "&ldquo;" + esc(c.title) + "&rdquo;" : esc(c.title)) + "</h3>" +
+          '  <p style="font-size:13.5px;margin-bottom:0;">' + esc(c.summary) + "</p>" +
+          factsHtml +
+          linksHtml +
           "</article>"
         );
-      }).join("") : '<div class="card text-muted">No Closure Report claims match this search or filter.</div>';
-    }
-
-    function renderTechQuestions() {
-      var wrap = document.getElementById("fc-questions-grid");
-      wrap.innerHTML = data.technical_questions.map(function (q) {
-        return (
-          '<article class="card">' +
-          '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
-          '    <span class="badge badge-info">Question ' + esc(q.num) + "</span>" +
-          '    <button type="button" class="btn btn-sm fc-copy-q no-print" data-qnum="' + esc(q.num) + '">Copy</button>' +
-          "  </div>" +
-          '  <h3>' + esc(q.title) + "</h3>" +
-          '  <p style="font-size:13.5px;margin-bottom:8px;">' + esc(q.question) + "</p>" +
-          '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">' +
-          '    <span class="text-muted">Source: ' + esc(q.citation) + "</span>" +
-          (q.external_url ? '<a href="' + esc(q.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">' + esc(q.external_label) + "</a>" : "") +
-          "  </div>" +
-          "</article>"
-        );
-      }).join("");
-      wrap.querySelectorAll(".fc-copy-q").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var q = data.technical_questions.find(function (x) { return x.num === btn.getAttribute("data-qnum"); });
-          if (q) copyText(q.num + ". " + q.title + "\n" + q.question + " (" + q.citation + ")", btn);
-        });
-      });
-      document.getElementById("fc-copy-all-q").addEventListener("click", function (e) {
-        copyText(data.technical_questions.map(function (q) { return q.num + ". " + q.title + "\n" + q.question + "\n[Source: " + q.citation + "]"; }).join("\n\n"), e.currentTarget);
-      });
-    }
-
-    function renderMeetings() {
-      document.getElementById("fc-events-grid").innerHTML = data.meeting_events.map(function (ev) {
-        var ext = ev.source_kind === "external" || ev.url.indexOf("http") === 0;
-        return '<article class="card"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span class="badge badge-info">' + esc(ev.date) + "</span>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Our Review</span>') + '</div><h3 style="font-size:0.98rem;">' + esc(ev.title) + '</h3><p style="font-size:12.5px;margin-bottom:8px;">' + esc(ev.summary) + '</p><a href="' + esc(ev.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="font-size:12px;font-weight:700;">' + esc(ev.source_label) + (ext ? " &#8599;" : " &rarr;") + "</a></article>";
-      }).join("");
-
-      document.getElementById("fc-meetings-list").innerHTML = data.meeting_claims.map(function (c) {
-        var badgeCls = c.verdict_group === "verified" ? "badge badge-ok" : (c.verdict_group === "unverifiable" ? "badge badge-neutral" : "badge badge-warn");
-        return (
-          '<article class="card">' +
-          '  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><span class="' + badgeCls + '">' + esc(c.verdict_label) + '</span><span class="badge badge-info">' + esc(c.stakeholder) + '</span><span class="text-muted" style="font-size:12px;">' + esc(c.meeting_ref) + "</span></div>" +
-          '  <div class="pull-quote">&ldquo;' + esc(c.claim_quote) + "&rdquo;</div>" +
-          '  <p style="font-weight:600;margin-bottom:8px;">' + esc(c.plain_english_summary) + "</p>" +
-          '  <ul style="padding-left:18px;font-size:13.5px;margin:0 0 8px;">' + c.verified_facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
-          '  <div class="tech-detail">' + esc(c.technical_detail) + "</div>" +
-          '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' + c.sources.map(function (src) {
-            var ext = src.kind === "external" || src.url.indexOf("http") === 0;
-            return '<a class="btn btn-sm" href="' + esc(src.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(src.label) + (ext ? " &#8599;" : " &rarr;") + "</a>";
-          }).join("") + "</div>" +
-          "</article>"
-        );
-      }).join("");
+      }).join("") : '<div class="card text-muted">No fact-checks match this search or filter.</div>';
     }
 
     function renderSources() {
@@ -5300,12 +5401,10 @@ def _build_site_js() -> str:
         }).join("") + "</tbody>";
     }
 
-    document.getElementById("fc-r-search").addEventListener("input", function (e) { STATE.rQuery = e.target.value; renderReportClaims(); });
+    document.getElementById("fc-r-search").addEventListener("input", function (e) { STATE.rQuery = e.target.value; renderFactChecks(); });
     document.getElementById("fc-s-search").addEventListener("input", function (e) { STATE.sQuery = e.target.value; renderSources(); });
 
-    renderReportClaims();
-    renderMeetings();
-    renderTechQuestions();
+    renderFactChecks();
     renderSources();
   }
 
@@ -5739,7 +5838,7 @@ def _render_overview_old_html() -> str:
           <a class="card card-interactive" href="options.html" style="color:inherit;"><span class="badge badge-info">Parents &amp; Neighbors</span><h3 style="margin-top:8px;">Scenario &amp; Busing Lab</h3><p style="font-size:13px;margin:0;">Toggle Kingston Terrace pace, capacity standards &amp; 30% vs. 100% busing cost shares.</p></a>
           <a class="card card-interactive" href="map.html#street-lookup" style="color:inherit;"><span class="badge badge-info">Check Your Street</span><h3 style="margin-top:8px;">1,696-Street Lookup</h3><p style="font-size:13px;margin:0;">Search any street to compare Current vs. Option 0 &amp; Option 1 + 1.0-mi walk rings.</p></a>
           <a class="card card-interactive" href="forecast.html#methodology" style="color:inherit;"><span class="badge badge-ok">Model &amp; FLO Audit</span><h3 style="margin-top:8px;">Forecast vs. FLO</h3><p style="font-size:13px;margin:0;">See our 5-step causal methodology, 2015–25 backtest wins &amp; FLO school comparison.</p></a>
-          <a class="card card-interactive" href="action.html" style="color:inherit;"><span class="badge badge-warn">Public Comment</span><h3 style="margin-top:8px;">3-Min Script &amp; Deck</h3><p style="font-size:13px;margin:0;">Practice timed testimony, copy the 8 technical board questions &amp; inspect 12 slides.</p></a>
+          <a class="card card-interactive" href="action.html" style="color:inherit;"><span class="badge badge-warn">Public Comment</span><h3 style="margin-top:8px;">18 FAQs, Script &amp; Deck</h3><p style="font-size:13px;margin:0;">Browse 18 common FAQs, practice timed testimony &amp; inspect 12 slides.</p></a>
         </div>
       </div>
     </section>"""
@@ -5916,7 +6015,7 @@ def _render_handover_html() -> str:
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="badge badge-info">Area 5 · Legal, Bond, Deed &amp; Public-Claim Verification</span>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
-              <a href="factcheck.html" style="font-size:12.5px;font-weight:700;">Open 20-Claim Ledger &rarr;</a>
+              <a href="factcheck.html" style="font-size:12.5px;font-weight:700;">Open 26-Check Fact-Check Ledger &rarr;</a>
               <a href="reports/nov19_legal_bond_rhetoric_analysis.html" style="font-size:12.5px;font-weight:700;">Read Nov. 19 Legal &amp; Bond Audit &rarr;</a>
             </div>
           </div>
@@ -5957,14 +6056,14 @@ def _render_handover_html() -> str:
 
           <a class="card card-interactive" href="factcheck.html" style="color:inherit;">
             <span class="badge badge-warn">Tab 4 · Fact-Check</span>
-            <h3 style="margin-top:8px;">20 Claims &amp; 8 Board Asks</h3>
-            <p style="font-size:13px;margin:0;">Inspect verified vs. missing data across <code>20</code> Closure Report claims, <code>6</code> public-record checks, and <code>8</code> unanswered Board requests.</p>
+            <h3 style="margin-top:8px;">26 Public-Record Checks</h3>
+            <p style="font-size:13px;margin:0;">Inspect verified vs. missing data across <code>26</code> public-record checks (<code>20</code> Closure Report + <code>6</code> timeline, bond &amp; city checks) and all <code>103</code> source records.</p>
           </a>
 
           <a class="card card-interactive" href="options.html" style="color:inherit;">
             <span class="badge badge-ok">Tab 5 · Scenario Lab</span>
             <h3 style="margin-top:8px;">Conclusion &amp; Recommendations</h3>
-            <p style="font-size:13px;margin:0;">See the recommended keep-open alternatives (<code>Option 1</code> &amp; <code>1b</code>) and stress-test homebuilding pace, room rules, and busing costs.</p>
+            <p style="font-size:13px;margin:0;">See our recommended keep-open path (<code>Option 1</code> &amp; <code>5A</code>) and stress-test homebuilding pace, room rules, and busing costs.</p>
           </a>
 
           <a class="card card-interactive" href="action.html" style="color:inherit;">
@@ -5998,7 +6097,7 @@ def _render_handover_html() -> str:
               <li style="margin-bottom:8px;"><strong>Exact Data Separation &amp; Conservation:</strong> Audited ODE counts (<code>&le;2025–26</code>) are never mixed with preliminary Nov. 2026 headcounts (<code>4,338</code>), and every policy option conserves exact district enrollment (<code>4,282.9</code> in <code>2031–32</code>; <code>max |diff| = 9.09e-13</code>).</li>
               <li style="margin-bottom:8px;"><strong>No Housing Double-Counting:</strong> Verify in <a href="forecast.html">Forecast &amp; FLO</a> how <code>2016–25</code> historical building rates are subtracted from active subdivisions before adding net excess students (<code>+176.6</code> Deer Creek, <code>0.0</code> AR).</li>
               <li style="margin-bottom:8px;"><strong>Walk-Zone &amp; Transport Accounting:</strong> Test in <a href="options.html">Scenario Lab</a> how switching between <em>Exclude Transport</em>, <em>30% Local</em>, and <em>100% Gross</em> changes Option 0’s financial case.</li>
-              <li><strong>Open Transparency Gaps:</strong> Inspect the <code>8</code> unanswered technical requests for TTSD on <a href="factcheck.html">Fact-Check</a>—especially releasing the unpublished Nov. 2026 <code>3,953</code> model, <code>1994/2001</code> deeds, parcel GIS files, and the <code>88%/90%</code> TWI retention formula.</li>
+              <li><strong>Open Transparency Gaps:</strong> Review the 5 pre-vote questions on <a href="index.html#questions-before-voting">Overview</a>, the 26 public checks on <a href="factcheck.html">Fact-Check</a>, and the detailed <a href="reports/04_technical_questions_for_ttsd.html">8 Questions for TTSD</a> report—especially releasing the unpublished Nov. 2026 <code>3,953</code> model, <code>1994/2001</code> deeds, parcel GIS files, and the <code>88%/90%</code> TWI retention formula.</li>
             </ol>
           </div>
           <div class="card">
@@ -6295,6 +6394,20 @@ def _render_index_html() -> str:
           </article>
         </div>
 
+        <div class="card-subtle" id="questions-before-voting" style="margin:0 0 16px;padding:14px 18px;">
+          <strong style="display:block;font-size:14px;margin-bottom:8px;">Even If Closure Is Considered: 5 Questions TTSD Should Answer Before Voting</strong>
+          <ul style="padding-left:18px;margin:0;font-size:13.5px;color:var(--ink-2);">
+            <li style="margin-bottom:5px;"><strong>Publish the 3,953 forecast &amp; fix page 5 births:</strong> Release the unpublished math behind dropping 2028–29 enrollment from FLO’s 4,276 to 3,953—and explain why page 5 shows ~300 fewer county births per year than Oregon health records.</li>
+            <li style="margin-bottom:5px;"><strong>Show how Deer Creek handles 1,577 approved homes:</strong> Explain why closing Alberta Rider won’t push Deer Creek past 100% capacity or require portables as Kingston Terrace builds out through 2036.</li>
+            <li style="margin-bottom:5px;"><strong>Count full busing &amp; classroom staffing costs:</strong> Show true net savings after removing $374k/year in teacher pay that follows students and adding up to $18.68M ($5.60M local) in added bus routes and construction shuttles.</li>
+            <li style="margin-bottom:5px;"><strong>Compare Option 1 side by side:</strong> Explain why smaller boundary updates keeping all 11 schools open—without Dual-Language-only conversions—were not tested before recommending a permanent closure.</li>
+            <li><strong>Protect the 2005 building if used as swing space:</strong> Commit in writing to keep District ownership of Alberta Rider if used temporarily during Durham and Bridgeport construction, instead of selling a campus that would cost $100M+ to replace.</li>
+          </ul>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);">
+            See the full record-by-record ledger on <a href="factcheck.html"><strong>Fact-Check &amp; Public Records</strong></a> or copy the detailed staff data requests in <a href="reports/04_technical_questions_for_ttsd.html"><strong>Technical Questions for TTSD</strong></a>.
+          </p>
+        </div>
+
         <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
           <a href="options.html">Open Interactive Scenario Lab &rarr;</a>
         </p>
@@ -6516,15 +6629,17 @@ def _render_map_html() -> str:
 
         <div class="card" style="margin-bottom:16px;">
           <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-            <strong>How to read this map:</strong> Choose a view below. In the <strong>District Closure Plan</strong>, colored patches show 8 moved elementary neighborhoods (<code>#1–#9</code>; #5 is a middle-school change). In <strong>Option 1 (North of Beef Bend + Tualatin E. of 99W)</strong>, <strong>dashed gray lines</strong> show today’s borders, <strong>solid green lines</strong> show the new borders, <strong>Area A</strong> (blue) moves homes north of Beef Bend to Alberta Rider, and <strong>Area B</strong> (teal) moves Tualatin homes east of Hwy 99W to Tualatin ES. <strong>Click any patch, circle, or school</strong> for details—or click a street below to drop a red pin.
+            <strong>How to read this map:</strong> Switch across the <strong>5 main scenarios</strong> from the Overview table below. <strong>Do Nothing</strong> shows today’s 11 lines unchanged; <strong>Option 0</strong> shows all 8 closure moves (<code>#1–#9</code>; #5 is a middle-school change); <strong>Option 1</strong> (and <strong>Option 5A</strong> after verifying 2028 builds) shows <strong>Area A</strong> (blue, North of Beef Bend &rarr; AR) and <strong>Area B</strong> (teal, Tualatin East of 99W &rarr; Tualatin ES); <strong>Option 2</strong> shows the East Dual-Language hubs that remain after AR reopens in 2030–31. <strong>Click any patch, circle, school, or street below</strong> to inspect details.
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">MAP VIEW:</span>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">SCENARIO VIEW:</span>
               <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="pill-btn active" data-layer="option0">District Closure Plan (Shifts #1–#9)</button>
-                <button type="button" class="pill-btn" data-layer="option1">Option 1 (North of Beef Bend + Tualatin E. of 99W)</button>
-                <button type="button" class="pill-btn" data-layer="current">Neighborhood Facts (Today)</button>
+                <button type="button" class="pill-btn" data-layer="current">Do Nothing</button>
+                <button type="button" class="pill-btn active" data-layer="option0">Option 0 - District Proposal</button>
+                <button type="button" class="pill-btn" data-layer="option1">Option 1 - Recommendation</button>
+                <button type="button" class="pill-btn" data-layer="option2">Option 2 - 2-Yr Construction Swing</button>
+                <button type="button" class="pill-btn" data-layer="option5a">Option 5A - Pause &amp; Verify</button>
               </div>
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;">
@@ -6859,58 +6974,29 @@ def _render_factcheck_html() -> str:
         <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Where numbers match:</strong> District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338), resident births fell 9 straight years before ticking up to 891, and leaving lines alone leaves Alberta Rider ~half full.</li>
           <li style="margin-bottom:6px;"><strong>Where records disagree or are missing:</strong> Page 5’s county birth chart shows roughly 300 fewer births/year than audited state health records (2024–25), while the numbers behind <strong>3,953</strong> students, blended classes, and <strong>$2.5M</strong> swing savings were never published.</li>
-          <li><strong>8 requests &amp; FAQ home:</strong> Copy our <a href="#questions-for-ttsd"><strong>8 Questions for TTSD</strong></a> below, or browse all 18 plain-English Q&amp;As on <a href="action.html#faq"><strong>FAQ &amp; Board Q&amp;A</strong></a>.</li>
+          <li><strong>Before voting &amp; FAQs:</strong> Read our <a href="index.html#questions-before-voting"><strong>5 Questions TTSD Should Answer Before Voting</strong></a> on Overview, jump to <a href="#public-records"><strong>Public Records Used</strong></a> below, or browse 18 Q&amp;As on <a href="action.html#faq"><strong>FAQ &amp; Board Q&amp;A</strong></a>.</li>
         </ul>
 
         <div id="fc-summary-cards" class="grid-4"></div>
       </div>
     </section>
 
-    <section class="band band-surface" id="closure-claims">
+    <section class="band band-surface" id="fact-checks">
       <div class="container">
-        <div style="margin-bottom:14px;">
-          <span class="eyebrow">Part 1 · 20 Claims Checked Against Public Data</span>
-          <h2 style="margin-bottom:4px;">Closure Report Claims (20)</h2>
-          <p class="text-muted" style="margin:0;font-size:14px;">Click a result button below or type a keyword to check what the District’s 62-page Closure Report gets right, where context is missing, and what records were never published.</p>
-        </div>
-
         <div class="card" style="margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">FILTER BY RESULT:</span>
               <div id="fc-r-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
             </div>
-            <input id="fc-r-search" type="search" placeholder="Search claims (e.g. 3,953, births, savings)..." style="min-width:250px;" />
+            <input id="fc-r-search" type="search" placeholder="Search all 26 checks (e.g. 3,953, births, Woodward, crosswalk)..." style="min-width:260px;flex:1;" />
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border-light);">
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);">SOURCE:</span>
+            <div id="fc-r-source-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
         </div>
         <div id="fc-report-list" style="display:flex;flex-direction:column;gap:12px;"></div>
-      </div>
-    </section>
-
-    <section class="band" id="outside-records">
-      <div class="container">
-        <div style="margin-bottom:14px;">
-          <span class="eyebrow">Public Timeline &amp; Record Checks · 3 Events · 6 Linked Checks</span>
-          <h2 style="margin-bottom:4px;">Key Bond, Traffic &amp; Timeline Records</h2>
-          <p class="text-muted" style="margin:0;font-size:14px;">Additional public records from the November rollout, Tigard City Council (Bull Mountain crosswalk), bond law, and school facilities data.</p>
-        </div>
-
-        <div id="fc-events-grid" class="grid-3" style="margin-bottom:16px;"></div>
-        <div id="fc-meetings-list" class="grid-2"></div>
-      </div>
-    </section>
-
-    <section class="band band-surface" id="questions-for-ttsd">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <span class="eyebrow">Open Transparency Gaps · Ready to Copy</span>
-            <h2 style="margin-bottom:4px;">8 Questions for TTSD Before the Vote</h2>
-            <p class="text-muted" style="margin:0;font-size:14px;">Eight specific, fair requests asking District staff and FLO Analytics to release the missing numbers before a final School Board vote.</p>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm no-print" id="fc-copy-all-q">Copy All 8 Questions</button>
-        </div>
-        <div id="fc-questions-grid" class="grid-2"></div>
       </div>
     </section>
 
@@ -7026,7 +7112,7 @@ def _render_action_html() -> str:
         <div id="act-slide-card" class="card"></div>
 
         <p class="no-print" style="margin:20px 0 0;font-size:13.5px;font-weight:700;">
-          <a href="factcheck.html#questions-for-ttsd">Read All 20 Fact-Checks &amp; 8 Questions for TTSD &rarr;</a>
+          <a href="factcheck.html">Read All 26 Fact-Checks &amp; Public Records &rarr;</a>
           <span class="text-muted" style="margin:0 8px;">&middot;</span>
           <a href="options.html">Open Scenario Lab &rarr;</a>
           <span class="text-muted" style="margin:0 8px;">&middot;</span>

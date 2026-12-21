@@ -270,6 +270,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         'id="sec-scenarios"',
         'id="home-all-options-table"',
         'id="sec-conclusion"',
+        'id="questions-before-voting"',
         "Tigard-Tualatin School District",
         "Alberta Rider Elementary School",
         "reports.html#replacement-evidence",
@@ -309,15 +310,23 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
 
     factcheck_html = (DOCS_DIR / "factcheck.html").read_text(encoding="utf-8")
     for tok in (
-        'id="closure-claims"',
-        'id="outside-records"',
-        'id="questions-for-ttsd"',
-        'id="fc-questions-grid"',
+        'id="fact-checks"',
+        'id="fc-report-list"',
+        'id="fc-r-source-pills"',
         'id="public-records"',
         'id="fc-sources-table"',
         'id="fc-r-verdict-pills"',
+        'index.html#questions-before-voting',
     ):
         assert tok in factcheck_html, f"Missing {tok!r} in factcheck.html"
+    assert 'id="fc-events-grid"' not in factcheck_html
+    assert "3 key November milestones" not in factcheck_html
+    assert 'id="questions-for-ttsd"' not in factcheck_html
+    assert 'id="fc-questions-grid"' not in factcheck_html
+    assert "Public-Record Fact-Checks (26)" not in factcheck_html
+    assert 'id="closure-claims"' not in factcheck_html
+    assert 'id="outside-records"' not in factcheck_html
+    assert 'id="fc-meetings-list"' not in factcheck_html
     assert "fc-tabs" not in factcheck_html
     assert "fc-tab-faq" not in factcheck_html
     assert "fc-qa-list" not in factcheck_html
@@ -339,7 +348,14 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Step 2" not in map_html
     assert "Step 3" not in map_html
     assert "Charles F. Tigard" in map_html
-    assert "Option 1 (North of Beef Bend + Tualatin E. of 99W)" in map_html
+    for lbl in (
+        "Do Nothing",
+        "Option 0 - District Proposal",
+        "Option 1 - Recommendation",
+        "Option 2 - 2-Yr Construction Swing",
+        "Option 5A - Pause &amp; Verify",
+    ):
+        assert lbl in map_html, f"Missing {lbl!r} in map.html"
     assert "Shift #6" not in map_html
     assert "Shift #6" not in index_html
     assert "Shift #6" not in options_html
@@ -370,6 +386,8 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Option 0 - District Proposal" in site_js
     assert "Option 2 - 2-Yr Construction Swing" in site_js
     assert 'k !== "west_side_super_zone"' in site_js
+    assert 'tbody tr[data-opt-id]' in site_js
+    assert 'tbody tr[data-st-idx]' in site_js
     assert '{ href: "handover.html", label: "Handover" }' not in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
     assert '{ href: "action.html", label: "FAQ & Board Q&A" }' in site_js

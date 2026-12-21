@@ -66,15 +66,17 @@
 
         <div class="card" style="margin-bottom:16px;">
           <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-            <strong>How to read this map:</strong> Choose a view below. In the <strong>District Closure Plan</strong>, colored patches show 8 moved elementary neighborhoods (<code>#1–#9</code>; #5 is a middle-school change). In <strong>Option 1 (North of Beef Bend + Tualatin E. of 99W)</strong>, <strong>dashed gray lines</strong> show today’s borders, <strong>solid green lines</strong> show the new borders, <strong>Area A</strong> (blue) moves homes north of Beef Bend to Alberta Rider, and <strong>Area B</strong> (teal) moves Tualatin homes east of Hwy 99W to Tualatin ES. <strong>Click any patch, circle, or school</strong> for details—or click a street below to drop a red pin.
+            <strong>How to read this map:</strong> Switch across the <strong>5 main scenarios</strong> from the Overview table below. <strong>Do Nothing</strong> shows today’s 11 lines unchanged; <strong>Option 0</strong> shows all 8 closure moves (<code>#1–#9</code>; #5 is a middle-school change); <strong>Option 1</strong> (and <strong>Option 5A</strong> after verifying 2028 builds) shows <strong>Area A</strong> (blue, North of Beef Bend &rarr; AR) and <strong>Area B</strong> (teal, Tualatin East of 99W &rarr; Tualatin ES); <strong>Option 2</strong> shows the East Dual-Language hubs that remain after AR reopens in 2030–31. <strong>Click any patch, circle, school, or street below</strong> to inspect details.
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">MAP VIEW:</span>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">SCENARIO VIEW:</span>
               <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="pill-btn active" data-layer="option0">District Closure Plan (Shifts #1–#9)</button>
-                <button type="button" class="pill-btn" data-layer="option1">Option 1 (North of Beef Bend + Tualatin E. of 99W)</button>
-                <button type="button" class="pill-btn" data-layer="current">Neighborhood Facts (Today)</button>
+                <button type="button" class="pill-btn" data-layer="current">Do Nothing</button>
+                <button type="button" class="pill-btn active" data-layer="option0">Option 0 - District Proposal</button>
+                <button type="button" class="pill-btn" data-layer="option1">Option 1 - Recommendation</button>
+                <button type="button" class="pill-btn" data-layer="option2">Option 2 - 2-Yr Construction Swing</button>
+                <button type="button" class="pill-btn" data-layer="option5a">Option 5A - Pause &amp; Verify</button>
               </div>
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;">
