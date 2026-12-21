@@ -731,32 +731,36 @@ SOURCE_DIRECTORY: Final[list[dict[str, str]]] = [
 SPANISH_SUMMARY: Final[dict[str, Any]] = {
     "title": "Resumen en Español — Auditoría Escolar de TTSD K–5",
     "subtitle": "Información clara e independiente basada en datos públicos antes de la votación de principios de 2027",
-    "shared_ground": "Es cierto que la matrícula de primaria K–5 en el distrito TTSD bajó un 16.1% desde 2019 (de 5,478 a 4,595 en 2025-26, y 4,338 preliminar en nov. 2026) y que dejar los límites iguales dejaría a Alberta Rider al 51% en 2031-32.",
-    "core_problem": "Sin embargo, cerrar permanentemente Alberta Rider (2005) en 2028-29 bajo la Opción 0 empujaría a Deer Creek al 102.7% en 2031-32 por 1,577 viviendas activas en Kingston Terrace, dejaría un déficit de 74 a 401 asientos en el oeste en 2036-37, reduciría el acceso caminable <=1.0 milla del 66.1% al 47.8% (-785 estudiantes) y sumaría $18.68M en transporte bruto ($5.60M locales), dejando solo +$1.84M locales netos (-$11.24M brutos).",
+    "shared_ground": "Es cierto que la matrícula de primaria K–5 en el distrito TTSD bajó un 16.1% desde 2019 (de 5,478 a 4,595 en 2025–26, y 4,338 en nov. 2026) y que dejar los límites iguales dejaría a Alberta Rider alrededor del 51% en 2031–32.",
+    "core_problem": "Sin embargo, cerrar permanentemente Alberta Rider (2005) en 2028–29 bajo la Opción 0 empujaría a Deer Creek al 102.7% en 2031–32 por 1,577 viviendas activas en Kingston Terrace, dejaría un déficit de 74 a 401 asientos en el oeste en 2036–37, reduciría el acceso caminable ≤1 milla del 66.1% al 47.8% (-785 estudiantes en 215 calles) y sumaría $18.68M en transporte total ($5.60M locales), dejando solo +$1.84M locales netos (-$11.24M pérdida neta para contribuyentes).",
     "recommendations": [
         {
             "badge": "Recomendación #1 · Opción 1",
+            "badgeCls": "badge-ok",
             "title": "Mantener las 11 escuelas abiertas (Oeste + Este equilibrados sin cierres)",
-            "detail": "Mueve 49 calles al norte de Beef Bend Rd a Alberta Rider (66.0%), 41 calles al este de la 99W a Tualatin ES y 17 calles de Bridgeport al oeste de I-5 a Tualatin ES (0 zonas caminables perdidas, acorta viajes de 3.05 a 1.68 mi y balancea el programa TWI en Kínder), dejando todas las escuelas entre 56.6% y 87.1% (Bridgeport baja de 99.7% a 84.2%), preservando 65.0% caminable con <1 ruta extra ($0.21M locales en 10 años).",
+            "detail": "Mueve 49 calles al norte de Beef Bend Rd a Alberta Rider (66.0%), 41 calles al este de la 99W a Tualatin y 17 calles de Bridgeport al oeste de I-5 a Tualatin (0 zonas caminables perdidas, acorta viajes de 3.05 a 1.68 mi y equilibra Kínder de Doble Inmersión), dejando todas las escuelas entre 56.6% y 87.1% (Bridgeport baja de 99.7% a 84.2%), preservando 65.0% caminable con <1 ruta extra ($0.21M locales en 10 años).",
         },
         {
             "badge": "Si Se Pausa · Opción 5A",
+            "badgeCls": "badge-info",
             "title": "Aplazar el voto hasta publicar el modelo de 3,953 y verificar 2026–28",
-            "detail": "La Opción 5A exige publicar primero el pronóstico de 3,953 estudiantes y verificar la construcción real en Kingston Terrace, para luego aplicar los límites de la Opción 1 sin cerrar ninguna escuela.",
+            "detail": "Mantiene todas las escuelas abiertas hasta que el distrito publique las cifras detrás de su pronóstico de 3,953 estudiantes y confirme los permisos reales en Kingston Terrace, para luego aplicar los límites de la Opción 1 sin cerrar ninguna escuela.",
         },
         {
             "badge": "Si Se Usa Durante Obras · Opción 2",
-            "title": "Uso temporal 2 años (2028–30) para Durham y Bridgeport y reapertura",
-            "detail": "La Opción 2 captura $2.50M de ahorro en aulas portátiles durante las obras de Durham y Bridgeport (neto de $1.33M brutos / $0.40M locales en autobuses temporales) y reabre Alberta Rider en 2030-31.",
+            "badgeCls": "badge-info",
+            "title": "Uso temporal de 2 años (2028–30) para Durham y Bridgeport y reapertura",
+            "detail": "Si el distrito necesita Alberta Rider temporalmente durante las obras de Durham y Bridgeport (ahorrando $2.50M en aulas portátiles, menos $1.33M brutos / $0.40M locales en autobuses temporales), mantiene el edificio de 2005 en propiedad pública y lo reabre en 2030–31.",
         },
     ],
-    "twi_note": "Impacto en programas de Doble Inmersión (TWI — Bridgeport y Metzger): En la propuesta Opción 0 (cascada B2), Bridgeport y Metzger se vuelven escuelas exclusivas de TWI y eliminan el acceso caminable local a escuelas en inglés para 2,439 lotes residenciales (#1 Metzger y #7/#8 Bridgeport), además de caer en 2034-35 bajo supuestos no publicados de 'retención del 88% y 90%'.",
+    "twi_note": "Efecto en programas de Doble Inmersión (Bridgeport y Metzger): Bajo la Opción 0 (propuesta del distrito), Bridgeport y Metzger pasan a ser escuelas exclusivas de Doble Inmersión y retiran el acceso caminable local en inglés para 2,439 viviendas en ambos vecindarios, dependiendo además de supuestos no publicados de retención del 88% y 90% a partir de 2034–35.",
     "key_facts": [
-        "La mitad (49.8%) de la caída de Alberta Rider provino de abrir Art Rutkin en 2023; la retención de familias inscritas supera el 100% (GPR 1.005).",
-        "Alberta Rider (290 estudiantes) atiende a 5 niños MÁS que Mary Woodward (285), aunque aparece como 58% vs. 63% por un reajuste de capacidad.",
-        "Bajo ORS 327.013 (70% reembolso estatal / 30% local), el transporte adicional consume 75% de los supuestos ahorros locales de la Opción 0 (+$7.44M -> +$1.84M locales; -$11.24M brutos para contribuyentes).",
+        "La mitad (49.8%) de la caída de Alberta Rider provino de abrir Art Rutkin en 2023; las familias ya inscritas permanecen de un grado a otro (retención superior al 100%, con 92.5% de captación vecinal).",
+        "Alberta Rider (290 estudiantes, construida en 2005, 0 aulas portátiles) atiende hoy a 5 niños MÁS que Mary Woodward (285, construida en 1979 con $11.44M en reparaciones pendientes y $25M asignados en el bono de mayo de 2025).",
+        "Cerrar un edificio de 2005 arriesga necesitar una nueva escuela hacia 2036 con un costo proyectado de $78.2M–$106.6M en construcción ($115M–$145M+ con intereses de bonos para todos los propietarios).",
+        "Bajo la ley estatal ORS 327.013 (70% estatal / 30% local), el transporte adicional consume el 75% de los ahorros operativos del edificio en la Opción 0 (+$7.44M → +$1.84M locales; -$11.24M brutos para contribuyentes).",
     ],
-    "cta": "Busque su calle en el Mapa Interactivo, compare los escenarios con costos de transporte o copie las 8 preguntas técnicas antes de la votación de principios de 2027.",
+    "cta": "Busque su calle en Mapas y Zonas Caminables, compare las 10 opciones en el Laboratorio de Escenarios, revise los 26 puntos en Verificación de Datos o lea las 5 preguntas clave y 18 FAQ antes de la votación de principios de 2027.",
 }
 
 QUESTION_EXTERNAL_LINKS: Final[dict[str, dict[str, str]]] = {
@@ -3631,9 +3635,10 @@ def _build_site_js() -> str:
         '  <div id="es-body"></div>' +
         '  <div style="display:flex;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">' +
         '    <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Imprimir</button>' +
-        '    <a class="btn btn-sm" href="options.html">Abrir Simulador</a>' +
-        '    <a class="btn btn-sm" href="map.html">Buscar Calle</a>' +
-        '    <a class="btn btn-sm" href="action.html">Preguntas</a>' +
+        '    <a class="btn btn-sm" href="options.html">Laboratorio de Escenarios</a>' +
+        '    <a class="btn btn-sm" href="map.html#street-lookup">Buscar Su Calle</a>' +
+        '    <a class="btn btn-sm" href="factcheck.html">Verificación de Datos</a>' +
+        '    <a class="btn btn-sm" href="action.html">5 Preguntas y FAQ</a>' +
         "  </div>" +
         "</div>";
       document.body.appendChild(es);
@@ -3710,7 +3715,7 @@ def _build_site_js() -> str:
       '<p style="font-size:14px;">' + esc(d.core_problem) + "</p>" +
       '<h3 style="margin-top:14px;">Alternativas Recomendadas</h3>' +
       d.recommendations.map(function (r) {
-        return '<div class="card-subtle" style="margin-bottom:10px;"><span class="badge badge-ok">' + esc(r.badge) + '</span><div style="font-weight:700;margin:6px 0 4px;">' + esc(r.title) + '</div><p style="margin:0;font-size:13.5px;">' + esc(r.detail) + "</p></div>";
+        return '<div class="card-subtle" style="margin-bottom:10px;"><span class="badge ' + esc(r.badgeCls || "badge-ok") + '">' + esc(r.badge) + '</span><div style="font-weight:700;margin:6px 0 4px;">' + esc(r.title) + '</div><p style="margin:0;font-size:13.5px;">' + esc(r.detail) + "</p></div>";
       }).join("") +
       '<div class="callout-v4" style="margin:12px 0;">' + esc(d.twi_note) + "</div>" +
       '<h3 style="margin-top:14px;">Datos Verificados Clave</h3><ul style="padding-left:18px;font-size:13.5px;">' +

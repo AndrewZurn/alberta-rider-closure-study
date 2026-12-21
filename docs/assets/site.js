@@ -324,9 +324,10 @@
         '  <div id="es-body"></div>' +
         '  <div style="display:flex;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">' +
         '    <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Imprimir</button>' +
-        '    <a class="btn btn-sm" href="options.html">Abrir Simulador</a>' +
-        '    <a class="btn btn-sm" href="map.html">Buscar Calle</a>' +
-        '    <a class="btn btn-sm" href="action.html">Preguntas</a>' +
+        '    <a class="btn btn-sm" href="options.html">Laboratorio de Escenarios</a>' +
+        '    <a class="btn btn-sm" href="map.html#street-lookup">Buscar Su Calle</a>' +
+        '    <a class="btn btn-sm" href="factcheck.html">Verificación de Datos</a>' +
+        '    <a class="btn btn-sm" href="action.html">5 Preguntas y FAQ</a>' +
         "  </div>" +
         "</div>";
       document.body.appendChild(es);
@@ -403,7 +404,7 @@
       '<p style="font-size:14px;">' + esc(d.core_problem) + "</p>" +
       '<h3 style="margin-top:14px;">Alternativas Recomendadas</h3>' +
       d.recommendations.map(function (r) {
-        return '<div class="card-subtle" style="margin-bottom:10px;"><span class="badge badge-ok">' + esc(r.badge) + '</span><div style="font-weight:700;margin:6px 0 4px;">' + esc(r.title) + '</div><p style="margin:0;font-size:13.5px;">' + esc(r.detail) + "</p></div>";
+        return '<div class="card-subtle" style="margin-bottom:10px;"><span class="badge ' + esc(r.badgeCls || "badge-ok") + '">' + esc(r.badge) + '</span><div style="font-weight:700;margin:6px 0 4px;">' + esc(r.title) + '</div><p style="margin:0;font-size:13.5px;">' + esc(r.detail) + "</p></div>";
       }).join("") +
       '<div class="callout-v4" style="margin:12px 0;">' + esc(d.twi_note) + "</div>" +
       '<h3 style="margin-top:14px;">Datos Verificados Clave</h3><ul style="padding-left:18px;font-size:13.5px;">' +

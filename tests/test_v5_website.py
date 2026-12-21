@@ -441,6 +441,12 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")
     payload = json.loads(site_data_js.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))
     assert len(payload["scripts"]["qa_rebuttals"]) == 18
+    es_json = json.dumps(payload["spanish_summary"], ensure_ascii=False)
+    assert "Laboratorio de Escenarios" in es_json
+    assert "Mary Woodward" in es_json
+    assert "$78.2M" in es_json
+    assert "cascada B2" not in es_json
+    assert "8 preguntas técnicas" not in es_json
 
     css_text = (DOCS_DIR / "assets" / "styles.css").read_text(encoding="utf-8")
     assert "minmax(0, 1fr)" in css_text
