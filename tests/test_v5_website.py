@@ -393,7 +393,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert 'tbody tr[data-st-idx]' in site_js
     assert '{ href: "handover.html", label: "Handover" }' not in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
-    assert '{ href: "action.html", label: "FAQ & Board Q&A" }' in site_js
+    assert '{ href: "action.html", label: "FAQ" }' in site_js
     assert "mode-toggle" not in site_js
     assert "theme-toggle-btn" not in site_js
     assert "open-glossary-btn" not in site_js
@@ -403,9 +403,10 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         site_js.index('{ href: "index.html", label: "Overview" }')
         < site_js.index('{ href: "forecast.html", label: "Forecast" }')
         < site_js.index('{ href: "map.html", label: "Maps & Walk Zones" }')
-        < site_js.index('{ href: "factcheck.html", label: "Fact-Check" }')
         < site_js.index('{ href: "options.html", label: "Scenario Lab" }')
-        < site_js.index('{ href: "action.html", label: "FAQ & Board Q&A" }')
+        < site_js.index('{ href: "factcheck.html", label: "Fact-Check" }')
+        < site_js.index('{ href: "action.html", label: "FAQ" }')
+        < site_js.index('{ href: "reports.html", label: "Evidence & Data" }')
     )
 
     site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")

@@ -4,9 +4,9 @@
     { href: "index.html", label: "Overview" },
     { href: "forecast.html", label: "Forecast" },
     { href: "map.html", label: "Maps & Walk Zones" },
-    { href: "factcheck.html", label: "Fact-Check" },
     { href: "options.html", label: "Scenario Lab" },
-    { href: "action.html", label: "FAQ & Board Q&A" },
+    { href: "factcheck.html", label: "Fact-Check" },
+    { href: "action.html", label: "FAQ" },
     { href: "reports.html", label: "Evidence & Data" }
   ];
 
@@ -271,9 +271,9 @@
         '    <a href="index.html">Overview</a>' +
         '    <a href="forecast.html">Forecast</a>' +
         '    <a href="map.html">Maps &amp; Walk Zones</a>' +
+        '    <a href="options.html">Scenario Lab</a>' +
         '    <a href="factcheck.html">Fact-Check</a>' +
-        '    <a href="options.html">Conclusion &amp; Scenarios</a>' +
-        '    <a href="action.html">FAQ &amp; Board Q&amp;A</a>' +
+        '    <a href="action.html">FAQ</a>' +
         '    <a href="reports.html">Evidence &amp; Data</a>' +
         "  </div>" +
         "</div>";
@@ -2221,15 +2221,15 @@
   /* ================= PAGE 7: ONE EVIDENCE & DOWNLOADS PAGE ================= */
   function initReportsPage() {
     var data = window.TTSD_DATA;
-    var STATE = { tab: "reports", figFilter: "All", manCat: "all", manQuery: "" };
+    var STATE = { tab: "", figFilter: "All", manCat: "all", manQuery: "" };
 
     function setTab(tabKey) {
       STATE.tab = tabKey;
       var tabs = [
-        { id: "reports", lbl: "Reports (" + data.reports_catalog.length + ")" },
+        { id: "provenance", lbl: data.manifest_summary.total_files + " Public Sources" },
+        { id: "datapack", lbl: data.data_pack.length + " CSV/JSON Files" },
         { id: "figures", lbl: data.figures.length + " Charts" },
-        { id: "datapack", lbl: data.data_pack.length + " Data Files" },
-        { id: "provenance", lbl: data.manifest_summary.total_files + " Public Sources" }
+        { id: "reports", lbl: "Written Archive (" + data.reports_catalog.length + ")" }
       ];
       var pWrap = document.getElementById("ev-lib-pills");
       if (pWrap) {
@@ -2237,7 +2237,10 @@
           return '<button type="button" class="pill-btn' + (STATE.tab === t.id ? " active" : "") + '" data-evtab="' + t.id + '">' + esc(t.lbl) + "</button>";
         }).join("");
         pWrap.querySelectorAll("button").forEach(function (b) {
-          b.addEventListener("click", function () { setTab(b.getAttribute("data-evtab")); });
+          b.addEventListener("click", function () {
+            var k = b.getAttribute("data-evtab");
+            setTab(STATE.tab === k ? "" : k);
+          });
         });
       }
       tabs.forEach(function (t) {
@@ -2255,18 +2258,17 @@
       }
     }
 
-    document.getElementById("ev-reports-grid").innerHTML = data.reports_catalog.map(function (r) {
-      return (
-        '<article class="card card-interactive">' +
-        '  <span class="badge badge-info">' + esc(r.tag) + '</span><h3 style="margin-top:8px;">' + esc(r.title) + "</h3>" +
-        '  <p style="font-size:13px;margin-bottom:12px;">' + esc(r.summary) + "</p>" +
-        '  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' +
-        '    <a href="' + esc(r.path) + '" style="font-size:12.5px;font-weight:700;">Read HTML Report &rarr;</a>' +
-        '    <a href="' + esc(r.raw_path) + '" download style="font-size:12px;color:var(--muted);">Raw .md</a>' +
-        "  </div>" +
-        "</article>"
-      );
-    }).join("");
+    document.getElementById("ev-reports-table").innerHTML =
+      "<thead><tr><th>Report</th><th>Focus</th><th>Summary</th><th>Open</th></tr></thead><tbody>" +
+      data.reports_catalog.map(function (r) {
+        return (
+          "<tr><td><strong>" + esc(r.title) + "</strong></td>" +
+          '<td><span class="badge badge-info">' + esc(r.tag) + "</span></td>" +
+          '<td class="text-muted">' + esc(r.summary) + "</td>" +
+          '<td style="white-space:nowrap;"><a class="btn btn-sm" href="' + esc(r.path) + '">Read</a> <a href="' + esc(r.raw_path) + '" download style="font-size:12px;color:var(--muted);margin-left:6px;">.md</a></td></tr>'
+        );
+      }).join("") +
+      "</tbody>";
 
     function renderFigures() {
       var filters = ["All", "Enrollment & Forecast Audit", "Housing & Neighborhoods", "Policy Options & Costs", "Boundaries & Transportation"];
@@ -2324,7 +2326,7 @@
     renderFacilityComparisonTable();
     renderFigures();
     renderManifest();
-    setTab("reports");
+    setTab("");
     syncTabFromHash();
   }
 

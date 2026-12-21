@@ -3195,9 +3195,9 @@ def _build_site_js() -> str:
     { href: "index.html", label: "Overview" },
     { href: "forecast.html", label: "Forecast" },
     { href: "map.html", label: "Maps & Walk Zones" },
-    { href: "factcheck.html", label: "Fact-Check" },
     { href: "options.html", label: "Scenario Lab" },
-    { href: "action.html", label: "FAQ & Board Q&A" },
+    { href: "factcheck.html", label: "Fact-Check" },
+    { href: "action.html", label: "FAQ" },
     { href: "reports.html", label: "Evidence & Data" }
   ];
 
@@ -3462,9 +3462,9 @@ def _build_site_js() -> str:
         '    <a href="index.html">Overview</a>' +
         '    <a href="forecast.html">Forecast</a>' +
         '    <a href="map.html">Maps &amp; Walk Zones</a>' +
+        '    <a href="options.html">Scenario Lab</a>' +
         '    <a href="factcheck.html">Fact-Check</a>' +
-        '    <a href="options.html">Conclusion &amp; Scenarios</a>' +
-        '    <a href="action.html">FAQ &amp; Board Q&amp;A</a>' +
+        '    <a href="action.html">FAQ</a>' +
         '    <a href="reports.html">Evidence &amp; Data</a>' +
         "  </div>" +
         "</div>";
@@ -5412,15 +5412,15 @@ def _build_site_js() -> str:
   /* ================= PAGE 7: ONE EVIDENCE & DOWNLOADS PAGE ================= */
   function initReportsPage() {
     var data = window.TTSD_DATA;
-    var STATE = { tab: "reports", figFilter: "All", manCat: "all", manQuery: "" };
+    var STATE = { tab: "", figFilter: "All", manCat: "all", manQuery: "" };
 
     function setTab(tabKey) {
       STATE.tab = tabKey;
       var tabs = [
-        { id: "reports", lbl: "Reports (" + data.reports_catalog.length + ")" },
+        { id: "provenance", lbl: data.manifest_summary.total_files + " Public Sources" },
+        { id: "datapack", lbl: data.data_pack.length + " CSV/JSON Files" },
         { id: "figures", lbl: data.figures.length + " Charts" },
-        { id: "datapack", lbl: data.data_pack.length + " Data Files" },
-        { id: "provenance", lbl: data.manifest_summary.total_files + " Public Sources" }
+        { id: "reports", lbl: "Written Archive (" + data.reports_catalog.length + ")" }
       ];
       var pWrap = document.getElementById("ev-lib-pills");
       if (pWrap) {
@@ -5428,7 +5428,10 @@ def _build_site_js() -> str:
           return '<button type="button" class="pill-btn' + (STATE.tab === t.id ? " active" : "") + '" data-evtab="' + t.id + '">' + esc(t.lbl) + "</button>";
         }).join("");
         pWrap.querySelectorAll("button").forEach(function (b) {
-          b.addEventListener("click", function () { setTab(b.getAttribute("data-evtab")); });
+          b.addEventListener("click", function () {
+            var k = b.getAttribute("data-evtab");
+            setTab(STATE.tab === k ? "" : k);
+          });
         });
       }
       tabs.forEach(function (t) {
@@ -5446,18 +5449,17 @@ def _build_site_js() -> str:
       }
     }
 
-    document.getElementById("ev-reports-grid").innerHTML = data.reports_catalog.map(function (r) {
-      return (
-        '<article class="card card-interactive">' +
-        '  <span class="badge badge-info">' + esc(r.tag) + '</span><h3 style="margin-top:8px;">' + esc(r.title) + "</h3>" +
-        '  <p style="font-size:13px;margin-bottom:12px;">' + esc(r.summary) + "</p>" +
-        '  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' +
-        '    <a href="' + esc(r.path) + '" style="font-size:12.5px;font-weight:700;">Read HTML Report &rarr;</a>' +
-        '    <a href="' + esc(r.raw_path) + '" download style="font-size:12px;color:var(--muted);">Raw .md</a>' +
-        "  </div>" +
-        "</article>"
-      );
-    }).join("");
+    document.getElementById("ev-reports-table").innerHTML =
+      "<thead><tr><th>Report</th><th>Focus</th><th>Summary</th><th>Open</th></tr></thead><tbody>" +
+      data.reports_catalog.map(function (r) {
+        return (
+          "<tr><td><strong>" + esc(r.title) + "</strong></td>" +
+          '<td><span class="badge badge-info">' + esc(r.tag) + "</span></td>" +
+          '<td class="text-muted">' + esc(r.summary) + "</td>" +
+          '<td style="white-space:nowrap;"><a class="btn btn-sm" href="' + esc(r.path) + '">Read</a> <a href="' + esc(r.raw_path) + '" download style="font-size:12px;color:var(--muted);margin-left:6px;">.md</a></td></tr>'
+        );
+      }).join("") +
+      "</tbody>";
 
     function renderFigures() {
       var filters = ["All", "Enrollment & Forecast Audit", "Housing & Neighborhoods", "Policy Options & Costs", "Boundaries & Transportation"];
@@ -5515,7 +5517,7 @@ def _build_site_js() -> str:
     renderFacilityComparisonTable();
     renderFigures();
     renderManifest();
-    setTab("reports");
+    setTab("");
     syncTabFromHash();
   }
 
@@ -5998,20 +6000,20 @@ def _render_handover_html() -> str:
             <p style="font-size:13px;margin:0;">See all <code>8</code> proposed shifts, compare King City 55+ vs. Bull Mountain, and search any of <code>1,696</code> streets for <code>1-mile</code> walk zones.</p>
           </a>
 
-          <a class="card card-interactive" href="factcheck.html" style="color:inherit;">
-            <span class="badge badge-warn">Tab 4 · Fact-Check</span>
-            <h3 style="margin-top:8px;">26 Public-Record Checks</h3>
-            <p style="font-size:13px;margin:0;">Inspect verified vs. missing data across <code>26</code> public-record checks (<code>20</code> Closure Report + <code>6</code> timeline, bond &amp; city checks) and all <code>103</code> source records.</p>
-          </a>
-
           <a class="card card-interactive" href="options.html" style="color:inherit;">
-            <span class="badge badge-ok">Tab 5 · Scenario Lab</span>
+            <span class="badge badge-ok">Tab 4 · Scenario Lab</span>
             <h3 style="margin-top:8px;">Conclusion &amp; Recommendations</h3>
             <p style="font-size:13px;margin:0;">See our recommended keep-open path (<code>Option 1</code> &amp; <code>5A</code>) and stress-test homebuilding pace, room rules, and busing costs.</p>
           </a>
 
+          <a class="card card-interactive" href="factcheck.html" style="color:inherit;">
+            <span class="badge badge-warn">Tab 5 · Fact-Check</span>
+            <h3 style="margin-top:8px;">26 Public-Record Checks</h3>
+            <p style="font-size:13px;margin:0;">Inspect verified vs. missing data across <code>26</code> public-record checks (<code>20</code> Closure Report + <code>6</code> timeline, bond &amp; city checks) and all <code>103</code> source records.</p>
+          </a>
+
           <a class="card card-interactive" href="action.html" style="color:inherit;">
-            <span class="badge badge-warn">Tab 6 · FAQ &amp; Board Q&amp;A</span>
+            <span class="badge badge-warn">Tab 6 · FAQ</span>
             <h3 style="margin-top:8px;">18 Board &amp; Community Questions</h3>
             <p style="font-size:13px;margin:0;">Browse <code>18</code> plain-English answers to essential School Board and taxpayer questions (property taxes, home values, split classes, busing, and Mary Woodward).</p>
           </a>
@@ -6900,7 +6902,7 @@ def _render_factcheck_html() -> str:
         <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Where numbers match:</strong> District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338), resident births fell 9 straight years before ticking up to 891, and leaving lines alone leaves Alberta Rider ~half full.</li>
           <li style="margin-bottom:6px;"><strong>Where records disagree or are missing:</strong> Page 5’s county birth chart shows roughly 300 fewer births/year than audited state health records (2024–25), while the numbers behind <strong>3,953</strong> students, blended classes, and <strong>$2.5M</strong> swing savings were never published.</li>
-          <li><strong>Before voting &amp; FAQs:</strong> Read our <a href="action.html#questions-before-voting"><strong>5 Questions TTSD Should Answer Before Voting</strong></a> and 18 Q&amp;As on <a href="action.html#faq"><strong>FAQ &amp; Board Q&amp;A</strong></a>, or jump to <a href="#public-records"><strong>Public Records Used</strong></a> below.</li>
+          <li><strong>Before voting &amp; FAQs:</strong> Read our <a href="action.html#questions-before-voting"><strong>5 Questions TTSD Should Answer Before Voting</strong></a> and 18 Q&amp;As on <a href="action.html#faq"><strong>FAQ</strong></a>, or jump to <a href="#public-records"><strong>Public Records Used</strong></a> below.</li>
         </ul>
 
         <div id="fc-summary-cards" class="grid-4"></div>
@@ -7003,10 +7005,10 @@ def _render_action_html() -> str:
 def _render_reports_html() -> str:
     body = """    <section class="band-hero" style="padding:24px 0;">
       <div class="container">
-        <span class="eyebrow">Evidence &amp; Public Records</span>
-        <h1>Building Proof, Audit Reports, Charts &amp; Public Data</h1>
+        <span class="eyebrow">Building &amp; Capital Evidence</span>
+        <h1>Building Records, Replacement Cost &amp; Study Files</h1>
         <p class="standfirst">
-          Everything in one organized Evidence hub: the 2024 school building &amp; replacement-school cost records, plus tabbed access to all 9 written reports, 15 figures, 17 CSV/JSON datasets, and 103 official public source files.
+          Side-by-side 2024 school building condition and future replacement-school cost math—with optional tabs below to open our public source registry, raw datasets, charts, and written study archive.
         </p>
       </div>
     </section>
@@ -7014,46 +7016,23 @@ def _render_reports_html() -> str:
     <section class="band band-surface" id="evidence-summary">
       <div class="container">
         <h2 id="facility-evidence" style="margin-bottom:6px;">School Facility &amp; Capital Comparison (2024 Official Records)</h2>
-        <p style="font-size:13.5px;margin-bottom:12px;">Side-by-side comparison of building age, repair need, repair backlog, learning-space scores, May 2025 bond funding, and walk-zone baselines across Alberta Rider, Mary Woodward, and Deer Creek.</p>
+        <p style="font-size:13.5px;margin-bottom:12px;">Comparison of building age, repair need, repair backlog, learning-space scores, May 2025 bond funding, and walk-zone baselines across Alberta Rider, Mary Woodward, and Deer Creek.</p>
         <div class="table-wrap"><table id="home-facility-table"></table></div>
 
         <div id="replacement-evidence" style="margin-top:28px;">
-          <span class="eyebrow">Capital Replacement Evidence · Art Rutkin Benchmark &amp; 2036 Escalation</span>
-          <h2>What Art Rutkin Elementary Cost to Build—and What Replacing a School in 2036 Would Cost</h2>
-          <p style="font-size:14px;">
-            Our policy options model uses a <strong>$50.0 million</strong> replacement-school benchmark (<code>ART_RUTKIN_2023_BUILD_BENCHMARK_USD</code>) to reflect the risk of permanently disposing of the 2005 Alberta Rider campus ahead of a projected <strong>74 to 401 seat</strong> west-side shortage by <code>2036–37</code>. Below is the documented construction timeline for Art Rutkin Elementary alongside compound cost escalation math through <code>2036</code>.
+          <h2 style="margin-bottom:6px;">What Replacing a Closed School by 2036 Would Cost</h2>
+          <p style="font-size:14px;margin-bottom:12px;">
+            Art Rutkin Elementary took nearly <strong>7 years</strong> from voter bond approval (Nov. 2016) to Fall 2023 opening on ~10 acres, costing roughly <strong>$38M–$41.6M</strong> in construction (about <strong>$50M all-in</strong>, matching peer local builds like Tamarack at $41.1M). Replacing lost west-side seats by 2036 projects to <strong>$78.2M–$106.6M</strong>—or <strong>$115M–$145M+</strong> including land and 20+ years of bond interest, requiring another voter bond around 2030–2032.
           </p>
-
-          <div class="grid-2" style="margin-top:14px;margin-bottom:16px;">
-            <article class="card">
-              <span class="badge badge-info">Documented Precedent (2016–2023)</span>
-              <h3 style="margin-top:8px;">Art Rutkin Elementary: Timeline &amp; Cost</h3>
-              <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
-                <li style="margin-bottom:6px;"><strong>Nearly 7 years from bond vote to opening:</strong> Voters approved the <code>$291.3M</code> capital bond in <strong>November 2016</strong>. Planning, site prep, design, and permitting ran ~4.5 years before groundbreaking on <strong>May 13, 2021</strong>, followed by ~2 years of construction to the <strong>May 25, 2023</strong> grand opening and <strong>Fall 2023</strong> classes.</li>
-                <li style="margin-bottom:6px;"><strong>Size &amp; construction budget:</strong> ~<code>75,000–80,000</code> square feet on a <code>9.5–10</code> acre River Terrace site (<code>600</code> LRFP / <code>625</code> Closure seats). Building construction ran roughly <strong>$38M–$41.6M</strong> (~<code>$40M</code> budgeted in the 2016 bond, plus <code>$1.8M</code> in startup costs).</li>
-                <li><strong>Regional comparisons &amp; $50M benchmark:</strong> Recent Portland-metro builds show similar baselines—Hillsboro’s Tamarack Elementary finished at <strong>$41.1M</strong> total project budget and Lake Oswego awarded a <strong>$38.8M</strong> base construction bid for Forest Hills before full soft costs. Including architecture, engineering, site development, and post-2021 inflation supports a <strong>$50.0M</strong> all-in replacement benchmark.</li>
-              </ul>
-            </article>
-
-            <article class="card">
-              <span class="badge badge-warn">2036 Schedule &amp; Fiscal Reality</span>
-              <h3 style="margin-top:8px;">Extra Costs &amp; The 2030–2032 Bond Trap</h3>
-              <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
-                <li style="margin-bottom:6px;"><strong>Land acquisition:</strong> If TTSD sells Alberta Rider’s <code>9.24</code>-acre campus (<code>Tax Lot 2S109AC02100</code>) and lacks another spare 10-acre west-side site inside the urban growth boundary, acquiring land in River Terrace 2.0 or Kingston Terrace adds millions before construction begins.</li>
-                <li style="margin-bottom:6px;"><strong>Bond interest over 20+ years:</strong> Financing an <code>$80M–$90M</code> construction bond typically costs property taxpayers <strong>$115M–$145M+</strong> in combined principal and interest—shortly after May 2025’s <code>$421.3M</code> Measure 34-342 bond.</li>
-                <li><strong>Timeline trap:</strong> Even on a faster <code>4–6</code> year schedule than Art Rutkin’s ~7 years, opening new capacity by <strong>Fall 2036</strong> requires passing another voter bond around <strong>2030–2032</strong>—just <code>2–4</code> years after closing Alberta Rider in <code>2028</code>.</li>
-              </ul>
-            </article>
-          </div>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Annual Escalation Assumption (Compound Projection)</th>
+                  <th>Annual Escalation Assumption</th>
                   <th class="num">From $50M in 2023 (13 yrs to 2036)</th>
                   <th class="num">From $50M in 2026 (10 yrs to 2036)</th>
-                  <th class="num">From $41M Construction-Only 2023 Base (Ex-Land/Soft Costs)</th>
+                  <th class="num">From $41M Construction-Only 2023 Base</th>
                 </tr>
               </thead>
               <tbody>
@@ -7064,13 +7043,13 @@ def _render_reports_html() -> str:
                   <td class="num">$64.1M</td>
                 </tr>
                 <tr>
-                  <td><strong>4.5% / yr</strong> (Mid-range Oregon school construction trend)</td>
+                  <td><strong>4.5% / yr</strong> (Mid-range Oregon school trend)</td>
                   <td class="num"><strong>$88.6M</strong></td>
                   <td class="num">$77.6M</td>
                   <td class="num">$72.7M</td>
                 </tr>
                 <tr>
-                  <td><strong>6.0% / yr</strong> (Recent PNW escalation pace; 2024–26 hit 6%–9%/yr)</td>
+                  <td><strong>6.0% / yr</strong> (Recent PNW escalation pace)</td>
                   <td class="num"><strong>$106.6M</strong></td>
                   <td class="num">$89.5M</td>
                   <td class="num">$87.5M</td>
@@ -7084,33 +7063,12 @@ def _render_reports_html() -> str:
 
     <section class="band" id="library">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <span class="eyebrow">Reports, Charts, Datasets &amp; Source Manifest</span>
-            <h2 style="margin-bottom:4px;">Download Reports, Figures &amp; Public Data</h2>
-            <p class="text-muted" style="margin:0;font-size:13.5px;">Switch tabs below so you can browse only what you need.</p>
+            <h2 style="margin-bottom:4px;">Study Archive &amp; Raw Files</h2>
+            <p class="text-muted" style="margin:0;font-size:13.5px;">Select any category below to expand and download files (click again to close).</p>
           </div>
           <div id="ev-lib-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-        </div>
-
-        <div id="ev-panel-reports">
-          <div id="reports"></div>
-          <div id="ev-reports-grid" class="grid-3"></div>
-        </div>
-
-        <div id="ev-panel-figures" class="hidden">
-          <div id="figures"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-            <p style="margin:0;font-size:13.5px;">Click any figure to enlarge or download the high-resolution PNG.</p>
-            <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-          </div>
-          <div id="ev-fig-grid" class="grid-3"></div>
-        </div>
-
-        <div id="ev-panel-datapack" class="hidden">
-          <div id="datapack"></div>
-          <p style="font-size:13.5px;margin-bottom:14px;">Processed CSV &amp; JSON datasets driving the enrollment forecast, backtest, policy scenarios, street lookup, and fact-check.</p>
-          <div class="table-wrap"><table id="ev-datapack-table"></table></div>
         </div>
 
         <div id="ev-panel-provenance" class="hidden">
@@ -7127,9 +7085,30 @@ def _render_reports_html() -> str:
           </div>
           <div class="table-wrap"><table id="ev-manifest-table"></table></div>
         </div>
+
+        <div id="ev-panel-datapack" class="hidden">
+          <div id="datapack"></div>
+          <p style="font-size:13.5px;margin-bottom:14px;">Processed CSV &amp; JSON datasets driving the enrollment forecast, backtest, policy scenarios, street lookup, and fact-check.</p>
+          <div class="table-wrap"><table id="ev-datapack-table"></table></div>
+        </div>
+
+        <div id="ev-panel-figures" class="hidden">
+          <div id="figures"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <p style="margin:0;font-size:13.5px;">Click any figure to enlarge or download the high-resolution PNG.</p>
+            <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+          <div id="ev-fig-grid" class="grid-3"></div>
+        </div>
+
+        <div id="ev-panel-reports" class="hidden">
+          <div id="reports"></div>
+          <p style="font-size:13.5px;margin-bottom:14px;">Earlier milestone write-ups and standalone handouts (historical reference; current numbers live in the tabs above).</p>
+          <div class="table-wrap"><table id="ev-reports-table"></table></div>
+        </div>
       </div>
     </section>"""
-    return _page_shell("Evidence, Reports & Public Data", "reports", body)
+    return _page_shell("Building Evidence & Archive", "reports", body)
 
 
 def _build_deploy_md() -> str:
