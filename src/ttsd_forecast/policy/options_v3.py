@@ -100,9 +100,21 @@ OPTION_SPECS: Final[tuple[PolicyOptionSpec, ...]] = (
         policy_tags="ttsd_proposed;swing_site_ar;dc_overload_risk",
     ),
     PolicyOptionSpec(
-        option_id="Option_1_Keep_AR_West_Redraw",
+        option_id="Option_1_North_of_Beef_Bend",
         option_group="Option_1",
-        option_label="Option 1: Keep AR Open + West-Side Boundary Redraw (75% KT)",
+        option_label="Option 1: Keep AR Open (North of Beef Bend + Shift #6 to Tualatin)",
+        description=(
+            "Keep all 11 schools open. Starting 2028-29, move 49 close-in Deer Creek streets north of "
+            "SW Beef Bend Rd (618 homes, ~23.85% of DC baseline) to Alberta Rider and Shift #6 East of 99W "
+            "(41 Tualatin streets / 458 homes, 77 K-3 reported) to Tualatin ES, keeping Deer Creek ES, "
+            "SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek."
+        ),
+        policy_tags="no_closure;north_of_beef_bend_plus_shift6;kt_stays_deer_creek",
+    ),
+    PolicyOptionSpec(
+        option_id="Option_1_Keep_AR_West_Redraw",
+        option_group="Option_1_Archive",
+        option_label="Option 1 (KT Growth Test): Keep AR Open + West Redraw (75% KT)",
         description=(
             "Keep all 11 schools open. Starting 2028-29, route 75% of Deer Creek KT growth "
             "and 5% of Deer Creek baseline to Alberta Rider, plus 20% of AR north edge to Mary Woodward."
@@ -338,6 +350,19 @@ def _option_flows_for_year(
             h_f[("Alberta Rider", "Deer Creek")] = {g: 101.0 / 154.0 for g in GRADES_K5}
         return v1_f, h_f
 
+    if option_id == "Option_1_North_of_Beef_Bend":
+        if yr < 2028:
+            return {}, {}
+        dc_nb_share = 618.0 / 2591.0
+        dc_k3 = float(base_2026_grades["Deer Creek"][["K", "1", "2", "3"]].sum())
+        p_dc_tua = min(1.0, 77.0 / max(dc_k3, 1.0))
+        v1_f = {
+            ("Deer Creek", "Alberta Rider"): {g: dc_nb_share for g in GRADES_K5},
+            ("Deer Creek", "Tualatin"): {g: p_dc_tua for g in GRADES_K5},
+        }
+        h_f = {}
+        return v1_f, h_f
+
     if option_id in (
         "Option_1_Keep_AR_West_Redraw",
         "Option_1_KT65_Sensitivity",
@@ -454,6 +479,19 @@ def _option_flows_for_year(
 
 
 def _school_closed_flag(option_id: str, school: str, yr: int) -> bool:
+    if option_id == "Option_1_North_of_Beef_Bend":
+        if yr < 2028:
+            return {}, {}
+        dc_nb_share = 618.0 / 2591.0
+        dc_k3 = float(base_2026_grades["Deer Creek"][["K", "1", "2", "3"]].sum())
+        p_dc_tua = min(1.0, 77.0 / max(dc_k3, 1.0))
+        v1_f = {
+            ("Deer Creek", "Alberta Rider"): {g: dc_nb_share for g in GRADES_K5},
+            ("Deer Creek", "Tualatin"): {g: p_dc_tua for g in GRADES_K5},
+        }
+        h_f = {}
+        return v1_f, h_f
+
     if option_id in (
         "Option_0_TTSD_Proposed_B2",
         "Option_3a_With_B2_Cascade",

@@ -616,6 +616,66 @@ def _build_option0_geometries(
     return gdf_4326, topo_qc
 
 
+def _build_option1_north_beef_bend_geometries(
+    ab_2913: gpd.GeoDataFrame,
+    metro_2913: BaseGeometry,
+    nces_2913: gpd.GeoDataFrame,
+    shift_6_2913: BaseGeometry | None = None,
+) -> tuple[gpd.GeoDataFrame, dict[str, Any]]:
+    """Build Option 1 North-of-Beef-Bend (+ Shift #6 East of 99W to Tualatin) keeping AR & DC open and KT in DC."""
+    ab_polys = ab_2913.set_index("canonical_school_name")["geometry"].to_dict()
+    ab_prec = {s: set_precision(ab_polys[s], 0.0001) for s in CANONICAL_11_SCHOOLS}
+
+    # Strict north-of-Beef-Bend corridor leaving Deer Creek ES, SW 130th Ter, and all Kingston Terrace in Deer Creek,
+    # paired with TTSD Map E (Shift #6 East of Hwy 99W in Tualatin) moved to Tualatin Elementary.
+    dc_nb_mask = box(7598000.0, 641150.0, 7615000.0, 648000.0)
+    dc_to_ar = set_precision(ab_prec["Deer Creek"].intersection(dc_nb_mask).buffer(0), 0.0001)
+    dc_to_tua = (
+        set_precision(ab_prec["Deer Creek"].intersection(shift_6_2913).buffer(0), 0.0001)
+        if shift_6_2913 is not None
+        else set_precision(ab_prec["Deer Creek"].intersection(box(7613000.0, 634000.0, 7625000.0, 642000.0)).buffer(0), 0.0001)
+    )
+    dc_rem = set_precision(ab_prec["Deer Creek"].difference(dc_to_ar).difference(dc_to_tua).buffer(0), 0.0001)
+
+    option1_nb_polys: dict[str, BaseGeometry] = {s: ab_prec[s] for s in CANONICAL_11_SCHOOLS}
+    option1_nb_polys["Alberta Rider"] = set_precision(unary_union([ab_prec["Alberta Rider"], dc_to_ar]).buffer(0), 0.0001)
+    option1_nb_polys["Deer Creek"] = dc_rem
+    option1_nb_polys["Tualatin"] = set_precision(unary_union([ab_prec["Tualatin"], dc_to_tua]).buffer(0), 0.0001)
+
+    topo_qc = _verify_partition_topology(
+        option1_nb_polys,
+        metro_2913,
+        nces_2913=nces_2913,
+        check_school_points=True,
+    )
+    change_notes = {
+        "Alberta Rider": "Retained open; absorbs Deer Creek neighborhoods strictly north of SW Beef Bend Rd (49 streets / 618 homes).",
+        "Deer Creek": "Yields north-of-Beef-Bend streets to Alberta Rider and Shift #6 East-of-99W to Tualatin; retains Deer Creek ES, SW 130th Ter & Kingston Terrace.",
+        "Tualatin": "Absorbs Shift #6 (Map E, 41 Tualatin streets / 458 homes east of Hwy 99W) with zero lost walk zones.",
+    }
+    records: list[dict[str, Any]] = []
+    for s in sorted(CANONICAL_11_SCHOOLS):
+        g = option1_nb_polys[s]
+        records.append(
+            {
+                "canonical_school_name": s,
+                "school_year": "2028-29",
+                "scenario_id": "Option_1_North_of_Beef_Bend",
+                "school_status": "open",
+                "boundary_modified": s in change_notes,
+                "redraw_notes": change_notes.get(s, "Unchanged from 2026-27 attendance boundary."),
+                "area_sq_km": round(float(g.area) * SQFT_TO_SQKM, 6),
+                "area_sq_mi": round(float(g.area) * SQFT_TO_SQMI, 6),
+                "data_status": "scenario_boundary_concept",
+                "geometry": g,
+            }
+        )
+    gdf_2913 = gpd.GeoDataFrame(records, crs="EPSG:2913")
+    gdf_4326 = gdf_2913.to_crs(epsg=4326)
+    gdf_4326["geometry"] = gdf_4326["geometry"].map(_clean_valid_geom)
+    return gdf_4326, topo_qc
+
+
 def _build_option1_geometries(
     ab_2913: gpd.GeoDataFrame,
     metro_2913: BaseGeometry,
@@ -676,6 +736,66 @@ def _build_option1_geometries(
             }
         )
 
+    gdf_2913 = gpd.GeoDataFrame(records, crs="EPSG:2913")
+    gdf_4326 = gdf_2913.to_crs(epsg=4326)
+    gdf_4326["geometry"] = gdf_4326["geometry"].map(_clean_valid_geom)
+    return gdf_4326, topo_qc
+
+
+def _build_option1_north_beef_bend_geometries(
+    ab_2913: gpd.GeoDataFrame,
+    metro_2913: BaseGeometry,
+    nces_2913: gpd.GeoDataFrame,
+    shift_6_2913: BaseGeometry | None = None,
+) -> tuple[gpd.GeoDataFrame, dict[str, Any]]:
+    """Build Option 1 North-of-Beef-Bend (+ Shift #6 East of 99W to Tualatin) keeping AR & DC open and KT in DC."""
+    ab_polys = ab_2913.set_index("canonical_school_name")["geometry"].to_dict()
+    ab_prec = {s: set_precision(ab_polys[s], 0.0001) for s in CANONICAL_11_SCHOOLS}
+
+    # Strict north-of-Beef-Bend corridor leaving Deer Creek ES, SW 130th Ter, and all Kingston Terrace in Deer Creek,
+    # paired with TTSD Map E (Shift #6 East of Hwy 99W in Tualatin) moved to Tualatin Elementary.
+    dc_nb_mask = box(7598000.0, 641150.0, 7615000.0, 648000.0)
+    dc_to_ar = set_precision(ab_prec["Deer Creek"].intersection(dc_nb_mask).buffer(0), 0.0001)
+    dc_to_tua = (
+        set_precision(ab_prec["Deer Creek"].intersection(shift_6_2913).buffer(0), 0.0001)
+        if shift_6_2913 is not None
+        else set_precision(ab_prec["Deer Creek"].intersection(box(7613000.0, 634000.0, 7625000.0, 642000.0)).buffer(0), 0.0001)
+    )
+    dc_rem = set_precision(ab_prec["Deer Creek"].difference(dc_to_ar).difference(dc_to_tua).buffer(0), 0.0001)
+
+    option1_nb_polys: dict[str, BaseGeometry] = {s: ab_prec[s] for s in CANONICAL_11_SCHOOLS}
+    option1_nb_polys["Alberta Rider"] = set_precision(unary_union([ab_prec["Alberta Rider"], dc_to_ar]).buffer(0), 0.0001)
+    option1_nb_polys["Deer Creek"] = dc_rem
+    option1_nb_polys["Tualatin"] = set_precision(unary_union([ab_prec["Tualatin"], dc_to_tua]).buffer(0), 0.0001)
+
+    topo_qc = _verify_partition_topology(
+        option1_nb_polys,
+        metro_2913,
+        nces_2913=nces_2913,
+        check_school_points=True,
+    )
+    change_notes = {
+        "Alberta Rider": "Retained open; absorbs Deer Creek neighborhoods strictly north of SW Beef Bend Rd (49 streets / 618 homes).",
+        "Deer Creek": "Yields north-of-Beef-Bend streets to Alberta Rider and Shift #6 East-of-99W to Tualatin; retains Deer Creek ES, SW 130th Ter & Kingston Terrace.",
+        "Tualatin": "Absorbs Shift #6 (Map E, 41 Tualatin streets / 458 homes east of Hwy 99W) with zero lost walk zones.",
+    }
+    records: list[dict[str, Any]] = []
+    for s in sorted(CANONICAL_11_SCHOOLS):
+        g = option1_nb_polys[s]
+        records.append(
+            {
+                "canonical_school_name": s,
+                "school_year": "2028-29",
+                "scenario_id": "Option_1_North_of_Beef_Bend",
+                "school_status": "open",
+                "boundary_modified": s in change_notes,
+                "redraw_notes": change_notes.get(s, "Unchanged from 2026-27 attendance boundary."),
+                "area_sq_km": round(float(g.area) * SQFT_TO_SQKM, 6),
+                "area_sq_mi": round(float(g.area) * SQFT_TO_SQMI, 6),
+                "data_status": "scenario_boundary_concept",
+                "geometry": g,
+            }
+        )
     gdf_2913 = gpd.GeoDataFrame(records, crs="EPSG:2913")
     gdf_4326 = gdf_2913.to_crs(epsg=4326)
     gdf_4326["geometry"] = gdf_4326["geometry"].map(_clean_valid_geom)

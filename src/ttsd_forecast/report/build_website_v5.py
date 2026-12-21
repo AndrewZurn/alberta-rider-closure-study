@@ -397,18 +397,18 @@ MEETING_EVENTS: Final[list[dict[str, str]]] = [
         "title": "TTSD Closure Announcement & 62-Page Report",
         "type": "District Release",
         "status": "Verified Record",
-        "summary": "TTSD publicly named Alberta Rider Elementary for proposed 2028-29 closure and published the 62-page Closure and Boundary Report (ClosureBoundaryReport11526.pdf).",
+        "summary": "TTSD publicly named Alberta Rider Elementary for proposed 2028–29 closure and published the 62-page Closure and Boundary Report (ClosureBoundaryReport11526.pdf).",
         "source_label": "ClosureBoundaryReport11526.pdf",
         "source_kind": "external",
         "url": CLOSURE_PDF_URL,
     },
     {
         "date": "Nov. 9, 2026",
-        "title": "TTSD Board Presentation & First Public Comment",
+        "title": "TTSD Board Presentation & Parent Petition",
         "type": "School Board Meeting",
         "status": "Verified Record",
-        "summary": "District staff presented the 62-page report four days (including a weekend) after the Nov. 5 notice; parents raised process, facility-age, and growth concerns.",
-        "source_label": "Parent Petition & Meeting Timeline",
+        "summary": "District staff presented the 62-page report four days (including a weekend) after the Nov. 5 notice; parents launched a petition raising process and growth concerns.",
+        "source_label": "Parent Petition & Timeline",
         "source_kind": "external",
         "url": "https://www.change.org/p/save-alberta-rider-from-permanent-closure",
     },
@@ -418,65 +418,32 @@ MEETING_EVENTS: Final[list[dict[str, str]]] = [
         "type": "City Council",
         "status": "Verified Record",
         "summary": "Councilor Faraz Ghoddusi warned infrastructure lags River Terrace 2.0 & Kingston Terrace growth; CIP 95089 adds an RRFB crosswalk at SW Bull Mountain & SW Foran Terrace in 2027 regardless of closure.",
-        "source_label": "Tigard Agenda & Sept. 17 Staff Memo",
+        "source_label": "Tigard Agenda & CIP 95089 Memo",
         "source_kind": "external",
         "url": "https://public.destinyhosted.com/agenda_publish.cfm?id=84427",
-    },
-    {
-        "date": "Nov. 19, 2026",
-        "title": "Community Discussion Notes & Public-Record Follow-Up",
-        "type": "Community Meeting Notes",
-        "status": "Audited (9 Claims)",
-        "summary": "Follow-up audit testing community & TTSD claims from Nov. 19 discussions: 1994/2001 land sale & NRHP cabin, $25M Mary Woodward Measure 34-342 bond, Bull Mountain growth, and busing/savings.",
-        "source_label": "Read Full Nov. 19 Audit Report",
-        "source_kind": "internal",
-        "url": "reports/nov19_legal_bond_rhetoric_analysis.html",
     },
 ]
 
 MEETING_CLAIMS: Final[list[dict[str, Any]]] = [
     {
-        "id": "mc_land_cabin_naming",
-        "stakeholder": "Community",
-        "meeting_ref": "Nov. 19 Community Discussion",
-        "claim_quote": "The land sale from Alberta Rider required the 1925 cabin to stay, the school to be named Alberta Rider, and the site to remain a school.",
-        "verdict_group": "partially_true",
-        "verdict_label": "Partially True / Overstated",
-        "plain_english_summary": "No public record blocks closing the 2005 school building. Alberta Rider's personal right to live in the cabin ended upon her death in 2009, while the 1925 cabin itself has historic public-hearing protection.",
-        "verified_facts": [
-            "1994 and May 2001 land sales included a life estate allowing Alberta Rider to live in the c. 1925 log cabin until her death (Aug. 12, 2009), which has expired.",
-            "School and cabin share one consolidated 9.24-acre TTSD parcel (Tax Lot 2S109AC02100, Account R2108513, 2026 RMV $17.02M).",
-            "Doriot-Rider Log House (NRHP #08000554) triggers Oregon Goal 5 public-hearing rules (OAR 660-023-0200(8)(a)) before cabin demolition or relocation—not for the separate 2005 school.",
-            "Oregon ORS 332.155(5) and TTSD Policy FL permit the Board to close, lease, or sell surplus school property; no perpetual naming or school-use deed restriction appears in public online records.",
-        ],
-        "technical_detail": "Caveat: WashCo A&T leaves online Sales/Deed fields blank for tax-exempt Account R2108513. Inspecting the offline recorded 1994 and May 2001 deeds directly is the final check against an unindexed reverter clause.",
-        "sources": [
-            {"label": "NRHP #08000554 (NPS)", "kind": "external", "url": "https://npgallery.nps.gov/AssetDetail/NRIS/08000554"},
-            {"label": "WashCo A&T R2108513", "kind": "external", "url": "https://washcotax.co.washington.or.us/Property-Detail/PropertyQuickRefID/R2108513/PartyQuickRefID/O306033"},
-            {"label": "ORS 332.155", "kind": "external", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors332.html"},
-            {"label": "TTSD Who is Alberta Rider", "kind": "external", "url": "https://rider.ttsdschools.org/about-us/who-is-alberta-rider"},
-            {"label": "Nov. 19 Audit Report", "kind": "internal", "url": "reports/nov19_legal_bond_rhetoric_analysis.html"},
-        ],
-    },
-    {
         "id": "mc_woodward_bond_promise",
         "stakeholder": "TTSD",
-        "meeting_ref": "Closure Report FAQ Q32 (p. 62) & Board Framing",
+        "meeting_ref": "Closure Report FAQ Q32 (p. 62)",
         "claim_quote": "We have a responsibility to fulfill the Measure 34-342 promise at Mary Woodward ($25M) and cannot simply transfer those bond funds to another school.",
         "verdict_group": "caveated",
-        "verdict_label": "Partially True / Policy Choice",
-        "plain_english_summary": "Voters explicitly approved renovating Mary Woodward in the May 2025 ballot summary, making skipping it politically tough—but Oregon law treats a bond vote as a borrowing ceiling, not a mandate to spend unissued dollars.",
+        "verdict_label": "Needs Context / Policy Choice",
+        "plain_english_summary": "Voters approved renovating Mary Woodward in the May 2025 ballot summary, so skipping it would break a clear voter commitment—but keeping all 11 schools open under Option 1 preserves that $25M upgrade anyway.",
         "verified_facts": [
-            "Measure 34-342 ($421.3M) passed narrowly on May 20, 2025 (52.79% Yes: 10,599 vs. 9,480) with a Ballot Summary naming 'Renovating Bridgeport, Byrom, Durham, and Mary Woodward Elementary Schools.'",
-            "Oregon Constitution Art. XI & ORS 287A.145 strictly bar diverting bond proceeds to general operations or unapproved projects (Hansen v. Malheur County).",
-            "However, ~$224.18M of the $421.3M bond remains unissued, and $24.15M (96.6%) of Woodward's $25M allocation is unspent ($850k spent; construction not set until summer 2027).",
-            "Inconsistency in TTSD's report: FAQ Q33 shifts Alberta Rider's $3.9M unspent bond work via Bond Oversight review while FAQ Q32 treats Woodward's unissued scope as untouchable.",
+            "Measure 34-342 ($421.3M) passed on May 20, 2025 (52.79% Yes) with a Ballot Summary naming renovations at Bridgeport, Byrom, Durham, and Mary Woodward.",
+            "Oregon Constitution Art. XI & ORS 287A.145 bar diverting voter-approved bond proceeds to general operations or unapproved buildings.",
+            "About $24.15M (96.6%) of Mary Woodward's $25M bond allocation remains unspent ahead of summer 2027 construction.",
+            "Option 1 and Option 1b avoid any bond conflict by keeping both 1979 Mary Woodward and 2005 Alberta Rider open.",
         ],
         "technical_detail": "Crucially, Option 1, Option 1b, and Option 5A avoid this conflict entirely: keeping all 11 schools open preserves Woodward's voter-approved renovation while avoiding stranded capital or closure disruption.",
         "sources": [
-            {"label": "ORS 287A.145", "kind": "external", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors287A.html"},
-            {"label": "WashCo Elections Archive", "kind": "external", "url": "https://www.washingtoncountyor.gov/elections/elections-archive"},
             {"label": "Closure Report pp. 41, 62", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=62"},
+            {"label": "WashCo Elections Archive", "kind": "external", "url": "https://www.washingtoncountyor.gov/elections/elections-archive"},
+            {"label": "ORS 287A.145", "kind": "external", "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors287A.html"},
         ],
     },
     {
@@ -485,19 +452,18 @@ MEETING_CLAIMS: Final[list[dict[str, Any]]] = [
         "meeting_ref": "Closure Report pp. 3, 40, 50",
         "claim_quote": "Closing Alberta Rider yields $1,094,975/yr ('about $1M/yr') in operational efficiencies plus ~$2.5M in swing-site portable savings.",
         "verdict_group": "caveated",
-        "verdict_label": "Partially True / Overstated Net",
-        "plain_english_summary": "A third of TTSD's $1.095M/yr figure ($374K/yr) is classroom staffing that moves with the kids, and Milestone 4 busing modeling shows added permanent & TWI busing eats 75% of local savings ($7.44M -> $1.84M Local, or -$11.24M Gross).",
+        "verdict_label": "Needs Context / Net Overstated",
+        "plain_english_summary": "A third of TTSD's $1.095M/yr figure ($374K/yr) is teaching staff that moves with students, and added ongoing busing plus construction shuttles eat 75% of local savings ($7.44M down to $1.84M Local, or -$11.24M Total Tax Dollars).",
         "verified_facts": [
-            "Closure Report p. 40 splits $1,094,975/yr into $522,575 site-specific roles + $198,400 facility/utilities = $720,975/yr true site+facility savings, plus $374,000 (34.2%) in ratio-based staffing.",
-            "During 2028-29 (Durham) and 2029-30 (Bridgeport), Alberta Rider stays open as swing space, deferring facility savings until 2030-31 while requiring 14 swing shuttle route-years ($1.33M Gross / $0.40M Local).",
-            "Adding 20.29 permanent bus routes ($17.35M Gross / $5.21M Local) reduces Option 0's 10-yr net ex-replacement from +$7.44M to +$1.84M Local (-$11.24M Gross)—before risking a $50.0M+ replacement school.",
+            "Closure Report p. 40 splits $1,094,975/yr into $522,575 site-specific roles + $198,400 utilities/maintenance = $720,975/yr true building savings, plus $374,000 in teacher pay that follows children.",
+            "In 2028–29 (Durham) and 2029–30 (Bridgeport), Alberta Rider stays open as construction swing space, delaying building savings until 2030–31 while requiring 14 shuttle route-years ($1.33M Total / $0.40M Local).",
+            "Adding ~20.3 modeled permanent bus routes ($17.35M Total / $5.21M Local) shrinks 10-year net savings from +$7.44M to +$1.84M Local (-$11.24M Total)—before any future replacement school.",
         ],
         "technical_detail": "See the Boundaries & Transportation v4 audit report for full Low/Base/High circuity and route-cost sensitivity matrices.",
         "sources": [
             {"label": "Closure Report p. 40", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=40"},
             {"label": "Closure Report p. 50", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=50"},
-            {"label": "v4 Boundaries & Busing Report", "kind": "internal", "url": "reports/v4_boundaries_and_transportation.html"},
-            {"label": "Nov. 19 Audit Report", "kind": "internal", "url": "reports/nov19_legal_bond_rhetoric_analysis.html"},
+            {"label": "Boundaries & Busing Report", "kind": "internal", "url": "reports/v4_boundaries_and_transportation.html"},
         ],
     },
     {
@@ -506,37 +472,17 @@ MEETING_CLAIMS: Final[list[dict[str, Any]]] = [
         "meeting_ref": "Closure Report pp. 8, 17–21",
         "claim_quote": "Alberta Rider (58% utilization, 290 students) is the most underutilized elementary school and closing it disrupts the fewest students.",
         "verdict_group": "caveated",
-        "verdict_label": "Verified with Caveat",
-        "plain_english_summary": "Alberta Rider actually has 5 MORE students than Mary Woodward (290 vs. 285). It prints a lower percentage (58% vs. 63%) only because TTSD lowered Woodward's capacity rating to 450 vs. Alberta Rider's 500.",
+        "verdict_label": "Needs Context",
+        "plain_english_summary": "Alberta Rider actually serves 5 MORE students than Mary Woodward (290 vs. 285). It prints a lower percentage (58% vs. 63%) only because Closure math rates Woodward at 450 seats vs. 500 for Alberta Rider.",
         "verified_facts": [
-            "Nov. 2026 prelim headcount: Alberta Rider = 290 vs. Mary Woodward = 285 (-5 fewer at Woodward).",
-            "Under 2024 LRFP main capacity (575 at AR vs. 525 at MW), AR is 50.4% and MW is 54.3%; Closure methodology cut both by -75 seats (to 500 and 450) while raising Art Rutkin +25 (600 -> 625).",
-            "TTSD's Option 0 cascade also strips 2,439 walk-zone parcels at Metzger (#1) and Bridgeport (#7/#8) when converting them to TWI-only magnets (-785 net walk-zone students districtwide).",
+            "Nov. 2026 enrollment: Alberta Rider has 290 students vs. 285 at Mary Woodward.",
+            "Under the 2024 Long-Range Facility Plan, main building seats are 575 at Alberta Rider (50.4% full) vs. 525 at Mary Woodward (54.3% full); Closure capacity lowered both by 75 seats while raising Art Rutkin +25 (600 -> 625).",
+            "Option 0 also removes 1-mile neighborhood English walk access for 2,439 homes around Metzger and Bridgeport when converting them to Dual-Language-only schools (-785 walking students districtwide).",
         ],
         "technical_detail": "Step 1 table on p. 15 omits Art Rutkin and James Templeton entirely, and lists Charles F. Tigard (427 prelim) in the '500–699 disrupted' cascade bucket.",
         "sources": [
             {"label": "Closure Report p. 8", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=8"},
-            {"label": "2024 LRFP PDF", "kind": "external", "url": LRFP_2024_PDF_URL},
-        ],
-    },
-    {
-        "id": "mc_newer_2005_vs_1979_woodward",
-        "stakeholder": "Community",
-        "meeting_ref": "Nov. 9 Public Comment & Nov. 19 Notes",
-        "claim_quote": "TTSD proposes closing a newer 2005 building while sinking $25M into 1979-built Mary Woodward despite worse condition and adequacy scores.",
-        "verdict_group": "verified",
-        "verdict_label": "Verified Asset Facts",
-        "plain_english_summary": "Confirmed by TTSD's own 2024 engineering audits: Alberta Rider (built 2005) beats Mary Woodward (built 1979) on every building condition, safety, and learning-environment metric.",
-        "verified_facts": [
-            "Alberta Rider (2005): Facility Condition Index (FCI) 0.116, $7.33M 10-yr repairs ($279k Priority I safety), Educational Adequacy 4.61/5.0 (Acoustics 5/5, IAQ 5/5).",
-            "Mary Woodward (1979): FCI 0.180 (55% higher backlog ratio), $11.44M 10-yr repairs ($1.05M Priority I), Educational Adequacy 3.90/5.0 (Acoustics 1/5, obsolete 40-yr switchboards, un-AC gym).",
-            "$25M renovation equals $87,719 per current Woodward student ($24.15M remaining unspent); TTSD published no 20-year lifecycle NPV comparing the two buildings.",
-        ],
-        "technical_detail": "Counter-tradeoff: Woodward sits in a neighborhood with 37.69% households with children <18 (vs. 18.39% at AR) and preserves Fowler MS feeders, which is why Option 1 & Option 1b keep BOTH open.",
-        "sources": [
-            {"label": "2024 Facility Assessment PDF", "kind": "external", "url": FCA_2024_PDF_URL},
-            {"label": "2024 Ed. Adequacy Report PDF", "kind": "external", "url": EAR_2024_PDF_URL},
-            {"label": "Nov. 19 1-Page Summary", "kind": "internal", "url": "reports/nov19_board_qa_one_pager.html"},
+            {"label": "2024 Facilities Plan PDF", "kind": "external", "url": LRFP_2024_PDF_URL},
         ],
     },
     {
@@ -545,12 +491,12 @@ MEETING_CLAIMS: Final[list[dict[str, Any]]] = [
         "meeting_ref": "Closure Report p. 3 & FAQ Q1, Q4",
         "claim_quote": "Schools below 400 students face higher risk of split-grade blended classrooms and shared specialists.",
         "verdict_group": "unverifiable",
-        "verdict_label": "Unverifiable in Report / Refuted for 2031–32",
-        "plain_english_summary": "TTSD's report prints zero actual split-grade class counts. Modeling grade-by-grade projections shows ZERO grade cohorts under 38 students at any school in 2031-32—even with Alberta Rider open.",
+        "verdict_label": "Not Public / Refuted by 2031–32 Math",
+        "plain_english_summary": "The Closure Report prints zero current blended-classroom counts. Projecting grade by grade to 2031–32 shows zero grade levels under 38 students at any school—even keeping all 11 schools open.",
         "verified_facts": [
-            "Closure Report supplies zero school-by-grade rosters or current split-grade section counts anywhere in its 62 pages.",
-            "Even at TTSD's own 70% target utilization, 6 of 11 TTSD elementary buildings hold fewer than 400 students (AR=350, MW=315, Bridgeport=315, Byrom=298, Durham=333, Deer Creek=368).",
-            "In 2031-32 modeling, Option 1b (all 11 open) runs 200 single-grade sections at 21.41 students/class—practically identical to Option 0's 198 sections at 21.63 students/class—with fewer schools over functional classrooms (1 vs. 2).",
+            "The 62-page Closure Report provides zero school-by-grade class rosters or split-grade section counts.",
+            "At the District's own 70% fullness target, 6 of 11 TTSD elementary buildings hold fewer than 400 students (Alberta Rider 350, Woodward 315, Bridgeport 315, Byrom 298, Durham 333, Deer Creek 368).",
+            "Under Option 1b (all 11 open), 2031–32 class size averages 21.41 students per single-grade classroom across 200 rooms—practically identical to Option 0's 21.63 average across 198 rooms.",
         ],
         "technical_detail": "Mary Woodward (285) and Alberta Rider (290) average ~48 students per grade today. Note that grade-level K..5 counts for Fall 2026-27 were omitted from p. 8.",
         "sources": [
@@ -561,18 +507,17 @@ MEETING_CLAIMS: Final[list[dict[str, Any]]] = [
     {
         "id": "mc_tigard_crosswalk_boom",
         "stakeholder": "Tigard Council",
-        "meeting_ref": "Nov. 10 Tigard Council & Nov. 19 Notes",
-        "claim_quote": "Tigard Councilors noted 'we don't have the infrastructure for the growth in that location' around the new Bull Mountain crosswalk—proving a booming area will fill Alberta Rider.",
+        "meeting_ref": "Nov. 10, 2026 · Tigard City Council Briefing",
+        "claim_quote": "Tigard Council warned 'we don't have the infrastructure for the growth in that location' near the planned Bull Mountain Rd crosswalk.",
         "verdict_group": "partially_true",
-        "verdict_label": "Half-True / Geographic Split",
-        "plain_english_summary": "Both sides are looking at real data—just on opposite sides of the boundary line. Thousands of new homes ARE rising directly west in Art Rutkin and Deer Creek, pushing Deer Creek past 100% if Alberta Rider closes.",
+        "verdict_label": "Partly Accurate / Border Split",
+        "plain_english_summary": "Thousands of new homes really ARE coming on Bull Mountain Rd—just on Deer Creek's side of the attendance line. That is why closing Alberta Rider fills neighboring Deer Creek past 100% by 2031–32.",
         "verified_facts": [
             "On Nov. 10, 2026, Tigard Councilor Faraz Ghoddusi warned infrastructure lags growth in River Terrace, River Terrace 2.0 (3,000–4,500 homes), and Kingston Terrace (3,300–3,600 homes).",
-            "Tigard CIP 95089 builds a flashing RRFB crosswalk at SW Bull Mountain & SW Foran Terrace in summer 2027 regardless of closure due to 8,077–12,230 cars/day corridor traffic.",
-            "Why AR's own zone looks flat: AR splits into King City 55+ (47.25% 65+ districtwide #1) and $760k Bull Mountain SFR (63.9% built 1990–2009), adding 0.0 excess pipeline students under frozen borders.",
-            "Why closing AR still breaks the West Side: Kingston Terrace's 1,577 active units sit in neighboring Deer Creek, pushing receiving Deer Creek to 102.7% by 2031-32 and leaving West Side -74 to -401 seats short by 2036-37.",
+            "Tigard CIP 95089 builds a flashing crosswalk at SW Bull Mountain Rd & SW Foran Terrace in summer 2027 due to 8,077–12,230 cars/day corridor traffic.",
+            "On Alberta Rider's current boundary, King City 55+ and Bull Mountain's 1990–2009 homes add 0.0 pipeline units under frozen lines—while neighboring Deer Creek holds 1,577 active units in Kingston Terrace, pushing Deer Creek to 102.7% by 2031–32 if Alberta Rider closes.",
         ],
-        "technical_detail": "Note: 'Booming' was a meeting paraphrase of the Nov. 14 Valley Times article ('rapid growth'). New detached homes generate ~0.18 K-5 students vs. 0.03 for market apartments.",
+        "technical_detail": "New detached homes generate ~0.18 elementary students vs. 0.03 for market apartments.",
         "sources": [
             {"label": "Tigard Council Agenda Nov. 10", "kind": "external", "url": "https://public.destinyhosted.com/agenda_publish.cfm?id=84427"},
             {"label": "Tigard CIP 95089 Staff Memo", "kind": "external", "url": "https://public.destinyhosted.com/tigardocs/2026/CCBSNS/20261110_2733/6303%5FSafety%20%26%20Connectivity%20of%20Bull%20Mountain%20Rd%20Memo%20to%20Council%2Epdf"},
@@ -580,41 +525,21 @@ MEETING_CLAIMS: Final[list[dict[str, Any]]] = [
         ],
     },
     {
-        "id": "mc_families_fleeing_attrition",
-        "stakeholder": "Community",
-        "meeting_ref": "Nov. 9 & Nov. 19 Public Discussions",
-        "claim_quote": "Families are fleeing Alberta Rider, or closing it will trigger mass private/charter attrition out of TTSD.",
-        "verdict_group": "partially_true",
-        "verdict_label": "Outflow Refuted / Attrition Risk Plausible",
-        "plain_english_summary": "Data refutes the idea that current families are leaving Alberta Rider—retention is over 100% once enrolled. However, forcing families to switch schools does carry real transfer attrition risk that TTSD never modeled.",
-        "verified_facts": [
-            "Alberta Rider's post-split continuing grade progression (K4->15 GPR) is 1.0050 (>1.0), beating Byrom (0.9918), Templeton (0.9934), Durham (0.9550), Deer Creek (0.8955), and Mary Woodward (0.8898).",
-            "FLO Dec 2025 reports 92.5% resident student capture at Alberta Rider (above District 90.2% and Art Rutkin 82.0%).",
-            "Enrollment dropped because incoming Kindergarten classes (38–50) are smaller than departing 5th-grade classes (72–77), plus 109 students shifted to Art Rutkin.",
-        ],
-        "technical_detail": "Post-closure attrition of ~5%–10% among reassigned families is a credible risk noted in public comments, and TTSD's p. 54 projections do not publish a transfer-attrition sensitivity.",
-        "sources": [
-            {"label": "FLO Dec. 2025 Forecast p. 25", "kind": "external", "url": f"{FLO_2025_PDF_URL}#page=25"},
-            {"label": "v1 Enrollment Audit Report", "kind": "internal", "url": "reports/v1_audit_and_baseline.html"},
-        ],
-    },
-    {
         "id": "mc_four_day_notice",
         "stakeholder": "Community",
-        "meeting_ref": "Nov. 9 Board Meeting & Change.org Petition",
+        "meeting_ref": "Nov. 9 Board Presentation & Parent Petition",
         "claim_quote": "Families were given only four days' notice, including a weekend, between naming Alberta Rider and the Nov. 9 School Board presentation.",
         "verdict_group": "verified",
-        "verdict_label": "Verified Timeline",
-        "plain_english_summary": "Verified: TTSD announced Alberta Rider's proposed closure on Thursday, Nov. 5 and presented to the Board on Monday, Nov. 9—while noting the final Board vote is set for early 2027.",
+        "verdict_label": "Exact Match",
+        "plain_english_summary": "Verified: TTSD released the closure report naming Alberta Rider on Thursday, Nov. 5 and presented to the Board on Monday, Nov. 9—with the final Board vote scheduled for early 2027.",
         "verified_facts": [
-            "Closure report filename (ClosureBoundaryReport11526.pdf) and press reports confirm public release on Thursday afternoon, Nov. 5, 2026.",
-            "Board presentation occurred Monday, Nov. 9, 2026 (4 calendar days including the weekend).",
-            "Report p. 55 schedules community outreach Nov–Dec 2026, a Board vote in early 2027, Kindergarten redirect Fall 2027, and full closure Fall 2028.",
+            "Report metadata and Nov. 5 release confirm four calendar days (including the weekend) before Monday's Nov. 9 School Board presentation.",
+            "Report p. 55 schedules community outreach through Dec. 2026, a Board vote in early 2027, Kindergarten redirect Fall 2027, and full closure Fall 2028.",
         ],
         "technical_detail": "The petition criticizing the single-option rollout and four-day advance notice has drawn broad parent engagement ahead of the early-2027 vote.",
         "sources": [
+            {"label": "Parent Petition (Change.org)", "kind": "external", "url": "https://www.change.org/p/save-alberta-rider-from-permanent-closure"},
             {"label": "Closure Report p. 55", "kind": "external", "url": f"{CLOSURE_PDF_URL}#page=55"},
-            {"label": "Parent Petition", "kind": "external", "url": "https://www.change.org/p/save-alberta-rider-from-permanent-closure"},
         ],
     },
 ]
@@ -653,7 +578,7 @@ CITATIONS: Final[dict[str, dict[str, str]]] = {
     "v4_transport": {
         "title": "ORS 327.043 Walk Zones & ORS 327.013 Transportation Audit (v4)",
         "source": "ClosureBoundaryReport11526.pdf pp. 28–34 · 26,881 Metro RLIS Parcels · 1,696 Streets",
-        "summary": "Option 0 reduces <=1.0 mi walk-zone access from 66.1% to 47.8% (-785 students) and adds 20.29 permanent routes + 14 swing route-years ($5.60M local / $18.68M gross), cutting net 10-yr savings to +$1.84M local (-$11.24M gross). Option 1 preserves 65.3% walk access with 0.73 extra routes ($0.17M local).",
+        "summary": "Option 0 reduces <=1.0 mi walk-zone access from 66.1% to 47.8% (-785 students) and adds 20.29 permanent routes + 14 swing route-years ($5.60M local / $18.68M gross), cutting net 10-yr savings to +$1.84M local (-$11.24M gross). Option 1 (North of Beef Bend + Shift #6) preserves 65.0% walk access with 0.93 extra routes ($0.21M local); archived KT Growth Test keeps 65.3% with 0.73 routes.",
         "link": "reports/v4_boundaries_and_transportation.html",
         "internal_label": "Read v4 Transport Report →",
         "external_url": f"{CLOSURE_PDF_URL}#page=28",
@@ -761,7 +686,7 @@ CITATIONS: Final[dict[str, dict[str, str]]] = {
     "v3_options": {
         "title": "Options 0–5 Policy Engine (Exact Headcount Conservation)",
         "source": "TTSD Closure Report p. 8 & Independent Options 0–5 Model",
-        "summary": "Option 1 keeps all 11 open with 0.73 extra bus routes ($0.17M local) and 65.3% walk access; Option 1b eliminates all >=95% schools; Option 2 captures $2.50M swing savings and reopens AR at 77.6%.",
+        "summary": "Option 1 (North of Beef Bend + Shift #6) keeps all 11 open with 0.93 extra bus routes ($0.21M local) and 65.0% walk access (archived KT Growth Test: 0.73 routes, 65.3% walk); Option 1b eliminates all >=95% schools; Option 2 captures $2.50M swing savings and reopens AR at 77.6%.",
         "link": "options.html",
         "internal_label": "Simulate Options →",
         "external_url": f"{CLOSURE_PDF_URL}#page=8",
@@ -811,8 +736,8 @@ SPANISH_SUMMARY: Final[dict[str, Any]] = {
     "recommendations": [
         {
             "badge": "Menor Transporte y Disrupción · Opción 1",
-            "title": "Mantener las 11 escuelas abiertas + Redibujo en el oeste",
-            "detail": "Mueve solo 142 estudiantes, equilibra las 4 escuelas del oeste entre 65.1% y 70.7%, preserva el 65.3% de acceso caminable (<=1.0 mi) y añade apenas 0.73 rutas de autobús ($0.17M locales en 10 años).",
+            "title": "Mantener las 11 escuelas abiertas + Norte de Beef Bend y Cambio #6",
+            "detail": "Mueve 49 calles al norte de Beef Bend Rd hacia Alberta Rider (66.0%) y el Cambio #6 al este de la 99W hacia Tualatin (75.5%), deja SW 130th Ter y Kingston Terrace en Deer Creek (56.6% en 2031–32; 76.3% en 2036–37), preserva el 65.0% caminable y añade <1 ruta ($0.21M locales en 10 años).",
         },
         {
             "badge": "Cero Escuelas >=95% · Opción 1b",
@@ -873,7 +798,7 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         {
             "num": "Q1",
             "question": "Alberta Rider is only at 58% (290 students) — how can we justify keeping a half-empty building open?",
-            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below their 2024 LRFP main capacities of 525 and 575). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (West Redraw) moves just 141.8 students (routing 75% of Kingston Terrace growth to AR) to bring all 4 West-Side schools to 65.1%–70.7% (Option 1b: 68.1%–83.5%) with only 0.73 extra bus routes ($0.17M 10-yr local).",
+            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below their 2024 LRFP main capacities of 525 and 575). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (North of Beef Bend + Shift #6) keeps SW 130th Ter, Deer Creek ES, and all 1,577 Kingston Terrace homes in Deer Creek while moving 49 streets north of Beef Bend (618 homes, ~75 kids) to Alberta Rider (66.0%) and TTSD's own Shift #6 east of 99W in Tualatin (41 streets / 458 homes, ~118 kids, 0 lost walk zones) to Tualatin ES (75.5%), keeping Deer Creek at 56.6% in 2031–32 (76.3% in 2036–37 Base) and holding 65.0% walking with ~0.93 extra bus routes ($0.21M 10-yr local).",
         },
         {
             "num": "Q2",
@@ -928,7 +853,7 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         {
             "num": "Q12",
             "question": "What is the added busing cost across every policy model (Options 0–5)?",
-            "answer": "Under Oregon's ORS 327.013 split (70% state / 30% local, at 50 riders/route and $95,000/route-yr), 10-year added busing costs vary sharply by model: Option 0 (TTSD B2 Cascade) adds 20.29 permanent routes + 14 swing route-years = $18.68M gross / $5.60M local (leaving +$1.84M local net / -$11.24M gross); Option 1 & Option 5A (West Redraw) add just 0.73 routes = $0.55M gross / $0.17M local; Option 1b (West + East TWI) adds 15.44 routes = $11.74M gross / $3.52M local; Option 2 (2-yr Swing + Reopen) totals $15.46M gross / $4.64M local; Option 3a (50/50 + Portables + B2) totals $18.87M gross / $5.66M local; Option 3b (50/50 + Portables, No B2) totals $5.91M gross / $1.77M local; Option 4 (Close Woodward) adds $2.50M gross / $0.75M local; and Option 5B (Delayed Closure) adds $13.49M gross / $4.05M local.",
+            "answer": "Under Oregon's ORS 327.013 split (70% state / 30% local, at 50 riders/route and $95,000/route-yr), 10-year added busing costs vary sharply by model: Option 0 (TTSD B2 Cascade) adds 20.29 permanent routes + 14 swing route-years = $18.68M gross / $5.60M local (leaving +$1.84M local net / -$11.24M gross); Option 1 (North of Beef Bend + Shift #6) adds ~0.93 routes = $0.71M gross / $0.21M local (and original Option 5A adds 0.73 routes = $0.55M gross / $0.17M local); Option 1b (West + East TWI) adds 15.44 routes = $11.74M gross / $3.52M local; Option 2 (2-yr Swing + Reopen) totals $15.46M gross / $4.64M local; Option 3a (50/50 + Portables + B2) totals $18.87M gross / $5.66M local; Option 3b (50/50 + Portables, No B2) totals $5.91M gross / $1.77M local; Option 4 (Close Woodward) adds $2.50M gross / $0.75M local; and Option 5B (Delayed Closure) adds $13.49M gross / $4.05M local.",
         },
         {
             "num": "Q13",
@@ -958,7 +883,7 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         {
             "num": "Q18",
             "question": "More than 7 in 10 households do not have kids in school—why should empty-nesters, retirees, and the wider community care?",
-            "answer": "According to 2024 United States Census data, 71.6% of all Tigard-Tualatin households do not have children under age 18 at home (and 81.6% in Alberta Rider's boundary, where 47.25% of householders are 65 or older)—yet every property owner and renter pays school taxes every year. All taxpayers have three clear reasons to care before the January Board vote: (1) Avoiding higher net taxpayer costs—adding 20+ permanent bus routes and construction shuttles drains $18.68 million in total public tax money over ten years ($5.60 million local plus $13.08 million state), turning the closure plan into a -$11.24 million net taxpayer loss; (2) Protecting prior taxpayer investments—voters just passed the $421.3 million Measure 34-342 construction bond in May 2025 by only 1,119 votes (52.79% Yes), and closing a newer 2005 campus right before River Terrace 2.0 and Kingston Terrace finish building out risks asking taxpayers to pay for another $115 million to $145 million+ replacement bond in the 2030s; and (3) Protecting neighborhood stability and future school levies—keeping all eleven schools open through simple west-side boundary balancing (Option 1, which balances west schools at 65% to 71% with less than one extra bus route) or a temporary two-year swing resolution protects home values and sustains voter support when the district asks taxpayers to renew the $12.6 million-to-$14.2 million-a-year Local Option Levy.",
+            "answer": "According to 2024 United States Census data, 71.6% of all Tigard-Tualatin households do not have children under age 18 at home (and 81.6% in Alberta Rider's boundary, where 47.25% of householders are 65 or older)—yet every property owner and renter pays school taxes every year. All taxpayers have three clear reasons to care before the January Board vote: (1) Avoiding higher net taxpayer costs—adding 20+ permanent bus routes and construction shuttles drains $18.68 million in total public tax money over ten years ($5.60 million local plus $13.08 million state), turning the closure plan into a -$11.24 million net taxpayer loss; (2) Protecting prior taxpayer investments—voters just passed the $421.3 million Measure 34-342 construction bond in May 2025 by only 1,119 votes (52.79% Yes), and closing a newer 2005 campus right before River Terrace 2.0 and Kingston Terrace finish building out risks asking taxpayers to pay for another $115 million to $145 million+ replacement bond in the 2030s; and (3) Protecting neighborhood stability and future school levies—keeping all eleven schools open through simple boundary balancing (Option 1, which balances Alberta Rider, Deer Creek, and Tualatin at 57% to 76% with less than one extra bus route) or a temporary two-year swing resolution protects home values and sustains voter support when the district asks taxpayers to renew the $12.6 million-to-$14.2 million-a-year Local Option Levy.",
         },
     ],
 }
@@ -1624,6 +1549,485 @@ def _load_existing_site_data(docs_dir: Path) -> dict[str, Any]:
     return json.loads(raw[len(prefix) :].rstrip(";\n "))
 
 
+def _inject_option1_north_beef_bend(site_data: dict[str, Any]) -> dict[str, Any]:
+    """Compute and inject Option_1_North_of_Beef_Bend (Strict North of Beef Bend + Shift #6 to Tualatin)."""
+    import copy
+    import math
+    import re
+    from shapely.geometry import Point, Polygon
+
+    def _svg_to_poly(d: str) -> Polygon:
+        parts = [p.strip() for p in d.split("Z") if p.strip()]
+        polys = [
+            Polygon([(float(c[i]), float(c[i + 1])) for i in range(0, len(c), 2)]).buffer(0)
+            for p in parts
+            if len((c := re.findall(r"[-+]?\d*\.?\d+", p))) >= 6
+        ]
+        res = polys[0]
+        for p in polys[1:]:
+            res = res.difference(p) if res.contains(p) else res.union(p)
+        return res.buffer(0)
+
+    def _poly_to_svg(geom: Any) -> str:
+        def _ring(coords: Any) -> str:
+            pts = list(coords)
+            if len(pts) > 1 and pts[0] == pts[-1]:
+                pts = pts[:-1]
+            return ("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + "Z") if len(pts) >= 3 else ""
+
+        geoms = list(geom.geoms) if hasattr(geom, "geoms") else [geom]
+        cmds = []
+        for g in geoms:
+            if g.is_empty or g.area < 1e-4:
+                continue
+            cmds.append(_ring(g.exterior.coords))
+            for interior in g.interiors:
+                cmds.append(_ring(interior.coords))
+        return "".join(cmds)
+
+    schools_by_name = {s["name"]: s for s in site_data["schools"]}
+    dc_s = schools_by_name["Deer Creek"]
+    ar_s = schools_by_name["Alberta Rider"]
+    tu_s = schools_by_name["Tualatin"]
+    sh6_obj = next(sh for sh in site_data["shifts"] if sh["shift_num"] == 6)
+
+    dc_poly = _svg_to_poly(dc_s["map"]["svg_path"])
+    ar_poly = _svg_to_poly(ar_s["map"]["svg_path"])
+    tu_poly = _svg_to_poly(tu_s["map"]["svg_path"])
+    sh6_poly = _svg_to_poly(sh6_obj["svg_path"])
+
+    ar_pin = (float(ar_s["map"]["pin_x"]), float(ar_s["map"]["pin_y"]))
+    dc_pin = (float(dc_s["map"]["pin_x"]), float(dc_s["map"]["pin_y"]))
+    tu_pin = (float(tu_s["map"]["pin_x"]), float(tu_s["map"]["pin_y"]))
+
+    # Strict north of SW Beef Bend Rd (leaving Deer Creek ES, SW 130th Ter, and Kingston Terrace in Deer Creek)
+    # + Shift #6 East of 99W in Tualatin moved cleanly to Tualatin ES.
+    nb_mask = Polygon(
+        [
+            (275.0, 0.0),
+            (440.0, 0.0),
+            (440.0, 242.9),
+            (358.2, 242.9),
+            (320.2, 259.5),
+            (275.0, 271.1),
+        ]
+    ).buffer(0)
+    moved_a_poly = dc_poly.intersection(nb_mask).buffer(0)
+    moved_b_poly = dc_poly.intersection(sh6_poly).buffer(0)
+    dc_rem = dc_poly.difference(moved_a_poly).difference(moved_b_poly).buffer(0)
+    ar_new = ar_poly.union(moved_a_poly).buffer(0)
+    tu_new = tu_poly.union(moved_b_poly).buffer(0)
+    assert ar_new.contains(Point(*ar_pin))
+    assert dc_rem.contains(Point(*dc_pin))
+    assert tu_new.contains(Point(*tu_pin))
+
+    px_per_mi = 51.7528275
+    rows = site_data["street_lookup"]["rows"]
+    nb_streets: dict[str, list[Any]] = {}
+    nb_rows: list[tuple[list[Any], float]] = []
+    sh6_rows: list[tuple[list[Any], float]] = []
+    stay_rows: list[list[Any]] = []
+    dc_all_rows: list[list[Any]] = []
+    for idx, r in enumerate(rows):
+        if r[2] == "Deer Creek":
+            dc_all_rows.append(r)
+            if r[3] == 6:
+                d_tu = round(float(r[8]), 2)
+                nb_streets[str(idx)] = ["Tualatin", d_tu]
+                sh6_rows.append((r, float(r[8])))
+            elif moved_a_poly.covers(Point(float(r[12]), float(r[13]))):
+                d_ar = math.hypot(float(r[12]) - ar_pin[0], float(r[13]) - ar_pin[1]) / px_per_mi
+                nb_streets[str(idx)] = ["Alberta Rider", round(d_ar, 2)]
+                nb_rows.append((r, d_ar))
+            else:
+                stay_rows.append(r)
+
+    dc_total_homes = sum(int(r[6]) for r in dc_all_rows)
+    homes_a = sum(int(r[6]) for r, _ in nb_rows)
+    homes_b = sum(int(r[6]) for r, _ in sh6_rows)
+    stay_homes = dc_total_homes - homes_a - homes_b
+    share_nb = homes_a / float(dc_total_homes)
+
+    # Extract Shift #6 exact modeled v3 transfer fraction (p_dc_tua = Opt0_Tua - Opt1b_Tua / SQ_DC_v1_Base)
+    sq = next(o for o in site_data["options"] if o["option_id"] == "Status_Quo_Baseline")
+    opt0 = next(o for o in site_data["options"] if o["option_id"] == "Option_0_TTSD_Proposed_B2")
+    opt1b = next(o for o in site_data["options"] if o["option_id"] == "Option_1b_West_Redraw_Plus_TWI")
+    sq_dc_v1_31 = float(sq["variants"]["v1_Base"]["schools_hc"]["Deer Creek"])
+    shift_31_sh6 = float(opt0["variants"]["v2_Base"]["schools_hc"]["Tualatin"]) - float(
+        opt1b["variants"]["v2_Base"]["schools_hc"]["Tualatin"]
+    )
+    share_sh6 = shift_31_sh6 / sq_dc_v1_31
+    shift_31_nb = sq_dc_v1_31 * share_nb
+
+    base_bnds = copy.deepcopy(site_data.get("option1_boundaries", []))
+    if not base_bnds:
+        base_bnds = [
+            {
+                "name": s["name"],
+                "boundary_modified": False,
+                "redraw_notes": "Unchanged from 2026-27 attendance boundary.",
+                "area_sq_km": s["map"]["area_sq_km"],
+                "area_sq_mi": s["map"]["area_sq_mi"],
+                "svg_path": s["map"]["svg_path"],
+                "label_x": s["map"]["label_x"],
+                "label_y": s["map"]["label_y"],
+            }
+            for s in site_data["schools"]
+        ]
+    moved_a_svg = _poly_to_svg(moved_a_poly)
+    moved_b_svg = _poly_to_svg(moved_b_poly)
+    ca = moved_a_poly.centroid
+    cb = moved_b_poly.centroid
+    nb_boundaries: list[dict[str, Any]] = []
+    for b in base_bnds:
+        sn = b["name"]
+        if sn == "Alberta Rider":
+            scale_mi = ar_s["map"]["area_sq_mi"] / max(1e-6, ar_poly.area)
+            area_mi = round(ar_new.area * scale_mi, 2)
+            nb_boundaries.append(
+                {
+                    "name": "Alberta Rider",
+                    "boundary_modified": True,
+                    "redraw_notes": "Retained open; absorbs Deer Creek neighborhoods strictly north of SW Beef Bend Rd (49 streets / 618 homes).",
+                    "area_sq_km": round(area_mi * 2.58999, 2),
+                    "area_sq_mi": area_mi,
+                    "svg_path": _poly_to_svg(ar_new),
+                    "label_x": ar_s["map"]["label_x"],
+                    "label_y": ar_s["map"]["label_y"],
+                }
+            )
+        elif sn == "Deer Creek":
+            scale_mi = dc_s["map"]["area_sq_mi"] / max(1e-6, dc_poly.area)
+            area_mi = round(dc_rem.area * scale_mi, 2)
+            nb_boundaries.append(
+                {
+                    "name": "Deer Creek",
+                    "boundary_modified": True,
+                    "redraw_notes": "Yields north-of-Beef-Bend homes to Alberta Rider and Shift #6 East-of-99W in Tualatin to Tualatin ES; keeps Deer Creek ES, SW 130th Ter & Kingston Terrace.",
+                    "area_sq_km": round(area_mi * 2.58999, 2),
+                    "area_sq_mi": area_mi,
+                    "svg_path": _poly_to_svg(dc_rem),
+                    "label_x": dc_s["map"]["label_x"],
+                    "label_y": dc_s["map"]["label_y"],
+                }
+            )
+        elif sn == "Tualatin":
+            scale_mi = tu_s["map"]["area_sq_mi"] / max(1e-6, tu_poly.area)
+            area_mi = round(tu_new.area * scale_mi, 2)
+            nb_boundaries.append(
+                {
+                    "name": "Tualatin",
+                    "boundary_modified": True,
+                    "redraw_notes": "Absorbs District Shift #6 (Map E, 41 Tualatin streets east of Hwy 99W) from Deer Creek with zero lost walk zones.",
+                    "area_sq_km": round(area_mi * 2.58999, 2),
+                    "area_sq_mi": area_mi,
+                    "svg_path": _poly_to_svg(tu_new),
+                    "label_x": tu_s["map"]["label_x"],
+                    "label_y": tu_s["map"]["label_y"],
+                }
+            )
+        else:
+            orig_s = schools_by_name[sn]
+            nb_boundaries.append(
+                {
+                    "name": sn,
+                    "boundary_modified": False,
+                    "redraw_notes": "Unchanged from 2026-27 attendance boundary.",
+                    "area_sq_km": orig_s["map"]["area_sq_km"],
+                    "area_sq_mi": orig_s["map"]["area_sq_mi"],
+                    "svg_path": orig_s["map"]["svg_path"],
+                    "label_x": orig_s["map"]["label_x"],
+                    "label_y": orig_s["map"]["label_y"],
+                }
+            )
+
+    caps_closure = {s["name"]: s["capacities"]["closure"] for s in site_data["schools"]}
+    caps_lrfp_m = {s["name"]: s["capacities"]["lrfp_main"] for s in site_data["schools"]}
+    caps_lrfp_p = {s["name"]: s["capacities"]["lrfp_portables"] for s in site_data["schools"]}
+
+    variants_nb: dict[str, Any] = {}
+    for vkey in ("v2_Base", "v2_Conservative", "v2_Aggressive", "v1_Base"):
+        src_v = sq["variants"][vkey]
+        hc_map = copy.deepcopy(src_v["schools_hc"])
+        hc_map["Alberta Rider"] = round(float(hc_map["Alberta Rider"]) + shift_31_nb, 2)
+        hc_map["Tualatin"] = round(float(hc_map["Tualatin"]) + shift_31_sh6, 2)
+        hc_map["Deer Creek"] = round(float(hc_map["Deer Creek"]) - shift_31_nb - shift_31_sh6, 2)
+        util_map = {sn: round(100.0 * hc_map[sn] / caps_closure[sn], 1) for sn in hc_map}
+        tot_hc = sum(hc_map.values())
+        variants_nb[vkey] = {
+            "district_headcount": round(tot_hc, 1),
+            "district_util_closure_pct": round(100.0 * tot_hc / sum(caps_closure.values()), 1),
+            "district_util_lrfp_main_pct": round(100.0 * tot_hc / sum(caps_lrfp_m.values()), 1),
+            "district_util_lrfp_portables_pct": round(100.0 * tot_hc / sum(caps_lrfp_p.values()), 1),
+            "schools_ge_85": sum(1 for u in util_map.values() if u >= 85.0),
+            "schools_ge_95": sum(1 for u in util_map.values() if u >= 95.0),
+            "schools_ge_100": sum(1 for u in util_map.values() if u >= 100.0),
+            "schools_le_65": sum(1 for u in util_map.values() if u <= 65.0),
+            "peak_school_util_pct": round(max(util_map.values()), 1),
+            "schools_hc": hc_map,
+            "schools_util_pct": util_map,
+        }
+
+    v2b_hc = variants_nb["v2_Base"]["schools_hc"]
+    secs_single = 0
+    secs_opt = 0
+    small_lt38 = 0
+    awk_band = 0
+    awk_51_62 = 0
+    over_rooms = 0
+    for sn, s in schools_by_name.items():
+        hc = v2b_hc[sn]
+        gs = [hc * float(sh) for sh in s["grades_2031_shares"]]
+        sc_s = sum(math.ceil(g / 25.0) for g in gs if g > 0)
+        sc_o = math.ceil(hc / 25.0) if hc > 0 else 0
+        secs_single += sc_s
+        secs_opt += sc_o
+        small_lt38 += sum(1 for g in gs if g < 38.0)
+        awk_band += sum(1 for g in gs if (g < 19.0) or (25.0 < g < 38.0) or (50.0 < g < 63.0))
+        awk_51_62 += sum(1 for g in gs if 50.0 < g < 63.0)
+        if sc_s > round(caps_closure[sn] / 25.0):
+            over_rooms += 1
+    p_score = round(2.0 * small_lt38 + 1.0 * awk_51_62 + 0.5 * max(0, secs_single - secs_opt), 1)
+    split_nb = {
+        "sections_single_grade_ceil25": int(secs_single),
+        "sections_optimal_split": int(secs_opt),
+        "implied_mean_class_size": round(sum(v2b_hc.values()) / max(1, secs_single), 2),
+        "small_grades_lt38_count": int(small_lt38),
+        "awkward_remainder_grades_count": int(awk_band),
+        "split_grade_pressure_score": p_score,
+        "schools_over_functional_rooms": int(over_rooms),
+    }
+
+    sq_out = copy.deepcopy(sq["outlook_2036_base"])
+    lr_b = site_data["sim_globals"]["long_range_2036"]["scenarios"]["Base"]
+    dc_base_36 = float(lr_b["Deer Creek"]["projected"][5]) - float(lr_b["Deer Creek"]["housing_excess"][5])
+    shift_36_nb = dc_base_36 * share_nb
+    shift_36_sh6 = dc_base_36 * share_sh6
+    out_hcs = dict(sq_out["west_hcs"])
+    out_hcs["Alberta Rider"] = round(float(out_hcs["Alberta Rider"]) + shift_36_nb, 1)
+    out_hcs["Deer Creek"] = round(float(out_hcs["Deer Creek"]) - shift_36_nb - shift_36_sh6, 1)
+    out_utils = {sn: round(100.0 * out_hcs[sn] / caps_closure[sn], 1) for sn in out_hcs}
+    outlook_nb = {
+        **sq_out,
+        "west_hcs": out_hcs,
+        "west_utils": out_utils,
+        "peak_west_util_pct": round(max(out_utils.values()), 1),
+        "west_ge_95": sum(1 for u in out_utils.values() if u >= 95.0),
+        "west_ge_100": sum(1 for u in out_utils.values() if u >= 100.0),
+    }
+
+    # Walk-zone & busing impact summing consistently across Alberta Rider, Deer Creek & Tualatin
+    sq_vt = sq["v4_transport"]
+    sq_ar_w = sq_vt["schools_walkzone"]["Alberta Rider"]
+    sq_dc_w = sq_vt["schools_walkzone"]["Deer Creek"]
+    sq_tu_w = sq_vt["schools_walkzone"]["Tualatin"]
+
+    w_a_frac = sum(int(r[6]) for r, d in nb_rows if d <= 1.0) / float(homes_a)
+    w_stay_frac = sum(int(r[6]) for r in stay_rows if float(r[7]) <= 1.0) / float(stay_homes)
+    w_a_low = sum(int(r[6]) for r, d in nb_rows if d * (1.15 / 1.28) <= 1.0) / float(homes_a)
+    w_a_high = sum(int(r[6]) for r, d in nb_rows if d * (1.40 / 1.28) <= 1.0) / float(homes_a)
+    w_stay_low = sum(int(r[6]) for r in stay_rows if float(r[7]) * (1.15 / 1.28) <= 1.0) / float(stay_homes)
+    w_stay_high = sum(int(r[6]) for r in stay_rows if float(r[7]) * (1.40 / 1.28) <= 1.0) / float(stay_homes)
+
+    ar_hc_31 = float(v2b_hc["Alberta Rider"])
+    dc_hc_31 = float(v2b_hc["Deer Creek"])
+    tu_hc_31 = float(v2b_hc["Tualatin"])
+    ar_walk_hc = float(sq_ar_w["walk_hc"]) + shift_31_nb * w_a_frac
+    dc_walk_hc = dc_hc_31 * w_stay_frac
+    tu_walk_hc = float(sq_tu_w["walk_hc"])  # 0 walk zones gained/lost in Shift #6
+
+    moved_mi_a = sum(int(r[6]) * d for r, d in nb_rows) / float(homes_a)
+    moved_mi_b = sum(int(r[6]) * d for r, d in sh6_rows) / float(homes_b)
+    stay_mi_dc = sum(int(r[6]) * float(r[7]) for r in stay_rows) / float(stay_homes)
+
+    ar_mean_mi = (float(sq_ar_w["hc"]) * float(sq_ar_w["mean_mi"]) + shift_31_nb * moved_mi_a) / ar_hc_31
+    tu_mean_mi = (float(sq_tu_w["hc"]) * float(sq_tu_w["mean_mi"]) + shift_31_sh6 * moved_mi_b) / tu_hc_31
+    dc_mean_mi = stay_mi_dc
+
+    tot_dist_hc = float(sq_vt["walk_zone_students_base"]) + float(sq_vt["bus_eligible_students_base"])
+    dist_walk_hc = (
+        float(sq_vt["walk_zone_students_base"])
+        - float(sq_ar_w["walk_hc"])
+        - float(sq_dc_w["walk_hc"])
+        - float(sq_tu_w["walk_hc"])
+        + ar_walk_hc
+        + dc_walk_hc
+        + tu_walk_hc
+    )
+    dist_bus_hc = tot_dist_hc - dist_walk_hc
+    delta_walk = dist_walk_hc - float(sq_vt["walk_zone_students_base"])
+    delta_bus = -delta_walk
+    routes = max(0.0, delta_bus / 50.0)
+    ann_gross = routes * 95000.0
+    ann_local = ann_gross * 0.30
+    ten_gross = round(ann_gross * 8.0)
+    ten_local = round(ann_local * 8.0)
+    low_gross = round((routes * (50.0 / 55.0)) * 80000.0 * 8.0)
+    high_gross = round((routes * (50.0 / 45.0)) * 115000.0 * 8.0)
+
+    d_low = (float(sq_ar_w["walk_hc"]) + shift_31_nb * w_a_low + dc_hc_31 * w_stay_low + float(sq_tu_w["walk_hc"])) - (
+        float(sq_ar_w["walk_hc"]) + float(sq_dc_w["walk_hc"]) + float(sq_tu_w["walk_hc"])
+    )
+    d_high = (float(sq_ar_w["walk_hc"]) + shift_31_nb * w_a_high + dc_hc_31 * w_stay_high + float(sq_tu_w["walk_hc"])) - (
+        float(sq_ar_w["walk_hc"]) + float(sq_dc_w["walk_hc"]) + float(sq_tu_w["walk_hc"])
+    )
+    walk_pct_low = round(float(sq_vt["walk_zone_pct_low_circ"]) + 100.0 * d_low / tot_dist_hc, 2)
+    walk_pct_high = round(float(sq_vt["walk_zone_pct_high_circ"]) + 100.0 * d_high / tot_dist_hc, 2)
+
+    dist_mean_mi = (
+        float(sq_vt["mean_road_miles_base"]) * tot_dist_hc
+        - float(sq_ar_w["hc"]) * float(sq_ar_w["mean_mi"])
+        - float(sq_dc_w["hc"]) * float(sq_dc_w["mean_mi"])
+        - float(sq_tu_w["hc"]) * float(sq_tu_w["mean_mi"])
+        + ar_hc_31 * ar_mean_mi
+        + dc_hc_31 * dc_mean_mi
+        + tu_hc_31 * tu_mean_mi
+    ) / tot_dist_hc
+
+    sch_wz = copy.deepcopy(sq_vt["schools_walkzone"])
+    sch_wz["Alberta Rider"] = {
+        "status": "open_neighborhood",
+        "hc": round(ar_hc_31, 1),
+        "mean_mi": round(ar_mean_mi, 2),
+        "walk_pct": round(100.0 * ar_walk_hc / ar_hc_31, 1),
+        "walk_hc": round(ar_walk_hc, 1),
+        "bus_hc": round(ar_hc_31 - ar_walk_hc, 1),
+    }
+    sch_wz["Deer Creek"] = {
+        "status": "open_neighborhood",
+        "hc": round(dc_hc_31, 1),
+        "mean_mi": round(dc_mean_mi, 2),
+        "walk_pct": round(100.0 * dc_walk_hc / dc_hc_31, 1),
+        "walk_hc": round(dc_walk_hc, 1),
+        "bus_hc": round(dc_hc_31 - dc_walk_hc, 1),
+    }
+    sch_wz["Tualatin"] = {
+        "status": "open_neighborhood",
+        "hc": round(tu_hc_31, 1),
+        "mean_mi": round(tu_mean_mi, 2),
+        "walk_pct": round(100.0 * tu_walk_hc / tu_hc_31, 1),
+        "walk_hc": round(tu_walk_hc, 1),
+        "bus_hc": round(tu_hc_31 - tu_walk_hc, 1),
+    }
+
+    reassigned_28 = round(311.6003546368813 * (share_nb + share_sh6), 1)
+    opt_nb = {
+        "option_id": "Option_1_North_of_Beef_Bend",
+        "option_group": "Option_1",
+        "short_label": "Opt 1: North of Beef Bend + #6",
+        "option_label": "Option 1: Keep AR Open (North of Beef Bend → AR + Shift #6 → Tualatin)",
+        "description": "Keep all 11 schools open. Move 49 streets north of SW Beef Bend Rd (618 homes) to Alberta Rider and Shift #6 East of 99W in Tualatin (41 streets / 458 homes) to Tualatin ES, keeping Deer Creek ES, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek.",
+        "open_schools": 11,
+        "closed_school": "",
+        "reassigned_2028_29": reassigned_28,
+        "split_grade_2031_32": split_nb,
+        "finance_10yr": {
+            "closure_operating_years": 0,
+            "swing_host_years": 0,
+            "true_10yr_site_facility_savings": 0.0,
+            "swing_site_portable_bond_avoidance": 0.0,
+            "reopening_transition_friction_cost": 0.0,
+            "deer_creek_portable_risk_mid": 0.0,
+            "bond_2025_stranded_exposure": 0.0,
+            "replacement_school_option_retained": 50000000.0,
+            "replacement_school_capital_risk_if_disposed": 0.0,
+            "net_10yr_true_savings_ex_replacement": 0.0,
+            "net_10yr_risk_adjusted_incl_replacement": 0.0,
+            "feeder_split_impact": "Tualatin Shift #6: Twality MS -> Hazelbrook MS (keeps Tualatin HS)",
+        },
+        "variants": variants_nb,
+        "outlook_2036_base": outlook_nb,
+        "sim": {
+            "ar_closes": False,
+            "mw_closes": False,
+            "dc_portables_retained": False,
+            "default_ar_art_share": 0.3442,
+            "kt_routing": {"Alberta Rider": 0.0, "Deer Creek": 1.0},
+            "split_grade_pressure_base": p_score,
+        },
+        "v4_transport": {
+            "mean_road_miles_base": round(dist_mean_mi, 2),
+            "median_road_miles_base": float(sq_vt["median_road_miles_base"]),
+            "walk_zone_students_base": round(dist_walk_hc, 2),
+            "bus_eligible_students_base": round(dist_bus_hc, 2),
+            "walk_zone_pct_base": round(100.0 * dist_walk_hc / tot_dist_hc, 2),
+            "walk_zone_pct_low_circ": walk_pct_low,
+            "walk_zone_pct_high_circ": walk_pct_high,
+            "delta_walk_students_vs_sq": round(delta_walk, 2),
+            "delta_bus_students_vs_sq": round(delta_bus, 2),
+            "twi_only_schools_count": 0.0,
+            "twi_only_students_total": 0.0,
+            "twi_out_of_zone_bus_students": 0.0,
+            "perm_corridor_delta_routes_base": round(routes, 2),
+            "perm_twi_hub_shuttle_routes_base": 0.0,
+            "perm_total_routes_base": round(routes, 2),
+            "perm_total_routes_rounded_base": round(routes),
+            "active_operating_years": 8.0,
+            "swing_years": 0.0,
+            "annual_perm_transport_gross_usd": round(ann_gross),
+            "annual_perm_transport_local_usd": round(ann_local),
+            "perm_10yr_transport_local_usd": ten_local,
+            "perm_10yr_transport_gross_usd": ten_gross,
+            "swing_durham_2028_hc": 0.0,
+            "swing_durham_road_mi": 0.0,
+            "swing_durham_routes_base": 0.0,
+            "swing_bridgeport_2029_hc": 0.0,
+            "swing_bridgeport_road_mi": 0.0,
+            "swing_bridgeport_routes_base": 0.0,
+            "swing_total_route_years_base": 0.0,
+            "swing_10yr_transport_local_usd": 0,
+            "swing_10yr_transport_gross_usd": 0,
+            "swing_net_bond_offset_local_usd": 0,
+            "swing_net_bond_offset_gross_usd": 0,
+            "total_10yr_transport_local_usd": ten_local,
+            "total_10yr_transport_gross_usd": ten_gross,
+            "total_10yr_transport_local_low_usd": round(low_gross * 0.30),
+            "total_10yr_transport_local_high_usd": round(high_gross * 0.30),
+            "total_10yr_transport_gross_low_usd": low_gross,
+            "total_10yr_transport_gross_high_usd": high_gross,
+            "net_10yr_after_transport_local_usd": -ten_local,
+            "net_10yr_after_transport_gross_usd": -ten_gross,
+            "net_10yr_after_transport_local_incl_repl_usd": -ten_local,
+            "net_10yr_after_transport_gross_incl_repl_usd": -ten_gross,
+            "schools_walkzone": sch_wz,
+        },
+    }
+
+    existing_opts = [o for o in site_data["options"] if o["option_id"] != "Option_1_North_of_Beef_Bend"]
+    new_opts: list[dict[str, Any]] = []
+    inserted = False
+    for o in existing_opts:
+        if o["option_id"] == "Option_1_Keep_AR_West_Redraw" and not inserted:
+            new_opts.append(opt_nb)
+            inserted = True
+        new_opts.append(o)
+    if not inserted:
+        new_opts.append(opt_nb)
+
+    site_data["options"] = new_opts
+    site_data["option1_nb_boundaries"] = nb_boundaries
+    site_data["option1_nb_meta"] = {
+        "moved_a_svg_path": moved_a_svg,
+        "moved_b_svg_path": moved_b_svg,
+        "bx_a": round(ca.x, 1),
+        "by_a": round(ca.y, 1),
+        "bx_b": round(cb.x, 1),
+        "by_b": round(cb.y, 1),
+        "streets_a": len(nb_rows),
+        "homes_a": homes_a,
+        "walk_homes_a": sum(int(r[6]) for r, d in nb_rows if d <= 1.0),
+        "mean_mi_a_ar": round(moved_mi_a, 2),
+        "mean_mi_a_dc": round(sum(int(r[6]) * float(r[7]) for r, _ in nb_rows) / float(homes_a), 2),
+        "streets_b": len(sh6_rows),
+        "homes_b": homes_b,
+        "walk_homes_b": 0,
+        "mean_mi_b_tu": round(moved_mi_b, 2),
+        "mean_mi_b_dc": round(sum(int(r[6]) * float(r[7]) for r, _ in sh6_rows) / float(homes_b), 2),
+    }
+    site_data["option1_nb_streets"] = nb_streets
+    return site_data
+
+
 def build_site_payload(
     *,
     processed_dir: Path = PROCESSED_DIR,
@@ -1680,9 +2084,10 @@ def build_site_payload(
                     "spanish_summary": SPANISH_SUMMARY,
                 }
             )
+            site_data = _inject_option1_north_beef_bend(site_data)
             clean = _sanitize_json(site_data)
             assert len(clean["schools"]) == 11
-            assert len(clean["options"]) == 10
+            assert len(clean["options"]) == 11
             assert len(clean["shifts"]) == 8
             assert len(clean["street_lookup"]["rows"]) == 1696
             assert len(clean["claims"]) == 20
@@ -1829,9 +2234,10 @@ def build_site_payload(
         "spanish_summary": SPANISH_SUMMARY,
     }
 
+    site_data = _inject_option1_north_beef_bend(site_data)
     clean = _sanitize_json(site_data)
     assert len(clean["schools"]) == 11
-    assert len(clean["options"]) == 10
+    assert len(clean["options"]) == 11
     assert len(clean["shifts"]) == 8
     assert len(clean["street_lookup"]["rows"]) == 1696
     assert len(clean["claims"]) == 20
@@ -2773,7 +3179,7 @@ def _build_site_js() -> str:
     { href: "map.html", label: "Maps & Walk Zones" },
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "options.html", label: "Scenario Lab" },
-    { href: "action.html", label: "Board Q&A" },
+    { href: "action.html", label: "FAQ & Board Q&A" },
     { href: "reports.html", label: "Evidence & Data" },
     { href: "workbench.html", label: "Workbench" }
   ];
@@ -2791,11 +3197,17 @@ def _build_site_js() -> str:
       shortDesc: "Close AR in 2028–29 (34% Art Rutkin / 66% Deer Creek) + 8 boundary changes.",
       summary: "Close Alberta Rider in 2028–29 (shifting kids 34% to Art Rutkin and 66% to Deer Creek), redraw 8 boundary zones districtwide, keep Kingston Terrace at Deer Creek, and host Durham and Bridgeport construction."
     },
-    Option_1_Keep_AR_West_Redraw: {
-      name: "Rec #1 · Option 1 (West Redraw)",
+    Option_1_North_of_Beef_Bend: {
+      name: "Rec #1 · Option 1 (North of Beef Bend + #6)",
       family: "Keep All 11 Open",
-      shortDesc: "Keep all 11 open; route 75% of Kingston Terrace new homes to AR.",
-      summary: "Keep all 11 schools open. Starting 2028–29, send 75% of Deer Creek’s Kingston Terrace growth and 5% of existing homes to Alberta Rider, plus 20% of Alberta Rider’s north edge to Mary Woodward."
+      shortDesc: "Keep all 11 open; move strictly North of Beef Bend to AR and Shift #6 East of 99W to Tualatin ES; keep KT in DC.",
+      summary: "Keep all 11 schools open. Move 49 streets strictly north of SW Beef Bend Rd (618 homes) to Alberta Rider and TTSD Shift #6 East of Hwy 99W in Tualatin (41 streets / 458 homes, 0 lost walk zones) to Tualatin ES—keeping Deer Creek Elementary, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek."
+    },
+    Option_1_Keep_AR_West_Redraw: {
+      name: "Option 1 (KT Growth Test)",
+      family: "Keep All 11 Open",
+      shortDesc: "Earlier conceptual growth test routing 75% of Kingston Terrace new homes to AR.",
+      summary: "Earlier conceptual test routing 75% of Kingston Terrace growth to Alberta Rider."
     },
     Option_1b_West_Redraw_Plus_TWI: {
       name: "Rec #2 · Option 1b (West + East TWI)",
@@ -3033,8 +3445,9 @@ def _build_site_js() -> str:
         '    <a href="index.html">Overview</a>' +
         '    <a href="forecast.html">Forecast</a>' +
         '    <a href="map.html">Maps &amp; Walk Zones</a>' +
-        '    <a href="factcheck.html">Fact-Check &amp; FAQs</a>' +
+        '    <a href="factcheck.html">Fact-Check</a>' +
         '    <a href="options.html">Conclusion &amp; Scenarios</a>' +
+        '    <a href="action.html">FAQ &amp; Board Q&amp;A</a>' +
         '    <a href="reports.html">Reports &amp; CSV/JSON</a>' +
         '    <a href="workbench.html">1-File Workbench</a>' +
         "  </div>" +
@@ -3280,6 +3693,12 @@ def _build_site_js() -> str:
     }
   }
 
+  function getVisibleOptions(data) {
+    return (data.options || []).filter(function (o) {
+      return o.option_id !== "Option_1_Keep_AR_West_Redraw";
+    });
+  }
+
   /* ================= PAGE 1: INDEX ================= */
   function initIndexPage() {
     var data = window.TTSD_DATA;
@@ -3290,7 +3709,7 @@ def _build_site_js() -> str:
       var pick = [
         "Status_Quo_Baseline",
         "Option_0_TTSD_Proposed_B2",
-        "Option_1_Keep_AR_West_Redraw",
+        "Option_1_North_of_Beef_Bend",
         "Option_1b_West_Redraw_Plus_TWI",
         "Option_2_Mothball_Swing_Reopen"
       ];
@@ -3321,7 +3740,7 @@ def _build_site_js() -> str:
     if (allOptTbl && data.options) {
       allOptTbl.innerHTML =
         '<thead><tr><th style="min-width:260px;">Scenario (Click to Test)</th><th class="num">Kids<br>Moving</th><th class="num">Alberta<br>Rider</th><th class="num">Deer<br>Creek</th><th class="num">Art<br>Rutkin</th><th class="num">Can Walk<br>&le;1 Mi</th><th class="num">+Bus<br>Routes</th><th class="num">10-Yr<br>Local Net</th><th class="num">10-Yr<br>Total Tax</th></tr></thead><tbody>' +
-        data.options.map(function (opt) {
+        getVisibleOptions(data).map(function (opt) {
           var meta = OPTION_META[opt.option_id] || { name: opt.short_label, family: opt.option_group };
           var u = opt.variants.v2_Base.schools_util_pct;
           var vt = opt.v4_transport;
@@ -3350,7 +3769,7 @@ def _build_site_js() -> str:
     var data = window.TTSD_DATA;
     var PRESETS = [
       "Option_0_TTSD_Proposed_B2",
-      "Option_1_Keep_AR_West_Redraw",
+      "Option_1_North_of_Beef_Bend",
       "Option_1b_West_Redraw_Plus_TWI",
       "Option_2_Mothball_Swing_Reopen",
       "Option_5A_Trigger_West_Redraw",
@@ -3419,8 +3838,8 @@ def _build_site_js() -> str:
       showToast("Loaded District Plan with 25% slower Kingston Terrace building");
     });
     document.getElementById("try-opt1").addEventListener("click", function () {
-      applyPreset("Option_1_Keep_AR_West_Redraw", 100, "closure");
-      showToast("Loaded Rec #1: Option 1 (lowest busing & moves)");
+      applyPreset("Option_1_North_of_Beef_Bend", 100, "closure");
+      showToast("Loaded Rec #1: Option 1 (North of Beef Bend)");
     });
     document.getElementById("try-opt1b").addEventListener("click", function () {
       applyPreset("Option_1b_West_Redraw_Plus_TWI", 100, "closure");
@@ -3446,8 +3865,9 @@ def _build_site_js() -> str:
       });
     });
 
+    var visibleOpts = getVisibleOptions(data);
     var sel = document.getElementById("sim-opt-select");
-    sel.innerHTML = data.options.map(function (o) {
+    sel.innerHTML = visibleOpts.map(function (o) {
       return '<option value="' + esc(o.option_id) + '">' + esc(o.option_label) + "</option>";
     }).join("");
     sel.value = STATE.optionId;
@@ -3693,7 +4113,7 @@ def _build_site_js() -> str:
       var tbLabel = STATE.transBasis === "exclude" ? "10-Yr Net (No Bus)" : (STATE.transBasis === "gross" ? "10-Yr Net (100% Tax)" : "10-Yr Net (30% Local)");
       var head =
         '<thead><tr><th>Policy Choice</th><th class="num">Kids Moving</th><th class="num">Alberta Rider</th><th class="num">Art Rutkin</th><th class="num">Deer Creek</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Bus Routes</th><th class="num">Tight / Over</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
-      var rowsHtml = data.options.map(function (opt) {
+      var rowsHtml = visibleOpts.map(function (opt) {
         var vt = opt.v4_transport;
         var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
         var ge = is2036 ? (opt.outlook_2036_base.west_ge_95 + " / " + opt.outlook_2036_base.west_ge_100) : (opt.variants[scen].schools_ge_95 + " / " + opt.variants[scen].schools_ge_100);
@@ -3748,6 +4168,7 @@ def _build_site_js() -> str:
       metric: "util_2026_27_pct",
       selectedSchool: "Alberta Rider",
       selectedShift: 4,
+      selectedOpt1Area: "A",
       showPins: true,
       showWalkCircles: true,
       streetQuery: "",
@@ -3774,6 +4195,38 @@ def _build_site_js() -> str:
       var vals = data.schools.map(function (s) { return Number(s.metrics[mDef.key] || 0); });
       var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
 
+      var opt1Obj = data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; }) || data.options.find(function (o) { return o.option_id === "Option_1_Keep_AR_West_Redraw"; });
+      var opt1Util = opt1Obj && opt1Obj.variants && opt1Obj.variants.v2_Base ? opt1Obj.variants.v2_Base.schools_util_pct : null;
+      var nbMeta = data.option1_nb_meta || { bx_a: 300.2, by_a: 250.4, bx_b: 403.5, by_b: 309.5, streets_a: 49, homes_a: 618, streets_b: 41, homes_b: 458, walk_homes_a: 320, mean_mi_a_ar: 1.02, moved_a_svg_path: "", moved_b_svg_path: "" };
+      var OPT1_AREAS = {
+        A: {
+          key: "A",
+          title: "Area A: North of Beef Bend → Alberta Rider",
+          from: "Deer Creek",
+          to: "Alberta Rider",
+          streets: nbMeta.streets_a,
+          homes: nbMeta.homes_a,
+          bx: nbMeta.bx_a,
+          by: nbMeta.by_a,
+          color: "#1a73e8",
+          where: "All neighborhoods strictly north of SW Beef Bend Rd (leaving Deer Creek ES, SW 130th Ter, and all 1,577 Kingston Terrace homes in Deer Creek).",
+          sample: "SW Peachtree Dr, SW Colyer Way, SW Willow Top Ln, SW Barrington Ter"
+        },
+        B: {
+          key: "B",
+          title: "Area B (Shift #6): Tualatin East of 99W → Tualatin ES",
+          from: "Deer Creek",
+          to: "Tualatin",
+          streets: nbMeta.streets_b,
+          homes: nbMeta.homes_b,
+          bx: nbMeta.bx_b,
+          by: nbMeta.by_b,
+          color: "#0f766e",
+          where: "TTSD’s own Map E inside Tualatin city limits east of Hwy 99W—lifts under-capacity Tualatin ES (55.8% → 75.5%) with zero walk zones lost.",
+          sample: "SW 111th Ave, SW 110th Ave, SW Kiowa St, SW Hazelbrook Rd, SW Pueblo St"
+        }
+      };
+
       var viewTitle = document.getElementById("map-view-title");
       var viewDesc = document.getElementById("map-view-desc");
       if (viewTitle && viewDesc) {
@@ -3781,8 +4234,8 @@ def _build_site_js() -> str:
           viewTitle.textContent = "District Closure Plan: 8 Moved Neighborhoods (#1–#9)";
           viewDesc.textContent = "Colored areas show neighborhoods reassigned in 2028–29. Dashed circles show who can walk within 1 mile. Click any patch or numbered badge to see how far families move.";
         } else if (STATE.layer === "option1") {
-          viewTitle.textContent = "Option 1: Keep Alberta Rider Open & Balance West-Side Lines";
-          viewDesc.textContent = "Green shaded zones show small boundary adjustments around Alberta Rider, Deer Creek, and Mary Woodward—balancing all four schools around 65%–71% while leaving east-side schools unchanged.";
+          viewTitle.textContent = "Option 1: North of Beef Bend + Shift #6 to Tualatin";
+          viewDesc.textContent = "Dashed gray = today’s borders. Solid green = Option 1 borders. Area A (blue) moves north of Beef Bend to AR; Area B (teal, Shift #6) moves Tualatin east of 99W to Tualatin ES.";
         } else {
           viewTitle.textContent = "Neighborhood Facts Today: " + mDef.label;
           viewDesc.textContent = "Darker shading highlights higher values across today’s 11 elementary attendance areas (ranging from " + mDef.fmt(minV) + " to " + mDef.fmt(maxV) + "). Click any school to inspect details.";
@@ -3793,10 +4246,27 @@ def _build_site_js() -> str:
       var html = '<rect x="0" y="0" width="760" height="520" fill="var(--map-bg)" />';
 
       if (STATE.layer === "option1") {
-        data.option1_boundaries.forEach(function (b) {
+        var nbBnds = data.option1_nb_boundaries || data.option1_boundaries;
+        var curDc = data.schools.find(function (x) { return x.name === "Deer Creek"; });
+        var curAr = data.schools.find(function (x) { return x.name === "Alberta Rider"; });
+        var curTu = data.schools.find(function (x) { return x.name === "Tualatin"; });
+        nbBnds.forEach(function (b) {
           var isSel = b.name === STATE.selectedSchool;
-          var fill = b.boundary_modified ? "color-mix(in srgb, #188038 28%, var(--card-bg))" : "var(--surface)";
-          html += '<path class="map-zone" data-school="' + esc(b.name) + '" d="' + esc(b.svg_path) + '" fill="' + fill + '" fill-rule="evenodd" stroke="' + (isSel ? "var(--ink)" : "#64748b") + '" stroke-width="' + (isSel ? "3.2" : "1.3") + '" style="cursor:pointer;" />';
+          html += '<path class="map-zone" data-school="' + esc(b.name) + '" d="' + esc(b.svg_path) + '" fill="var(--surface)" fill-rule="evenodd" stroke="' + (isSel ? "var(--ink)" : "#94a3b8") + '" stroke-width="' + (isSel ? "3" : "1.1") + '" style="cursor:pointer;" />';
+        });
+        if (nbMeta.moved_a_svg_path) {
+          html += '<path class="map-opt1-area" data-area="A" d="' + esc(nbMeta.moved_a_svg_path) + '" fill="#1a73e8" fill-opacity="' + (STATE.selectedOpt1Area === "A" ? "0.50" : "0.32") + '" fill-rule="evenodd" stroke="#1a73e8" stroke-width="1.8" style="cursor:pointer;" />';
+        }
+        if (nbMeta.moved_b_svg_path) {
+          html += '<path class="map-opt1-area" data-area="B" d="' + esc(nbMeta.moved_b_svg_path) + '" fill="#0f766e" fill-opacity="' + (STATE.selectedOpt1Area === "B" ? "0.50" : "0.32") + '" fill-rule="evenodd" stroke="#0f766e" stroke-width="1.8" style="cursor:pointer;" />';
+        }
+        [curAr, curDc, curTu].forEach(function (cs) {
+          if (cs) html += '<path d="' + esc(cs.map.svg_path) + '" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="5 3" style="pointer-events:none;" />';
+        });
+        nbBnds.forEach(function (b) {
+          if (b.boundary_modified) {
+            html += '<path d="' + esc(b.svg_path) + '" fill="none" stroke="#137333" stroke-width="2.6" style="pointer-events:none;" />';
+          }
         });
       } else {
         data.schools.forEach(function (s) {
@@ -3829,6 +4299,12 @@ def _build_site_js() -> str:
           html += '<g class="map-shift-poly" data-shift="' + sh.shift_num + '" style="cursor:pointer;"><circle cx="' + bx + '" cy="' + by + '" r="8.5" fill="' + esc(sh.color) + '" stroke="#ffffff" stroke-width="1.5" />' +
             '<text x="' + bx + '" y="' + (by + 3.2) + '" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">#' + sh.shift_num + "</text></g>";
         });
+      } else if (STATE.layer === "option1") {
+        ["A", "B"].forEach(function (ak) {
+          var ar = OPT1_AREAS[ak], isSelA = STATE.selectedOpt1Area === ak;
+          html += '<g class="map-opt1-area" data-area="' + ak + '" style="cursor:pointer;"><circle cx="' + ar.bx + '" cy="' + ar.by + '" r="' + (isSelA ? "10" : "8.5") + '" fill="' + ar.color + '" stroke="#ffffff" stroke-width="1.8" />' +
+            '<text x="' + ar.bx + '" y="' + (ar.by + 3.5) + '" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">' + ak + "</text></g>";
+        });
       }
 
       var OFF = { "Alberta Rider": { dx: 2, dy: -12 }, "Deer Creek": { dx: -14, dy: 8 }, "Bridgeport": { dx: 12, dy: 8 }, "Metzger": { dx: -14, dy: 12 }, "Mary Woodward": { dx: -16, dy: -6 } };
@@ -3838,9 +4314,11 @@ def _build_site_js() -> str:
         var isSel = s.name === STATE.selectedSchool;
         var subTxt = STATE.layer === "current"
           ? mDef.fmt(Number(s.metrics[mDef.key] || 0))
-          : (STATE.layer === "option0" && (s.name === "Alberta Rider" || s.name === "Metzger" || s.name === "Bridgeport")
-              ? (s.name === "Alberta Rider" ? "Closes (Plan)" : "Dual-Lang Only")
-              : (s.metrics.util_2026_27_pct + "% full"));
+          : (STATE.layer === "option1" && opt1Util && opt1Util[s.name] != null
+              ? (opt1Util[s.name].toFixed(1) + "% ('31)")
+              : (STATE.layer === "option0" && (s.name === "Alberta Rider" || s.name === "Metzger" || s.name === "Bridgeport")
+                  ? (s.name === "Alberta Rider" ? "Closes (Plan)" : "Dual-Lang Only")
+                  : (s.metrics.util_2026_27_pct + "% full")));
         html += '<g style="pointer-events:none;paint-order:stroke fill;stroke:var(--map-label-halo);stroke-width:3.5px;stroke-linejoin:round;">' +
           '<text x="' + lx + '" y="' + (ly - 4) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="' + (isSel ? "800" : "600") + '">' + esc(s.short_name) + "</text>" +
           '<text x="' + lx + '" y="' + (ly + 9) + '" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">' + esc(subTxt) + "</text>" +
@@ -3863,11 +4341,14 @@ def _build_site_js() -> str:
       }
 
       var legTitle = STATE.layer === "current" ? mDef.label : (STATE.layer === "option0" ? "District Closure Plan (#1–#9)" : "Option 1: Keep Alberta Rider");
-      var legSub = STATE.layer === "current" ? ("Low " + mDef.fmt(minV) + " · High " + mDef.fmt(maxV)) : (STATE.showWalkCircles ? "Dashed circles = 1-mile walk zone" : "Click any area or # badge");
-      html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="236" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
+      var legSub = STATE.layer === "current"
+        ? ("Low " + mDef.fmt(minV) + " · High " + mDef.fmt(maxV))
+        : (STATE.layer === "option1" ? "Dashed gray = Old · Solid green = New line" : (STATE.showWalkCircles ? "Dashed circles = 1-mile walk zone" : "Click any area or # badge"));
+      var legSub2 = STATE.layer === "option1" ? "Blue A = N of Beef Bend → AR · Teal B = #6 → Tualatin" : "Click any school or colored zone to inspect";
+      html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="256" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
         '<text x="11" y="21" fill="var(--ink)" font-size="11" font-weight="700">' + esc(legTitle) + "</text>" +
         '<text x="11" y="38" fill="var(--muted)" font-size="10.5">' + esc(legSub) + "</text>" +
-        '<text x="11" y="53" fill="var(--muted)" font-size="10">Click any school or colored zone to inspect</text></g>';
+        '<text x="11" y="53" fill="var(--muted)" font-size="10">' + esc(legSub2) + "</text></g>";
 
       svg.innerHTML = html;
       svg.querySelectorAll(".map-zone").forEach(function (el) {
@@ -3875,7 +4356,7 @@ def _build_site_js() -> str:
         var s = data.schools.find(function (x) { return x.name === sName; });
         el.addEventListener("click", function () { STATE.selectedSchool = sName; renderMap(); });
         el.addEventListener("mousemove", function (e) {
-          showTip(e, "<strong>" + esc(s.name) + " Elementary</strong><br>Today: " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + s.metrics.util_2026_27_pct + "% full)<br>" + esc(mDef.label) + ": " + esc(mDef.fmt(Number(s.metrics[mDef.key] || 0))));
+          showTip(e, "<strong>" + esc(s.name) + " Elementary</strong><br>Today: " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + s.metrics.util_2026_27_pct + "% full)" + (STATE.layer === "option1" && opt1Util ? "<br>Option 1 in 2031–32: <strong>" + opt1Util[s.name].toFixed(1) + "% full</strong>" : "<br>" + esc(mDef.label) + ": " + esc(mDef.fmt(Number(s.metrics[mDef.key] || 0)))));
         });
         el.addEventListener("mouseleave", hideTip);
       });
@@ -3885,6 +4366,14 @@ def _build_site_js() -> str:
         el.addEventListener("click", function (e) { e.stopPropagation(); STATE.selectedShift = snum; renderMap(); });
         el.addEventListener("mousemove", function (e) {
           showTip(e, "<strong>Moved Area #" + sh.shift_num + " (" + esc(sh.map_ref) + ")</strong><br>" + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "<br>" + sh.n_res_parcels.toLocaleString() + " homes · Trip: " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
+        });
+        el.addEventListener("mouseleave", hideTip);
+      });
+      svg.querySelectorAll(".map-opt1-area").forEach(function (el) {
+        var ak = el.getAttribute("data-area"), ar = OPT1_AREAS[ak];
+        el.addEventListener("click", function (e) { e.stopPropagation(); STATE.selectedOpt1Area = ak; renderMap(); });
+        el.addEventListener("mousemove", function (e) {
+          showTip(e, "<strong>" + esc(ar.title) + "</strong><br>" + ar.streets + " streets · " + ar.homes + " homes<br>Click to inspect");
         });
         el.addEventListener("mouseleave", hideTip);
       });
@@ -3898,7 +4387,7 @@ def _build_site_js() -> str:
       var m = s.metrics, cap = s.capacities;
       var sqWz = data.options.find(function (o) { return o.option_id === "Status_Quo_Baseline"; }).v4_transport.schools_walkzone[s.name];
       var o0Wz = data.options.find(function (o) { return o.option_id === "Option_0_TTSD_Proposed_B2"; }).v4_transport.schools_walkzone[s.name];
-      var o1Wz = data.options.find(function (o) { return o.option_id === "Option_1_Keep_AR_West_Redraw"; }).v4_transport.schools_walkzone[s.name];
+      var o1Wz = (data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; }) || data.options.find(function (o) { return o.option_id === "Option_1_Keep_AR_West_Redraw"; })).v4_transport.schools_walkzone[s.name];
 
       var statusNote = "";
       if (o0Wz.status === "closed") {
@@ -3932,6 +4421,68 @@ def _build_site_js() -> str:
     }
 
     function renderShiftCard() {
+      if (STATE.layer === "option1") {
+        var nbMetaC = data.option1_nb_meta || { streets_a: 49, homes_a: 618, walk_homes_a: 320, mean_mi_a_ar: 1.02, mean_mi_a_dc: 0.76, streets_b: 41, homes_b: 458, walk_homes_b: 0, mean_mi_b_tu: 1.91, mean_mi_b_dc: 1.79 };
+        var opt1Rec = data.options.find(function (o) { return o.option_id === "Option_1_North_of_Beef_Bend"; });
+        var o1Moves = opt1Rec ? opt1Rec.reassigned_2028_29.toFixed(0) : "192";
+        var o1Ut = opt1Rec ? opt1Rec.variants.v2_Base.schools_util_pct : { "Alberta Rider": 66.0, "Deer Creek": 56.6, Tualatin: 75.5 };
+        var o1Ut36 = opt1Rec ? opt1Rec.outlook_2036_base.west_utils : { "Alberta Rider": 67.2, "Deer Creek": 76.3 };
+        var INFO = {
+          A: {
+            title: "Area A: North of Beef Bend → Alberta Rider",
+            badge: "~75 kids move",
+            stat1Lbl: "Homes in Area A",
+            stat1Val: nbMetaC.streets_a + " streets · " + nbMetaC.homes_a.toLocaleString() + " homes",
+            stat2Lbl: "Walk <=1 Mi to AR",
+            stat2Val: nbMetaC.walk_homes_a.toLocaleString() + " homes (" + nbMetaC.mean_mi_a_ar.toFixed(2) + " mi avg)",
+            why: "Follows SW Beef Bend Rd cleanly so nobody crosses it south-to-north. SW 130th Ter (0.15 mi), Deer Creek ES, and all 1,577 Kingston Terrace homes stay in Deer Creek.",
+            sample: "SW Peachtree Dr, SW Colyer Way, SW Willow Top Ln, SW Barrington Ter"
+          },
+          B: {
+            title: "Area B (Shift #6): Tualatin East of 99W → Tualatin ES",
+            badge: "~118 K–5 (77 K–3)",
+            stat1Lbl: "Homes in Area B",
+            stat1Val: nbMetaC.streets_b + " streets · " + nbMetaC.homes_b.toLocaleString() + " homes",
+            stat2Lbl: "Walk-Zone Impact",
+            stat2Val: "0 walk zones lost (" + nbMetaC.mean_mi_b_dc.toFixed(2) + " → " + nbMetaC.mean_mi_b_tu.toFixed(2) + " mi)",
+            why: "Uses TTSD’s own Map E inside Tualatin city limits east of Hwy 99W—lifting half-full Tualatin ES (55.8% → 75.5%) and relieving Twality MS (Hazelbrook MS → Tualatin HS).",
+            sample: "SW 111th Ave, SW 110th Ave, SW Kiowa St, SW Hazelbrook Rd, SW Pueblo St"
+          }
+        };
+        var curA = INFO[STATE.selectedOpt1Area] || INFO.A;
+        document.getElementById("map-shift-card").innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '  <h3 style="margin:0;font-size:1.05rem;">' + esc(curA.title) + "</h3>" +
+          '  <span class="badge badge-ok">~' + esc(o1Moves) + " students total (A + B)</span>" +
+          "</div>" +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick an Option 1 boundary move (dashed gray = old · solid green = Option 1):</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "A" ? " active" : "") + '" data-area="A">Area A: Beef Bend → AR (~75)</button>' +
+          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "B" ? " active" : "") + '" data-area="B">Area B: Shift #6 → Tualatin (~118)</button>' +
+          "</div>" +
+          '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:10px;">' +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">' + esc(curA.stat1Lbl) + '</div><strong class="tabular">' + esc(curA.stat1Val) + "</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">' + esc(curA.stat2Lbl) + '</div><strong class="tabular">' + esc(curA.stat2Val) + "</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2031–32 Balance</div><strong class="tabular">AR ' + o1Ut["Alberta Rider"].toFixed(1) + "% · DC " + o1Ut["Deer Creek"].toFixed(1) + "% · Tua " + o1Ut.Tualatin.toFixed(1) + "%</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2036–37 Base (AR / DC)</div><strong class="tabular">' + o1Ut36["Alberta Rider"].toFixed(1) + "% / " + o1Ut36["Deer Creek"].toFixed(1) + "% full</strong></div>" +
+          "</div>" +
+          '<p style="font-size:12.5px;margin:0 0 10px;color:var(--ink-2);"><strong>Why it fits:</strong> ' + esc(curA.why) + "<br><strong>Sample streets:</strong> " + esc(curA.sample) + ".</p>" +
+          '<button type="button" class="btn btn-sm" id="map-opt1-filter-btn">Filter Street Lookup to Option 1 Changes (90 Streets) &darr;</button>';
+        document.querySelectorAll(".map-pick-opt1").forEach(function (b) {
+          b.addEventListener("click", function () { STATE.selectedOpt1Area = b.getAttribute("data-area"); renderMap(); });
+        });
+        var opt1Btn = document.getElementById("map-opt1-filter-btn");
+        if (opt1Btn) {
+          opt1Btn.addEventListener("click", function () {
+            STATE.streetFilter = "opt1_changed";
+            document.querySelectorAll("#map-street-filter-pills button").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-sf") === "opt1_changed"); });
+            renderStreetLookup();
+            var stEl = document.getElementById("street-lookup");
+            if (stEl) stEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+        return;
+      }
       var sh = data.shifts.find(function (x) { return x.shift_num === STATE.selectedShift; }) || data.shifts[0];
       var switchNote = STATE.layer !== "option0" ? ' <span class="text-muted" style="font-weight:400;">(clicking # highlights it on map)</span>' : "";
       document.getElementById("map-shift-card").innerHTML =
@@ -3991,20 +4542,24 @@ def _build_site_js() -> str:
     }
 
     function renderStreetLookup() {
+      var nbMap = data.option1_nb_streets || {};
       var rows = data.street_lookup.rows;
       var q = STATE.streetQuery.trim().toUpperCase();
       var matches = [];
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var st = r[0], city = r[1], cur = r[2], sh = r[3], opt0 = r[4], opt1 = r[5], loses = r[10];
+        var nbPair = nbMap[String(i)];
+        var effOpt1 = nbPair ? nbPair[0] : r[2];
+        var effOpt1Mi = nbPair ? nbPair[1] : r[7];
+        var st = r[0], city = r[1], cur = r[2], sh = r[3], opt0 = r[4], loses = r[10];
         if (STATE.streetFilter === "loses_walk" && !loses) continue;
         if (STATE.streetFilter === "shift_1" && sh !== 1) continue;
         if (STATE.streetFilter === "shift_3" && sh !== 3) continue;
         if (STATE.streetFilter === "shift_4" && sh !== 4) continue;
         if (STATE.streetFilter === "shift_7_8" && sh !== 7 && sh !== 8) continue;
-        if (STATE.streetFilter === "opt1_changed" && cur === opt1) continue;
-        if (q && (st + " " + city + " " + cur + " " + opt0 + " " + opt1).toUpperCase().indexOf(q) === -1) continue;
-        matches.push({ idx: i, r: r });
+        if (STATE.streetFilter === "opt1_changed" && !nbPair) continue;
+        if (q && (st + " " + city + " " + cur + " " + opt0 + " " + effOpt1).toUpperCase().indexOf(q) === -1) continue;
+        matches.push({ idx: i, r: r, effOpt1: effOpt1, effOpt1Mi: effOpt1Mi });
       }
       var shown = matches.slice(0, 40);
       document.getElementById("map-street-count").textContent = "Showing " + shown.length + " of " + matches.length.toLocaleString() + " matching streets (out of 1,696 districtwide, covering 26,881 homes with zero personal data).";
@@ -4012,6 +4567,9 @@ def _build_site_js() -> str:
       var selCard = document.getElementById("map-street-selected-card");
       if (STATE.selectedStreetIdx !== null && rows[STATE.selectedStreetIdx]) {
         var sr = rows[STATE.selectedStreetIdx];
+        var selNbPair = nbMap[String(STATE.selectedStreetIdx)];
+        var selOpt1 = selNbPair ? selNbPair[0] : sr[2];
+        var selOpt1Mi = selNbPair ? selNbPair[1] : sr[7];
         var dMi = sr[9];
         selCard.classList.remove("hidden");
         selCard.innerHTML =
@@ -4026,7 +4584,7 @@ def _build_site_js() -> str:
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">School Today (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " miles by road</div></div>" +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Area #" + sr[3] + ")" : "") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Keep Alberta Rider)</div><strong>' + esc(sr[5]) + '</strong><div class="tabular">' + sr[11].toFixed(2) + " miles by road</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Beef Bend + #6)</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " miles by road</div></div>" +
           "</div>";
         var clrBtn = document.getElementById("map-clear-pin-btn");
         if (clrBtn) {
@@ -4053,11 +4611,11 @@ def _build_site_js() -> str:
             "<td>" + esc(r[1]) + "</td>" +
             "<td>" + esc(r[2]) + "</td>" +
             "<td>" + esc(r[4]) + (r[3] > 0 ? ' <span class="badge badge-info">#' + r[3] + "</span>" : "") + "</td>" +
-            "<td>" + esc(r[5]) + "</td>" +
+            "<td>" + esc(m.effOpt1) + "</td>" +
             '<td class="num">' + r[6].toLocaleString() + "</td>" +
             '<td class="num">' + r[7].toFixed(2) + "</td>" +
             '<td class="num">' + r[8].toFixed(2) + " (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + ")</td>" +
-            '<td class="num">' + r[11].toFixed(2) + "</td>" +
+            '<td class="num">' + m.effOpt1Mi.toFixed(2) + "</td>" +
             "<td>" + badge + "</td>" +
             "</tr>"
           );
@@ -4560,17 +5118,29 @@ def _build_site_js() -> str:
     renderLongRange2036();
   }
 
-  /* ================= PAGE 5: FACT-CHECK & QUESTIONS ================= */
+  /* ================= PAGE 5: FACT-CHECK & PUBLIC RECORDS ================= */
   function initFactCheckPage() {
     var data = window.TTSD_DATA;
-    var STATE = { tab: "fc-tab-report", rVerdict: "all", rCategory: "all", rQuery: "", mStakeholder: "all", mVerdict: "all", mQuery: "", sCategory: "all", sQuery: "" };
+    var STATE = { rVerdict: "all", rQuery: "", sCategory: "all", sQuery: "" };
     var vc = data.meta.verdict_counts;
+    var CAT_LABELS = {
+      births_and_demographics: "Births & Census",
+      capacity_and_utilization: "Building Capacity",
+      class_sizes_and_split_grades: "Class Sizes & Split Grades",
+      closure_analysis: "Closure Candidates",
+      districtwide_enrollment_forecast: "Enrollment Forecast",
+      districtwide_enrollment_trend: "Past Enrollment",
+      financial_and_bond_claims: "Savings & Bonds",
+      historical_context: "History & Growth",
+      receiving_schools_and_headroom: "Neighborhood Shifts & Space",
+      timeline_and_governance: "Timeline & Vote"
+    };
 
     document.getElementById("fc-summary-cards").innerHTML = [
-      { label: "1. Tested Claims", val: String(data.claims.length) + " Claims", sub: (vc.verified || 3) + " exact · " + (vc.verified_with_caveat || 12) + " need missing context", cls: "text-blue", cardCls: "card" },
-      { label: "2. Data Error Found", val: String(vc.discrepancy || 1) + " Mismatch", sub: "Page 5 Oregon birth chart is ~300/yr off", cls: "text-err", cardCls: "card card-danger" },
-      { label: "3. Missing Public Math", val: String(vc.unverifiable_publicly || 4) + " Unreleased", sub: "Split-grade counts, $2.5M swing & Nov. 3,953", cls: "text-warn", cardCls: "card" },
-      { label: "4. Community FAQs & Asks", val: "18 + 8", sub: "18 plain-English FAQs · 8 Board asks", cls: "text-ok", cardCls: "card card-featured" }
+      { label: "Tested Closure Claims", val: String(data.claims.length) + " Claims", sub: (vc.verified || 3) + " exact · " + (vc.verified_with_caveat || 12) + " need missing context", cls: "text-blue", cardCls: "card" },
+      { label: "Data Error Found", val: String(vc.discrepancy || 1) + " Mismatch", sub: "County birth chart (p. 5) is ~300/yr off", cls: "text-err", cardCls: "card card-danger" },
+      { label: "Missing Public Math", val: String(vc.unverifiable_publicly || 4) + " Unreleased", sub: "Split-grade counts, $2.5M swing & 3,953 model", cls: "text-warn", cardCls: "card" },
+      { label: "Questions for TTSD", val: String(data.technical_questions.length) + " Requests", sub: "Missing records to release before the vote", cls: "card-ok text-ok", cardCls: "card card-featured" }
     ].map(function (c) {
       return '<div class="' + c.cardCls + '"><div class="text-muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">' + esc(c.label) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
     }).join("");
@@ -4591,29 +5161,24 @@ def _build_site_js() -> str:
       var q = STATE.rQuery.trim().toLowerCase();
       var filtered = data.claims.filter(function (c) {
         if (STATE.rVerdict !== "all" && c.verdict !== STATE.rVerdict) return false;
-        if (STATE.rCategory !== "all" && c.category !== STATE.rCategory) return false;
-        if (q && [c.claim_id, c.claim_summary, c.explanation, c.caveats.join(" ")].join(" ").toLowerCase().indexOf(q) === -1) return false;
+        if (q && [c.claim_summary, c.explanation, CAT_LABELS[c.category] || ""].join(" ").toLowerCase().indexOf(q) === -1) return false;
         return true;
       });
       var list = document.getElementById("fc-report-list");
       list.innerHTML = filtered.length ? filtered.map(function (c) {
-        var cavs = c.caveats.length ? '<ul style="padding-left:18px;margin:6px 0 0;font-size:13px;">' + c.caveats.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : " <span>No missing context flagged.</span>";
+        var catLbl = CAT_LABELS[c.category] || c.category.replace(/_/g, " ");
         return (
           '<article class="card">' +
-          '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-          '    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
-          '      <span class="' + verdictBadgeClass(c.verdict) + '">' + esc(verdictLabel(c.verdict)) + "</span>" +
-          '      <a class="ext-badge" href="' + esc(pdfBase + "#page=" + c.pdf_page) + '" target="_blank" rel="noopener noreferrer">District Report p. ' + esc(c.pdf_page) + " &#8599;</a>" +
-          '      <span class="text-muted" style="font-size:12px;">' + esc(c.category.replace(/_/g, " ")) + "</span>" +
-          "    </div>" +
-          '    <span class="text-muted" style="font-size:11.5px;font-family:var(--font-mono);">' + esc(c.claim_id) + "</span>" +
+          '  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">' +
+          '    <span class="' + verdictBadgeClass(c.verdict) + '">' + esc(verdictLabel(c.verdict)) + "</span>" +
+          '    <a class="ext-badge" href="' + esc(pdfBase + "#page=" + c.pdf_page) + '" target="_blank" rel="noopener noreferrer">District Report p. ' + esc(c.pdf_page) + " &#8599;</a>" +
+          '    <span class="badge badge-neutral">' + esc(catLbl) + "</span>" +
           "  </div>" +
           '  <h3 style="font-size:1rem;">' + esc(c.claim_summary) + "</h3>" +
-          '  <p style="font-size:13.5px;margin-bottom:6px;">' + esc(c.explanation) + "</p>" +
-          '  <div class="tech-detail"><strong>Source Notes &amp; Public Files (' + esc(c.datasets_checked.join(", ")) + "):</strong>" + cavs + "</div>" +
+          '  <p style="font-size:13.5px;margin-bottom:0;">' + esc(c.explanation) + "</p>" +
           "</article>"
         );
-      }).join("") : '<div class="card text-muted">No Closure Report claims match this filter.</div>';
+      }).join("") : '<div class="card text-muted">No Closure Report claims match this search or filter.</div>';
     }
 
     function renderTechQuestions() {
@@ -4651,35 +5216,7 @@ def _build_site_js() -> str:
         return '<article class="card"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span class="badge badge-info">' + esc(ev.date) + "</span>" + (ext ? '<span class="ext-badge">Official &#8599;</span>' : '<span class="int-badge">Our Review</span>') + '</div><h3 style="font-size:0.98rem;">' + esc(ev.title) + '</h3><p style="font-size:12.5px;margin-bottom:8px;">' + esc(ev.summary) + '</p><a href="' + esc(ev.url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="font-size:12px;font-weight:700;">' + esc(ev.source_label) + (ext ? " &#8599;" : " &rarr;") + "</a></article>";
       }).join("");
 
-      var sWrap = document.getElementById("fc-m-stakeholder-pills");
-      sWrap.innerHTML = ["all", "Community", "TTSD", "Tigard Council"].map(function (s) {
-        return '<button type="button" class="pill-btn' + (STATE.mStakeholder === s ? " active" : "") + '" data-stk="' + esc(s) + '">' + (s === "all" ? "All Speakers" : esc(s)) + "</button>";
-      }).join("");
-      sWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.mStakeholder = b.getAttribute("data-stk"); renderMeetings(); }); });
-
-      var vWrap = document.getElementById("fc-m-verdict-pills");
-      if (vWrap) {
-        var mVerds = [
-          { id: "all", lbl: "All Results" },
-          { id: "verified", lbl: "Exact Match" },
-          { id: "partially_true", lbl: "Partly Accurate" },
-          { id: "caveated", lbl: "Needs Context" },
-          { id: "unverifiable", lbl: "Not Public" }
-        ];
-        vWrap.innerHTML = mVerds.map(function (v) {
-          return '<button type="button" class="pill-btn' + (STATE.mVerdict === v.id ? " active" : "") + '" data-mv="' + esc(v.id) + '">' + esc(v.lbl) + "</button>";
-        }).join("");
-        vWrap.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { STATE.mVerdict = b.getAttribute("data-mv"); renderMeetings(); }); });
-      }
-
-      var q = STATE.mQuery.trim().toLowerCase();
-      var filtered = data.meeting_claims.filter(function (c) {
-        if (STATE.mStakeholder !== "all" && c.stakeholder !== STATE.mStakeholder) return false;
-        if (STATE.mVerdict !== "all" && c.verdict_group !== STATE.mVerdict) return false;
-        if (q && [c.claim_quote, c.plain_english_summary, c.stakeholder, c.meeting_ref, c.verified_facts.join(" ")].join(" ").toLowerCase().indexOf(q) === -1) return false;
-        return true;
-      });
-      document.getElementById("fc-meetings-list").innerHTML = filtered.length ? filtered.map(function (c) {
+      document.getElementById("fc-meetings-list").innerHTML = data.meeting_claims.map(function (c) {
         var badgeCls = c.verdict_group === "verified" ? "badge badge-ok" : (c.verdict_group === "unverifiable" ? "badge badge-neutral" : "badge badge-warn");
         return (
           '<article class="card">' +
@@ -4694,7 +5231,7 @@ def _build_site_js() -> str:
           }).join("") + "</div>" +
           "</article>"
         );
-      }).join("") : '<div class="card text-muted">No meeting claims match your current filter.</div>';
+      }).join("");
     }
 
     function renderSources() {
@@ -4717,53 +5254,19 @@ def _build_site_js() -> str:
         }).join("") + "</tbody>";
     }
 
-    var catSel = document.getElementById("fc-r-category");
-    var cats = Array.from(new Set(data.claims.map(function (c) { return c.category; })));
-    catSel.innerHTML = '<option value="all">All Topics</option>' + cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/_/g, " ")) + "</option>"; }).join("");
-    catSel.addEventListener("change", function () { STATE.rCategory = catSel.value; renderReportClaims(); });
     document.getElementById("fc-r-search").addEventListener("input", function (e) { STATE.rQuery = e.target.value; renderReportClaims(); });
-    document.getElementById("fc-m-search").addEventListener("input", function (e) { STATE.mQuery = e.target.value; renderMeetings(); });
     document.getElementById("fc-s-search").addEventListener("input", function (e) { STATE.sQuery = e.target.value; renderSources(); });
 
-    document.querySelectorAll("#fc-tabs button").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        STATE.tab = btn.getAttribute("data-tab");
-        document.querySelectorAll("#fc-tabs button").forEach(function (b) { b.classList.toggle("active", b === btn); });
-        document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.toggle("hidden", p.id !== STATE.tab); });
-      });
-    });
-
     renderReportClaims();
-    mountQaAccordion(data.scripts.qa_rebuttals, "fc-qa-list", "fc-qa-search", "fc-qa-toggle-all");
-    renderTechQuestions();
     renderMeetings();
+    renderTechQuestions();
     renderSources();
   }
 
-  /* ================= PAGE 6: ACTION TOOLKIT & 12-SLIDE DECK ================= */
+  /* ================= PAGE 6: FAQ, BOARD Q&A & 12-SLIDE DECK ================= */
   function initActionPage() {
     var data = window.TTSD_DATA;
     var STATE = { scriptKey: "three_min", remainingSec: 180, totalSec: 180, timerId: null, qaQuery: "", allExpanded: false, slideIdx: 0 };
-
-    var qGrid = document.getElementById("act-questions-grid");
-    qGrid.innerHTML = data.technical_questions.map(function (q) {
-      return (
-        '<article class="card">' +
-        '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><span class="badge badge-info">Question ' + esc(q.num) + '</span><button type="button" class="btn btn-sm act-copy-q no-print" data-qnum="' + esc(q.num) + '">Copy</button></div>' +
-        '  <h3>' + esc(q.title) + '</h3><p style="font-size:13.5px;margin-bottom:8px;">' + esc(q.question) + "</p>" +
-        '  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;"><span class="text-muted">Ref: ' + esc(q.citation) + "</span>" +
-        (q.external_url ? '<a href="' + esc(q.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">' + esc(q.external_label) + "</a>" : "") + "</div></article>"
-      );
-    }).join("");
-    qGrid.querySelectorAll(".act-copy-q").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var q = data.technical_questions.find(function (x) { return x.num === b.getAttribute("data-qnum"); });
-        if (q) copyText(q.num + ". " + q.title + "\n" + q.question + " (" + q.citation + ")", b);
-      });
-    });
-    document.getElementById("act-copy-all-q").addEventListener("click", function (e) {
-      copyText(data.technical_questions.map(function (q) { return q.num + ". " + q.title + "\n" + q.question + "\n[Source: " + q.citation + "]"; }).join("\n\n"), e.currentTarget);
-    });
 
     function renderScript() {
       var sc = data.scripts[STATE.scriptKey];
@@ -5237,7 +5740,7 @@ def _render_handover_html() -> str:
           <div class="card card-featured">
             <span class="badge badge-ok">Balanced Alternatives</span>
             <div class="kpi-val text-ok">Option 1 / 1b</div>
-            <p style="font-size:13px;margin:0;">Opt 1 moves <code>142</code> kids (<code>65%–71%</code> west balance, <code>0.73</code> extra routes); Opt 1b yields <code>0</code> schools <code>&ge;95%</code> districtwide.</p>
+            <p style="font-size:13px;margin:0;">Opt 1 moves <code>192</code> kids (<code>57%–76%</code> across AR, Deer Creek &amp; Tualatin; <code>0.93</code> extra routes); Opt 1b yields <code>0</code> schools <code>&ge;95%</code> districtwide.</p>
           </div>
         </div>
       </div>
@@ -5342,7 +5845,7 @@ def _render_handover_html() -> str:
             <h3 style="margin-top:8px;">Testing Options 0–5 &amp; Long-Range West-Side Capacity</h3>
             <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
               <li style="margin-bottom:6px;"><strong>Option 0 (TTSD Closure):</strong> Drives Deer Creek to <code>102.7%</code> by <code>2031–32</code> and creates a <code>-74</code> to <code>-401</code> west-side seat shortage by <code>2036–37</code> as River Terrace 2.0 + Kingston Terrace build out.</li>
-              <li style="margin-bottom:6px;"><strong>Options 1 &amp; 1b (Keep All 11 Open):</strong> Opt 1 shifts <code>142</code> students to balance west schools at <code>65%–71%</code>; Opt 1b adds east <button type="button" class="term-chip" data-term="TWI">TWI</button> relief for <code>0</code> schools <code>&ge;95%</code> and ~<code>21.4</code> avg class size.</li>
+              <li style="margin-bottom:6px;"><strong>Options 1 &amp; 1b (Keep All 11 Open):</strong> Opt 1 shifts <code>192</code> students (North of Beef Bend + Shift #6) to balance Alberta Rider (<code>66.0%</code>), Deer Creek (<code>56.6%</code> &rarr; <code>76.3%</code> in <code>2036–37</code>), and Tualatin (<code>75.5%</code>); Opt 1b adds east <button type="button" class="term-chip" data-term="TWI">TWI</button> relief for <code>0</code> schools <code>&ge;95%</code> and ~<code>21.4</code> avg class size.</li>
               <li><strong>Options 2, 4 &amp; 5A:</strong> Opt 2 saves <code>$2.50M</code> as a 2-yr swing host then reopens AR in <code>2030–31</code> (<code>77.6%</code>); Opt 4 (close 1979 Woodward) strands <code>$25M</code> in bond scope; Opt 5A delays until data verify. <code>0</code> grades fall below <code>38</code> students in <code>2031–32</code>.</li>
             </ul>
             <div class="tech-detail">Milestone 3 (<code>v3</code>): <code>10</code> primary variants with exact headcount conservation (<code>max |diff| = 9.09e-13</code>); Figures <code>12–13</code>.</div>
@@ -5357,7 +5860,7 @@ def _render_handover_html() -> str:
             <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
               <li style="margin-bottom:6px;"><strong>Walk-zone loss under Opt 0:</strong> Districtwide <button type="button" class="term-chip" data-term="ORS 327.043">&le;1.0 mi</button> walk access drops from <code>66.1%</code> to <code>47.8%</code> (<code>-785</code> kids), led by <code>2,439</code> Metzger &amp; Bridgeport walk lots shifting to TWI-only magnets.</li>
               <li style="margin-bottom:6px;"><strong>Busing wipes out 75% of savings:</strong> Under <button type="button" class="term-chip" data-term="ORS 327.013">ORS 327.013</button>, <code>20.29</code> permanent routes + <code>14</code> swing route-years cost <code>$18.68M</code> gross (<code>$5.60M</code> 30% local), cutting net savings to <code>+$1.84M</code> local (<code>-$11.24M</code> gross).</li>
-              <li><strong>Option 1 comparison:</strong> Keeps <code>65.3%</code> walk coverage and needs only <code>0.73</code> extra routes (<code>$0.17M</code> local over 10 years).</li>
+              <li><strong>Option 1 comparison:</strong> Keeps <code>65.0%</code> walk coverage and needs only <code>0.93</code> extra routes (<code>$0.21M</code> local over 10 years; archived KT Growth Test: <code>0.73</code> routes).</li>
             </ul>
             <div class="tech-detail">Milestone 4 (<code>v4</code>): Digitized <code>2028–29</code> shifts <code>#1–#9</code> (<code>27.9–40.2 m</code> RMSE) joined to <code>26,881</code> parcels across <code>1,696</code> privacy-clean streets; Figures <code>14–15</code>.</div>
           </article>
@@ -5408,8 +5911,8 @@ def _render_handover_html() -> str:
 
           <a class="card card-interactive" href="factcheck.html" style="color:inherit;">
             <span class="badge badge-warn">Tab 4 · Fact-Check</span>
-            <h3 style="margin-top:8px;">20 Claims &amp; 18 FAQs</h3>
-            <p style="font-size:13px;margin:0;">Inspect verified vs. missing data across <code>20</code> Closure Report claims, <code>18</code> community FAQs, <code>9</code> meeting claims, and <code>8</code> Board requests.</p>
+            <h3 style="margin-top:8px;">20 Claims &amp; 8 Board Asks</h3>
+            <p style="font-size:13px;margin:0;">Inspect verified vs. missing data across <code>20</code> Closure Report claims, <code>6</code> public-record checks, and <code>8</code> unanswered Board requests.</p>
           </a>
 
           <a class="card card-interactive" href="options.html" style="color:inherit;">
@@ -5419,9 +5922,9 @@ def _render_handover_html() -> str:
           </a>
 
           <a class="card card-interactive" href="action.html" style="color:inherit;">
-            <span class="badge badge-warn">Tab 7 · Board Q&amp;A</span>
-            <h3 style="margin-top:8px;">Scripts, Q&amp;A &amp; Deck</h3>
-            <p style="font-size:13px;margin:0;">Review <code>3-min</code> and <code>1-min</code> testimony scripts with a live pacing timer, <code>18</code> common Q&amp;A rebuttals (including property taxes and home values), and the <code>12-slide</code> briefing deck.</p>
+            <span class="badge badge-warn">Tab 6 · FAQ &amp; Board Q&amp;A</span>
+            <h3 style="margin-top:8px;">18 FAQs, Scripts &amp; Deck</h3>
+            <p style="font-size:13px;margin:0;">Browse <code>18</code> plain-English FAQ answers (property taxes, home values, split classes, Woodward), timed testimony scripts, and the <code>12-slide</code> deck.</p>
           </a>
 
           <a class="card card-interactive" href="reports.html" style="color:inherit;">
@@ -5516,7 +6019,7 @@ def _render_index_html() -> str:
             <span class="badge badge-ok">Better Choices</span>
             <h3 style="margin-top:8px;">Keep All 11 Schools Open</h3>
             <p style="font-size:13.5px;margin:0;">
-              A small west-side redraw shifts ~142 students so all four west schools balance at 65%–71%, keeps 65.3% of kids walking, adds under 1 bus route, and protects a $50M+ 2005 campus.
+              Moving homes strictly north of Beef Bend to Alberta Rider (~75 kids) plus Tualatin Shift #6 east of 99W (~118 kids) balances all three schools cleanly through 2036–37, keeps 65.0% walking, adds &lt;1 bus route, and protects a $50M+ 2005 campus.
             </p>
           </article>
         </div>
@@ -5674,7 +6177,9 @@ def _render_index_html() -> str:
         </div>
 
         <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
-          <a href="factcheck.html">Read Claims &amp; 18 FAQs &rarr;</a>
+          <a href="factcheck.html">Read Fact-Check Claims &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="action.html#faq">Read 18 Common Questions (FAQ) &rarr;</a>
           <span class="text-muted" style="margin:0 8px;">&middot;</span>
           <a href="reports.html#facility-evidence">View Building &amp; Bond Table &rarr;</a>
         </p>
@@ -5711,11 +6216,11 @@ def _render_index_html() -> str:
         </p>
 
         <div class="grid-4" style="margin:16px 0 20px;">
-          <a class="card card-featured card-interactive" href="options.html?opt=Option_1_Keep_AR_West_Redraw" style="color:inherit;">
+          <a class="card card-featured card-interactive" href="options.html?opt=Option_1_North_of_Beef_Bend" style="color:inherit;">
             <span class="badge badge-ok">Recommendation #1 · Option 1</span>
-            <h3 style="margin-top:8px;">Keep AR + Small West Redraw</h3>
+            <h3 style="margin-top:8px;">North of Beef Bend + Shift #6</h3>
             <p style="font-size:13.5px;margin:0;">
-              Shifts ~142 students so Alberta Rider shares Kingston Terrace growth. West-side schools balance at 65%–71% full, <strong>65.3% keep walking</strong>, and the district adds less than 1 bus route ($0.17M local / 10 yrs).
+              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin east of 99W (Shift #6) to Tualatin ES (76%), leaving SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), keeping <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
             </p>
           </a>
 
@@ -5762,11 +6267,11 @@ def _render_options_html() -> str:
         </p>
 
         <div class="grid-4" style="margin-top:18px;">
-          <article class="card card-featured card-interactive" data-pick-opt="Option_1_Keep_AR_West_Redraw" style="cursor:pointer;">
+          <article class="card card-featured card-interactive" data-pick-opt="Option_1_North_of_Beef_Bend" style="cursor:pointer;">
             <span class="badge badge-ok">Recommendation #1 · Option 1</span>
-            <h3 style="margin-top:8px;">Keep AR + Small West Redraw</h3>
+            <h3 style="margin-top:8px;">North of Beef Bend + Shift #6</h3>
             <p style="font-size:13.5px;margin:0;">
-              Shifts ~142 students so Alberta Rider shares Kingston Terrace growth. West-side schools balance cleanly at 65%–71% full, <strong>65.3% keep walking</strong>, and the district adds less than 1 bus route ($0.17M local / 10 yrs).
+              Moves strictly north of Beef Bend Rd to Alberta Rider (66%) and Tualatin east of 99W (Shift #6) to Tualatin ES (76%), leaving SW 130th Ter &amp; Kingston Terrace in Deer Creek (57% in 2031; 76% in 2036–37 Base), keeping <strong>65.0% walking</strong> with &lt;1 extra bus route ($0.21M local / 10 yrs).
             </p>
           </article>
 
@@ -5919,7 +6424,7 @@ def _render_map_html() -> str:
         <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Walk zones shrink sharply:</strong> Closing Alberta Rider cuts 1-mile walking access from <strong>66.1% to 47.8%</strong>—moving <strong>785 more children</strong> onto buses across <strong>215 affected streets</strong>.</li>
           <li style="margin-bottom:6px;"><strong>Why averages mislead:</strong> Alberta Rider looks quieter on paper because <strong>King City’s 55+ retirement homes</strong> (~0 kids) are averaged together with <strong>1,240 family houses</strong> on Bull Mountain that are turning over to young families.</li>
-          <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open and gently shifting west-side lines (<strong>Option 1</strong>) keeps <strong>65.3% of kids walking</strong> and leaves east-side schools alone.</li>
+          <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open by moving homes strictly north of Beef Bend Rd to Alberta Rider and Shift #6 (Tualatin east of 99W) to Tualatin ES (<strong>Option 1</strong>) keeps <strong>65.0% of kids walking</strong> and leaves Kingston Terrace in Deer Creek.</li>
         </ul>
 
         <div class="grid-4">
@@ -5949,9 +6454,9 @@ def _render_map_html() -> str:
 
           <article class="card card-featured">
             <span class="badge badge-ok">Better Map Option</span>
-            <h3 style="margin-top:8px;">Option 1 Keeps 65.3% Walking</h3>
+            <h3 style="margin-top:8px;">Option 1 Keeps 65.0% Walking</h3>
             <p style="font-size:13.5px;margin:0;">
-              Keeping Alberta Rider open and gently shifting west-side lines lets <strong>65.3% of kids keep walking</strong> (0.93-mile average trip), needs less than 1 extra bus route, and leaves east-side schools untouched.
+              Moving north of Beef Bend to Alberta Rider (~75 kids) and Shift #6 to Tualatin ES (~118 kids, 0 walk loss) keeps <strong>65.0% of kids walking</strong> (0.93-mile average trip), keeps SW 130th Ter &amp; Kingston Terrace in Deer Creek, and adds &lt;1 bus route.
             </p>
           </article>
         </div>
@@ -5965,14 +6470,14 @@ def _render_map_html() -> str:
 
         <div class="card" style="margin-bottom:16px;">
           <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-            <strong>How to read this map:</strong> Choose a map view below. In the <strong>District Closure Plan</strong>, colored patches show the 8 elementary neighborhoods moved to new schools (<code>#1–#9</code>; #5 is a middle-school change tracked separately). <strong>Dashed circles</strong> show who lives within a 1-mile walk of each school. <strong>Click any colored patch, numbered circle, or school</strong> to read its details on the right—or click any street below to drop a red pin on the map.
+            <strong>How to read this map:</strong> Choose a view below. In the <strong>District Closure Plan</strong>, colored patches show 8 moved elementary neighborhoods (<code>#1–#9</code>; #5 is a middle-school change). In <strong>Option 1 (North of Beef Bend + #6)</strong>, <strong>dashed gray lines</strong> show today’s borders, <strong>solid green lines</strong> show the new borders, <strong>Area A</strong> (blue) moves homes north of Beef Bend to Alberta Rider, and <strong>Area B</strong> (teal, Shift #6) moves Tualatin east of 99W to Tualatin ES. <strong>Click any patch, circle, or school</strong> for details—or click a street below to drop a red pin.
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);">MAP VIEW:</span>
               <div id="map-layer-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="pill-btn active" data-layer="option0">District Closure Plan (Shifts #1–#9)</button>
-                <button type="button" class="pill-btn" data-layer="option1">Option 1 (Keep Alberta Rider · West Redraw)</button>
+                <button type="button" class="pill-btn" data-layer="option1">Option 1 (North of Beef Bend + #6)</button>
                 <button type="button" class="pill-btn" data-layer="current">Neighborhood Facts (Today)</button>
               </div>
             </div>
@@ -6299,113 +6804,126 @@ def _render_forecast_html() -> str:
 def _render_factcheck_html() -> str:
     body = """    <section class="band-hero">
       <div class="container">
-        <span class="eyebrow">Fact-Check &amp; Common Questions · Public Records Review</span>
-        <h1>Checking the District’s Claims, Missing Numbers &amp; Community FAQs</h1>
+        <span class="eyebrow">Fact-Check &amp; Public Records · Early 2027 Vote</span>
+        <h1>Checking What Matches Public Records — And What Was Never Released</h1>
         <p class="standfirst">
-          Before voting to close a neighborhood school, families and Board members deserve to know which claims match official state and county records—and which key numbers were never released. Below, you can inspect all 20 claims from the District’s Closure Report, browse plain-English answers to 18 common community questions, check public meeting claims, and copy 8 open questions for District staff.
+          Every fact-check below ties directly to a linked public source—the District’s 62-page Closure Report, Tigard City Council records, Oregon enrollment and birth files, county property and election records, or the parent petition. Claims without a public link were removed.
         </p>
-        <div id="fc-summary-cards" class="grid-4" style="margin-top:18px;"></div>
+
+        <ul style="padding-left:20px;max-width:84ch;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
+          <li style="margin-bottom:6px;"><strong>Where numbers match:</strong> District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338), resident births fell 9 straight years before ticking up to 891, and leaving lines alone leaves Alberta Rider ~half full.</li>
+          <li style="margin-bottom:6px;"><strong>Where records disagree or are missing:</strong> Page 5’s county birth chart shows roughly 300 fewer births/year than audited state health records (2024–25), while the numbers behind <strong>3,953</strong> students, blended classes, and <strong>$2.5M</strong> swing savings were never published.</li>
+          <li><strong>8 requests &amp; FAQ home:</strong> Copy our <a href="#questions-for-ttsd"><strong>8 Questions for TTSD</strong></a> below, or browse all 18 plain-English Q&amp;As on <a href="action.html#faq"><strong>FAQ &amp; Board Q&amp;A</strong></a>.</li>
+        </ul>
+
+        <div id="fc-summary-cards" class="grid-4"></div>
       </div>
     </section>
 
-    <section class="band band-surface" style="padding:26px 0 40px;">
+    <section class="band band-surface" id="closure-claims">
       <div class="container">
-        <div class="how-to-box" style="margin-bottom:14px;">
-          <div style="font-size:13.5px;">
-            <strong>How to use this page:</strong> Pick a tab below to inspect the District’s <strong>20 Closure Report claims</strong>, read straightforward answers to <strong>18 Common Questions (FAQ)</strong> (taxes, home values, busing, and empty classrooms), check <strong>Nov. 19 meeting claims</strong>, or copy our <strong>8 data questions for the Board</strong>. Every card links to the original public source.
-          </div>
+        <div style="margin-bottom:14px;">
+          <span class="eyebrow">Part 1 · 20 Claims Checked Against Public Data</span>
+          <h2 style="margin-bottom:4px;">Closure Report Claims (20)</h2>
+          <p class="text-muted" style="margin:0;font-size:14px;">Click a result button below or type a keyword to check what the District’s 62-page Closure Report gets right, where context is missing, and what records were never published.</p>
         </div>
 
-        <div class="tabs-bar" id="fc-tabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="fc-tab-report">Closure Report Claims (20)</button>
-          <button type="button" class="tab-btn" data-tab="fc-tab-faq">18 Common Questions (FAQ)</button>
-          <button type="button" class="tab-btn" data-tab="fc-tab-meetings">Nov. 19 Meeting Claims (9)</button>
-          <button type="button" class="tab-btn" data-tab="fc-tab-questions">8 Questions for TTSD</button>
-          <button type="button" class="tab-btn" data-tab="fc-tab-sources">Public Records Used</button>
-        </div>
-
-        <div id="fc-tab-report" class="tab-panel">
-          <div class="card" style="margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">FILTER BY RESULT:</span>
-                <div id="fc-r-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <select id="fc-r-category"></select>
-                <input id="fc-r-search" type="search" placeholder="Search claims (e.g. 3,953, births, TWI, savings)..." style="min-width:250px;" />
-              </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">FILTER BY RESULT:</span>
+              <div id="fc-r-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
             </div>
+            <input id="fc-r-search" type="search" placeholder="Search claims (e.g. 3,953, births, savings)..." style="min-width:250px;" />
           </div>
-          <div id="fc-report-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+        <div id="fc-report-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
+    <section class="band" id="outside-records">
+      <div class="container">
+        <div style="margin-bottom:14px;">
+          <span class="eyebrow">Public Timeline &amp; Record Checks · 3 Events · 6 Linked Checks</span>
+          <h2 style="margin-bottom:4px;">Key Bond, Traffic &amp; Timeline Records</h2>
+          <p class="text-muted" style="margin:0;font-size:14px;">Additional public records from the November rollout, Tigard City Council (Bull Mountain crosswalk), bond law, and school facilities data.</p>
         </div>
 
-        <div id="fc-tab-faq" class="tab-panel hidden">
-          <div class="card" style="margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div>
-                <h3 style="margin:0 0 2px;font-size:1.05rem;">18 Common Board &amp; Community Questions (FAQ)</h3>
-                <p class="text-muted" style="margin:0;font-size:13px;">Plain-English answers on property taxes, home values, split grades, busing costs, Mary Woodward, and housing turnover.</p>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-                <input id="fc-qa-search" type="search" placeholder="Search FAQs (e.g. taxes, property, busing, Woodward)..." style="min-width:240px;" />
-                <button type="button" class="btn btn-sm" id="fc-qa-toggle-all">Expand All</button>
-              </div>
-            </div>
-          </div>
-          <div id="fc-qa-list"></div>
-        </div>
+        <div id="fc-events-grid" class="grid-3" style="margin-bottom:16px;"></div>
+        <div id="fc-meetings-list" class="grid-2"></div>
+      </div>
+    </section>
 
-        <div id="fc-tab-questions" class="tab-panel hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-            <p style="margin:0;font-size:14.5px;"><strong>Constructive pre-vote audit requests:</strong> Eight fair, specific questions asking TTSD staff and FLO Analytics to release missing numbers before a final closure vote.</p>
-            <button type="button" class="btn btn-primary btn-sm no-print" id="fc-copy-all-q">Copy All 8 Questions</button>
+    <section class="band band-surface" id="questions-for-ttsd">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <span class="eyebrow">Open Transparency Gaps · Ready to Copy</span>
+            <h2 style="margin-bottom:4px;">8 Questions for TTSD Before the Vote</h2>
+            <p class="text-muted" style="margin:0;font-size:14px;">Eight specific, fair requests asking District staff and FLO Analytics to release the missing numbers before a final School Board vote.</p>
           </div>
-          <div id="fc-questions-grid" class="grid-2"></div>
+          <button type="button" class="btn btn-primary btn-sm no-print" id="fc-copy-all-q">Copy All 8 Questions</button>
         </div>
+        <div id="fc-questions-grid" class="grid-2"></div>
+      </div>
+    </section>
 
-        <div id="fc-tab-meetings" class="tab-panel hidden">
-          <div id="fc-events-grid" class="grid-4" style="margin-bottom:16px;"></div>
-          <div class="card" style="margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">SPEAKER:</span>
-                <div id="fc-m-stakeholder-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">RESULT:</span>
-                <div id="fc-m-verdict-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-              </div>
-              <input id="fc-m-search" type="search" placeholder="Search meeting claims (e.g. cabin, bond, crosswalk)..." style="min-width:250px;flex:1;" />
-            </div>
+    <section class="band" id="public-records">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <span class="eyebrow">Official Sources &amp; Links</span>
+            <h2 style="margin-bottom:4px;">Public Records Used</h2>
+            <p class="text-muted" style="margin:0;font-size:14px;">Direct links to every District PDF, Oregon agency dataset, city filing, and audit report cited across the site.</p>
           </div>
-          <div id="fc-meetings-list" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div id="fc-s-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <input id="fc-s-search" type="search" placeholder="Search official reports, laws, or PDFs..." style="min-width:250px;" />
+        </div>
+        <div class="table-wrap"><table id="fc-sources-table"></table></div>
 
-        <div id="fc-tab-sources" class="tab-panel hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-            <div id="fc-s-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-            <input id="fc-s-search" type="search" placeholder="Search official reports, laws, or PDFs..." style="min-width:250px;" />
-          </div>
-          <div class="table-wrap"><table id="fc-sources-table"></table></div>
-        </div>
+        <p class="no-print" style="margin:20px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="action.html#faq">Open 18 Common Questions (FAQ) &amp; Board Scripts &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="options.html">Open Scenario Lab &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="reports.html#facility-evidence">View Building &amp; Bond Data Table &rarr;</a>
+        </p>
       </div>
     </section>"""
-    return _page_shell("Fact-Check & Common Questions", "factcheck", body)
+    return _page_shell("Fact-Check & Public Records", "factcheck", body)
 
 
 def _render_action_html() -> str:
     body = """    <section class="band-hero" style="padding:26px 0;">
       <div class="container">
-        <span class="eyebrow">Public Comment Toolkit · Timed Scripts · 18-Q Rebuttals · 12-Slide Deck</span>
-        <h1>Board Testimony Scripts, Live Timer, 18-Q&amp;A &amp; 12-Slide Presentation</h1>
+        <span class="eyebrow">18 Common Questions (FAQ) · Public Comment Toolkit · 12-Slide Deck</span>
+        <h1>Common Questions (FAQ), Testimony Scripts &amp; 12-Slide Presentation</h1>
         <p class="standfirst">
-          Practice your 3-minute or 1-minute public comment with the live countdown timer, copy the 8 technical transparency questions for the School Board, expand any of the 18 common Q&amp;As (including property taxes, home values, and why the whole community should care), or preview all 12 presentation slides.
+          Browse plain-English answers to 18 common Board and community questions (property taxes, home values, split grades, busing costs, Mary Woodward, and housing turnover), practice a 3-minute or 1-minute Board comment with the live countdown timer, or step through all 12 briefing slides.
         </p>
       </div>
     </section>
 
-    <section class="band band-surface">
+    <section class="band band-surface" id="faq">
+      <div class="container">
+        <div style="margin-bottom:14px;">
+          <span class="eyebrow">Plain-English Answers · 18 Common Questions</span>
+          <h2 style="margin-bottom:4px;">18 Common Board &amp; Community Questions (FAQ)</h2>
+          <p class="text-muted" style="margin:0;font-size:14px;">Click any question to read the full answer with verified numbers—covering property taxes, home values, split classrooms, busing costs, Mary Woodward, and housing turnover.</p>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <input id="act-qa-search" type="search" placeholder="Search 18 FAQs (e.g. taxes, property, busing, Woodward)..." style="min-width:260px;flex:1;" />
+            <button type="button" class="btn btn-sm no-print" id="act-qa-toggle-all">Expand All</button>
+          </div>
+        </div>
+        <div id="act-qa-list"></div>
+      </div>
+    </section>
+
+    <section class="band" id="testimony">
       <div class="container split-layout">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
@@ -6446,23 +6964,7 @@ def _render_action_html() -> str:
       </div>
     </section>
 
-    <section class="band">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>18 Common Board &amp; Community Questions — Rebuttal Accordion</h2>
-            <p style="margin:0;font-size:13.5px;">Search or expand evidence-based answers covering split grades, busing costs, 2036 replacement, Mary Woodward, housing turnover, student commute impacts, property taxes, and home values.</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-            <input id="act-qa-search" type="search" placeholder="Filter Q&A (e.g. taxes, property, busing, Woodward)..." style="min-width:250px;" />
-            <button type="button" class="btn btn-sm" id="act-qa-toggle-all">Expand All</button>
-          </div>
-        </div>
-        <div id="act-qa-list"></div>
-      </div>
-    </section>
-
-    <section class="band band-surface">
+    <section class="band band-surface" id="slides">
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
@@ -6476,22 +6978,17 @@ def _render_action_html() -> str:
         </div>
         <div id="act-slide-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
         <div id="act-slide-card" class="card"></div>
-      </div>
-    </section>
 
-    <section class="band">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>8 Constructive Technical Questions for TTSD</h2>
-            <p style="margin:0;font-size:13.5px;">Copy individual questions or all 8 into an email ahead of the early-2027 vote.</p>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm no-print" id="act-copy-all-q">Copy All 8 Questions</button>
-        </div>
-        <div id="act-questions-grid" class="grid-2"></div>
+        <p class="no-print" style="margin:20px 0 0;font-size:13.5px;font-weight:700;">
+          <a href="factcheck.html#questions-for-ttsd">Read All 20 Fact-Checks &amp; 8 Questions for TTSD &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="options.html">Open Scenario Lab &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="reports.html">Reports &amp; Data Downloads &rarr;</a>
+        </p>
       </div>
     </section>"""
-    return _page_shell("Public Comment Toolkit & 12-Slide Deck", "action", body)
+    return _page_shell("FAQ & Board Q&A Toolkit", "action", body)
 
 
 def _render_reports_html() -> str:

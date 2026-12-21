@@ -164,9 +164,13 @@ def test_site_data_js_syntax_schema_projection_and_zero_pii() -> None:
     payload = json.loads(raw_data.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))
 
     assert len(payload["schools"]) == 11
-    assert len(payload["options"]) == 10
+    assert len(payload["options"]) == 11
     assert len(payload["shifts"]) == 8
     assert len(payload["option1_boundaries"]) == 11
+    assert len(payload["option1_nb_boundaries"]) == 11
+    assert len(payload["option1_nb_streets"]) == 90
+    assert payload["option1_nb_meta"]["homes_a"] == 618
+    assert payload["option1_nb_meta"]["homes_b"] == 458
     assert len(payload["street_lookup"]["rows"]) == 1696
     assert len(payload["claims"]) == 20
     assert len(payload["technical_questions"]) == 8
@@ -212,6 +216,14 @@ def test_site_data_js_syntax_schema_projection_and_zero_pii() -> None:
     assert opt1["v4_transport"]["walk_zone_pct_base"] == pytest.approx(65.28, abs=0.1)
     assert opt1["v4_transport"]["perm_total_routes_base"] == pytest.approx(0.73, abs=0.05)
 
+    # Verify new Option_1_North_of_Beef_Bend scenario keeps AR, DC & Tualatin well balanced through 2036-37 Base
+    opt1_nb = next(o for o in payload["options"] if o["option_id"] == "Option_1_North_of_Beef_Bend")
+    assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Alberta Rider"] == pytest.approx(66.0, abs=0.5)
+    assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Deer Creek"] == pytest.approx(56.6, abs=0.5)
+    assert opt1_nb["variants"]["v2_Base"]["schools_util_pct"]["Tualatin"] == pytest.approx(75.5, abs=0.5)
+    assert opt1_nb["outlook_2036_base"]["west_utils"]["Deer Creek"] < 80.0
+    assert opt1_nb["v4_transport"]["walk_zone_pct_base"] == pytest.approx(65.0, abs=0.3)
+
 
 def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     """Verify rendered HTML reports (TOC, print, .md download, figure paths) & interactive page controls."""
@@ -255,10 +267,12 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         'id="sec-conclusion"',
         "Tigard-Tualatin School District",
         "Alberta Rider Elementary School",
+        "Option_1_North_of_Beef_Bend",
         "reports.html#replacement-evidence",
         "reports.html#facility-evidence",
     ):
         assert tok in index_html, f"Missing {tok!r} in index.html"
+    assert "Option_1_Keep_AR_West_Redraw" not in index_html
     assert 'id="home-facility-table"' not in index_html
     assert 'id="overview-roadmap"' not in index_html
     assert index_html.index('id="sec-scenarios"') < index_html.index('id="sec-conclusion"')
@@ -289,14 +303,29 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Three Forecasts Side by Side" not in forecast_html
 
     factcheck_html = (DOCS_DIR / "factcheck.html").read_text(encoding="utf-8")
-    assert "fc-m-verdict-pills" in factcheck_html
-    assert 'id="fc-tab-faq"' in factcheck_html
-    assert 'id="fc-qa-list"' in factcheck_html
+    for tok in (
+        'id="closure-claims"',
+        'id="outside-records"',
+        'id="questions-for-ttsd"',
+        'id="fc-questions-grid"',
+        'id="public-records"',
+        'id="fc-sources-table"',
+        'id="fc-r-verdict-pills"',
+    ):
+        assert tok in factcheck_html, f"Missing {tok!r} in factcheck.html"
+    assert "fc-tabs" not in factcheck_html
+    assert "fc-tab-faq" not in factcheck_html
+    assert "fc-qa-list" not in factcheck_html
+    assert "fc-r-category" not in factcheck_html
+    assert "fc-m-verdict-pills" not in factcheck_html
+    assert "Nov. 19 Meeting Claims" not in factcheck_html
 
     options_html = (DOCS_DIR / "options.html").read_text(encoding="utf-8")
     assert "sim-trans-btns" in options_html
     assert "sim-walk-card" in options_html
     assert 'id="live-lab"' in options_html
+    assert "Option_1_North_of_Beef_Bend" in options_html
+    assert "Option_1_Keep_AR_West_Redraw" not in options_html
 
     map_html = (DOCS_DIR / "map.html").read_text(encoding="utf-8")
     assert "map-street-search" in map_html
@@ -305,11 +334,15 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Step 2" not in map_html
     assert "Step 3" not in map_html
     assert "Charles F. Tigard" in map_html
+    assert "Option 1 (North of Beef Bend + #6)" in map_html
 
     action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
+    assert 'id="faq"' in action_html
+    assert 'id="act-qa-list"' in action_html
     assert "act-timer-start" in action_html
     assert "act-slide-card" in action_html
     assert "18 Common Board" in action_html
+    assert "act-questions-grid" not in action_html
 
     handover_html = (DOCS_DIR / "handover.html").read_text(encoding="utf-8")
     for tok in (
@@ -324,6 +357,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     site_js = (DOCS_DIR / "assets" / "site.js").read_text(encoding="utf-8")
     assert '{ href: "handover.html", label: "Handover" }' not in site_js
     assert '{ href: "overview_old.html", label: "overview_old" }' not in site_js
+    assert '{ href: "action.html", label: "FAQ & Board Q&A" }' in site_js
     assert "mode-toggle" not in site_js
     assert "theme-toggle-btn" not in site_js
     assert "open-glossary-btn" not in site_js
@@ -334,6 +368,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         < site_js.index('{ href: "map.html", label: "Maps & Walk Zones" }')
         < site_js.index('{ href: "factcheck.html", label: "Fact-Check" }')
         < site_js.index('{ href: "options.html", label: "Scenario Lab" }')
+        < site_js.index('{ href: "action.html", label: "FAQ & Board Q&A" }')
     )
 
     site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")
