@@ -7,8 +7,7 @@
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "options.html", label: "Scenario Lab" },
     { href: "action.html", label: "FAQ & Board Q&A" },
-    { href: "reports.html", label: "Evidence & Data" },
-    { href: "workbench.html", label: "Workbench" }
+    { href: "reports.html", label: "Evidence & Data" }
   ];
 
   var OPTION_META = {
@@ -275,8 +274,7 @@
         '    <a href="factcheck.html">Fact-Check</a>' +
         '    <a href="options.html">Conclusion &amp; Scenarios</a>' +
         '    <a href="action.html">FAQ &amp; Board Q&amp;A</a>' +
-        '    <a href="reports.html">Reports &amp; CSV/JSON</a>' +
-        '    <a href="workbench.html">1-File Workbench</a>' +
+        '    <a href="reports.html">Evidence &amp; Data</a>' +
         "  </div>" +
         "</div>";
     }
@@ -307,9 +305,6 @@
         "  </div>" +
         '  <input id="glossary-search" type="search" placeholder="Search terms (e.g. ORS, TWI, FCI, SGR)..." style="width:100%;margin-bottom:14px;" />' +
         '  <div id="glossary-drawer-list" style="display:flex;flex-direction:column;gap:10px;"></div>' +
-        '  <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;">' +
-        '    <a href="reports.html#glossary">Open full Key Terms section on Reports &amp; Data &rarr;</a>' +
-        "  </div>" +
         "</div>";
       document.body.appendChild(gl);
       gl.addEventListener("click", function (e) { if (e.target === gl) gl.classList.add("hidden"); });
@@ -2217,91 +2212,48 @@
     renderSources();
   }
 
-  /* ================= PAGE 6: FAQ, BOARD Q&A & 12-SLIDE DECK ================= */
+  /* ================= PAGE 6: FAQ & BOARD Q&A ================= */
   function initActionPage() {
     var data = window.TTSD_DATA;
-    var STATE = { scriptKey: "three_min", remainingSec: 180, totalSec: 180, timerId: null, qaQuery: "", allExpanded: false, slideIdx: 0 };
-
-    function renderScript() {
-      var sc = data.scripts[STATE.scriptKey];
-      document.querySelectorAll("[data-script]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-script") === STATE.scriptKey); });
-      document.getElementById("act-script-title").textContent = sc.title + " (" + sc.word_count + " words)";
-      document.getElementById("act-script-note").textContent = sc.delivery_note;
-      document.getElementById("act-script-body").innerHTML = sc.paragraphs.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
-    }
-    function updateTimer() {
-      var m = Math.floor(STATE.remainingSec / 60), s = STATE.remainingSec % 60;
-      var dig = document.getElementById("act-timer-digits"), bar = document.getElementById("act-timer-bar"), st = document.getElementById("act-timer-status");
-      dig.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-      bar.style.width = (STATE.totalSec > 0 ? (100 * STATE.remainingSec / STATE.totalSec) : 0).toFixed(1) + "%";
-      if (STATE.remainingSec === 0) { dig.className = "timer-digits text-err"; bar.style.background = "var(--red)"; st.textContent = "Time Up"; }
-      else if (STATE.remainingSec <= 20) { dig.className = "timer-digits text-warn"; bar.style.background = "var(--amber)"; st.textContent = "Wrap Up (<20s)"; }
-      else { dig.className = "timer-digits text-blue"; bar.style.background = "var(--blue)"; st.textContent = STATE.timerId ? "Running" : "Ready"; }
-    }
-    function stopTimer() { if (STATE.timerId) { clearInterval(STATE.timerId); STATE.timerId = null; } updateTimer(); }
-    function resetTimer() { stopTimer(); var sc = data.scripts[STATE.scriptKey]; STATE.totalSec = sc.duration_sec; STATE.remainingSec = sc.duration_sec; updateTimer(); }
-
-    document.querySelectorAll("[data-script]").forEach(function (b) {
-      b.addEventListener("click", function () { STATE.scriptKey = b.getAttribute("data-script"); renderScript(); resetTimer(); });
-    });
-    document.getElementById("act-copy-script").addEventListener("click", function (e) { copyText(data.scripts[STATE.scriptKey].paragraphs.join("\n\n"), e.currentTarget); });
-    document.getElementById("act-timer-start").addEventListener("click", function () {
-      if (STATE.timerId) return;
-      if (STATE.remainingSec <= 0) resetTimer();
-      STATE.timerId = setInterval(function () { if (STATE.remainingSec > 0) { STATE.remainingSec -= 1; updateTimer(); } else stopTimer(); }, 1000);
-      updateTimer();
-    });
-    document.getElementById("act-timer-pause").addEventListener("click", stopTimer);
-    document.getElementById("act-timer-reset").addEventListener("click", resetTimer);
-    renderScript(); resetTimer();
-
     mountQaAccordion(data.scripts.qa_rebuttals, "act-qa-list", "act-qa-search", "act-qa-toggle-all");
-
-    function renderSlides() {
-      var slides = data.slides_12 || [];
-      if (!slides.length) return;
-      var s = slides[STATE.slideIdx];
-      document.getElementById("act-slide-pills").innerHTML = slides.map(function (sl, idx) {
-        return '<button type="button" class="pill-btn' + (idx === STATE.slideIdx ? " active" : "") + '" data-sl="' + idx + '">Slide ' + sl.num + "</button>";
-      }).join("");
-      document.querySelectorAll("#act-slide-pills button").forEach(function (b) {
-        b.addEventListener("click", function () { STATE.slideIdx = parseInt(b.getAttribute("data-sl"), 10); renderSlides(); });
-      });
-
-      var figHtml = s.figures.length ? s.figures.map(function (fname) {
-        var fObj = data.figures.find(function (x) { return x.filename === fname; });
-        var title = fObj ? fObj.title : fname;
-        var cap = fObj ? fObj.takeaway : "";
-        return '<figure class="figure-box"><img src="figures/' + esc(fname) + '" alt="' + esc(title) + '" data-fig-zoom="1" data-fig-ms="Slide ' + s.num + '" data-fig-title="' + esc(title) + '" data-fig-caption="' + esc(cap) + '" /><figcaption class="figure-caption">Click chart to enlarge</figcaption></figure>';
-      }).join("") : "";
-
-      document.getElementById("act-slide-card").innerHTML =
-        '<div class="split-layout">' +
-        '  <div>' +
-        '    <span class="badge badge-info">Slide ' + s.num + " of " + slides.length + "</span>" +
-        '    <h3 style="margin-top:8px;font-size:1.2rem;">' + esc(s.title) + "</h3>" +
-        '    <div class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Visual: ' + esc(s.visual_desc) + "</div>" +
-        '    <ul style="padding-left:18px;font-size:14px;margin-bottom:12px;">' + s.takeaways.map(function (t) { return '<li style="margin-bottom:5px;">' + esc(t) + "</li>"; }).join("") + "</ul>" +
-        '    <div class="pull-quote" style="font-size:0.95rem;"><strong>Speaker Notes:</strong> ' + esc(s.speaker_notes) + "</div>" +
-        "  </div>" +
-        '  <div style="display:flex;flex-direction:column;gap:12px;">' + figHtml + "</div>" +
-        "</div>";
-    }
-    document.getElementById("act-slide-prev").addEventListener("click", function () {
-      var n = (data.slides_12 || []).length;
-      if (n) { STATE.slideIdx = (STATE.slideIdx - 1 + n) % n; renderSlides(); }
-    });
-    document.getElementById("act-slide-next").addEventListener("click", function () {
-      var n = (data.slides_12 || []).length;
-      if (n) { STATE.slideIdx = (STATE.slideIdx + 1) % n; renderSlides(); }
-    });
-    renderSlides();
   }
 
-  /* ================= PAGE 7: REPORTS, 15 FIGURES, DATA PACK & 103 MANIFEST ================= */
+  /* ================= PAGE 7: ONE EVIDENCE & DOWNLOADS PAGE ================= */
   function initReportsPage() {
     var data = window.TTSD_DATA;
-    var STATE = { figFilter: "All", glossaryQuery: "", manCat: "all", manQuery: "" };
+    var STATE = { tab: "reports", figFilter: "All", manCat: "all", manQuery: "" };
+
+    function setTab(tabKey) {
+      STATE.tab = tabKey;
+      var tabs = [
+        { id: "reports", lbl: "Reports (" + data.reports_catalog.length + ")" },
+        { id: "figures", lbl: data.figures.length + " Charts" },
+        { id: "datapack", lbl: data.data_pack.length + " Data Files" },
+        { id: "provenance", lbl: data.manifest_summary.total_files + " Public Sources" }
+      ];
+      var pWrap = document.getElementById("ev-lib-pills");
+      if (pWrap) {
+        pWrap.innerHTML = tabs.map(function (t) {
+          return '<button type="button" class="pill-btn' + (STATE.tab === t.id ? " active" : "") + '" data-evtab="' + t.id + '">' + esc(t.lbl) + "</button>";
+        }).join("");
+        pWrap.querySelectorAll("button").forEach(function (b) {
+          b.addEventListener("click", function () { setTab(b.getAttribute("data-evtab")); });
+        });
+      }
+      tabs.forEach(function (t) {
+        var panel = document.getElementById("ev-panel-" + t.id);
+        if (panel) panel.classList.toggle("hidden", STATE.tab !== t.id);
+      });
+    }
+
+    function syncTabFromHash() {
+      var h = (window.location.hash || "").replace(/^#/, "");
+      if (h === "datapack" || h === "provenance" || h === "figures" || h === "reports") {
+        setTab(h);
+        var el = document.getElementById(h);
+        if (el) setTimeout(function () { el.scrollIntoView({ behavior: "auto", block: "start" }); }, 20);
+      }
+    }
 
     document.getElementById("ev-reports-grid").innerHTML = data.reports_catalog.map(function (r) {
       return (
@@ -2314,8 +2266,7 @@
         "  </div>" +
         "</article>"
       );
-    }).join("") +
-      '<article class="card card-featured card-interactive"><span class="badge badge-ok">1-File Offline</span><h3 style="margin-top:8px;">Standalone Single-File Workbench</h3><p style="font-size:13px;margin-bottom:12px;">Self-contained 5-tab interactive HTML workbench for email sharing or offline board review.</p><div style="display:flex;gap:12px;"><a href="workbench.html" style="font-size:12.5px;font-weight:700;">Open Workbench &rarr;</a><a href="workbench.html" download style="font-size:12px;color:var(--muted);">Download HTML</a></div></article>';
+    }).join("");
 
     function renderFigures() {
       var filters = ["All", "Enrollment & Forecast Audit", "Housing & Neighborhoods", "Policy Options & Costs", "Boundaries & Transportation"];
@@ -2344,14 +2295,6 @@
       }).join("") +
       "</tbody>";
 
-    function renderGlossary() {
-      var q = STATE.glossaryQuery.trim().toLowerCase();
-      var filtered = data.glossary.filter(function (t) { return !q || (t.term + " " + t.short + " " + t.plain_english + " " + t.ttsd_example).toLowerCase().indexOf(q) !== -1; });
-      document.getElementById("ev-glossary-grid").innerHTML = filtered.map(function (t) {
-        return '<article class="card"><span class="badge badge-info">' + esc(t.short) + '</span><h3 style="margin-top:8px;">' + esc(t.term) + '</h3><p style="font-size:13px;margin-bottom:8px;">' + esc(t.plain_english) + '</p><div class="card-subtle" style="padding:8px 10px;font-size:12.5px;background:var(--surface-blue);"><strong>In TTSD:</strong> ' + esc(t.ttsd_example) + "</div>" + (t.external_url ? '<div style="margin-top:8px;"><a href="' + esc(t.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;">' + esc(t.external_label) + "</a></div>" : "") + "</article>";
-      }).join("");
-    }
-
     function renderManifest() {
       var ms = data.manifest_summary;
       document.getElementById("ev-manifest-badge").textContent = ms.total_verified + " / " + ms.total_files + " SHA-256 Verified";
@@ -2376,12 +2319,13 @@
         "</tbody>";
     }
 
-    document.getElementById("ev-glossary-search").addEventListener("input", function (e) { STATE.glossaryQuery = e.target.value; renderGlossary(); });
     document.getElementById("ev-manifest-search").addEventListener("input", function (e) { STATE.manQuery = e.target.value; renderManifest(); });
+    window.addEventListener("hashchange", syncTabFromHash);
     renderFacilityComparisonTable();
     renderFigures();
-    renderGlossary();
     renderManifest();
+    setTab("reports");
+    syncTabFromHash();
   }
 
   function boot() {

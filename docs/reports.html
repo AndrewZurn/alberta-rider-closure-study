@@ -3,147 +3,138 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reports, Figures &amp; CSV/JSON Evidence Hub · TTSD K–5 Audit</title>
+  <title>Evidence, Reports &amp; Public Data · TTSD K–5 Audit</title>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body data-page="reports">
   <header id="site-header"></header>
   <main>
-    <section class="band-hero" style="padding:26px 0;">
+    <section class="band-hero" style="padding:24px 0;">
       <div class="container">
-        <span class="eyebrow">Evidence &amp; Downloads Hub · 9 Reports · 15 Figures · 17 Data Files · 103 Public Sources</span>
-        <h1>Full Audit Reports, 15 High-Res Charts, CSV/JSON Data Pack &amp; Provenance</h1>
+        <span class="eyebrow">Evidence &amp; Public Records</span>
+        <h1>Building Proof, Audit Reports, Charts &amp; Public Data</h1>
         <p class="standfirst">
-          Read all 9 rendered HTML audit reports (including the Nov. 19 legal/bond/crosswalk audit and 1-page Board Q&amp;A handout), inspect all 15 publication figures at full resolution, download the 17-file CSV/JSON evidence pack, or audit every SHA-256 verified file in <code>data/manifest.json</code>.
+          Everything in one organized Evidence hub: the 2024 school building &amp; replacement-school cost records, plus tabbed access to all 9 written reports, 15 figures, 17 CSV/JSON datasets, and 103 official public source files.
         </p>
       </div>
     </section>
 
-    <section class="band band-surface">
+    <section class="band band-surface" id="evidence-summary">
       <div class="container">
-        <h2 style="margin-bottom:14px;">9 Published Audit Reports + Standalone 1-File Workbench</h2>
-        <div id="ev-reports-grid" class="grid-3"></div>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>15 Publication Figures (300-DPI Lightbox Gallery)</h2>
-            <p style="margin:0;font-size:13.5px;">Click any figure to open full-screen zoom inspection or download PNG.</p>
-          </div>
-          <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-        </div>
-        <div id="ev-fig-grid" class="grid-3"></div>
-      </div>
-    </section>
-
-    <section class="band band-surface" id="datapack">
-      <div class="container">
-        <h2 style="margin-bottom:6px;">Downloadable Processed CSV &amp; JSON Data Pack (17 Files)</h2>
-        <p style="font-size:13.5px;margin-bottom:14px;">All summary datasets driving the charts, causal backtest vs. PSU/FLO, policy options, walk-zone lookup, and 20-claim fact check.</p>
-        <div class="table-wrap"><table id="ev-datapack-table"></table></div>
-      </div>
-    </section>
-
-    <section class="band" id="glossary">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>Key Terms Explained (Plain-English Glossary)</h2>
-            <p style="margin:0;font-size:13.5px;">Clear definitions of ODE, OHA, ORS 327.043, ORS 327.013, FLO, TWI, GPR, FCI, SGR, and capacity definitions.</p>
-          </div>
-          <input id="ev-glossary-search" type="search" placeholder="Filter terms (e.g. ORS, TWI, FCI, SGR)..." style="min-width:250px;" />
-        </div>
-        <div id="ev-glossary-grid" class="grid-3"></div>
-      </div>
-    </section>
-
-    <section class="band band-surface" id="replacement-evidence">
-      <div class="container">
-        <span class="eyebrow">Capital Replacement Evidence · Art Rutkin Benchmark &amp; 2036 Escalation</span>
-        <h2>What Art Rutkin Elementary Cost to Build—and What Replacing a School in 2036 Would Cost</h2>
-        <p style="font-size:14px;">
-          Our policy options model uses a <strong>$50.0 million</strong> replacement-school benchmark (<code>ART_RUTKIN_2023_BUILD_BENCHMARK_USD</code>) to reflect the risk of permanently disposing of the 2005 Alberta Rider campus ahead of a projected <strong>74 to 401 seat</strong> west-side shortage by <code>2036–37</code>. Below is the documented construction timeline for Art Rutkin Elementary alongside compound cost escalation math through <code>2036</code>.
-        </p>
-
-        <div class="grid-2" style="margin-top:14px;margin-bottom:16px;">
-          <article class="card">
-            <span class="badge badge-info">Documented Precedent (2016–2023)</span>
-            <h3 style="margin-top:8px;">Art Rutkin Elementary: Timeline &amp; Cost</h3>
-            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
-              <li style="margin-bottom:6px;"><strong>Nearly 7 years from bond vote to opening:</strong> Voters approved the <code>$291.3M</code> capital bond in <strong>November 2016</strong>. Planning, site prep, design, and permitting ran ~4.5 years before groundbreaking on <strong>May 13, 2021</strong>, followed by ~2 years of construction to the <strong>May 25, 2023</strong> grand opening and <strong>Fall 2023</strong> classes.</li>
-              <li style="margin-bottom:6px;"><strong>Size &amp; construction budget:</strong> ~<code>75,000–80,000</code> square feet on a <code>9.5–10</code> acre River Terrace site (<code>600</code> LRFP / <code>625</code> Closure seats). Building construction ran roughly <strong>$38M–$41.6M</strong> (~<code>$40M</code> budgeted in the 2016 bond, plus <code>$1.8M</code> in startup costs).</li>
-              <li><strong>Regional comparisons &amp; $50M benchmark:</strong> Recent Portland-metro builds show similar baselines—Hillsboro’s Tamarack Elementary finished at <strong>$41.1M</strong> total project budget and Lake Oswego awarded a <strong>$38.8M</strong> base construction bid for Forest Hills before full soft costs. Including architecture, engineering, site development, and post-2021 inflation supports a <strong>$50.0M</strong> all-in replacement benchmark.</li>
-            </ul>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-warn">2036 Schedule &amp; Fiscal Reality</span>
-            <h3 style="margin-top:8px;">Extra Costs &amp; The 2030–2032 Bond Trap</h3>
-            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
-              <li style="margin-bottom:6px;"><strong>Land acquisition:</strong> If TTSD sells Alberta Rider’s <code>9.24</code>-acre campus (<code>Tax Lot 2S109AC02100</code>) and lacks another spare 10-acre west-side site inside the urban growth boundary, acquiring land in River Terrace 2.0 or Kingston Terrace adds millions before construction begins.</li>
-              <li style="margin-bottom:6px;"><strong>Bond interest over 20+ years:</strong> Financing an <code>$80M–$90M</code> construction bond typically costs property taxpayers <strong>$115M–$145M+</strong> in combined principal and interest—shortly after May 2025’s <code>$421.3M</code> Measure 34-342 bond.</li>
-              <li><strong>Timeline trap:</strong> Even on a faster <code>4–6</code> year schedule than Art Rutkin’s ~7 years, opening new capacity by <strong>Fall 2036</strong> requires passing another voter bond around <strong>2030–2032</strong>—just <code>2–4</code> years after closing Alberta Rider in <code>2028</code>.</li>
-            </ul>
-          </article>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Annual Escalation Assumption (Compound Projection)</th>
-                <th class="num">From $50M in 2023 (13 yrs to 2036)</th>
-                <th class="num">From $50M in 2026 (10 yrs to 2036)</th>
-                <th class="num">From $41M Construction-Only 2023 Base (Ex-Land/Soft Costs)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>3.5% / yr</strong> (Moderate long-run inflation)</td>
-                <td class="num"><strong>$78.2M</strong></td>
-                <td class="num">$70.5M</td>
-                <td class="num">$64.1M</td>
-              </tr>
-              <tr>
-                <td><strong>4.5% / yr</strong> (Mid-range Oregon school construction trend)</td>
-                <td class="num"><strong>$88.6M</strong></td>
-                <td class="num">$77.6M</td>
-                <td class="num">$72.7M</td>
-              </tr>
-              <tr>
-                <td><strong>6.0% / yr</strong> (Recent PNW escalation pace; 2024–26 hit 6%–9%/yr)</td>
-                <td class="num"><strong>$106.6M</strong></td>
-                <td class="num">$89.5M</td>
-                <td class="num">$87.5M</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <h3 id="facility-evidence" style="margin-top:24px;margin-bottom:8px;">School Facility &amp; Capital Comparison (2024 Official Records)</h3>
-        <p style="font-size:13.5px;margin-bottom:10px;">Side-by-side comparison of building age, 2024 Facility Condition Index (FCI), repair backlog, Educational Adequacy scores, May 2025 bond funding, and walk-zone baselines across Alberta Rider, Mary Woodward, and Deer Creek.</p>
+        <h2 id="facility-evidence" style="margin-bottom:6px;">School Facility &amp; Capital Comparison (2024 Official Records)</h2>
+        <p style="font-size:13.5px;margin-bottom:12px;">Side-by-side comparison of building age, repair need, repair backlog, learning-space scores, May 2025 bond funding, and walk-zone baselines across Alberta Rider, Mary Woodward, and Deer Creek.</p>
         <div class="table-wrap"><table id="home-facility-table"></table></div>
+
+        <div id="replacement-evidence" style="margin-top:28px;">
+          <span class="eyebrow">Capital Replacement Evidence · Art Rutkin Benchmark &amp; 2036 Escalation</span>
+          <h2>What Art Rutkin Elementary Cost to Build—and What Replacing a School in 2036 Would Cost</h2>
+          <p style="font-size:14px;">
+            Our policy options model uses a <strong>$50.0 million</strong> replacement-school benchmark (<code>ART_RUTKIN_2023_BUILD_BENCHMARK_USD</code>) to reflect the risk of permanently disposing of the 2005 Alberta Rider campus ahead of a projected <strong>74 to 401 seat</strong> west-side shortage by <code>2036–37</code>. Below is the documented construction timeline for Art Rutkin Elementary alongside compound cost escalation math through <code>2036</code>.
+          </p>
+
+          <div class="grid-2" style="margin-top:14px;margin-bottom:16px;">
+            <article class="card">
+              <span class="badge badge-info">Documented Precedent (2016–2023)</span>
+              <h3 style="margin-top:8px;">Art Rutkin Elementary: Timeline &amp; Cost</h3>
+              <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+                <li style="margin-bottom:6px;"><strong>Nearly 7 years from bond vote to opening:</strong> Voters approved the <code>$291.3M</code> capital bond in <strong>November 2016</strong>. Planning, site prep, design, and permitting ran ~4.5 years before groundbreaking on <strong>May 13, 2021</strong>, followed by ~2 years of construction to the <strong>May 25, 2023</strong> grand opening and <strong>Fall 2023</strong> classes.</li>
+                <li style="margin-bottom:6px;"><strong>Size &amp; construction budget:</strong> ~<code>75,000–80,000</code> square feet on a <code>9.5–10</code> acre River Terrace site (<code>600</code> LRFP / <code>625</code> Closure seats). Building construction ran roughly <strong>$38M–$41.6M</strong> (~<code>$40M</code> budgeted in the 2016 bond, plus <code>$1.8M</code> in startup costs).</li>
+                <li><strong>Regional comparisons &amp; $50M benchmark:</strong> Recent Portland-metro builds show similar baselines—Hillsboro’s Tamarack Elementary finished at <strong>$41.1M</strong> total project budget and Lake Oswego awarded a <strong>$38.8M</strong> base construction bid for Forest Hills before full soft costs. Including architecture, engineering, site development, and post-2021 inflation supports a <strong>$50.0M</strong> all-in replacement benchmark.</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <span class="badge badge-warn">2036 Schedule &amp; Fiscal Reality</span>
+              <h3 style="margin-top:8px;">Extra Costs &amp; The 2030–2032 Bond Trap</h3>
+              <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+                <li style="margin-bottom:6px;"><strong>Land acquisition:</strong> If TTSD sells Alberta Rider’s <code>9.24</code>-acre campus (<code>Tax Lot 2S109AC02100</code>) and lacks another spare 10-acre west-side site inside the urban growth boundary, acquiring land in River Terrace 2.0 or Kingston Terrace adds millions before construction begins.</li>
+                <li style="margin-bottom:6px;"><strong>Bond interest over 20+ years:</strong> Financing an <code>$80M–$90M</code> construction bond typically costs property taxpayers <strong>$115M–$145M+</strong> in combined principal and interest—shortly after May 2025’s <code>$421.3M</code> Measure 34-342 bond.</li>
+                <li><strong>Timeline trap:</strong> Even on a faster <code>4–6</code> year schedule than Art Rutkin’s ~7 years, opening new capacity by <strong>Fall 2036</strong> requires passing another voter bond around <strong>2030–2032</strong>—just <code>2–4</code> years after closing Alberta Rider in <code>2028</code>.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Annual Escalation Assumption (Compound Projection)</th>
+                  <th class="num">From $50M in 2023 (13 yrs to 2036)</th>
+                  <th class="num">From $50M in 2026 (10 yrs to 2036)</th>
+                  <th class="num">From $41M Construction-Only 2023 Base (Ex-Land/Soft Costs)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>3.5% / yr</strong> (Moderate long-run inflation)</td>
+                  <td class="num"><strong>$78.2M</strong></td>
+                  <td class="num">$70.5M</td>
+                  <td class="num">$64.1M</td>
+                </tr>
+                <tr>
+                  <td><strong>4.5% / yr</strong> (Mid-range Oregon school construction trend)</td>
+                  <td class="num"><strong>$88.6M</strong></td>
+                  <td class="num">$77.6M</td>
+                  <td class="num">$72.7M</td>
+                </tr>
+                <tr>
+                  <td><strong>6.0% / yr</strong> (Recent PNW escalation pace; 2024–26 hit 6%–9%/yr)</td>
+                  <td class="num"><strong>$106.6M</strong></td>
+                  <td class="num">$89.5M</td>
+                  <td class="num">$87.5M</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="band" id="provenance">
+    <section class="band" id="library">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <h2>103-File Official Public Source Provenance (<code>data/manifest.json</code>)</h2>
-            <p style="margin:0;font-size:13.5px;">Filter by agency or search file IDs, publishers, and checksums.</p>
+            <span class="eyebrow">Reports, Charts, Datasets &amp; Source Manifest</span>
+            <h2 style="margin-bottom:4px;">Download Reports, Figures &amp; Public Data</h2>
+            <p class="text-muted" style="margin:0;font-size:13.5px;">Switch tabs below so you can browse only what you need.</p>
           </div>
-          <span id="ev-manifest-badge" class="badge badge-ok"></span>
+          <div id="ev-lib-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
-        <div class="card" style="margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div id="ev-manifest-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-            <input id="ev-manifest-search" type="search" placeholder="Search 103 raw source files (e.g. RLIS, ODE, OHA, FLO)..." style="min-width:260px;flex:1;" />
+
+        <div id="ev-panel-reports">
+          <div id="reports"></div>
+          <div id="ev-reports-grid" class="grid-3"></div>
+        </div>
+
+        <div id="ev-panel-figures" class="hidden">
+          <div id="figures"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <p style="margin:0;font-size:13.5px;">Click any figure to enlarge or download the high-resolution PNG.</p>
+            <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
+          <div id="ev-fig-grid" class="grid-3"></div>
         </div>
-        <div class="table-wrap"><table id="ev-manifest-table"></table></div>
+
+        <div id="ev-panel-datapack" class="hidden">
+          <div id="datapack"></div>
+          <p style="font-size:13.5px;margin-bottom:14px;">Processed CSV &amp; JSON datasets driving the enrollment forecast, backtest, policy scenarios, street lookup, and fact-check.</p>
+          <div class="table-wrap"><table id="ev-datapack-table"></table></div>
+        </div>
+
+        <div id="ev-panel-provenance" class="hidden">
+          <div id="provenance"></div>
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+              <strong>103 Official Public Source Files (<code>data/manifest.json</code>)</strong>
+              <span id="ev-manifest-badge" class="badge badge-ok"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div id="ev-manifest-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <input id="ev-manifest-search" type="search" placeholder="Search 103 raw source files (e.g. RLIS, ODE, OHA, FLO)..." style="min-width:260px;flex:1;" />
+            </div>
+          </div>
+          <div class="table-wrap"><table id="ev-manifest-table"></table></div>
+        </div>
       </div>
     </section>
   </main>

@@ -270,13 +270,13 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         'id="sec-scenarios"',
         'id="home-all-options-table"',
         'id="sec-conclusion"',
-        'id="questions-before-voting"',
         "Tigard-Tualatin School District",
         "Alberta Rider Elementary School",
         "reports.html#replacement-evidence",
         "reports.html#facility-evidence",
     ):
         assert tok in index_html, f"Missing {tok!r} in index.html"
+    assert 'id="questions-before-voting"' not in index_html
     assert "Option_1_Keep_AR_West_Redraw" not in index_html
     assert "options.html?opt=" not in index_html.split('id="sec-conclusion"', 1)[1]
     assert 'id="home-facility-table"' not in index_html
@@ -316,7 +316,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
         'id="public-records"',
         'id="fc-sources-table"',
         'id="fc-r-verdict-pills"',
-        'index.html#questions-before-voting',
+        'action.html#questions-before-voting',
     ):
         assert tok in factcheck_html, f"Missing {tok!r} in factcheck.html"
     assert 'id="fc-events-grid"' not in factcheck_html
@@ -365,10 +365,13 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     action_html = (DOCS_DIR / "action.html").read_text(encoding="utf-8")
     assert "Shift #6" not in action_html
     assert 'id="faq"' in action_html
+    assert 'id="questions-before-voting"' in action_html
     assert 'id="act-qa-list"' in action_html
-    assert "act-timer-start" in action_html
-    assert "act-slide-card" in action_html
-    assert "18 Common Board" in action_html
+    assert "Questions the School Board" in action_html
+    assert "act-timer-start" not in action_html
+    assert "act-slide-card" not in action_html
+    assert 'id="testimony"' not in action_html
+    assert 'id="slides"' not in action_html
     assert "act-questions-grid" not in action_html
 
     handover_html = (DOCS_DIR / "handover.html").read_text(encoding="utf-8")
@@ -394,6 +397,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "mode-toggle" not in site_js
     assert "theme-toggle-btn" not in site_js
     assert "open-glossary-btn" not in site_js
+    assert "workbench.html" not in site_js
     assert "open-es-btn" in site_js
     assert (
         site_js.index('{ href: "index.html", label: "Overview" }')
@@ -409,7 +413,10 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert len(payload["scripts"]["qa_rebuttals"]) == 18
 
     reports_html = (DOCS_DIR / "reports.html").read_text(encoding="utf-8")
-    assert 'id="replacement-evidence"' in reports_html
+    for tok in ('id="facility-evidence"', 'id="replacement-evidence"', 'id="library"', 'id="ev-lib-pills"', 'id="datapack"', 'id="provenance"'):
+        assert tok in reports_html, f"Missing {tok!r} in reports.html"
+    assert 'id="glossary"' not in reports_html
+    assert "workbench.html" not in reports_html
 
 
 def test_readme_includes_v4_and_v5_without_leaks() -> None:

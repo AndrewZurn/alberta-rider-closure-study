@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FAQ &amp; Board Q&amp;A Toolkit · TTSD K–5 Audit</title>
+  <title>Questions for the School Board &amp; Community (FAQ) · TTSD K–5 Audit</title>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body data-page="action">
@@ -11,86 +11,37 @@
   <main>
     <section class="band-hero" style="padding:26px 0;">
       <div class="container">
-        <span class="eyebrow">18 Common Questions (FAQ) · Public Comment Toolkit · 12-Slide Deck</span>
-        <h1>Common Questions (FAQ), Testimony Scripts &amp; 12-Slide Presentation</h1>
+        <span class="eyebrow">18 Board &amp; Community Questions (FAQ) · Early 2027 Vote</span>
+        <h1>Questions the School Board &amp; Community Should Answer Before Voting</h1>
         <p class="standfirst">
-          Browse plain-English answers to 18 common Board and community questions (property taxes, home values, split grades, busing costs, Mary Woodward, and housing turnover), practice a 3-minute or 1-minute Board comment with the live countdown timer, or step through all 12 briefing slides.
+          Plain-English, public-record answers to 18 essential questions for School Board members, families, and taxpayers—covering school size, split classrooms, busing costs, Mary Woodward, neighborhood growth, property taxes, and home values.
         </p>
+
+        <div class="card-subtle" id="questions-before-voting" style="margin:18px 0 0;padding:14px 18px;">
+          <strong style="display:block;font-size:14px;margin-bottom:8px;">Even If Closure Is Considered: 5 Questions TTSD Should Answer Before Voting</strong>
+          <ul style="padding-left:18px;margin:0;font-size:13.5px;color:var(--ink-2);">
+            <li style="margin-bottom:5px;"><strong>Publish the 3,953 forecast &amp; fix page 5 births:</strong> Release the unpublished math behind dropping 2028–29 enrollment from FLO’s 4,276 to 3,953—and explain why page 5 shows ~300 fewer county births per year than Oregon health records.</li>
+            <li style="margin-bottom:5px;"><strong>Show how Deer Creek handles 1,577 approved homes:</strong> Explain why closing Alberta Rider won’t push Deer Creek past 100% capacity or require portables as Kingston Terrace builds out through 2036.</li>
+            <li style="margin-bottom:5px;"><strong>Count full busing &amp; classroom staffing costs:</strong> Show true net savings after removing $374k/year in teacher pay that follows students and adding up to $18.68M ($5.60M local) in added bus routes and construction shuttles.</li>
+            <li style="margin-bottom:5px;"><strong>Compare Option 1 side by side:</strong> Explain why smaller boundary updates keeping all 11 schools open—without Dual-Language-only conversions—were not tested before recommending a permanent closure.</li>
+            <li><strong>Protect the 2005 building if used as swing space:</strong> Commit in writing to keep District ownership of Alberta Rider if used temporarily during Durham and Bridgeport construction, instead of selling a campus that would cost $100M+ to replace.</li>
+          </ul>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);">
+            See the full record-by-record ledger on <a href="factcheck.html"><strong>Fact-Check &amp; Public Records</strong></a> or inspect the detailed staff data requests in <a href="reports/04_technical_questions_for_ttsd.html"><strong>Technical Questions for TTSD</strong></a>.
+          </p>
+        </div>
       </div>
     </section>
 
     <section class="band band-surface" id="faq">
       <div class="container">
-        <div style="margin-bottom:14px;">
-          <span class="eyebrow">Plain-English Answers · 18 Common Questions</span>
-          <h2 style="margin-bottom:4px;">18 Common Board &amp; Community Questions (FAQ)</h2>
-          <p class="text-muted" style="margin:0;font-size:14px;">Click any question to read the full answer with verified numbers—covering property taxes, home values, split classrooms, busing costs, Mary Woodward, and housing turnover.</p>
-        </div>
         <div class="card" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <input id="act-qa-search" type="search" placeholder="Search 18 FAQs (e.g. taxes, property, busing, Woodward)..." style="min-width:260px;flex:1;" />
+            <input id="act-qa-search" type="search" placeholder="Search all 18 questions (e.g. taxes, property, busing, Woodward)..." style="min-width:260px;flex:1;" />
             <button type="button" class="btn btn-sm no-print" id="act-qa-toggle-all">Expand All</button>
           </div>
         </div>
         <div id="act-qa-list"></div>
-      </div>
-    </section>
-
-    <section class="band" id="testimony">
-      <div class="container split-layout">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <h2 style="margin:0;">Public Comment Script Studio</h2>
-            <div style="display:flex;gap:6px;" class="no-print">
-              <button type="button" class="pill-btn active" data-script="three_min">3-Minute Script (423 words)</button>
-              <button type="button" class="pill-btn" data-script="one_min">1-Minute Script (144 words)</button>
-            </div>
-          </div>
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <strong id="act-script-title"></strong>
-              <span id="act-script-note" class="text-muted" style="font-size:12px;"></span>
-            </div>
-            <div id="act-script-body" style="font-family:var(--font-serif);font-size:15.5px;line-height:1.65;color:var(--ink);"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);" class="no-print">
-              <button type="button" class="btn btn-primary btn-sm" id="act-copy-script">Copy Script</button>
-              <button type="button" class="btn btn-sm" onclick="window.print()">Print Script</button>
-            </div>
-          </div>
-        </div>
-        <aside class="no-print">
-          <div class="timer-box">
-            <span class="badge badge-info">Live Pacing Countdown Timer</span>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;">
-              <div id="act-timer-digits" class="timer-digits text-blue">03:00</div>
-              <div id="act-timer-status" class="text-muted" style="font-size:12.5px;font-weight:600;">Ready</div>
-            </div>
-            <div class="timer-bar-bg"><div id="act-timer-bar" class="timer-bar-fill" style="width:100%;"></div></div>
-            <div style="display:flex;gap:8px;margin-top:12px;">
-              <button type="button" class="btn btn-primary btn-sm" id="act-timer-start">Start</button>
-              <button type="button" class="btn btn-sm" id="act-timer-pause">Pause</button>
-              <button type="button" class="btn btn-sm" id="act-timer-reset">Reset</button>
-            </div>
-            <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;">Turns amber in the final 20 seconds so you land your closing ask cleanly before the bell.</p>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="band band-surface" id="slides">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>12-Slide Board Presentation Deck Preview</h2>
-            <p style="margin:0;font-size:13.5px;">Step through all 12 slides with speaker notes &amp; paired charts, or open the <a href="reports/02_presentation_deck_outline.html">full formatted deck outline</a>.</p>
-          </div>
-          <div style="display:flex;gap:8px;" class="no-print">
-            <button type="button" class="btn btn-sm" id="act-slide-prev">&larr; Prev Slide</button>
-            <button type="button" class="btn btn-sm btn-primary" id="act-slide-next">Next Slide &rarr;</button>
-          </div>
-        </div>
-        <div id="act-slide-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
-        <div id="act-slide-card" class="card"></div>
 
         <p class="no-print" style="margin:20px 0 0;font-size:13.5px;font-weight:700;">
           <a href="factcheck.html">Read All 26 Fact-Checks &amp; Public Records &rarr;</a>

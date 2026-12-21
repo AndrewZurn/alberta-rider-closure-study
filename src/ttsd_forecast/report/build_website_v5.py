@@ -798,52 +798,52 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         {
             "num": "Q1",
             "question": "Alberta Rider is only at 58% (290 students) — how can we justify keeping a half-empty building open?",
-            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285), yet prints 58% vs. 63% solely because Closure capacity assigns Woodward 450 seats vs. Alberta Rider 500 (-75 below their 2024 LRFP main capacities of 525 and 575). Keeping boundaries frozen (Status Quo, 51.1% in 2031-32) is indeed inefficient—but Option 1 (North of Beef Bend + Tualatin East of 99W) keeps SW 130th Ter, Deer Creek ES, and all 1,577 Kingston Terrace homes in Deer Creek while moving 49 streets north of Beef Bend (618 homes, ~75 kids) to Alberta Rider (66.0%) and 41 streets in Tualatin city limits east of Hwy 99W (458 homes, ~118 kids, 0 lost walk zones—a move TTSD's own proposal already draws) to Tualatin ES (75.5%), keeping Deer Creek at 56.6% in 2031–32 (76.3% in 2036–37 Base) and holding 65.0% walking with ~0.93 extra bus routes ($0.21M 10-yr local).",
+            "answer": "Alberta Rider (290 students) actually serves 5 MORE students than Mary Woodward (285). Woodward only prints fuller (63% vs. 58%) because the closure report sets Woodward's capacity at 450 seats vs. Alberta Rider's 500 (both lowered by 75 seats from the district's 2024 facilities plan). Leaving today's boundaries untouched would keep Alberta Rider around 51% full by 2031–32—but Option 1 (North of Beef Bend + Tualatin East of 99W) solves that without closing a school: it moves 49 close-in streets north of SW Beef Bend Road (618 homes, ~75 kids) to Alberta Rider (lifting it to 66.0%) and 41 Tualatin streets east of Hwy 99W (458 homes, ~118 kids, 0 lost walk zones—a shift the district's own plan already draws) to Tualatin ES (75.5%), keeping SW 130th Terrace and all 1,577 Kingston Terrace homes in Deer Creek (56.6% in 2031–32; 76.3% in 2036–37), holding 65.0% walking, and adding under 1 extra bus route ($0.21M local over 10 years).",
         },
         {
             "num": "Q2",
-            "question": "Don't schools below 400 students force split-grade classrooms and inconsistent specialists?",
-            "answer": "In 2031-32 Base (With New Housing), 0 grade cohorts across ALL 11 schools fall below 38 students under any option (Current Borders or Options 0–5). Moreover, Option 1b (200 single-grade sections, 21.41 avg class size) requires virtually the exact same section count and class size as Option 0 (198 sections, 21.63 avg)—while cutting the number of schools exceeding functional classroom counts from 2 (Option 0: Deer Creek +3, Byrom +1) down to 1 (Byrom +1, fitting inside Byrom's 525 LRFP capacity).",
+            "question": "Don't schools below 400 students force split-grade classrooms and fewer specialists?",
+            "answer": "Not here. Across all 11 schools by 2031–32, zero grade levels fall below 38 students under any option (roughly 2 classrooms per grade). Keeping all 11 schools open under Option 1 averages 21.3 students per single-grade classroom (201 classrooms districtwide vs. 198 averaging 21.6 under the district's closure plan), while avoiding the district plan's overcrowding (+3 classrooms over capacity at Deer Creek, plus overflow at Byrom).",
         },
         {
             "num": "Q3",
             "question": "Doesn't closing Alberta Rider save ~$1.095M every year plus $2.5M in swing portables?",
-            "answer": "TTSD's own p. 40 breakdown ($1,094,975/yr) includes $374,000/yr (34.2%) in ratio-based staffing that moves with students. True site+facility savings are $720,975/yr ($522,575 site + $198,400 facility), deferred during the 2 swing years (2028–30). Before busing, Option 0 nets +$7.44M ex-replacement—but adding 20.29 permanent bus routes + 14 swing route-years costs $5.60M Local ($18.68M Gross), dropping Option 0's 10-year net to just +$1.84M Local (-$11.24M Gross) while risking a $50.0M+ replacement school.",
+            "answer": "Not once teacher pay and added buses are counted. The district's $1,094,975/year headline (Closure Report p. 40) includes $374,000/year (34.2%) in classroom staffing pay that moves with students to their new schools. True fixed building savings are $720,975/year, paused during the two 2028–30 swing construction years. Even counting $2.5M in avoided construction portables, closing Alberta Rider nets +$7.44M over 10 years before buses—but adding ~20.3 permanent bus routes plus 2-year construction shuttles drains $18.68M in total tax dollars ($5.60M local). That leaves only +$1.84M locally and a net -$11.24M total taxpayer loss—before even risking a $78M–$107M+ replacement school ($115M–$145M+ with bond interest).",
         },
         {
             "num": "Q4",
             "question": "Why not close older 1979 Mary Woodward instead and skip its $25M bond remodel?",
-            "answer": "While 1979 Mary Woodward (285 students, 0.180 FCI, 3.90 EA) is older and slightly smaller than 2005 Alberta Rider (290 students, 0.116 FCI, 4.61 EA), closing Woodward (Option 4) splits +2 middle-school feeders and strands $25.0M ($24.15M unspent) explicitly named in Measure 34-342's voter-approved Ballot Summary (-$18.51M pre-transport; -$19.26M Local after busing). Keeping all 11 open (Option 1 or 1b) preserves both.",
+            "answer": "Even though 1979 Mary Woodward (285 students) is older and carries a larger repair backlog ($11.44M vs. Alberta Rider's $7.33M) and slightly fewer students than 2005 Alberta Rider (290 students), closing Woodward would split two more middle-school feeder paths and strand $25M explicitly promised to voters on the May 2025 bond ballot—turning into an estimated -$18.51M pre-bus / -$19.26M local 10-year loss. Keeping all 11 schools open under Option 1 honors the May 2025 bond commitment while protecting both campuses.",
         },
         {
             "num": "Q5",
-            "question": "TTSD's p. 54 table projects Deer Creek at only 456 (87%) in 2036-37—why does your model show 102.7% by 2031-32?",
-            "answer": "TTSD's p. 54 table relies on an unpublished forecast projecting 3,953 district K-5 in 2028-29—already -323 students below FLO Dec 2025 Middle (4,276) and -215 below FLO Low (4,168). Meanwhile, FLO's own 2025-26 housing table puts 1,577 active units in Deer Creek (1,186 Kingston Terrace Town Center UC + 366 approved SF) against a 9.5 SFR/yr historical baseline—adding +176.6 excess K-5 (539.3 = 102.7% under Option 0).",
+            "question": "The district's page 54 table projects Deer Creek at only 456 students (87%) in 2036–37—why does your model show 102.7% by 2031–32?",
+            "answer": "Page 54 relies on an unpublished forecast update that drops 2028–29 elementary enrollment down to 3,953 students—323 below FLO Analytics' own published December 2025 middle forecast (4,276) and 215 below FLO's low forecast (4,168). Meanwhile, FLO's own 2025–26 housing pipeline counts 1,577 active new homes in Deer Creek (1,186 under construction at Kingston Terrace Town Center plus 366 approved houses). Even after subtracting Deer Creek's historical 9.5 homes/year building pace so nothing is counted twice, new homes add 177 extra elementary students by 2031–32—pushing Deer Creek to 102.7% full if Alberta Rider closes.",
         },
         {
             "num": "Q6",
             "question": "Won't families aging in place in Bull Mountain keep shrinking Alberta Rider anyway?",
-            "answer": "Two independent datasets refute both 'outflow' and 'frozen homes': AR's post-split continuing retention (GPR) is 1.0050 (92.5% capture), and AR ranks #1 of 11 in 5-year existing-home resale turnover (23.47%). Its low K-intake reflected King City 55+ (36.3% AR SFR, ~0 kids) plus 1990–2009 Bull Mountain cohort maturation (63.9% built 1990–2009, priced at $760k). Rebalancing boundaries to absorb neighboring Kingston Terrace growth solves the small-K issue directly.",
+            "answer": "Two public records show families are not leaving and homes are not frozen: once children enroll at Alberta Rider, virtually 100% stay from grade to grade (with 92.5% neighborhood capture, above the 90.2% district average), and the zone ranks #1 out of all 11 schools in 5-year home resales (23.5%). Smaller kindergarten classes reflect nearby 55+ retirement communities in King City (~36% of single-family homes, ~0 elementary kids) plus 1990s–2000s Bull Mountain homes turning over more gradually at ~$760k median prices. Pulling adjacent close-in homes north of Beef Bend into Alberta Rider (Option 1) lifts enrollment to 66% without closing a school.",
         },
         {
             "num": "Q7",
-            "question": "Can't TTSD close AR 50/50 and just keep Deer Creek's 3 portables (Option 3)?",
-            "answer": "Option 3a (50/50 + 75 DC portables + B2 east cascade) still fails: it pushes Art Rutkin to 91.2% (98.2% Faster Housing, 102.5% p90), leaves Deer Creek at 95.1% of permanent capacity (83.3% with portables), triggers $5.66M Local ($18.87M Gross) in busing leaving +$2.93M Local (-$10.28M Gross), and still sacrifices $50M+ in permanent capacity before River Terrace 2.0. Without east B2 shifts (Option 3b), Deer Creek still hits 102.9% even with portables (117.6% perm).",
+            "question": "Can't TTSD close Alberta Rider 50/50 and just keep Deer Creek's 3 portables?",
+            "answer": "Testing a 50/50 closure split while keeping portables at Deer Creek still fails stress tests: paired with the district's east-side boundary changes, it pushes Art Rutkin to 91.2% (and over 98%–102% under faster homebuilding), leaves Deer Creek near 95% of permanent classrooms, adds $18.87M in 10-year busing ($5.66M local), and still sacrifices a 2005 campus worth $50M+ to replace before River Terrace 2.0 arrives. Skipping the east-side shifts still pushes Deer Creek to 102.9% even with portables.",
         },
         {
             "num": "Q8",
-            "question": "What if Kingston Terrace stalls or builds mostly low-yield market apartments?",
-            "answer": "Our housing-adjusted model already applies FLO's empirical 2025-26 SGRs—just 0.03 K-5/unit for market-rate MF (vs. 0.18 detached SF, 0.18 income-restricted MF, 0.36 2+BR income-restricted)—and discounts approved permits to 12.2%/yr and pre-application to 0.7%/yr. Even under Slower Housing (-25% pace, 0 pre-app), Option 0 pushes Deer Creek to 100.5%, while Option 5 (Delay Vote to 2029-30) makes the decision conditional on observed 2026–28 KT closings.",
+            "question": "What if Kingston Terrace stalls or builds mostly low-yield apartments?",
+            "answer": "Our forecast already uses FLO Analytics' own conservative student-per-home rates—just 0.03 elementary kids per market-rate apartment vs. 0.18 per detached house and 0.36 per 2+ bedroom affordable apartment—and paces approved permits at only 12.2% per year. Even if homebuilding slows by 25%, closing Alberta Rider still pushes Deer Creek to 100.5% capacity. If the Board wants real-world proof first, Option 5A pauses any closure until 2026–28 state enrollment counts and actual Kingston Terrace home completions confirm growth.",
         },
         {
             "num": "Q9",
-            "question": "Why consider Option 2 (2-Year Swing + Reopen) vs. Option 5 (Delay Vote)?",
-            "answer": "Option 2 helps if TTSD needs the $2.50M portable bond avoidance while remodeling Durham (2028-29, 2.99 mi) and Bridgeport (2029-30, 4.59 mi)—note 14 swing shuttle route-years cost $1.33M Gross ($0.40M Local)—then reopens AR in 2030-31 (76.9%–77.6%) while keeping the $50M building. Option 5A avoids all 2028-29 disruption until ODE 2026-27 and KT closings confirm growth.",
+            "question": "Why consider Option 2 (2-Year Construction Swing + Reopen) vs. Option 5A (Pause & Verify)?",
+            "answer": "If TTSD wants to capture $2.5M by avoiding temporary portables while rebuilding Durham (2028–29) and Bridgeport (2029–30)—note 2 years of construction shuttles still cost $1.33M total ($0.40M local)—Option 2 hosts those two schools at Alberta Rider temporarily, keeps District ownership of the 2005 building, and reopens it in 2030–31. Option 5A avoids closing or moving anyone until official 2026–28 state student counts and Kingston Terrace home completions are verified—and then applies Option 1 boundary lines.",
         },
         {
             "num": "Q10",
-            "question": "Did Alberta Rider's land sale or historic cabin legally prevent TTSD from closing the school?",
-            "answer": "Public records show Alberta Rider's 1994 and May 2001 sales included a personal life estate letting her live in her c. 1925 cabin until her death (Aug. 12, 2009), which has expired. The Doriot-Rider Log House (NRHP #08000554, on consolidated parcel 2S109AC02100) is protected under Oregon Goal 5 (OAR 660-023-0200(8)), requiring a public hearing before demolishing or moving the cabin—not the separate 2005 school building. TTSD should retrieve and publish the offline 1994/2001 recorded deeds before any vote.",
+            "question": "Does Alberta Rider's original land sale or historic log cabin legally prevent closing the school?",
+            "answer": "Public records show Alberta Rider's 1994 and May 2001 land sales included a lifetime right for her to live in her 1925 cabin until her death (Aug. 12, 2009), which has expired. The Doriot-Rider Log House (National Register landmark on the consolidated campus parcel) is protected under Oregon land-use rules requiring a public hearing before demolishing or moving the cabin—but does not block decisions on the separate 2005 school building. Still, TTSD should retrieve and publish the offline 1994/2001 deeds before any vote.",
         },
         {
             "num": "Q11",
@@ -852,18 +852,18 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         },
         {
             "num": "Q12",
-            "question": "What is the added busing cost across every policy model (Options 0–5)?",
-            "answer": "Under Oregon's ORS 327.013 split (70% state / 30% local, at 50 riders/route and $95,000/route-yr), 10-year added busing costs vary sharply by model: Option 0 (TTSD B2 Cascade) adds 20.29 permanent routes + 14 swing route-years = $18.68M gross / $5.60M local (leaving +$1.84M local net / -$11.24M gross); Option 1 (North of Beef Bend + Tualatin East of 99W) and synced Option 5A add ~0.93 routes = $0.71M gross / $0.21M local (preserving Metzger and Bridgeport as walkable neighborhood schools instead of Dual-Language-only hubs); Option 1b (Option 1 + East TWI hubs) adds 15.44 routes = $11.74M gross / $3.52M local; Option 2 (2-yr Swing + Reopen) totals $15.46M gross / $4.64M local; Option 3a (50/50 + Portables + B2) totals $18.87M gross / $5.66M local; Option 3b (50/50 + Portables, No B2) totals $5.91M gross / $1.77M local; Option 4 (Close Woodward) adds $2.50M gross / $0.75M local; and Option 5B (Delayed Closure) adds $13.49M gross / $4.05M local.",
+            "question": "What is the added busing cost across the main choices?",
+            "answer": "Under Oregon's school bus formula (70% state / 30% local property tax—though taxpayers fund all 100% across state and local taxes—at 50 riders per bus and $95,000/route per year), 10-year added busing varies sharply: Do Nothing adds $0. The District Proposal (Option 0) adds ~20.3 permanent routes plus 2-year construction shuttles = $18.68M total ($5.60M local), turning closure into a -$11.24M total taxpayer loss (+$1.84M local). Option 1 (North of Beef Bend + Tualatin East of 99W) and Pause Plan Option 5A keep Metzger and Bridgeport as walkable neighborhood schools and add under 1 extra route = $0.71M total ($0.21M local). Option 2 (2-Year Swing + Reopen) runs $15.46M total ($4.64M local) if paired with Dual-Language shuttles. Extra stress tests—including a 50/50 split ($18.87M total with east shifts; $5.91M without), closing Mary Woodward ($2.50M), or delayed closure ($13.49M)—can be compared in the Interactive Scenario Lab.",
         },
         {
             "num": "Q13",
             "question": "Are homeowners aging out in Alberta Rider, and why aren't younger families moving into resold homes?",
-            "answer": "County parcel and 2024 Census data reveal two separate housing markets inside Alberta Rider: (1) King City 55+ (707 single-family homes at $406,250 + 214 condos, 36.3% of AR single-family stock) turns over rapidly (29.84% 5-year SFR resales; 38.79% condos), but block groups are 76%–91% age 65+ with 0% households with children under 18—meaning older owners sell mostly to other retirees. (2) Bull Mountain (1,240 single-family homes, 63.86% built 1990–2009) had original 1990s/2000s families age out (r = -0.806 predictor of K decline). Those homes ARE reselling (19.84% over 5 years, matching the 19.89% district average), but at a $760,000 median sale price (vs. $585k Deer Creek / $550k Metzger), fewer entry-level families with young Kindergarteners can buy in. Public taxlot and Census records do not publish individual homebuyers' ages at closing.",
+            "answer": "County parcel and 2024 Census data reveal two separate housing markets inside Alberta Rider: (1) King City 55+ (707 single-family homes at $406,250 + 214 condos, 36.3% of Alberta Rider single-family stock) turns over rapidly (29.84% 5-year single-family resales; 38.79% condos), but block groups are 76%–91% age 65+ with 0% households with children under 18—meaning older owners sell mostly to other retirees. (2) Bull Mountain (1,240 single-family homes, 63.86% built 1990–2009) had original 1990s/2000s families age out (strongly tracking Kindergarten declines). Those homes ARE reselling (19.84% over 5 years, matching the 19.89% district average), but at a $760,000 median sale price (vs. $585k Deer Creek / $550k Metzger), fewer entry-level families with young Kindergarteners can buy in. Public taxlot and Census records do not publish individual homebuyers' ages at closing.",
         },
         {
             "num": "Q14",
             "question": "How old is Mary Woodward (lead pipes, asbestos?), what is a school's life expectancy, and is Woodward at the end of it?",
-            "answer": "Mary Woodward Elementary opened in 1979 (47 years old; remodeled 1991 and 2019). While concrete/masonry school shells can last 50–75+ years, major building systems (roofs, HVAC, plumbing, electrical) typically hit a 30- to 50-year functional life expectancy—placing 47-year-old Woodward squarely in major-renewal territory. In TTSD's 2024 assessments, Woodward scored 0.180 FCI ($11.44M 10-yr repair backlog; $1.05M Priority I) and 3.90/5.0 Educational Adequacy (1/5 acoustics, 4 portables) vs. 2005 Alberta Rider (0.116 FCI, $7.33M backlog, 4.61 EA, 5/5 acoustics/IAQ, 0 portables). TTSD publishes state-mandated drinking-water lead testing (OAR 333-061-0400) and maintains federal AHERA asbestos plans for pre-1980s schools like Woodward. Rather than replacing Woodward outright (like 50-year-old Fowler Middle School), Measure 34-342 allocated $25.0M ($24.15M unspent) to substantially modernize Woodward's plumbing, electrical, HVAC, envelope, learning spaces, and regulated-material abatement.",
+            "answer": "Mary Woodward Elementary opened in 1979 (47 years old; remodeled 1991 and 2019). While concrete/masonry school shells can last 50–75+ years, major building systems (roofs, HVAC, plumbing, electrical) typically hit a 30- to 50-year functional life expectancy—placing 47-year-old Woodward squarely in major-renewal territory. In TTSD's 2024 assessments, Woodward carried a 0.180 repair-need score ($11.44M 10-yr repair backlog; $1.05M urgent repairs) and 3.90/5.0 learning-space score (1/5 sound quality, 4 portables) vs. 2005 Alberta Rider (0.116 repair-need score, $7.33M backlog, 4.61/5.0 learning-space score, 5/5 sound and air quality, 0 portables). TTSD publishes state-mandated drinking-water lead testing and maintains federal asbestos management plans for pre-1980s schools like Woodward. Rather than replacing Woodward outright, voters approved $25.0M in the May 2025 bond ($24.15M unspent) to substantially modernize Woodward's plumbing, electrical, HVAC, roof/walls, classrooms, and regulated-material abatement.",
         },
         {
             "num": "Q15",
@@ -883,7 +883,7 @@ SCRIPTS_FALLBACK: Final[dict[str, Any]] = {
         {
             "num": "Q18",
             "question": "More than 7 in 10 households do not have kids in school—why should empty-nesters, retirees, and the wider community care?",
-            "answer": "According to 2024 United States Census data, 71.6% of all Tigard-Tualatin households do not have children under age 18 at home (and 81.6% in Alberta Rider's boundary, where 47.25% of householders are 65 or older)—yet every property owner and renter pays school taxes every year. All taxpayers have three clear reasons to care before the January Board vote: (1) Avoiding higher net taxpayer costs—adding 20+ permanent bus routes and construction shuttles drains $18.68 million in total public tax money over ten years ($5.60 million local plus $13.08 million state), turning the closure plan into a -$11.24 million net taxpayer loss; (2) Protecting prior taxpayer investments—voters just passed the $421.3 million Measure 34-342 construction bond in May 2025 by only 1,119 votes (52.79% Yes), and closing a newer 2005 campus right before River Terrace 2.0 and Kingston Terrace finish building out risks asking taxpayers to pay for another $115 million to $145 million+ replacement bond in the 2030s; and (3) Protecting neighborhood stability and future school levies—keeping all eleven schools open through simple boundary balancing (Option 1, which balances Alberta Rider, Deer Creek, and Tualatin at 57% to 76% with less than one extra bus route) or a temporary two-year swing resolution protects home values and sustains voter support when the district asks taxpayers to renew the $12.6 million-to-$14.2 million-a-year Local Option Levy.",
+            "answer": "According to 2024 United States Census data, 71.6% of all Tigard-Tualatin households do not have children under age 18 at home (and 81.6% in Alberta Rider's boundary, where 47.25% of householders are 65 or older)—yet every property owner and renter pays school taxes every year. All taxpayers have three clear reasons to care before the early 2027 Board vote: (1) Avoiding higher net taxpayer costs—adding 20+ permanent bus routes and construction shuttles drains $18.68 million in total public tax money over ten years ($5.60 million local plus $13.08 million state), turning the closure plan into a -$11.24 million net taxpayer loss; (2) Protecting prior taxpayer investments—voters just passed the $421.3 million Measure 34-342 construction bond in May 2025 by only 1,119 votes (52.79% Yes), and closing a newer 2005 campus right before River Terrace 2.0 and Kingston Terrace finish building out risks asking taxpayers to pay for another $115 million to $145 million+ replacement bond in the 2030s; and (3) Protecting neighborhood stability and future school levies—keeping all eleven schools open through simple boundary balancing (Option 1, which balances Alberta Rider, Deer Creek, and Tualatin at 57% to 76% with less than one extra bus route) or a temporary two-year swing resolution protects home values and sustains voter support when the district asks taxpayers to renew the $12.6 million-to-$14.2 million-a-year Local Option Levy.",
         },
     ],
 }
@@ -3198,8 +3198,7 @@ def _build_site_js() -> str:
     { href: "factcheck.html", label: "Fact-Check" },
     { href: "options.html", label: "Scenario Lab" },
     { href: "action.html", label: "FAQ & Board Q&A" },
-    { href: "reports.html", label: "Evidence & Data" },
-    { href: "workbench.html", label: "Workbench" }
+    { href: "reports.html", label: "Evidence & Data" }
   ];
 
   var OPTION_META = {
@@ -3466,8 +3465,7 @@ def _build_site_js() -> str:
         '    <a href="factcheck.html">Fact-Check</a>' +
         '    <a href="options.html">Conclusion &amp; Scenarios</a>' +
         '    <a href="action.html">FAQ &amp; Board Q&amp;A</a>' +
-        '    <a href="reports.html">Reports &amp; CSV/JSON</a>' +
-        '    <a href="workbench.html">1-File Workbench</a>' +
+        '    <a href="reports.html">Evidence &amp; Data</a>' +
         "  </div>" +
         "</div>";
     }
@@ -3498,9 +3496,6 @@ def _build_site_js() -> str:
         "  </div>" +
         '  <input id="glossary-search" type="search" placeholder="Search terms (e.g. ORS, TWI, FCI, SGR)..." style="width:100%;margin-bottom:14px;" />' +
         '  <div id="glossary-drawer-list" style="display:flex;flex-direction:column;gap:10px;"></div>' +
-        '  <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;">' +
-        '    <a href="reports.html#glossary">Open full Key Terms section on Reports &amp; Data &rarr;</a>' +
-        "  </div>" +
         "</div>";
       document.body.appendChild(gl);
       gl.addEventListener("click", function (e) { if (e.target === gl) gl.classList.add("hidden"); });
@@ -5408,91 +5403,48 @@ def _build_site_js() -> str:
     renderSources();
   }
 
-  /* ================= PAGE 6: FAQ, BOARD Q&A & 12-SLIDE DECK ================= */
+  /* ================= PAGE 6: FAQ & BOARD Q&A ================= */
   function initActionPage() {
     var data = window.TTSD_DATA;
-    var STATE = { scriptKey: "three_min", remainingSec: 180, totalSec: 180, timerId: null, qaQuery: "", allExpanded: false, slideIdx: 0 };
-
-    function renderScript() {
-      var sc = data.scripts[STATE.scriptKey];
-      document.querySelectorAll("[data-script]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-script") === STATE.scriptKey); });
-      document.getElementById("act-script-title").textContent = sc.title + " (" + sc.word_count + " words)";
-      document.getElementById("act-script-note").textContent = sc.delivery_note;
-      document.getElementById("act-script-body").innerHTML = sc.paragraphs.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
-    }
-    function updateTimer() {
-      var m = Math.floor(STATE.remainingSec / 60), s = STATE.remainingSec % 60;
-      var dig = document.getElementById("act-timer-digits"), bar = document.getElementById("act-timer-bar"), st = document.getElementById("act-timer-status");
-      dig.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-      bar.style.width = (STATE.totalSec > 0 ? (100 * STATE.remainingSec / STATE.totalSec) : 0).toFixed(1) + "%";
-      if (STATE.remainingSec === 0) { dig.className = "timer-digits text-err"; bar.style.background = "var(--red)"; st.textContent = "Time Up"; }
-      else if (STATE.remainingSec <= 20) { dig.className = "timer-digits text-warn"; bar.style.background = "var(--amber)"; st.textContent = "Wrap Up (<20s)"; }
-      else { dig.className = "timer-digits text-blue"; bar.style.background = "var(--blue)"; st.textContent = STATE.timerId ? "Running" : "Ready"; }
-    }
-    function stopTimer() { if (STATE.timerId) { clearInterval(STATE.timerId); STATE.timerId = null; } updateTimer(); }
-    function resetTimer() { stopTimer(); var sc = data.scripts[STATE.scriptKey]; STATE.totalSec = sc.duration_sec; STATE.remainingSec = sc.duration_sec; updateTimer(); }
-
-    document.querySelectorAll("[data-script]").forEach(function (b) {
-      b.addEventListener("click", function () { STATE.scriptKey = b.getAttribute("data-script"); renderScript(); resetTimer(); });
-    });
-    document.getElementById("act-copy-script").addEventListener("click", function (e) { copyText(data.scripts[STATE.scriptKey].paragraphs.join("\n\n"), e.currentTarget); });
-    document.getElementById("act-timer-start").addEventListener("click", function () {
-      if (STATE.timerId) return;
-      if (STATE.remainingSec <= 0) resetTimer();
-      STATE.timerId = setInterval(function () { if (STATE.remainingSec > 0) { STATE.remainingSec -= 1; updateTimer(); } else stopTimer(); }, 1000);
-      updateTimer();
-    });
-    document.getElementById("act-timer-pause").addEventListener("click", stopTimer);
-    document.getElementById("act-timer-reset").addEventListener("click", resetTimer);
-    renderScript(); resetTimer();
-
     mountQaAccordion(data.scripts.qa_rebuttals, "act-qa-list", "act-qa-search", "act-qa-toggle-all");
-
-    function renderSlides() {
-      var slides = data.slides_12 || [];
-      if (!slides.length) return;
-      var s = slides[STATE.slideIdx];
-      document.getElementById("act-slide-pills").innerHTML = slides.map(function (sl, idx) {
-        return '<button type="button" class="pill-btn' + (idx === STATE.slideIdx ? " active" : "") + '" data-sl="' + idx + '">Slide ' + sl.num + "</button>";
-      }).join("");
-      document.querySelectorAll("#act-slide-pills button").forEach(function (b) {
-        b.addEventListener("click", function () { STATE.slideIdx = parseInt(b.getAttribute("data-sl"), 10); renderSlides(); });
-      });
-
-      var figHtml = s.figures.length ? s.figures.map(function (fname) {
-        var fObj = data.figures.find(function (x) { return x.filename === fname; });
-        var title = fObj ? fObj.title : fname;
-        var cap = fObj ? fObj.takeaway : "";
-        return '<figure class="figure-box"><img src="figures/' + esc(fname) + '" alt="' + esc(title) + '" data-fig-zoom="1" data-fig-ms="Slide ' + s.num + '" data-fig-title="' + esc(title) + '" data-fig-caption="' + esc(cap) + '" /><figcaption class="figure-caption">Click chart to enlarge</figcaption></figure>';
-      }).join("") : "";
-
-      document.getElementById("act-slide-card").innerHTML =
-        '<div class="split-layout">' +
-        '  <div>' +
-        '    <span class="badge badge-info">Slide ' + s.num + " of " + slides.length + "</span>" +
-        '    <h3 style="margin-top:8px;font-size:1.2rem;">' + esc(s.title) + "</h3>" +
-        '    <div class="text-muted" style="font-size:12.5px;margin-bottom:10px;">Visual: ' + esc(s.visual_desc) + "</div>" +
-        '    <ul style="padding-left:18px;font-size:14px;margin-bottom:12px;">' + s.takeaways.map(function (t) { return '<li style="margin-bottom:5px;">' + esc(t) + "</li>"; }).join("") + "</ul>" +
-        '    <div class="pull-quote" style="font-size:0.95rem;"><strong>Speaker Notes:</strong> ' + esc(s.speaker_notes) + "</div>" +
-        "  </div>" +
-        '  <div style="display:flex;flex-direction:column;gap:12px;">' + figHtml + "</div>" +
-        "</div>";
-    }
-    document.getElementById("act-slide-prev").addEventListener("click", function () {
-      var n = (data.slides_12 || []).length;
-      if (n) { STATE.slideIdx = (STATE.slideIdx - 1 + n) % n; renderSlides(); }
-    });
-    document.getElementById("act-slide-next").addEventListener("click", function () {
-      var n = (data.slides_12 || []).length;
-      if (n) { STATE.slideIdx = (STATE.slideIdx + 1) % n; renderSlides(); }
-    });
-    renderSlides();
   }
 
-  /* ================= PAGE 7: REPORTS, 15 FIGURES, DATA PACK & 103 MANIFEST ================= */
+  /* ================= PAGE 7: ONE EVIDENCE & DOWNLOADS PAGE ================= */
   function initReportsPage() {
     var data = window.TTSD_DATA;
-    var STATE = { figFilter: "All", glossaryQuery: "", manCat: "all", manQuery: "" };
+    var STATE = { tab: "reports", figFilter: "All", manCat: "all", manQuery: "" };
+
+    function setTab(tabKey) {
+      STATE.tab = tabKey;
+      var tabs = [
+        { id: "reports", lbl: "Reports (" + data.reports_catalog.length + ")" },
+        { id: "figures", lbl: data.figures.length + " Charts" },
+        { id: "datapack", lbl: data.data_pack.length + " Data Files" },
+        { id: "provenance", lbl: data.manifest_summary.total_files + " Public Sources" }
+      ];
+      var pWrap = document.getElementById("ev-lib-pills");
+      if (pWrap) {
+        pWrap.innerHTML = tabs.map(function (t) {
+          return '<button type="button" class="pill-btn' + (STATE.tab === t.id ? " active" : "") + '" data-evtab="' + t.id + '">' + esc(t.lbl) + "</button>";
+        }).join("");
+        pWrap.querySelectorAll("button").forEach(function (b) {
+          b.addEventListener("click", function () { setTab(b.getAttribute("data-evtab")); });
+        });
+      }
+      tabs.forEach(function (t) {
+        var panel = document.getElementById("ev-panel-" + t.id);
+        if (panel) panel.classList.toggle("hidden", STATE.tab !== t.id);
+      });
+    }
+
+    function syncTabFromHash() {
+      var h = (window.location.hash || "").replace(/^#/, "");
+      if (h === "datapack" || h === "provenance" || h === "figures" || h === "reports") {
+        setTab(h);
+        var el = document.getElementById(h);
+        if (el) setTimeout(function () { el.scrollIntoView({ behavior: "auto", block: "start" }); }, 20);
+      }
+    }
 
     document.getElementById("ev-reports-grid").innerHTML = data.reports_catalog.map(function (r) {
       return (
@@ -5505,8 +5457,7 @@ def _build_site_js() -> str:
         "  </div>" +
         "</article>"
       );
-    }).join("") +
-      '<article class="card card-featured card-interactive"><span class="badge badge-ok">1-File Offline</span><h3 style="margin-top:8px;">Standalone Single-File Workbench</h3><p style="font-size:13px;margin-bottom:12px;">Self-contained 5-tab interactive HTML workbench for email sharing or offline board review.</p><div style="display:flex;gap:12px;"><a href="workbench.html" style="font-size:12.5px;font-weight:700;">Open Workbench &rarr;</a><a href="workbench.html" download style="font-size:12px;color:var(--muted);">Download HTML</a></div></article>';
+    }).join("");
 
     function renderFigures() {
       var filters = ["All", "Enrollment & Forecast Audit", "Housing & Neighborhoods", "Policy Options & Costs", "Boundaries & Transportation"];
@@ -5535,14 +5486,6 @@ def _build_site_js() -> str:
       }).join("") +
       "</tbody>";
 
-    function renderGlossary() {
-      var q = STATE.glossaryQuery.trim().toLowerCase();
-      var filtered = data.glossary.filter(function (t) { return !q || (t.term + " " + t.short + " " + t.plain_english + " " + t.ttsd_example).toLowerCase().indexOf(q) !== -1; });
-      document.getElementById("ev-glossary-grid").innerHTML = filtered.map(function (t) {
-        return '<article class="card"><span class="badge badge-info">' + esc(t.short) + '</span><h3 style="margin-top:8px;">' + esc(t.term) + '</h3><p style="font-size:13px;margin-bottom:8px;">' + esc(t.plain_english) + '</p><div class="card-subtle" style="padding:8px 10px;font-size:12.5px;background:var(--surface-blue);"><strong>In TTSD:</strong> ' + esc(t.ttsd_example) + "</div>" + (t.external_url ? '<div style="margin-top:8px;"><a href="' + esc(t.external_url) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;">' + esc(t.external_label) + "</a></div>" : "") + "</article>";
-      }).join("");
-    }
-
     function renderManifest() {
       var ms = data.manifest_summary;
       document.getElementById("ev-manifest-badge").textContent = ms.total_verified + " / " + ms.total_files + " SHA-256 Verified";
@@ -5567,12 +5510,13 @@ def _build_site_js() -> str:
         "</tbody>";
     }
 
-    document.getElementById("ev-glossary-search").addEventListener("input", function (e) { STATE.glossaryQuery = e.target.value; renderGlossary(); });
     document.getElementById("ev-manifest-search").addEventListener("input", function (e) { STATE.manQuery = e.target.value; renderManifest(); });
+    window.addEventListener("hashchange", syncTabFromHash);
     renderFacilityComparisonTable();
     renderFigures();
-    renderGlossary();
     renderManifest();
+    setTab("reports");
+    syncTabFromHash();
   }
 
   function boot() {
@@ -5643,7 +5587,7 @@ def _render_overview_old_html() -> str:
           <a class="btn" href="map.html">Look Up Your Street &amp; Walk Zone</a>
           <a class="btn" href="forecast.html#methodology">How We Built the Forecast vs. FLO</a>
           <a class="btn" href="factcheck.html">Verify 20 Claims &amp; Meeting Notes</a>
-          <a class="btn" href="action.html">3-Min Testimony &amp; 12-Slide Deck</a>
+          <a class="btn" href="action.html">Board &amp; Community Q&amp;A</a>
           <button type="button" class="btn no-print" data-term="">Unfamiliar with ODE, TWI, or FCI? Open Key Terms</button>
           <button type="button" class="btn no-print" onclick="window.print()">Print Brief</button>
         </div>
@@ -5838,7 +5782,7 @@ def _render_overview_old_html() -> str:
           <a class="card card-interactive" href="options.html" style="color:inherit;"><span class="badge badge-info">Parents &amp; Neighbors</span><h3 style="margin-top:8px;">Scenario &amp; Busing Lab</h3><p style="font-size:13px;margin:0;">Toggle Kingston Terrace pace, capacity standards &amp; 30% vs. 100% busing cost shares.</p></a>
           <a class="card card-interactive" href="map.html#street-lookup" style="color:inherit;"><span class="badge badge-info">Check Your Street</span><h3 style="margin-top:8px;">1,696-Street Lookup</h3><p style="font-size:13px;margin:0;">Search any street to compare Current vs. Option 0 &amp; Option 1 + 1.0-mi walk rings.</p></a>
           <a class="card card-interactive" href="forecast.html#methodology" style="color:inherit;"><span class="badge badge-ok">Model &amp; FLO Audit</span><h3 style="margin-top:8px;">Forecast vs. FLO</h3><p style="font-size:13px;margin:0;">See our 5-step causal methodology, 2015–25 backtest wins &amp; FLO school comparison.</p></a>
-          <a class="card card-interactive" href="action.html" style="color:inherit;"><span class="badge badge-warn">Public Comment</span><h3 style="margin-top:8px;">18 FAQs, Script &amp; Deck</h3><p style="font-size:13px;margin:0;">Browse 18 common FAQs, practice timed testimony &amp; inspect 12 slides.</p></a>
+          <a class="card card-interactive" href="action.html" style="color:inherit;"><span class="badge badge-warn">Board &amp; Community Q&amp;A</span><h3 style="margin-top:8px;">18 Key Questions (FAQ)</h3><p style="font-size:13px;margin:0;">Read plain-English answers to 18 essential Board and taxpayer questions before voting.</p></a>
         </div>
       </div>
     </section>"""
@@ -6039,7 +5983,7 @@ def _render_handover_html() -> str:
           <a class="card card-interactive" href="index.html" style="color:inherit;">
             <span class="badge badge-info">Tab 1 · Overview</span>
             <h3 style="margin-top:8px;">Board Overview (Plain Language)</h3>
-            <p style="font-size:13px;margin:0;">Start here for the plain-language January School Board introduction, key takeaways, and briefing roadmap (or check <span style="font-weight:700;">overview_old</span> for the original technical brief).</p>
+            <p style="font-size:13px;margin:0;">Start here for the plain-language early 2027 School Board introduction, key takeaways, and briefing roadmap (or check <span style="font-weight:700;">overview_old</span> for the original technical brief).</p>
           </a>
 
           <a class="card card-interactive" href="forecast.html" style="color:inherit;">
@@ -6068,20 +6012,14 @@ def _render_handover_html() -> str:
 
           <a class="card card-interactive" href="action.html" style="color:inherit;">
             <span class="badge badge-warn">Tab 6 · FAQ &amp; Board Q&amp;A</span>
-            <h3 style="margin-top:8px;">18 FAQs, Scripts &amp; Deck</h3>
-            <p style="font-size:13px;margin:0;">Browse <code>18</code> plain-English FAQ answers (property taxes, home values, split classes, Woodward), timed testimony scripts, and the <code>12-slide</code> deck.</p>
+            <h3 style="margin-top:8px;">18 Board &amp; Community Questions</h3>
+            <p style="font-size:13px;margin:0;">Browse <code>18</code> plain-English answers to essential School Board and taxpayer questions (property taxes, home values, split classes, busing, and Mary Woodward).</p>
           </a>
 
           <a class="card card-interactive" href="reports.html" style="color:inherit;">
-            <span class="badge badge-info">Tab 8 · Evidence &amp; Data</span>
-            <h3 style="margin-top:8px;">Reports, Charts &amp; CSVs</h3>
-            <p style="font-size:13px;margin:0;">Read all <code>9</code> formatted HTML/Markdown reports, zoom all <code>15</code> 300-DPI charts, download <code>17</code> CSV/JSON datasets, or audit the <code>103</code>-file manifest.</p>
-          </a>
-
-          <a class="card card-interactive" href="workbench.html" style="color:inherit;">
-            <span class="badge badge-ok">Tab 9 · Workbench</span>
-            <h3 style="margin-top:8px;">1-File Offline Dashboard</h3>
-            <p style="font-size:13px;margin:0;">Self-contained 5-tab interactive HTML workbook combining scorecards, choropleth map, forecast backtest, simulator, and claim ledger.</p>
+            <span class="badge badge-info">Tab 7 · Evidence &amp; Data</span>
+            <h3 style="margin-top:8px;">Building Proof, Reports &amp; Files</h3>
+            <p style="font-size:13px;margin:0;">Inspect the 2024 building &amp; replacement cost records, <code>9</code> written audit reports, <code>15</code> charts, <code>17</code> CSV/JSON files, and <code>103</code> source files.</p>
           </a>
         </div>
       </div>
@@ -6097,7 +6035,7 @@ def _render_handover_html() -> str:
               <li style="margin-bottom:8px;"><strong>Exact Data Separation &amp; Conservation:</strong> Audited ODE counts (<code>&le;2025–26</code>) are never mixed with preliminary Nov. 2026 headcounts (<code>4,338</code>), and every policy option conserves exact district enrollment (<code>4,282.9</code> in <code>2031–32</code>; <code>max |diff| = 9.09e-13</code>).</li>
               <li style="margin-bottom:8px;"><strong>No Housing Double-Counting:</strong> Verify in <a href="forecast.html">Forecast &amp; FLO</a> how <code>2016–25</code> historical building rates are subtracted from active subdivisions before adding net excess students (<code>+176.6</code> Deer Creek, <code>0.0</code> AR).</li>
               <li style="margin-bottom:8px;"><strong>Walk-Zone &amp; Transport Accounting:</strong> Test in <a href="options.html">Scenario Lab</a> how switching between <em>Exclude Transport</em>, <em>30% Local</em>, and <em>100% Gross</em> changes Option 0’s financial case.</li>
-              <li><strong>Open Transparency Gaps:</strong> Review the 5 pre-vote questions on <a href="index.html#questions-before-voting">Overview</a>, the 26 public checks on <a href="factcheck.html">Fact-Check</a>, and the detailed <a href="reports/04_technical_questions_for_ttsd.html">8 Questions for TTSD</a> report—especially releasing the unpublished Nov. 2026 <code>3,953</code> model, <code>1994/2001</code> deeds, parcel GIS files, and the <code>88%/90%</code> TWI retention formula.</li>
+              <li><strong>Open Transparency Gaps:</strong> Review the 5 pre-vote questions on <a href="action.html#questions-before-voting">Q&amp;A</a>, the 26 public checks on <a href="factcheck.html">Fact-Check</a>, and the detailed <a href="reports/04_technical_questions_for_ttsd.html">8 Questions for TTSD</a> report—especially releasing the unpublished Nov. 2026 <code>3,953</code> model, <code>1994/2001</code> deeds, parcel GIS files, and the <code>88%/90%</code> TWI retention formula.</li>
             </ol>
           </div>
           <div class="card">
@@ -6394,22 +6332,10 @@ def _render_index_html() -> str:
           </article>
         </div>
 
-        <div class="card-subtle" id="questions-before-voting" style="margin:0 0 16px;padding:14px 18px;">
-          <strong style="display:block;font-size:14px;margin-bottom:8px;">Even If Closure Is Considered: 5 Questions TTSD Should Answer Before Voting</strong>
-          <ul style="padding-left:18px;margin:0;font-size:13.5px;color:var(--ink-2);">
-            <li style="margin-bottom:5px;"><strong>Publish the 3,953 forecast &amp; fix page 5 births:</strong> Release the unpublished math behind dropping 2028–29 enrollment from FLO’s 4,276 to 3,953—and explain why page 5 shows ~300 fewer county births per year than Oregon health records.</li>
-            <li style="margin-bottom:5px;"><strong>Show how Deer Creek handles 1,577 approved homes:</strong> Explain why closing Alberta Rider won’t push Deer Creek past 100% capacity or require portables as Kingston Terrace builds out through 2036.</li>
-            <li style="margin-bottom:5px;"><strong>Count full busing &amp; classroom staffing costs:</strong> Show true net savings after removing $374k/year in teacher pay that follows students and adding up to $18.68M ($5.60M local) in added bus routes and construction shuttles.</li>
-            <li style="margin-bottom:5px;"><strong>Compare Option 1 side by side:</strong> Explain why smaller boundary updates keeping all 11 schools open—without Dual-Language-only conversions—were not tested before recommending a permanent closure.</li>
-            <li><strong>Protect the 2005 building if used as swing space:</strong> Commit in writing to keep District ownership of Alberta Rider if used temporarily during Durham and Bridgeport construction, instead of selling a campus that would cost $100M+ to replace.</li>
-          </ul>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);">
-            See the full record-by-record ledger on <a href="factcheck.html"><strong>Fact-Check &amp; Public Records</strong></a> or copy the detailed staff data requests in <a href="reports/04_technical_questions_for_ttsd.html"><strong>Technical Questions for TTSD</strong></a>.
-          </p>
-        </div>
-
         <p style="margin:14px 0 0;font-size:13.5px;font-weight:700;">
           <a href="options.html">Open Interactive Scenario Lab &rarr;</a>
+          <span class="text-muted" style="margin:0 8px;">&middot;</span>
+          <a href="action.html#questions-before-voting">Read 5 Questions Before Voting &amp; 18 FAQs &rarr;</a>
         </p>
       </div>
     </section>"""
@@ -6974,7 +6900,7 @@ def _render_factcheck_html() -> str:
         <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Where numbers match:</strong> District elementary enrollment fell <strong>16.1%</strong> since 2019 (5,478 down to 4,338), resident births fell 9 straight years before ticking up to 891, and leaving lines alone leaves Alberta Rider ~half full.</li>
           <li style="margin-bottom:6px;"><strong>Where records disagree or are missing:</strong> Page 5’s county birth chart shows roughly 300 fewer births/year than audited state health records (2024–25), while the numbers behind <strong>3,953</strong> students, blended classes, and <strong>$2.5M</strong> swing savings were never published.</li>
-          <li><strong>Before voting &amp; FAQs:</strong> Read our <a href="index.html#questions-before-voting"><strong>5 Questions TTSD Should Answer Before Voting</strong></a> on Overview, jump to <a href="#public-records"><strong>Public Records Used</strong></a> below, or browse 18 Q&amp;As on <a href="action.html#faq"><strong>FAQ &amp; Board Q&amp;A</strong></a>.</li>
+          <li><strong>Before voting &amp; FAQs:</strong> Read our <a href="action.html#questions-before-voting"><strong>5 Questions TTSD Should Answer Before Voting</strong></a> and 18 Q&amp;As on <a href="action.html#faq"><strong>FAQ &amp; Board Q&amp;A</strong></a>, or jump to <a href="#public-records"><strong>Public Records Used</strong></a> below.</li>
         </ul>
 
         <div id="fc-summary-cards" class="grid-4"></div>
@@ -7016,7 +6942,7 @@ def _render_factcheck_html() -> str:
         <div class="table-wrap"><table id="fc-sources-table"></table></div>
 
         <p class="no-print" style="margin:20px 0 0;font-size:13.5px;font-weight:700;">
-          <a href="action.html#faq">Open 18 Common Questions (FAQ) &amp; Board Scripts &rarr;</a>
+          <a href="action.html#faq">Open 18 Questions &amp; Answers (FAQ) &rarr;</a>
           <span class="text-muted" style="margin:0 8px;">&middot;</span>
           <a href="options.html">Open Scenario Lab &rarr;</a>
           <span class="text-muted" style="margin:0 8px;">&middot;</span>
@@ -7030,86 +6956,37 @@ def _render_factcheck_html() -> str:
 def _render_action_html() -> str:
     body = """    <section class="band-hero" style="padding:26px 0;">
       <div class="container">
-        <span class="eyebrow">18 Common Questions (FAQ) · Public Comment Toolkit · 12-Slide Deck</span>
-        <h1>Common Questions (FAQ), Testimony Scripts &amp; 12-Slide Presentation</h1>
+        <span class="eyebrow">18 Board &amp; Community Questions (FAQ) · Early 2027 Vote</span>
+        <h1>Questions the School Board &amp; Community Should Answer Before Voting</h1>
         <p class="standfirst">
-          Browse plain-English answers to 18 common Board and community questions (property taxes, home values, split grades, busing costs, Mary Woodward, and housing turnover), practice a 3-minute or 1-minute Board comment with the live countdown timer, or step through all 12 briefing slides.
+          Plain-English, public-record answers to 18 essential questions for School Board members, families, and taxpayers—covering school size, split classrooms, busing costs, Mary Woodward, neighborhood growth, property taxes, and home values.
         </p>
+
+        <div class="card-subtle" id="questions-before-voting" style="margin:18px 0 0;padding:14px 18px;">
+          <strong style="display:block;font-size:14px;margin-bottom:8px;">Even If Closure Is Considered: 5 Questions TTSD Should Answer Before Voting</strong>
+          <ul style="padding-left:18px;margin:0;font-size:13.5px;color:var(--ink-2);">
+            <li style="margin-bottom:5px;"><strong>Publish the 3,953 forecast &amp; fix page 5 births:</strong> Release the unpublished math behind dropping 2028–29 enrollment from FLO’s 4,276 to 3,953—and explain why page 5 shows ~300 fewer county births per year than Oregon health records.</li>
+            <li style="margin-bottom:5px;"><strong>Show how Deer Creek handles 1,577 approved homes:</strong> Explain why closing Alberta Rider won’t push Deer Creek past 100% capacity or require portables as Kingston Terrace builds out through 2036.</li>
+            <li style="margin-bottom:5px;"><strong>Count full busing &amp; classroom staffing costs:</strong> Show true net savings after removing $374k/year in teacher pay that follows students and adding up to $18.68M ($5.60M local) in added bus routes and construction shuttles.</li>
+            <li style="margin-bottom:5px;"><strong>Compare Option 1 side by side:</strong> Explain why smaller boundary updates keeping all 11 schools open—without Dual-Language-only conversions—were not tested before recommending a permanent closure.</li>
+            <li><strong>Protect the 2005 building if used as swing space:</strong> Commit in writing to keep District ownership of Alberta Rider if used temporarily during Durham and Bridgeport construction, instead of selling a campus that would cost $100M+ to replace.</li>
+          </ul>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);">
+            See the full record-by-record ledger on <a href="factcheck.html"><strong>Fact-Check &amp; Public Records</strong></a> or inspect the detailed staff data requests in <a href="reports/04_technical_questions_for_ttsd.html"><strong>Technical Questions for TTSD</strong></a>.
+          </p>
+        </div>
       </div>
     </section>
 
     <section class="band band-surface" id="faq">
       <div class="container">
-        <div style="margin-bottom:14px;">
-          <span class="eyebrow">Plain-English Answers · 18 Common Questions</span>
-          <h2 style="margin-bottom:4px;">18 Common Board &amp; Community Questions (FAQ)</h2>
-          <p class="text-muted" style="margin:0;font-size:14px;">Click any question to read the full answer with verified numbers—covering property taxes, home values, split classrooms, busing costs, Mary Woodward, and housing turnover.</p>
-        </div>
         <div class="card" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <input id="act-qa-search" type="search" placeholder="Search 18 FAQs (e.g. taxes, property, busing, Woodward)..." style="min-width:260px;flex:1;" />
+            <input id="act-qa-search" type="search" placeholder="Search all 18 questions (e.g. taxes, property, busing, Woodward)..." style="min-width:260px;flex:1;" />
             <button type="button" class="btn btn-sm no-print" id="act-qa-toggle-all">Expand All</button>
           </div>
         </div>
         <div id="act-qa-list"></div>
-      </div>
-    </section>
-
-    <section class="band" id="testimony">
-      <div class="container split-layout">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <h2 style="margin:0;">Public Comment Script Studio</h2>
-            <div style="display:flex;gap:6px;" class="no-print">
-              <button type="button" class="pill-btn active" data-script="three_min">3-Minute Script (423 words)</button>
-              <button type="button" class="pill-btn" data-script="one_min">1-Minute Script (144 words)</button>
-            </div>
-          </div>
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <strong id="act-script-title"></strong>
-              <span id="act-script-note" class="text-muted" style="font-size:12px;"></span>
-            </div>
-            <div id="act-script-body" style="font-family:var(--font-serif);font-size:15.5px;line-height:1.65;color:var(--ink);"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);" class="no-print">
-              <button type="button" class="btn btn-primary btn-sm" id="act-copy-script">Copy Script</button>
-              <button type="button" class="btn btn-sm" onclick="window.print()">Print Script</button>
-            </div>
-          </div>
-        </div>
-        <aside class="no-print">
-          <div class="timer-box">
-            <span class="badge badge-info">Live Pacing Countdown Timer</span>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;">
-              <div id="act-timer-digits" class="timer-digits text-blue">03:00</div>
-              <div id="act-timer-status" class="text-muted" style="font-size:12.5px;font-weight:600;">Ready</div>
-            </div>
-            <div class="timer-bar-bg"><div id="act-timer-bar" class="timer-bar-fill" style="width:100%;"></div></div>
-            <div style="display:flex;gap:8px;margin-top:12px;">
-              <button type="button" class="btn btn-primary btn-sm" id="act-timer-start">Start</button>
-              <button type="button" class="btn btn-sm" id="act-timer-pause">Pause</button>
-              <button type="button" class="btn btn-sm" id="act-timer-reset">Reset</button>
-            </div>
-            <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;">Turns amber in the final 20 seconds so you land your closing ask cleanly before the bell.</p>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="band band-surface" id="slides">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>12-Slide Board Presentation Deck Preview</h2>
-            <p style="margin:0;font-size:13.5px;">Step through all 12 slides with speaker notes &amp; paired charts, or open the <a href="reports/02_presentation_deck_outline.html">full formatted deck outline</a>.</p>
-          </div>
-          <div style="display:flex;gap:8px;" class="no-print">
-            <button type="button" class="btn btn-sm" id="act-slide-prev">&larr; Prev Slide</button>
-            <button type="button" class="btn btn-sm btn-primary" id="act-slide-next">Next Slide &rarr;</button>
-          </div>
-        </div>
-        <div id="act-slide-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
-        <div id="act-slide-card" class="card"></div>
 
         <p class="no-print" style="margin:20px 0 0;font-size:13.5px;font-weight:700;">
           <a href="factcheck.html">Read All 26 Fact-Checks &amp; Public Records &rarr;</a>
@@ -7120,148 +6997,139 @@ def _render_action_html() -> str:
         </p>
       </div>
     </section>"""
-    return _page_shell("FAQ & Board Q&A Toolkit", "action", body)
+    return _page_shell("Questions for the School Board & Community (FAQ)", "action", body)
 
 
 def _render_reports_html() -> str:
-    body = """    <section class="band-hero" style="padding:26px 0;">
+    body = """    <section class="band-hero" style="padding:24px 0;">
       <div class="container">
-        <span class="eyebrow">Evidence &amp; Downloads Hub · 9 Reports · 15 Figures · 17 Data Files · 103 Public Sources</span>
-        <h1>Full Audit Reports, 15 High-Res Charts, CSV/JSON Data Pack &amp; Provenance</h1>
+        <span class="eyebrow">Evidence &amp; Public Records</span>
+        <h1>Building Proof, Audit Reports, Charts &amp; Public Data</h1>
         <p class="standfirst">
-          Read all 9 rendered HTML audit reports (including the Nov. 19 legal/bond/crosswalk audit and 1-page Board Q&amp;A handout), inspect all 15 publication figures at full resolution, download the 17-file CSV/JSON evidence pack, or audit every SHA-256 verified file in <code>data/manifest.json</code>.
+          Everything in one organized Evidence hub: the 2024 school building &amp; replacement-school cost records, plus tabbed access to all 9 written reports, 15 figures, 17 CSV/JSON datasets, and 103 official public source files.
         </p>
       </div>
     </section>
 
-    <section class="band band-surface">
+    <section class="band band-surface" id="evidence-summary">
       <div class="container">
-        <h2 style="margin-bottom:14px;">9 Published Audit Reports + Standalone 1-File Workbench</h2>
-        <div id="ev-reports-grid" class="grid-3"></div>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>15 Publication Figures (300-DPI Lightbox Gallery)</h2>
-            <p style="margin:0;font-size:13.5px;">Click any figure to open full-screen zoom inspection or download PNG.</p>
-          </div>
-          <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-        </div>
-        <div id="ev-fig-grid" class="grid-3"></div>
-      </div>
-    </section>
-
-    <section class="band band-surface" id="datapack">
-      <div class="container">
-        <h2 style="margin-bottom:6px;">Downloadable Processed CSV &amp; JSON Data Pack (17 Files)</h2>
-        <p style="font-size:13.5px;margin-bottom:14px;">All summary datasets driving the charts, causal backtest vs. PSU/FLO, policy options, walk-zone lookup, and 20-claim fact check.</p>
-        <div class="table-wrap"><table id="ev-datapack-table"></table></div>
-      </div>
-    </section>
-
-    <section class="band" id="glossary">
-      <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <div>
-            <h2>Key Terms Explained (Plain-English Glossary)</h2>
-            <p style="margin:0;font-size:13.5px;">Clear definitions of ODE, OHA, ORS 327.043, ORS 327.013, FLO, TWI, GPR, FCI, SGR, and capacity definitions.</p>
-          </div>
-          <input id="ev-glossary-search" type="search" placeholder="Filter terms (e.g. ORS, TWI, FCI, SGR)..." style="min-width:250px;" />
-        </div>
-        <div id="ev-glossary-grid" class="grid-3"></div>
-      </div>
-    </section>
-
-    <section class="band band-surface" id="replacement-evidence">
-      <div class="container">
-        <span class="eyebrow">Capital Replacement Evidence · Art Rutkin Benchmark &amp; 2036 Escalation</span>
-        <h2>What Art Rutkin Elementary Cost to Build—and What Replacing a School in 2036 Would Cost</h2>
-        <p style="font-size:14px;">
-          Our policy options model uses a <strong>$50.0 million</strong> replacement-school benchmark (<code>ART_RUTKIN_2023_BUILD_BENCHMARK_USD</code>) to reflect the risk of permanently disposing of the 2005 Alberta Rider campus ahead of a projected <strong>74 to 401 seat</strong> west-side shortage by <code>2036–37</code>. Below is the documented construction timeline for Art Rutkin Elementary alongside compound cost escalation math through <code>2036</code>.
-        </p>
-
-        <div class="grid-2" style="margin-top:14px;margin-bottom:16px;">
-          <article class="card">
-            <span class="badge badge-info">Documented Precedent (2016–2023)</span>
-            <h3 style="margin-top:8px;">Art Rutkin Elementary: Timeline &amp; Cost</h3>
-            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
-              <li style="margin-bottom:6px;"><strong>Nearly 7 years from bond vote to opening:</strong> Voters approved the <code>$291.3M</code> capital bond in <strong>November 2016</strong>. Planning, site prep, design, and permitting ran ~4.5 years before groundbreaking on <strong>May 13, 2021</strong>, followed by ~2 years of construction to the <strong>May 25, 2023</strong> grand opening and <strong>Fall 2023</strong> classes.</li>
-              <li style="margin-bottom:6px;"><strong>Size &amp; construction budget:</strong> ~<code>75,000–80,000</code> square feet on a <code>9.5–10</code> acre River Terrace site (<code>600</code> LRFP / <code>625</code> Closure seats). Building construction ran roughly <strong>$38M–$41.6M</strong> (~<code>$40M</code> budgeted in the 2016 bond, plus <code>$1.8M</code> in startup costs).</li>
-              <li><strong>Regional comparisons &amp; $50M benchmark:</strong> Recent Portland-metro builds show similar baselines—Hillsboro’s Tamarack Elementary finished at <strong>$41.1M</strong> total project budget and Lake Oswego awarded a <strong>$38.8M</strong> base construction bid for Forest Hills before full soft costs. Including architecture, engineering, site development, and post-2021 inflation supports a <strong>$50.0M</strong> all-in replacement benchmark.</li>
-            </ul>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-warn">2036 Schedule &amp; Fiscal Reality</span>
-            <h3 style="margin-top:8px;">Extra Costs &amp; The 2030–2032 Bond Trap</h3>
-            <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
-              <li style="margin-bottom:6px;"><strong>Land acquisition:</strong> If TTSD sells Alberta Rider’s <code>9.24</code>-acre campus (<code>Tax Lot 2S109AC02100</code>) and lacks another spare 10-acre west-side site inside the urban growth boundary, acquiring land in River Terrace 2.0 or Kingston Terrace adds millions before construction begins.</li>
-              <li style="margin-bottom:6px;"><strong>Bond interest over 20+ years:</strong> Financing an <code>$80M–$90M</code> construction bond typically costs property taxpayers <strong>$115M–$145M+</strong> in combined principal and interest—shortly after May 2025’s <code>$421.3M</code> Measure 34-342 bond.</li>
-              <li><strong>Timeline trap:</strong> Even on a faster <code>4–6</code> year schedule than Art Rutkin’s ~7 years, opening new capacity by <strong>Fall 2036</strong> requires passing another voter bond around <strong>2030–2032</strong>—just <code>2–4</code> years after closing Alberta Rider in <code>2028</code>.</li>
-            </ul>
-          </article>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Annual Escalation Assumption (Compound Projection)</th>
-                <th class="num">From $50M in 2023 (13 yrs to 2036)</th>
-                <th class="num">From $50M in 2026 (10 yrs to 2036)</th>
-                <th class="num">From $41M Construction-Only 2023 Base (Ex-Land/Soft Costs)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>3.5% / yr</strong> (Moderate long-run inflation)</td>
-                <td class="num"><strong>$78.2M</strong></td>
-                <td class="num">$70.5M</td>
-                <td class="num">$64.1M</td>
-              </tr>
-              <tr>
-                <td><strong>4.5% / yr</strong> (Mid-range Oregon school construction trend)</td>
-                <td class="num"><strong>$88.6M</strong></td>
-                <td class="num">$77.6M</td>
-                <td class="num">$72.7M</td>
-              </tr>
-              <tr>
-                <td><strong>6.0% / yr</strong> (Recent PNW escalation pace; 2024–26 hit 6%–9%/yr)</td>
-                <td class="num"><strong>$106.6M</strong></td>
-                <td class="num">$89.5M</td>
-                <td class="num">$87.5M</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <h3 id="facility-evidence" style="margin-top:24px;margin-bottom:8px;">School Facility &amp; Capital Comparison (2024 Official Records)</h3>
-        <p style="font-size:13.5px;margin-bottom:10px;">Side-by-side comparison of building age, 2024 Facility Condition Index (FCI), repair backlog, Educational Adequacy scores, May 2025 bond funding, and walk-zone baselines across Alberta Rider, Mary Woodward, and Deer Creek.</p>
+        <h2 id="facility-evidence" style="margin-bottom:6px;">School Facility &amp; Capital Comparison (2024 Official Records)</h2>
+        <p style="font-size:13.5px;margin-bottom:12px;">Side-by-side comparison of building age, repair need, repair backlog, learning-space scores, May 2025 bond funding, and walk-zone baselines across Alberta Rider, Mary Woodward, and Deer Creek.</p>
         <div class="table-wrap"><table id="home-facility-table"></table></div>
+
+        <div id="replacement-evidence" style="margin-top:28px;">
+          <span class="eyebrow">Capital Replacement Evidence · Art Rutkin Benchmark &amp; 2036 Escalation</span>
+          <h2>What Art Rutkin Elementary Cost to Build—and What Replacing a School in 2036 Would Cost</h2>
+          <p style="font-size:14px;">
+            Our policy options model uses a <strong>$50.0 million</strong> replacement-school benchmark (<code>ART_RUTKIN_2023_BUILD_BENCHMARK_USD</code>) to reflect the risk of permanently disposing of the 2005 Alberta Rider campus ahead of a projected <strong>74 to 401 seat</strong> west-side shortage by <code>2036–37</code>. Below is the documented construction timeline for Art Rutkin Elementary alongside compound cost escalation math through <code>2036</code>.
+          </p>
+
+          <div class="grid-2" style="margin-top:14px;margin-bottom:16px;">
+            <article class="card">
+              <span class="badge badge-info">Documented Precedent (2016–2023)</span>
+              <h3 style="margin-top:8px;">Art Rutkin Elementary: Timeline &amp; Cost</h3>
+              <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+                <li style="margin-bottom:6px;"><strong>Nearly 7 years from bond vote to opening:</strong> Voters approved the <code>$291.3M</code> capital bond in <strong>November 2016</strong>. Planning, site prep, design, and permitting ran ~4.5 years before groundbreaking on <strong>May 13, 2021</strong>, followed by ~2 years of construction to the <strong>May 25, 2023</strong> grand opening and <strong>Fall 2023</strong> classes.</li>
+                <li style="margin-bottom:6px;"><strong>Size &amp; construction budget:</strong> ~<code>75,000–80,000</code> square feet on a <code>9.5–10</code> acre River Terrace site (<code>600</code> LRFP / <code>625</code> Closure seats). Building construction ran roughly <strong>$38M–$41.6M</strong> (~<code>$40M</code> budgeted in the 2016 bond, plus <code>$1.8M</code> in startup costs).</li>
+                <li><strong>Regional comparisons &amp; $50M benchmark:</strong> Recent Portland-metro builds show similar baselines—Hillsboro’s Tamarack Elementary finished at <strong>$41.1M</strong> total project budget and Lake Oswego awarded a <strong>$38.8M</strong> base construction bid for Forest Hills before full soft costs. Including architecture, engineering, site development, and post-2021 inflation supports a <strong>$50.0M</strong> all-in replacement benchmark.</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <span class="badge badge-warn">2036 Schedule &amp; Fiscal Reality</span>
+              <h3 style="margin-top:8px;">Extra Costs &amp; The 2030–2032 Bond Trap</h3>
+              <ul style="padding-left:18px;margin:8px 0 0;color:var(--ink-2);font-size:13.5px;">
+                <li style="margin-bottom:6px;"><strong>Land acquisition:</strong> If TTSD sells Alberta Rider’s <code>9.24</code>-acre campus (<code>Tax Lot 2S109AC02100</code>) and lacks another spare 10-acre west-side site inside the urban growth boundary, acquiring land in River Terrace 2.0 or Kingston Terrace adds millions before construction begins.</li>
+                <li style="margin-bottom:6px;"><strong>Bond interest over 20+ years:</strong> Financing an <code>$80M–$90M</code> construction bond typically costs property taxpayers <strong>$115M–$145M+</strong> in combined principal and interest—shortly after May 2025’s <code>$421.3M</code> Measure 34-342 bond.</li>
+                <li><strong>Timeline trap:</strong> Even on a faster <code>4–6</code> year schedule than Art Rutkin’s ~7 years, opening new capacity by <strong>Fall 2036</strong> requires passing another voter bond around <strong>2030–2032</strong>—just <code>2–4</code> years after closing Alberta Rider in <code>2028</code>.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Annual Escalation Assumption (Compound Projection)</th>
+                  <th class="num">From $50M in 2023 (13 yrs to 2036)</th>
+                  <th class="num">From $50M in 2026 (10 yrs to 2036)</th>
+                  <th class="num">From $41M Construction-Only 2023 Base (Ex-Land/Soft Costs)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>3.5% / yr</strong> (Moderate long-run inflation)</td>
+                  <td class="num"><strong>$78.2M</strong></td>
+                  <td class="num">$70.5M</td>
+                  <td class="num">$64.1M</td>
+                </tr>
+                <tr>
+                  <td><strong>4.5% / yr</strong> (Mid-range Oregon school construction trend)</td>
+                  <td class="num"><strong>$88.6M</strong></td>
+                  <td class="num">$77.6M</td>
+                  <td class="num">$72.7M</td>
+                </tr>
+                <tr>
+                  <td><strong>6.0% / yr</strong> (Recent PNW escalation pace; 2024–26 hit 6%–9%/yr)</td>
+                  <td class="num"><strong>$106.6M</strong></td>
+                  <td class="num">$89.5M</td>
+                  <td class="num">$87.5M</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="band" id="provenance">
+    <section class="band" id="library">
       <div class="container">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
-            <h2>103-File Official Public Source Provenance (<code>data/manifest.json</code>)</h2>
-            <p style="margin:0;font-size:13.5px;">Filter by agency or search file IDs, publishers, and checksums.</p>
+            <span class="eyebrow">Reports, Charts, Datasets &amp; Source Manifest</span>
+            <h2 style="margin-bottom:4px;">Download Reports, Figures &amp; Public Data</h2>
+            <p class="text-muted" style="margin:0;font-size:13.5px;">Switch tabs below so you can browse only what you need.</p>
           </div>
-          <span id="ev-manifest-badge" class="badge badge-ok"></span>
+          <div id="ev-lib-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
-        <div class="card" style="margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div id="ev-manifest-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-            <input id="ev-manifest-search" type="search" placeholder="Search 103 raw source files (e.g. RLIS, ODE, OHA, FLO)..." style="min-width:260px;flex:1;" />
+
+        <div id="ev-panel-reports">
+          <div id="reports"></div>
+          <div id="ev-reports-grid" class="grid-3"></div>
+        </div>
+
+        <div id="ev-panel-figures" class="hidden">
+          <div id="figures"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <p style="margin:0;font-size:13.5px;">Click any figure to enlarge or download the high-resolution PNG.</p>
+            <div id="ev-fig-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
+          <div id="ev-fig-grid" class="grid-3"></div>
         </div>
-        <div class="table-wrap"><table id="ev-manifest-table"></table></div>
+
+        <div id="ev-panel-datapack" class="hidden">
+          <div id="datapack"></div>
+          <p style="font-size:13.5px;margin-bottom:14px;">Processed CSV &amp; JSON datasets driving the enrollment forecast, backtest, policy scenarios, street lookup, and fact-check.</p>
+          <div class="table-wrap"><table id="ev-datapack-table"></table></div>
+        </div>
+
+        <div id="ev-panel-provenance" class="hidden">
+          <div id="provenance"></div>
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+              <strong>103 Official Public Source Files (<code>data/manifest.json</code>)</strong>
+              <span id="ev-manifest-badge" class="badge badge-ok"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div id="ev-manifest-cat-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <input id="ev-manifest-search" type="search" placeholder="Search 103 raw source files (e.g. RLIS, ODE, OHA, FLO)..." style="min-width:260px;flex:1;" />
+            </div>
+          </div>
+          <div class="table-wrap"><table id="ev-manifest-table"></table></div>
+        </div>
       </div>
     </section>"""
-    return _page_shell("Reports, Figures & CSV/JSON Evidence Hub", "reports", body)
+    return _page_shell("Evidence, Reports & Public Data", "reports", body)
 
 
 def _build_deploy_md() -> str:
