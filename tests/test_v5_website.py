@@ -362,6 +362,9 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     ):
         assert lbl in map_html, f"Missing {lbl!r} in map.html"
     assert "Shift #6" not in map_html
+    assert "(#1–#9)" not in map_html
+    assert "#3 Alberta Rider" not in map_html
+    assert "Bridgeport Splits" in map_html
     assert "Shift #6" not in index_html
     assert "Shift #6" not in options_html
     assert "try-slow-kt" in options_html

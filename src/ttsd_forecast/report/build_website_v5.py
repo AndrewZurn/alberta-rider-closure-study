@@ -4250,18 +4250,29 @@ def _build_site_js() -> str:
         }
       };
 
+      var SHIFT_UI = {
+        1: { idx: 1, shortLbl: "Metzger → C.F. Tigard" },
+        2: { idx: 2, shortLbl: "C.F. Tigard → Woodward" },
+        3: { idx: 3, shortLbl: "AR → Art Rutkin" },
+        4: { idx: 4, shortLbl: "AR → Deer Creek" },
+        6: { idx: 5, shortLbl: "Deer Creek → Tualatin" },
+        7: { idx: 6, shortLbl: "Bridgeport → Tualatin" },
+        8: { idx: 7, shortLbl: "Bridgeport → Byrom" },
+        9: { idx: 8, shortLbl: "Tualatin → Byrom" }
+      };
+
       var viewTitle = document.getElementById("map-view-title");
       var viewDesc = document.getElementById("map-view-desc");
       if (viewTitle && viewDesc) {
         if (STATE.layer === "option0") {
-          viewTitle.textContent = "Option 0 - District Proposal: 8 Moved Neighborhoods (#1–#9)";
-          viewDesc.textContent = "Colored areas show neighborhoods reassigned in 2028–29. Dashed circles show who can walk within 1 mile. Click any patch or numbered badge to see how far families move.";
+          viewTitle.textContent = "Option 0 - District Proposal: 8 Moved Neighborhoods";
+          viewDesc.textContent = "Colored areas (1–8) show neighborhoods moved in 2028–29. Solid dots = schools; dashed circles = 1-mile walk zones. Click any colored zone or badge to inspect.";
         } else if (STATE.layer === "option1") {
           viewTitle.textContent = "Option 1 - Recommendation: North of Beef Bend + Tualatin East of 99W";
           viewDesc.textContent = "Dashed gray = today’s borders. Solid green = Option 1 borders. Area A (blue) moves homes north of Beef Bend to AR; Area B (teal) moves Tualatin homes east of Hwy 99W to Tualatin ES.";
         } else if (STATE.layer === "option2") {
           viewTitle.textContent = "Option 2 - 2-Yr Construction Swing: Reopen AR (2030–31) + East Hubs";
-          viewDesc.textContent = "In 2028–30 AR hosts Durham & Bridgeport construction under District Plan borders (#1–#9). Starting 2030–31, AR reopens while East-Side Dual-Language shifts (#1, #2, #7, #8, #9) remain.";
+          viewDesc.textContent = "In 2028–30 AR hosts Durham & Bridgeport construction. Starting 2030–31, AR reopens while East-Side Dual-Language shifts (Metzger, C.F. Tigard, Bridgeport & Tualatin) stay active.";
         } else if (STATE.layer === "option5a") {
           viewTitle.textContent = "Option 5A - Pause & Verify: Hold Today → Trigger Option 1 in 2029–30";
           viewDesc.textContent = "Holds Do Nothing lines in 2028–29 while verifying the 3,953 model & 2026–28 home builds, then applies the exact Option 1 borders (Area A + Area B green lines) shown here.";
@@ -4327,8 +4338,9 @@ def _build_site_js() -> str:
           if (STATE.layer === "option2" && OPT2_SHIFTS.indexOf(sh.shift_num) === -1) return;
           var so = SH_OFF[sh.shift_num] || { dx: 0, dy: 0 };
           var bx = sh.label_x + so.dx, by = sh.label_y + so.dy;
+          var sui = SHIFT_UI[sh.shift_num] || { idx: sh.shift_num };
           html += '<g class="map-shift-poly" data-shift="' + sh.shift_num + '" style="cursor:pointer;"><circle cx="' + bx + '" cy="' + by + '" r="8.5" fill="' + esc(sh.color) + '" stroke="#ffffff" stroke-width="1.5" />' +
-            '<text x="' + bx + '" y="' + (by + 3.2) + '" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">#' + sh.shift_num + "</text></g>";
+            '<text x="' + bx + '" y="' + (by + 3.2) + '" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">' + sui.idx + "</text></g>";
         });
       } else if (isOpt1Map) {
         ["A", "B"].forEach(function (ak) {
@@ -4376,7 +4388,7 @@ def _build_site_js() -> str:
       var legTitle = STATE.layer === "current"
         ? mDef.label
         : (STATE.layer === "option0"
-            ? "Option 0 - District Proposal (#1–#9)"
+            ? "Option 0 - District Proposal (Zones 1–8)"
             : (STATE.layer === "option2"
                 ? "Option 2 - 2-Yr Swing + Reopen AR"
                 : (STATE.layer === "option5a" ? "Option 5A - Pause → Option 1" : "Option 1 - Recommendation")));
@@ -4386,10 +4398,10 @@ def _build_site_js() -> str:
             ? "Dashed gray = Old · Solid green = New line"
             : (STATE.layer === "option2"
                 ? "AR hosts construction '28–'30, then reopens"
-                : (STATE.showWalkCircles ? "Dashed circles = 1-mile walk zone" : "Click any area or # badge")));
+                : (STATE.showWalkCircles ? "Dots = Schools · Dashed circles = 1-mile walk" : "Dots = Schools · Colored zones 1–8 = Moved")));
       var legSub2 = isOpt1Map
         ? "Blue A = N of Beef Bend → AR · Teal B = E of 99W → Tualatin"
-        : (STATE.layer === "option2" ? "Active East Dual-Language hubs: #1, #2, #7, #8, #9" : "Click any school or colored zone to inspect");
+        : (STATE.layer === "option2" ? "Colored zones = East Dual-Language hub shifts" : "Click any school dot or colored zone 1–8 to inspect");
       html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="292" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
         '<text x="11" y="21" fill="var(--ink)" font-size="11" font-weight="700">' + esc(legTitle) + "</text>" +
         '<text x="11" y="38" fill="var(--muted)" font-size="10.5">' + esc(legSub) + "</text>" +
@@ -4414,7 +4426,8 @@ def _build_site_js() -> str:
         var sh = data.shifts.find(function (x) { return x.shift_num === snum; });
         el.addEventListener("click", function (e) { e.stopPropagation(); STATE.selectedShift = snum; renderMap(); });
         el.addEventListener("mousemove", function (e) {
-          showTip(e, "<strong>Moved Area #" + sh.shift_num + " (" + esc(sh.map_ref) + ")</strong><br>" + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "<br>" + sh.n_res_parcels.toLocaleString() + " homes · Trip: " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
+          var sui = SHIFT_UI[sh.shift_num] || { idx: sh.shift_num };
+          showTip(e, "<strong>Zone " + sui.idx + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</strong><br>" + sh.n_res_parcels.toLocaleString() + " homes · Trip: " + sh.mean_current_road_mi.toFixed(2) + " &rarr; " + sh.mean_option0_road_mi.toFixed(2) + " mi");
         });
         el.addEventListener("mouseleave", hideTip);
       });
@@ -4570,23 +4583,36 @@ def _build_site_js() -> str:
         return;
       }
 
+      var SHIFT_LBL = {
+        1: { idx: 1, lbl: "1. Metzger → C.F. Tigard" },
+        2: { idx: 2, lbl: "2. C.F. Tigard → Woodward" },
+        3: { idx: 3, lbl: "3. AR → Art Rutkin" },
+        4: { idx: 4, lbl: "4. AR → Deer Creek" },
+        6: { idx: 5, lbl: "5. Deer Creek → Tualatin" },
+        7: { idx: 6, lbl: "6. Bridgeport → Tualatin" },
+        8: { idx: 7, lbl: "7. Bridgeport → Byrom" },
+        9: { idx: 8, lbl: "8. Tualatin → Byrom" }
+      };
+
       if (STATE.layer === "option2") {
         var o2Allowed = [1, 2, 7, 8, 9];
         var sh2 = data.shifts.find(function (x) { return x.shift_num === STATE.selectedShift && o2Allowed.indexOf(x.shift_num) !== -1; }) || data.shifts[0];
+        var sh2Ui = SHIFT_LBL[sh2.shift_num] || { idx: sh2.shift_num, lbl: sh2.sending_school + " → " + sh2.receiving_school };
         document.getElementById("map-shift-card").innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
           '  <h3 style="margin:0;font-size:1.05rem;">Option 2: 2-Yr Construction Swing + Reopen AR</h3>' +
           '  <span class="badge badge-info">Reopens 2030–31 at 77.6%</span>' +
           "</div>" +
-          '<p style="font-size:12.5px;margin:0 0 8px;color:var(--ink-2);"><strong>Two phases:</strong> In 2028–30, AR temporarily hosts Durham &amp; Bridgeport construction (saving $2.5M in portables). Starting 2030–31, AR reopens and takes west growth while East Dual-Language hubs (<strong>#' + o2Allowed.join(", #") + "</strong>) remain active (<strong>53.5% walking</strong>, <strong>+15.44</strong> ongoing + <strong>14</strong> swing routes).</p>" +
-          '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Inspect an ongoing East-Side shift (#1, #2, #7, #8, #9):</div>' +
+          '<p style="font-size:12.5px;margin:0 0 8px;color:var(--ink-2);"><strong>Two phases:</strong> In 2028–30, AR temporarily hosts Durham &amp; Bridgeport construction (saving $2.5M in portables). Starting 2030–31, AR reopens while East Dual-Language hubs remain active (<strong>53.5% walking</strong>, <strong>+15.44</strong> ongoing + <strong>14</strong> swing bus routes).</p>' +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Inspect an ongoing East-Side shift:</div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
           o2Allowed.map(function (num) {
-            return '<button type="button" class="pill-btn map-pick-o2-shift' + (num === sh2.shift_num ? " active" : "") + '" data-sh="' + num + '" style="padding:3px 9px;font-size:11.5px;">#' + num + "</button>";
+            var ui = SHIFT_LBL[num] || { lbl: String(num) };
+            return '<button type="button" class="pill-btn map-pick-o2-shift' + (num === sh2.shift_num ? " active" : "") + '" data-sh="' + num + '" style="padding:3px 9px;font-size:11.5px;">' + esc(ui.lbl) + "</button>";
           }).join("") +
           "</div>" +
           '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:8px;">' +
-          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Ongoing Area #' + sh2.shift_num + '</div><strong class="tabular">' + esc(sh2.sending_school) + " &rarr; " + esc(sh2.receiving_school) + "</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Zone ' + sh2Ui.idx + ' (' + esc(sh2.map_ref) + ')</div><strong class="tabular">' + esc(sh2.sending_school) + " &rarr; " + esc(sh2.receiving_school) + "</strong></div>" +
           '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Homes / Walk Loss</div><strong class="tabular">' + sh2.n_res_parcels.toLocaleString() + " homes · " + sh2.parcels_losing_walk_zone.toLocaleString() + " lose walk</strong></div>" +
           "</div>" +
           '<p style="font-size:12px;margin:0;color:var(--muted);"><strong>Where it is:</strong> ' + esc(sh2.neighborhood_desc) + ".</p>";
@@ -4600,16 +4626,18 @@ def _build_site_js() -> str:
       }
 
       var sh = data.shifts.find(function (x) { return x.shift_num === STATE.selectedShift; }) || data.shifts[0];
-      var switchNote = STATE.layer !== "option0" ? ' <span class="text-muted" style="font-weight:400;">(clicking # highlights it on map)</span>' : "";
+      var shUi = SHIFT_LBL[sh.shift_num] || { idx: sh.shift_num, lbl: sh.sending_school + " → " + sh.receiving_school };
+      var switchNote = STATE.layer !== "option0" ? ' <span class="text-muted" style="font-weight:400;">(clicking shows District Plan map)</span>' : "";
       document.getElementById("map-shift-card").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-        '  <h3 style="margin:0;font-size:1.05rem;">Moved Area #' + sh.shift_num + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</h3>" +
-        '  <span class="badge badge-info">~' + sh.reported_movers_k3 + " K–3rd grade students</span>" +
+        '  <h3 style="margin:0;font-size:1.05rem;">Zone ' + shUi.idx + ": " + esc(sh.sending_school) + " &rarr; " + esc(sh.receiving_school) + "</h3>" +
+        '  <span class="badge badge-info">~' + sh.reported_movers_k3 + " K–3 students</span>" +
         "</div>" +
-        '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick any shifted neighborhood:' + switchNote + "</div>" +
+        '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick any moved neighborhood (1–8):' + switchNote + "</div>" +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
         data.shifts.map(function (x) {
-          return '<button type="button" class="pill-btn map-pick-shift' + (x.shift_num === sh.shift_num ? " active" : "") + '" data-sh="' + x.shift_num + '" style="padding:3px 9px;font-size:11.5px;">#' + x.shift_num + "</button>";
+          var ui = SHIFT_LBL[x.shift_num] || { lbl: String(x.shift_num) };
+          return '<button type="button" class="pill-btn map-pick-shift' + (x.shift_num === sh.shift_num ? " active" : "") + '" data-sh="' + x.shift_num + '" style="padding:3px 9px;font-size:11.5px;">' + esc(ui.lbl) + "</button>";
         }).join("") +
         "</div>" +
         '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:10px;">' +
@@ -4618,7 +4646,7 @@ def _build_site_js() -> str:
         '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">1-Mile Walk Impact</div><strong class="tabular text-err">' + sh.parcels_losing_walk_zone.toLocaleString() + ' lose walk</strong> / <strong class="text-ok">' + sh.parcels_gaining_walk_zone.toLocaleString() + " gain</strong></div>" +
         '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Young Kids Living Here</div><strong class="tabular">' + sh.dhc_2020_age_0_9.toFixed(0) + " kids (ages 0–9)</strong></div>" +
         "</div>" +
-        '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Where it is:</strong> ' + esc(sh.neighborhood_desc) + " <strong>Key streets:</strong> " + esc(sh.top_streets) + ".</p>";
+        '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Where it is (' + esc(sh.map_ref) + "):</strong> " + esc(sh.neighborhood_desc) + " <strong>Key streets:</strong> " + esc(sh.top_streets) + ".</p>";
 
       document.querySelectorAll(".map-pick-shift").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -4699,7 +4727,7 @@ def _build_site_js() -> str:
           "</div>" +
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">School Today (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " miles by road</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Area #" + sr[3] + ")" : "") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Changed)" : " (Same)") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
           '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 - Recommendation</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " miles by road</div></div>" +
           "</div>";
         var clrBtn = document.getElementById("map-clear-pin-btn");
@@ -4720,13 +4748,13 @@ def _build_site_js() -> str:
         shown.map(function (m) {
           var r = m.r;
           var isSel = m.idx === STATE.selectedStreetIdx;
-          var badge = r[10] ? '<span class="badge badge-err">Loses Walk</span>' : (r[8] <= 1.0 ? '<span class="badge badge-ok">&le;1.0 Mi Walk</span>' : '<span class="badge badge-neutral">Bus</span>');
+          var badge = r[10] ? '<span class="badge badge-err">Loses Walk</span>' : (r[8] <= 1.0 ? '<span class="badge badge-ok">&le;1.0 Mi Walk</span>' : '<span class="badge badge-neutral">Bus (&gt;1 Mi)</span>');
           return (
             '<tr class="clickable-row' + (isSel ? " row-selected" : "") + '" data-st-idx="' + m.idx + '">' +
             "<td><strong>" + esc(r[0]) + "</strong></td>" +
             "<td>" + esc(r[1]) + "</td>" +
             "<td>" + esc(r[2]) + "</td>" +
-            "<td>" + esc(r[4]) + (r[3] > 0 ? ' <span class="badge badge-info">#' + r[3] + "</span>" : "") + "</td>" +
+            "<td>" + esc(r[4]) + (r[3] > 0 ? ' <span class="badge badge-info">Moved</span>' : "") + "</td>" +
             "<td>" + esc(m.effOpt1) + "</td>" +
             '<td class="num">' + r[6].toLocaleString() + "</td>" +
             '<td class="num">' + r[7].toFixed(2) + "</td>" +
@@ -6489,7 +6517,7 @@ def _render_map_html() -> str:
 
         <div class="card" style="margin-bottom:16px;">
           <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-            <strong>How to read this map:</strong> Switch across the <strong>5 main scenarios</strong> from the Overview table below. <strong>Do Nothing</strong> shows today’s 11 lines unchanged; <strong>Option 0</strong> shows all 8 closure moves (<code>#1–#9</code>; #5 is a middle-school change); <strong>Option 1</strong> (and <strong>Option 5A</strong> after verifying 2028 builds) shows <strong>Area A</strong> (blue, North of Beef Bend &rarr; AR) and <strong>Area B</strong> (teal, Tualatin East of 99W &rarr; Tualatin ES); <strong>Option 2</strong> shows the East Dual-Language hubs that remain after AR reopens in 2030–31. <strong>Click any patch, circle, school, or street below</strong> to inspect details.
+            <strong>How to read this map:</strong> Switch across the <strong>5 main scenarios</strong>. <strong>Do Nothing</strong> shows today’s 11 lines unchanged; <strong>Option 0</strong> highlights the 8 neighborhoods moved (numbered 1–8); <strong>Option 1</strong> (and <strong>Option 5A</strong> after verifying 2028 builds) shows <strong>Area A</strong> (blue, North of Beef Bend &rarr; AR) and <strong>Area B</strong> (teal, Tualatin East of 99W &rarr; Tualatin ES); <strong>Option 2</strong> shows the East Dual-Language shifts that remain after AR reopens. Small dots = schools; dashed circles = 1-mile walk zones.
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -6564,10 +6592,10 @@ def _render_map_html() -> str:
             <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="pill-btn active" data-sf="all">All 1,696 Streets</button>
               <button type="button" class="pill-btn" data-sf="loses_walk">Loses 1-Mi Walk (215 Streets)</button>
-              <button type="button" class="pill-btn" data-sf="shift_1">#1 Metzger &rarr; Charles F. Tigard</button>
-              <button type="button" class="pill-btn" data-sf="shift_3">#3 Alberta Rider &rarr; Art Rutkin</button>
-              <button type="button" class="pill-btn" data-sf="shift_4">#4 Alberta Rider &rarr; Deer Creek</button>
-              <button type="button" class="pill-btn" data-sf="shift_7_8">#7/#8 Bridgeport</button>
+              <button type="button" class="pill-btn" data-sf="shift_1">Metzger &rarr; Charles F. Tigard</button>
+              <button type="button" class="pill-btn" data-sf="shift_3">Alberta Rider &rarr; Art Rutkin</button>
+              <button type="button" class="pill-btn" data-sf="shift_4">Alberta Rider &rarr; Deer Creek</button>
+              <button type="button" class="pill-btn" data-sf="shift_7_8">Bridgeport Splits</button>
               <button type="button" class="pill-btn" data-sf="opt1_changed">Changes Under Option 1</button>
             </div>
           </div>
