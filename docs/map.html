@@ -20,7 +20,7 @@
         <ul style="padding-left:20px;font-size:14.5px;color:var(--ink-2);margin:14px 0 20px;">
           <li style="margin-bottom:6px;"><strong>Walk zones shrink sharply:</strong> Closing Alberta Rider cuts 1-mile walking access from <strong>66.1% to 47.8%</strong>—moving <strong>785 more children</strong> onto buses across <strong>215 affected streets</strong>.</li>
           <li style="margin-bottom:6px;"><strong>Why averages mislead:</strong> Alberta Rider looks quieter on paper because <strong>King City’s 55+ retirement homes</strong> (~0 kids) are averaged together with <strong>1,240 family houses</strong> on Bull Mountain that are turning over to young families.</li>
-          <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open under <strong>Option 1</strong>—moving north of Beef Bend Rd to Alberta Rider, plus Tualatin east of 99W and Bridgeport west of I-5 to Tualatin ES—balances all 11 schools below 88%, keeps <strong>65.0% walking</strong>, and leaves Kingston Terrace in Deer Creek.</li>
+          <li><strong>A calmer alternative:</strong> Keeping Alberta Rider open under <strong>Option 1</strong>—moving north of Beef Bend Rd to Alberta Rider, plus Tualatin east of 99W and Bridgeport west of I-5 to Tualatin—balances all 11 schools below 88%, keeps <strong>65.0% walking</strong>, and leaves Kingston Terrace in Deer Creek.</li>
         </ul>
 
         <div class="grid-4">
@@ -33,7 +33,7 @@
           </article>
 
           <article class="card card-danger">
-            <span class="badge badge-warn">Longer Daily Trips</span>
+            <span class="badge badge-err">Longer Daily Trips</span>
             <h3 style="margin-top:8px;">Average Ride Jumps 67%</h3>
             <p style="font-size:13.5px;margin:0;">
               Instead of a <strong>0.92-mile</strong> average trip today, the typical ride climbs to <strong>1.54 miles</strong> under the closure plan—pushing 215 streets in Tigard, King City, Metzger, and Tualatin out of their 1-mile walk zone.
@@ -52,7 +52,7 @@
             <span class="badge badge-ok">Better Map Option</span>
             <h3 style="margin-top:8px;">Option 1 Keeps 65.0% Walking</h3>
             <p style="font-size:13.5px;margin:0;">
-              Moving north of Beef Bend to Alberta Rider (~75 kids), Tualatin east of 99W (~118 kids), and Bridgeport west of I-5 + K TWI balance (~70 kids, easing Bridgeport 99.7% &rarr; 84.2%) to Tualatin ES balances every campus at 56.6%–87.1%, keeps <strong>65.0% walking</strong> (0.91-mi avg trip), and adds &lt;1 bus route.
+              Moving north of Beef Bend to Alberta Rider (~75 kids), Tualatin east of 99W (~118 kids), and Bridgeport west of I-5 + kindergarten Dual-Language balance (~70 kids, easing Bridgeport 99.7% &rarr; 84.2%) to Tualatin balances every campus at 56.6%–87.1%, keeps <strong>65.0% walking</strong> (0.91-mi avg trip), and adds &lt;1 bus route.
             </p>
           </article>
         </div>
@@ -66,7 +66,7 @@
 
         <div class="card" style="margin-bottom:16px;">
           <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-            <strong>How to read this map:</strong> Switch across the <strong>5 main scenarios</strong>. <strong>Do Nothing</strong> shows today’s 11 lines unchanged; <strong>Option 0</strong> highlights the 8 neighborhoods moved (numbered 1–8); <strong>Option 1</strong> (and <strong>Option 5A</strong> after verifying 2028 builds) shows <strong>Area A</strong> (blue, N of Beef Bend &rarr; AR), <strong>Area B</strong> (teal, E of 99W &rarr; Tualatin), and <strong>Area C</strong> (purple, Bridgeport W of I-5 &rarr; Tualatin); <strong>Option 2</strong> shows the East Dual-Language shifts that remain after AR reopens. Small dots = schools; dashed circles = 1-mile walk zones.
+            <strong>How to read this map:</strong> Switch across the <strong>5 main scenarios</strong>. <strong>Do Nothing</strong> shows today’s 11 lines unchanged; <strong>Option 0</strong> highlights the 8 neighborhoods moved (numbered 1–8); <strong>Option 1</strong> (and <strong>Option 5A</strong> after verifying 2028 builds) shows <strong>Area A</strong> (blue, North of Beef Bend &rarr; Alberta Rider), <strong>Area B</strong> (teal, East of 99W &rarr; Tualatin), and <strong>Area C</strong> (purple, Bridgeport West of I-5 &rarr; Tualatin); <strong>Option 2</strong> shows the East Dual-Language shifts that remain after Alberta Rider reopens. Small dots = schools; dashed circles = 1-mile walk zones.
           </p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -137,8 +137,8 @@
             <strong>How to use this lookup:</strong> Type your street or city, filter by school, or click one of the 4 quick filters comparing <strong>Today</strong> vs. <strong>Option 0 (District Plan)</strong> vs. <strong>Option 1 (Keep All 11)</strong>. <strong>Click any street row</strong> to highlight it and drop a red pin on the map above.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-            <input id="map-street-search" type="search" placeholder="Search street or city (e.g. Gaarde, Cheyenne, King City)..." style="min-width:240px;flex:1;" />
-            <select id="map-street-school" aria-label="Filter by elementary school" style="min-width:210px;">
+            <input id="map-street-search" type="search" placeholder="Search street or city (e.g. Gaarde, Cheyenne, King City)..." style="min-width:0;flex:1 1 220px;" />
+            <select id="map-street-school" aria-label="Filter by elementary school" style="min-width:0;flex:0 1 210px;">
               <option value="all">All 11 Schools</option>
               <option value="Alberta Rider">Alberta Rider</option>
               <option value="Art Rutkin">Art Rutkin</option>
@@ -156,7 +156,7 @@
           <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="pill-btn active" data-sf="all">All 1,696 Streets</button>
             <button type="button" class="pill-btn" data-sf="opt0_changed">Changed in Option 0 (529)</button>
-            <button type="button" class="pill-btn" data-sf="loses_walk">Loses Walk Zone in Opt 0 (215)</button>
+            <button type="button" class="pill-btn" data-sf="loses_walk">Loses Walk Zone in Option 0 (215)</button>
             <button type="button" class="pill-btn" data-sf="opt1_changed">Changed in Option 1 (107)</button>
           </div>
         </div>

@@ -290,6 +290,12 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert 'id="overview-roadmap"' not in index_html
     assert index_html.index('id="sec-scenarios"') < index_html.index('id="home-mini-map-svg"') < index_html.index('id="sec-conclusion"')
     assert index_html.index('id="sec-scenarios"') < index_html.index('id="home-bus-svg"') < index_html.index('id="sec-conclusion"')
+    assert index_html.index('data-layer="current"') < index_html.index('data-layer="option0"') < index_html.index('data-layer="option1"')
+
+    css_text = (DOCS_DIR / "assets" / "styles.css").read_text(encoding="utf-8")
+    assert "minmax(0, 1fr)" in css_text
+    assert "overflow-wrap: anywhere;" in css_text
+    assert ".report-article { padding: 18px 16px; }" in css_text
 
     reports_html = (DOCS_DIR / "reports.html").read_text(encoding="utf-8")
     assert 'id="home-facility-table"' in reports_html
@@ -359,7 +365,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "map-street-school" in map_html
     assert "Changed in Option 1 (107)" in map_html
     assert "Changed in Option 0 (529)" in map_html
-    assert "Loses Walk Zone in Opt 0 (215)" in map_html
+    assert "Loses Walk Zone in Option 0 (215)" in map_html
     assert "map-chk-walk" in map_html
     assert "Step 1" not in map_html
     assert "Step 2" not in map_html
@@ -435,6 +441,11 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     site_data_js = (DOCS_DIR / "assets" / "site_data.js").read_text(encoding="utf-8")
     payload = json.loads(site_data_js.split("window.TTSD_DATA = ", 1)[1].rstrip(";\n "))
     assert len(payload["scripts"]["qa_rebuttals"]) == 18
+
+    css_text = (DOCS_DIR / "assets" / "styles.css").read_text(encoding="utf-8")
+    assert "minmax(0, 1fr)" in css_text
+    assert "overflow-wrap: anywhere;" in css_text
+    assert ".report-article { padding: 18px 16px; }" in css_text
 
     reports_html = (DOCS_DIR / "reports.html").read_text(encoding="utf-8")
     for tok in ('id="facility-evidence"', 'id="replacement-evidence"', 'id="library"', 'id="ev-lib-pills"', 'id="datapack"', 'id="provenance"'):

@@ -36,7 +36,7 @@
       summary: "Earlier conceptual test routing 75% of Kingston Terrace growth to Alberta Rider."
     },
     Option_1b_West_Redraw_Plus_TWI: {
-      name: "Option 1b - Keep AR + Dual-Language Hubs",
+      name: "Option 1b - Keep Alberta Rider + Dual-Language Hubs",
       family: "Other Stress Tests",
       shortDesc: "Keep all 11 schools open, but also convert Metzger & Bridgeport into Dual-Language-only hubs (-$11.74M busing; 53.5% walking).",
       summary: "Stress test keeping all 11 schools open while also adopting TTSD’s Metzger and Bridgeport Dual-Language-only magnet conversions—cutting district walk zones to 53.5% and adding 15.44 extra bus routes."
@@ -62,8 +62,8 @@
     Option_4_Alt_Closure_Mary_Woodward: {
       name: "Option 4 - Close 1979 Woodward",
       family: "Alt. Closure Test",
-      shortDesc: "Close older Mary Woodward instead (50% AR / 30% C.F. Tigard / 20% Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond.",
-      summary: "Close 1979 Mary Woodward in 2028–29 (splitting students 50% to Alberta Rider, 30% to C.F. Tigard, 20% to Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond."
+      shortDesc: "Close older Mary Woodward instead (50% Alberta Rider / 30% Charles F. Tigard / 20% Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond.",
+      summary: "Close 1979 Mary Woodward in 2028–29 (splitting students 50% to Alberta Rider, 30% to Charles F. Tigard, 20% to Art Rutkin); fails because it strands $25M promised in the May 2025 voter bond."
     },
     Option_5A_Trigger_West_Redraw: {
       name: "Option 5A - Pause & Verify",
@@ -346,7 +346,7 @@
         '      <button type="button" class="btn btn-sm" id="lb-close">Close</button>' +
         "    </div>" +
         "  </div>" +
-        '  <img id="lb-img" src="" alt="" />' +
+        '  <img id="lb-img" alt="" />' +
         '  <p id="lb-caption" style="margin:10px 0 0;font-size:13.5px;color:var(--ink-2);"></p>' +
         "</div>";
       document.body.appendChild(lb);
@@ -581,7 +581,7 @@
     var allOptTbl = document.getElementById("home-all-options-table");
     if (allOptTbl && data.options) {
       allOptTbl.innerHTML =
-        '<thead><tr><th style="min-width:255px;">Scenario (Click to Test)</th><th class="num">Kids<br>Moving</th><th class="num">Alberta<br>Rider</th><th class="num">Deer<br>Creek</th><th class="num">Tualatin</th><th class="num">Art<br>Rutkin</th><th class="num">Can Walk<br>&le;1 Mi</th><th class="num">+Bus<br>Routes</th><th class="num">10-Yr<br>Local Net</th><th class="num">10-Yr<br>Total Tax</th></tr></thead><tbody>' +
+        '<thead><tr><th style="min-width:240px;">Scenario (Click to Test)</th><th class="num">Kids<br>Moving</th><th class="num">Alberta<br>Rider</th><th class="num">Deer<br>Creek</th><th class="num">Bridgeport</th><th class="num">Tualatin</th><th class="num">Art<br>Rutkin</th><th class="num">Can Walk<br>&le;1 Mi</th><th class="num">+Bus<br>Routes</th><th class="num">10-Yr<br>Local Net</th><th class="num">10-Yr<br>Total Tax</th></tr></thead><tbody>' +
         getCoreOptions(data).map(function (opt) {
           var meta = OPTION_META[opt.option_id] || { name: opt.short_label, family: opt.option_group };
           var u = opt.variants.v2_Base.schools_util_pct;
@@ -594,6 +594,7 @@
             '<td class="num">' + opt.reassigned_2028_29.toFixed(0) + "</td>" +
             '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
             '<td class="num"><span class="' + utilBadgeClass(u["Deer Creek"]) + '">' + u["Deer Creek"].toFixed(1) + "%</span></td>" +
+            '<td class="num"><span class="' + utilBadgeClass(u["Bridgeport"]) + '">' + u["Bridgeport"].toFixed(1) + "%</span></td>" +
             '<td class="num"><span class="' + utilBadgeClass(u["Tualatin"]) + '">' + u["Tualatin"].toFixed(1) + "%</span></td>" +
             '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
             '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "%</td>" +
@@ -646,7 +647,7 @@
         if (homeMapLayer === "option0") {
           subEl.textContent = "Closes Alberta Rider; redraws 8 neighborhood zones (1–8) and cuts 785 walk-zone seats.";
         } else if (homeMapLayer === "option1") {
-          subEl.textContent = "Keeps all 11 open; shifts Area A (Beef Bend N → AR), Area B (E of 99W → Tualatin), & Area C (BP W of I-5 → Tualatin).";
+          subEl.textContent = "Keeps all 11 open; shifts Area A (Beef Bend North → Alberta Rider), Area B (East of 99W → Tualatin), & Area C (Bridgeport West of I-5 → Tualatin).";
         } else {
           subEl.textContent = "Today's 11 neighborhood zones shaded by how full each school is in 2026–27.";
         }
@@ -738,7 +739,7 @@
           } else if (ak === "B") {
             bindHomeTip(el, "<strong>Area B: Tualatin E. of 99W &rarr; Tualatin</strong><br>" + (nbMeta.streets_b || 41) + " streets &middot; " + (nbMeta.homes_b || 458) + " homes (0 walk zones lost)");
           } else {
-            bindHomeTip(el, "<strong>Area C: Bridgeport W. of I-5 &rarr; Tualatin</strong><br>" + (nbMeta.streets_c || 17) + " streets &middot; " + (nbMeta.homes_c || 304) + " homes (0 walk zones lost &middot; 3.05 &rarr; 1.68 mi + K TWI balance)");
+            bindHomeTip(el, "<strong>Area C: Bridgeport W. of I-5 &rarr; Tualatin</strong><br>" + (nbMeta.streets_c || 17) + " streets &middot; " + (nbMeta.homes_c || 304) + " homes (0 walk zones lost &middot; 3.05 &rarr; 1.68 mi + kindergarten Dual-Language balance)");
           }
         } else if (kind === "opt1") {
           var b = opt1Bounds[Number(el.getAttribute("data-idx"))];
@@ -746,7 +747,7 @@
           bindHomeTip(el, "<strong>" + esc(b.name) + " (Option 1)</strong><br>" + (u1 ? u1 + "<br>" : "") + esc(b.redraw_notes || ""));
         } else if (kind === "school") {
           var s = data.schools[Number(el.getAttribute("data-idx"))];
-          var closedTxt = (homeMapLayer === "option0" && s.name === "Alberta Rider") ? "<br><span style=\"color:#d93025;font-weight:700;\">Closed in Option 0 (red dashed 1-mi walk zone lost)</span>" : "";
+          var closedTxt = (homeMapLayer === "option0" && s.name === "Alberta Rider") ? "<br><span style=\"color:#fca5a5;font-weight:700;\">Closed in Option 0 (red dashed 1-mi walk zone lost)</span>" : "";
           bindHomeTip(el, "<strong>" + esc(s.name) + "</strong><br>Today (2026–27): " + s.prelim_2026_27 + " of " + s.capacities.closure + " seats (" + Number(s.metrics.util_2026_27_pct).toFixed(1) + "% full)" + closedTxt);
         }
       });
@@ -755,7 +756,7 @@
         if (homeMapLayer === "option0") {
           legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e37400;margin-right:4px;vertical-align:-1px;"></i>Zones 1–8 = Moved neighborhoods</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed #d93025;margin-right:4px;vertical-align:-1px;"></i>Red dashed ring = Lost 1-mi walk zone</span>';
         } else if (homeMapLayer === "option1") {
-          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#1a73e8;margin-right:4px;vertical-align:-1px;"></i>Area A (Beef Bend N)</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#0f766e;margin-right:4px;vertical-align:-1px;"></i>Area B (E of 99W)</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#7c3aed;margin-right:4px;vertical-align:-1px;"></i>Area C (BP W of I-5)</span><span><i style="display:inline-block;width:12px;height:0;border-top:2px solid #137333;margin-right:4px;vertical-align:3px;"></i>Option 1 lines</span>';
+          legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#1a73e8;margin-right:4px;vertical-align:-1px;"></i>Area A (Beef Bend North)</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#0f766e;margin-right:4px;vertical-align:-1px;"></i>Area B (East of 99W)</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#7c3aed;margin-right:4px;vertical-align:-1px;"></i>Area C (Bridgeport West of I-5)</span><span><i style="display:inline-block;width:12px;height:0;border-top:2px solid #137333;margin-right:4px;vertical-align:3px;"></i>Option 1 lines</span>';
         } else {
           legEl.innerHTML = '<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--ink);opacity:0.5;margin-right:4px;vertical-align:-1px;"></i>1-mi walk ring</span><span>Darker shading = fuller campus in 2026–27 (hover any zone)</span>';
         }
@@ -1013,10 +1014,10 @@
       document.getElementById("sim-kt-label").textContent = STATE.ktPct + "% (" + ktYield.toFixed(1) + " K-5)";
 
       var arArtFrac = STATE.arArtPct / 100.0;
-      document.getElementById("sim-split-label").textContent = STATE.arArtPct.toFixed(1) + "% Art / " + (100 - STATE.arArtPct).toFixed(1) + "% DC";
+      document.getElementById("sim-split-label").textContent = STATE.arArtPct.toFixed(1) + "% Art Rutkin / " + (100 - STATE.arArtPct).toFixed(1) + "% Deer Creek";
       var shiftStudents = (arArtFrac - opt.sim.default_ar_art_share) * data.sim_globals.ar_sq_v2b_2031;
       document.getElementById("sim-split-note").textContent = opt.sim.ar_closes
-        ? "Shifting " + (shiftStudents >= 0 ? "+" : "") + shiftStudents.toFixed(1) + " AR students vs. default."
+        ? "Shifting " + (shiftStudents >= 0 ? "+" : "") + shiftStudents.toFixed(1) + " Alberta Rider students vs. default."
         : "Alberta Rider stays open in this option.";
 
       var simHc = {};
@@ -1135,8 +1136,8 @@
         '<div class="grid-2" style="gap:8px;font-size:12.5px;">' +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Avg Trip to School</div><strong class="tabular" style="font-size:1.1rem;">' + vt.mean_road_miles_base.toFixed(2) + ' mi</strong><div class="text-muted" style="font-size:11px;">Walk range ' + vt.walk_zone_pct_high_circ.toFixed(1) + "%–" + vt.walk_zone_pct_low_circ.toFixed(1) + "%</div></div>" +
         '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Added Bus Riders</div><strong class="tabular ' + (dBus > 100 ? "text-err" : "") + '" style="font-size:1.1rem;">' + (dBus >= 0 ? "+" : "") + dBus.toFixed(1) + '</strong><div class="text-muted" style="font-size:11px;">Total ' + vt.bus_eligible_students_base.toFixed(0) + " riders</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">New Perm. Bus Routes</div><strong class="tabular" style="font-size:1.1rem;">+' + vt.perm_total_routes_base.toFixed(2) + '</strong><div class="text-muted" style="font-size:11px;">' + vt.perm_corridor_delta_routes_base.toFixed(2) + " zone + " + vt.perm_twi_hub_shuttle_routes_base.toFixed(2) + " Dual-Lang</div></div>" +
-        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Temp. Construction Buses</div><strong class="tabular" style="font-size:1.1rem;">' + (vt.swing_total_route_years_base > 0 ? vt.swing_total_route_years_base + " bus-yrs" : "None") + '</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "2-yr shuttles (Durham " + vt.swing_durham_routes_base + " + BP " + vt.swing_bridgeport_routes_base + ")" : "Zero construction shuttles") + "</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">New Perm. Bus Routes</div><strong class="tabular" style="font-size:1.1rem;">+' + vt.perm_total_routes_base.toFixed(2) + '</strong><div class="text-muted" style="font-size:11px;">' + vt.perm_corridor_delta_routes_base.toFixed(2) + " zone + " + vt.perm_twi_hub_shuttle_routes_base.toFixed(2) + " Dual-Language</div></div>" +
+        '  <div class="card-subtle" style="padding:9px;"><div class="text-muted">Temp. Construction Buses</div><strong class="tabular" style="font-size:1.1rem;">' + (vt.swing_total_route_years_base > 0 ? vt.swing_total_route_years_base + " bus-yrs" : "None") + '</strong><div class="text-muted" style="font-size:11px;">' + (vt.swing_years > 0 ? "2-yr shuttles (Durham " + vt.swing_durham_routes_base + " + Bridgeport " + vt.swing_bridgeport_routes_base + ")" : "Zero construction shuttles") + "</div></div>" +
         "</div>";
 
       document.getElementById("sim-finance-card").innerHTML =
@@ -1173,7 +1174,7 @@
       document.querySelectorAll("#sim-table-scen-btns button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-scen") === scen); });
       var tbLabel = STATE.transBasis === "exclude" ? "10-Yr Net (No Bus)" : (STATE.transBasis === "gross" ? "10-Yr Net (100% Tax)" : "10-Yr Net (30% Local)");
       var head =
-        '<thead><tr><th>Policy Choice</th><th class="num">Kids Moving</th><th class="num">Alberta Rider</th><th class="num">Art Rutkin</th><th class="num">Deer Creek</th><th class="num">Tualatin</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Bus Routes</th><th class="num">Tight / Over</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
+        '<thead><tr><th>Policy Choice</th><th class="num">Kids Moving</th><th class="num">Alberta Rider</th><th class="num">Art Rutkin</th><th class="num">Deer Creek</th><th class="num">Bridgeport</th><th class="num">Tualatin</th><th class="num">Woodward</th><th class="num">Walk &le;1 Mi</th><th class="num">+Bus Routes</th><th class="num">Tight / Over</th><th class="num">' + esc(tbLabel) + "</th></tr></thead>";
       function rowHtml(opt) {
         var vt = opt.v4_transport;
         var u = is2036 ? opt.outlook_2036_base.west_utils : opt.variants[scen].schools_util_pct;
@@ -1182,6 +1183,7 @@
         var metaObj = OPTION_META[opt.option_id] || {};
         var shortLbl = metaObj.name || opt.short_label;
         var descTxt = metaObj.shortDesc || opt.option_label;
+        var bptCell = (u && u.Bridgeport != null) ? '<span class="' + utilBadgeClass(u.Bridgeport) + '">' + u.Bridgeport.toFixed(1) + "%</span>" : '<span class="text-muted">&mdash;</span>';
         var tuaCell = (u && u.Tualatin != null) ? '<span class="' + utilBadgeClass(u.Tualatin) + '">' + u.Tualatin.toFixed(1) + "%</span>" : '<span class="text-muted">&mdash;</span>';
         return (
           '<tr class="clickable-row ' + (opt.option_id === STATE.optionId ? "row-selected" : "") + '" data-opt-id="' + esc(opt.option_id) + '">' +
@@ -1190,6 +1192,7 @@
           '<td class="num">' + (opt.sim.ar_closes ? '<span class="text-muted">Closed</span>' : u["Alberta Rider"].toFixed(1) + "%") + "</td>" +
           '<td class="num"><span class="' + utilBadgeClass(u["Art Rutkin"]) + '">' + u["Art Rutkin"].toFixed(1) + "%</span></td>" +
           '<td class="num"><span class="' + utilBadgeClass(u["Deer Creek"]) + '">' + u["Deer Creek"].toFixed(1) + "%</span></td>" +
+          '<td class="num">' + bptCell + "</td>" +
           '<td class="num">' + tuaCell + "</td>" +
           '<td class="num">' + (opt.sim.mw_closes ? '<span class="text-muted">Closed</span>' : u["Mary Woodward"].toFixed(1) + "%") + "</td>" +
           '<td class="num">' + vt.walk_zone_pct_base.toFixed(1) + "%</td>" +
@@ -1317,14 +1320,14 @@
       };
 
       var SHIFT_UI = {
-        1: { idx: 1, shortLbl: "Metzger → C.F. Tigard" },
-        2: { idx: 2, shortLbl: "C.F. Tigard → Woodward" },
-        3: { idx: 3, shortLbl: "AR → Art Rutkin" },
-        4: { idx: 4, shortLbl: "AR → Deer Creek" },
+        1: { idx: 1, shortLbl: "Metzger → Charles F. Tigard" },
+        2: { idx: 2, shortLbl: "Charles F. Tigard → Mary Woodward" },
+        3: { idx: 3, shortLbl: "Alberta Rider → Art Rutkin" },
+        4: { idx: 4, shortLbl: "Alberta Rider → Deer Creek" },
         6: { idx: 5, shortLbl: "Deer Creek → Tualatin" },
         7: { idx: 6, shortLbl: "Bridgeport → Tualatin" },
-        8: { idx: 7, shortLbl: "Bridgeport → Byrom" },
-        9: { idx: 8, shortLbl: "Tualatin → Byrom" }
+        8: { idx: 7, shortLbl: "Bridgeport → Edward Byrom" },
+        9: { idx: 8, shortLbl: "Tualatin → Edward Byrom" }
       };
 
       var viewTitle = document.getElementById("map-view-title");
@@ -1335,10 +1338,10 @@
           viewDesc.textContent = "Colored areas (1–8) show neighborhoods moved in 2028–29. Solid dots = schools; dashed circles = 1-mile walk zones. Click any colored zone or badge to inspect.";
         } else if (STATE.layer === "option1") {
           viewTitle.textContent = "Option 1 - Recommendation: Balanced Across All 11 Schools";
-          viewDesc.textContent = "Dashed gray = today’s borders. Solid green = Option 1 borders. Area A (blue) = Beef Bend N → AR; Area B (teal) = E of 99W → Tualatin; Area C (purple) = Bridgeport W of I-5 → Tualatin.";
+          viewDesc.textContent = "Dashed gray = today’s borders. Solid green = Option 1 borders. Area A (blue) = Beef Bend North → Alberta Rider; Area B (teal) = East of 99W → Tualatin; Area C (purple) = Bridgeport West of I-5 → Tualatin.";
         } else if (STATE.layer === "option2") {
-          viewTitle.textContent = "Option 2 - 2-Yr Construction Swing: Reopen AR (2030–31) + East Hubs";
-          viewDesc.textContent = "In 2028–30 AR hosts Durham & Bridgeport construction. Starting 2030–31, AR reopens while East-Side Dual-Language shifts (Metzger, C.F. Tigard, Bridgeport & Tualatin) stay active.";
+          viewTitle.textContent = "Option 2 - 2-Yr Construction Swing: Reopen Alberta Rider (2030–31) + East Hubs";
+          viewDesc.textContent = "In 2028–30 Alberta Rider hosts Durham & Bridgeport construction. Starting 2030–31, Alberta Rider reopens while East-Side Dual-Language shifts (Metzger, Charles F. Tigard, Bridgeport & Tualatin) stay active.";
         } else if (STATE.layer === "option5a") {
           viewTitle.textContent = "Option 5A - Pause & Verify: Hold Today → Trigger Option 1 in 2029–30";
           viewDesc.textContent = "Holds Do Nothing lines in 2028–29 while verifying the 3,953 model & 2026–28 home builds, then applies the exact Option 1 borders (Area A + B + C green lines) shown here.";
@@ -1460,17 +1463,17 @@
         : (STATE.layer === "option0"
             ? "Option 0 - District Proposal (Zones 1–8)"
             : (STATE.layer === "option2"
-                ? "Option 2 - 2-Yr Swing + Reopen AR"
+                ? "Option 2 - 2-Yr Swing + Reopen Alberta Rider"
                 : (STATE.layer === "option5a" ? "Option 5A - Pause → Option 1" : "Option 1 - Recommendation")));
       var legSub = STATE.layer === "current"
         ? ("Low " + mDef.fmt(minV) + " · High " + mDef.fmt(maxV))
         : (isOpt1Map
             ? "Dashed gray = Old · Solid green = New line"
             : (STATE.layer === "option2"
-                ? "AR hosts construction '28–'30, then reopens"
+                ? "Alberta Rider hosts construction '28–'30, then reopens"
                 : (STATE.showWalkCircles ? "Dots = Schools · Dashed circles = 1-mile walk" : "Dots = Schools · Colored zones 1–8 = Moved")));
       var legSub2 = isOpt1Map
-        ? "Blue A = Beef Bend · Teal B = E of 99W · Purple C = W of I-5"
+        ? "Blue A = Beef Bend · Teal B = East 99W · Purple C = West I-5"
         : (STATE.layer === "option2" ? "Colored zones = East Dual-Language hub shifts" : "Click any school dot or colored zone 1–8 to inspect");
       html += '<g transform="translate(14, 444)"><rect x="0" y="0" width="292" height="62" rx="8" fill="var(--card-bg)" stroke="var(--border)" />' +
         '<text x="11" y="21" fill="var(--ink)" font-size="11" font-weight="700">' + esc(legTitle) + "</text>" +
@@ -1560,7 +1563,7 @@
 
       document.getElementById("map-school-profile").innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">' +
-        '  <div><h3 style="margin:0;font-size:1.12rem;">Selected School: ' + esc(s.name) + '</h3><div class="text-muted" style="font-size:12px;">Built ' + cap.year_built + " · " + (s.west_side ? "West Side" : "Central / East") + "</div></div>" +
+        '  <div><h3 style="margin:0;">Selected School: ' + esc(s.name) + '</h3><div class="text-muted" style="font-size:12px;">Built ' + cap.year_built + " · " + (s.west_side ? "West Side" : "Central / East") + "</div></div>" +
         '  <span class="' + utilBadgeClass(m.util_2026_27_pct) + '">' + m.util_2026_27_pct + "% Full Today</span>" +
         "</div>" +
         '<p style="font-size:13px;margin:0 0 10px;color:var(--ink-2);">' + statusNote + "</p>" +
@@ -1584,7 +1587,7 @@
           '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:10px;">' +
           '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2028–29 Moves</div><strong class="tabular">0 students (0 streets)</strong></div>' +
           '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">Walk &le;1 Mi / Busing</div><strong class="tabular">66.1% walk · +0.0 routes</strong></div>' +
-          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2031–32 Balance</div><strong class="tabular">AR ' + sqUt["Alberta Rider"].toFixed(1) + "% · DC " + sqUt["Deer Creek"].toFixed(1) + "% · Tua " + sqUt.Tualatin.toFixed(1) + "%</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2031–32 Balance</div><strong class="tabular">Alberta Rider ' + sqUt["Alberta Rider"].toFixed(1) + "% · Deer Creek " + sqUt["Deer Creek"].toFixed(1) + "% · Tualatin " + sqUt.Tualatin.toFixed(1) + "%</strong></div>" +
           '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">10-Yr Net Impact</div><strong class="tabular">$0.00M (baseline)</strong></div>' +
           "</div>" +
           '<p style="font-size:12.5px;margin:0;color:var(--ink-2);"><strong>Tradeoff:</strong> Leaves every family at today’s school, but lets Alberta Rider slip to <strong>51.1%</strong> while new homes push Deer Creek to <strong>93.3%</strong> in 2031–32 (and <strong>113.3%</strong> by 2036–37). Use the metric selector above to inspect neighborhood demographics.</p>';
@@ -1603,7 +1606,7 @@
             title: "Area A: North of Beef Bend → Alberta Rider",
             stat1Lbl: "Homes in Area A",
             stat1Val: nbMetaC.streets_a + " streets · " + nbMetaC.homes_a.toLocaleString() + " homes",
-            stat2Lbl: "Walk <=1 Mi to AR",
+            stat2Lbl: "Walk <=1 Mi to Alberta Rider",
             stat2Val: nbMetaC.walk_homes_a.toLocaleString() + " homes (" + nbMetaC.mean_mi_a_ar.toFixed(2) + " mi avg)",
             why: "Follows SW Beef Bend Rd cleanly so nobody crosses it south-to-north. SW 130th Ter (0.15 mi), Deer Creek ES, and all 1,577 Kingston Terrace homes stay in Deer Creek.",
             sample: "SW Peachtree Dr, SW Colyer Way, SW Willow Top Ln, SW Barrington Ter"
@@ -1636,15 +1639,15 @@
           (is5a ? '<div style="font-size:12px;color:var(--blue-ink);background:var(--blue-tint);padding:7px 10px;border-radius:6px;margin-bottom:8px;"><strong>Timing:</strong> Holds <em>Do Nothing</em> lines in 2028–29 until TTSD releases the 3,953 model &amp; checks 2026–28 builds, then activates these exact Option 1 borders in 2029–30.</div>' : "") +
           '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pick a boundary move (dashed gray = old · solid green = new):</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
-          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "A" ? " active" : "") + '" data-area="A">Area A: Beef Bend → AR (~75)</button>' +
-          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "B" ? " active" : "") + '" data-area="B">Area B: E of 99W → Tualatin (~118)</button>' +
-          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "C" ? " active" : "") + '" data-area="C">Area C: Bridgeport W of I-5 → Tualatin (~70)</button>' +
+          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "A" ? " active" : "") + '" data-area="A">Area A: Beef Bend → Alberta Rider (~75)</button>' +
+          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "B" ? " active" : "") + '" data-area="B">Area B: East of 99W → Tualatin (~118)</button>' +
+          '  <button type="button" class="pill-btn map-pick-opt1' + (STATE.selectedOpt1Area === "C" ? " active" : "") + '" data-area="C">Area C: Bridgeport West of I-5 → Tualatin (~70)</button>' +
           "</div>" +
           '<div class="grid-2" style="gap:8px;font-size:12.5px;margin-bottom:10px;">' +
           '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">' + esc(curA.stat1Lbl) + '</div><strong class="tabular">' + esc(curA.stat1Val) + "</strong></div>" +
           '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">' + esc(curA.stat2Lbl) + '</div><strong class="tabular">' + esc(curA.stat2Val) + "</strong></div>" +
-          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2031–32 Balance (All 11 &le;87%)</div><strong class="tabular">AR ' + o1Ut["Alberta Rider"].toFixed(1) + "% · DC " + o1Ut["Deer Creek"].toFixed(1) + "% · BP " + o1Ut["Bridgeport"].toFixed(1) + "% · Tua " + o1Ut.Tualatin.toFixed(1) + "%</strong></div>" +
-          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2036–37 Base (AR / DC)</div><strong class="tabular">' + o1Ut36["Alberta Rider"].toFixed(1) + "% / " + o1Ut36["Deer Creek"].toFixed(1) + "% full</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2031–32 Balance (All 11 &le;88%)</div><strong class="tabular">Alberta Rider ' + o1Ut["Alberta Rider"].toFixed(1) + "% · Deer Creek " + o1Ut["Deer Creek"].toFixed(1) + "% · Bridgeport " + o1Ut["Bridgeport"].toFixed(1) + "% · Tualatin " + o1Ut.Tualatin.toFixed(1) + "%</strong></div>" +
+          '  <div class="card-subtle" style="padding:8px;"><div class="text-muted">2036–37 Base (West receivers)</div><strong class="tabular">Alberta Rider ' + o1Ut36["Alberta Rider"].toFixed(1) + "% / Deer Creek " + o1Ut36["Deer Creek"].toFixed(1) + "%</strong></div>" +
           "</div>" +
           '<p style="font-size:12.5px;margin:0 0 10px;color:var(--ink-2);"><strong>Why it fits:</strong> ' + esc(curA.why) + "<br><strong>Sample streets:</strong> " + esc(curA.sample) + ".</p>" +
           '<button type="button" class="btn btn-sm" id="map-opt1-filter-btn">Filter Street Lookup to Option 1 Changes (' + opt1TotalStreets + " Streets) &darr;</button>";
@@ -1665,14 +1668,14 @@
       }
 
       var SHIFT_LBL = {
-        1: { idx: 1, lbl: "1. Metzger → C.F. Tigard" },
-        2: { idx: 2, lbl: "2. C.F. Tigard → Woodward" },
-        3: { idx: 3, lbl: "3. AR → Art Rutkin" },
-        4: { idx: 4, lbl: "4. AR → Deer Creek" },
+        1: { idx: 1, lbl: "1. Metzger → Charles F. Tigard" },
+        2: { idx: 2, lbl: "2. Charles F. Tigard → Mary Woodward" },
+        3: { idx: 3, lbl: "3. Alberta Rider → Art Rutkin" },
+        4: { idx: 4, lbl: "4. Alberta Rider → Deer Creek" },
         6: { idx: 5, lbl: "5. Deer Creek → Tualatin" },
         7: { idx: 6, lbl: "6. Bridgeport → Tualatin" },
-        8: { idx: 7, lbl: "7. Bridgeport → Byrom" },
-        9: { idx: 8, lbl: "8. Tualatin → Byrom" }
+        8: { idx: 7, lbl: "7. Bridgeport → Edward Byrom" },
+        9: { idx: 8, lbl: "8. Tualatin → Edward Byrom" }
       };
 
       if (STATE.layer === "option2") {
@@ -1681,10 +1684,10 @@
         var sh2Ui = SHIFT_LBL[sh2.shift_num] || { idx: sh2.shift_num, lbl: sh2.sending_school + " → " + sh2.receiving_school };
         document.getElementById("map-shift-card").innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-          '  <h3 style="margin:0;font-size:1.05rem;">Option 2: 2-Yr Construction Swing + Reopen AR</h3>' +
+          '  <h3 style="margin:0;font-size:1.05rem;">Option 2: 2-Yr Construction Swing + Reopen Alberta Rider</h3>' +
           '  <span class="badge badge-info">Reopens 2030–31 at 77.6%</span>' +
           "</div>" +
-          '<p style="font-size:12.5px;margin:0 0 8px;color:var(--ink-2);"><strong>Two phases:</strong> In 2028–30, AR temporarily hosts Durham &amp; Bridgeport construction (saving $2.5M in portables). Starting 2030–31, AR reopens while East Dual-Language hubs remain active (<strong>53.5% walking</strong>, <strong>+15.44</strong> ongoing + <strong>14</strong> swing bus routes).</p>' +
+          '<p style="font-size:12.5px;margin:0 0 8px;color:var(--ink-2);"><strong>Two phases:</strong> In 2028–30, Alberta Rider temporarily hosts Durham &amp; Bridgeport construction (saving $2.5M in portables). Starting 2030–31, Alberta Rider reopens while East Dual-Language hubs remain active (<strong>53.5% walking</strong>, <strong>+15.44</strong> ongoing + <strong>14</strong> swing bus routes).</p>' +
           '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Inspect an ongoing East-Side shift:</div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
           o2Allowed.map(function (num) {
@@ -1803,13 +1806,13 @@
         var curWalkSel = sr[7] <= 1.0;
         var opt1WalkSel = selOpt1Mi <= 1.0;
         var selTopBadge = sr[10]
-          ? '<span class="badge badge-err">Lost in Opt 0 &middot; Kept in Opt 1</span>'
+          ? '<span class="badge badge-err">Lost in Option 0 &middot; Kept in Option 1</span>'
           : (curWalkSel && !opt1WalkSel
-              ? '<span class="badge badge-warn">Kept in Opt 0 &middot; &gt;1 mi in Opt 1</span>'
+              ? '<span class="badge badge-warn">Kept in Option 0 &middot; &gt;1 mi in Option 1</span>'
               : (curWalkSel
                   ? '<span class="badge badge-ok">Walkable in Both (&le;1.0 mi)</span>'
                   : (dOpt1Mi < -0.1
-                      ? '<span class="badge badge-info">Bus (&gt;1 mi) &middot; Shorter in Opt 1</span>'
+                      ? '<span class="badge badge-info">Bus (&gt;1 mi) &middot; Shorter in Option 1</span>'
                       : '<span class="badge badge-neutral">Bus in All Plans (&gt;1 mi)</span>')));
         selCard.classList.remove("hidden");
         selCard.innerHTML =
@@ -1848,14 +1851,14 @@
           var curWalk = r[7] <= 1.0;
           var opt1Walk = m.effOpt1Mi <= 1.0;
           var dOpt1 = m.effOpt1Mi - r[7];
-          var todayCell = "<td><strong>" + esc(r[2]) + '</strong><div class="text-muted tabular" style="font-size:12px;">' + r[7].toFixed(2) + " mi &middot; " + (curWalk ? '<span style="color:#137333;font-weight:600;">Walkable (&le;1 mi)</span>' : "Bus (&gt;1 mi)") + "</div></td>";
-          var opt1WalkTxt = opt1Walk ? '<span style="color:#137333;font-weight:600;">Walkable</span>' : (curWalk ? '<span style="color:#b06000;font-weight:600;">Bus (&gt;1 mi)</span>' : "Bus (&gt;1 mi)");
+          var todayCell = "<td><strong>" + esc(r[2]) + '</strong><div class="text-muted tabular" style="font-size:12px;">' + r[7].toFixed(2) + " mi &middot; " + (curWalk ? '<span style="color:var(--green);font-weight:600;">Walkable (&le;1 mi)</span>' : "Bus (&gt;1 mi)") + "</div></td>";
+          var opt1WalkTxt = opt1Walk ? '<span style="color:var(--green);font-weight:600;">Walkable</span>' : (curWalk ? '<span style="color:var(--amber);font-weight:600;">Bus (&gt;1 mi)</span>' : "Bus (&gt;1 mi)");
           var opt1Cell = nbPairRow
-            ? "<td><strong>" + esc(m.effOpt1) + '</strong> <span class="badge badge-info" style="font-size:10.5px;">Moved</span><div class="tabular" style="font-size:12px;color:' + (dOpt1 < -0.2 ? "#137333" : (dOpt1 > 0.2 ? "#b06000" : "var(--muted)")) + ';">' + m.effOpt1Mi.toFixed(2) + " mi (" + (dOpt1 >= 0 ? "+" : "") + dOpt1.toFixed(2) + " mi) &middot; " + opt1WalkTxt + "</div></td>"
+            ? "<td><strong>" + esc(m.effOpt1) + '</strong> <span class="badge badge-info" style="font-size:10.5px;">Moved</span><div class="tabular" style="font-size:12px;color:' + (dOpt1 < -0.2 ? "var(--green)" : (dOpt1 > 0.2 ? "var(--amber)" : "var(--muted)")) + ';">' + m.effOpt1Mi.toFixed(2) + " mi (" + (dOpt1 >= 0 ? "+" : "") + dOpt1.toFixed(2) + " mi) &middot; " + opt1WalkTxt + "</div></td>"
             : '<td><span class="text-muted">' + esc(m.effOpt1) + '</span><div class="text-muted tabular" style="font-size:12px;">Same &middot; ' + m.effOpt1Mi.toFixed(2) + " mi &middot; " + (curWalk ? "Walkable" : "Bus") + "</div></td>";
           var opt0Badge = r[10] ? ' <span class="badge badge-err" style="font-size:10.5px;">Moved &middot; Loses Walk</span>' : ' <span class="badge badge-warn" style="font-size:10.5px;">Moved</span>';
           var opt0Cell = r[3] > 0
-            ? "<td><strong>" + esc(r[4]) + "</strong>" + opt0Badge + '<div class="tabular" style="font-size:12px;color:' + (r[9] > 0.2 ? "#c5221f" : (r[9] < -0.2 ? "#137333" : "var(--muted)")) + ';">' + r[8].toFixed(2) + " mi (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + " mi) &middot; " + (r[8] <= 1.0 ? "Walkable" : "Bus (&gt;1 mi)") + "</div></td>"
+            ? "<td><strong>" + esc(r[4]) + "</strong>" + opt0Badge + '<div class="tabular" style="font-size:12px;color:' + (r[9] > 0.2 ? "var(--red)" : (r[9] < -0.2 ? "var(--green)" : "var(--muted)")) + ';">' + r[8].toFixed(2) + " mi (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + " mi) &middot; " + (r[8] <= 1.0 ? "Walkable" : "Bus (&gt;1 mi)") + "</div></td>"
             : '<td><span class="text-muted">' + esc(r[4]) + '</span><div class="text-muted tabular" style="font-size:12px;">Same &middot; ' + r[8].toFixed(2) + " mi &middot; " + (r[8] <= 1.0 ? "Walkable" : "Bus") + "</div></td>";
           return (
             '<tr class="clickable-row' + (isSel ? " row-selected" : "") + '" data-st-idx="' + m.idx + '">' +
@@ -2162,8 +2165,8 @@
         legEl.innerHTML =
           '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:3px;background:var(--chart-blue);display:inline-block;border-radius:2px;"></span>Our Forecast (' + esc(paceLbl) + ')</span>' +
           '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:16px;height:0;border-top:2.5px dotted var(--chart-amber);display:inline-block;"></span>District Closure Report (3 schools)</span>' +
-          '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--green);display:inline-block;"></span>2,100 Seats (Keep AR)</span>' +
-          '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (!STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--red);display:inline-block;"></span>1,600 Seats (Close AR)</span>';
+          '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--green);display:inline-block;"></span>2,100 Seats (Keep Alberta Rider)</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;opacity:' + (!STATE.lrKeepAr ? "1" : "0.55") + ';"><span style="width:16px;height:0;border-top:2px dashed var(--red);display:inline-block;"></span>1,600 Seats (Close Alberta Rider)</span>';
       }
 
       var padL = 56, padR = 26, padT = 26, padB = 34, W = 720, H = 270, plotW = W - padL - padR, plotH = H - padT - padB;
@@ -2434,7 +2437,7 @@
       { label: "Total Fact-Checks", val: String(ALL_CHECKS.length) + " Checks", sub: srcCnt.report + " Closure Report + " + srcCnt.outside + " Timeline, Bond & City", cls: "text-blue", cardCls: "card" },
       { label: "Data Error Found", val: String(cntMap.discrepancy) + " Mismatch", sub: "County birth chart (p. 5) is ~300/yr off", cls: "text-err", cardCls: "card card-danger" },
       { label: "Missing Public Math", val: String(cntMap.unverifiable_publicly) + " Unreleased", sub: "3,953 model, split classes, $1.09M & $2.5M", cls: "text-warn", cardCls: "card" },
-      { label: "Verified / Context", val: String(cntMap.verified + cntMap.verified_with_caveat) + " Grounded", sub: cntMap.verified + " exact matches + " + cntMap.verified_with_caveat + " needing context", cls: "card-ok text-ok", cardCls: "card card-featured" }
+      { label: "Verified / Context", val: String(cntMap.verified + cntMap.verified_with_caveat) + " Grounded", sub: cntMap.verified + " exact matches + " + cntMap.verified_with_caveat + " needing context", cls: "text-ok", cardCls: "card card-featured" }
     ].map(function (c) {
       return '<div class="' + c.cardCls + '"><div class="text-muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">' + esc(c.label) + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="text-muted" style="font-size:12.5px;">' + esc(c.sub) + "</div></div>";
     }).join("");
@@ -2483,7 +2486,7 @@
           (c.extUrl ? '    <a class="ext-badge" href="' + esc(c.extUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.extLbl) + " &#8599;</a>" : "") +
           '    <span class="badge badge-neutral">' + esc(c.tagLbl) + "</span>" +
           "  </div>" +
-          '  <h3 style="font-size:1rem;">' + (c.sourceType === "outside" ? "&ldquo;" + esc(c.title) + "&rdquo;" : esc(c.title)) + "</h3>" +
+          '  <h3>' + (c.sourceType === "outside" ? "&ldquo;" + esc(c.title) + "&rdquo;" : esc(c.title)) + "</h3>" +
           '  <p style="font-size:13.5px;margin-bottom:0;">' + esc(c.summary) + "</p>" +
           factsHtml +
           linksHtml +
