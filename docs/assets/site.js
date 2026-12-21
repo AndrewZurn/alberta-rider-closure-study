@@ -1242,6 +1242,7 @@
       showPins: true,
       showWalkCircles: true,
       streetQuery: "",
+      streetSchool: "all",
       streetFilter: "all",
       selectedStreetIdx: null
     };
@@ -1769,6 +1770,7 @@
       var nbMap = data.option1_nb_streets || {};
       var rows = data.street_lookup.rows;
       var q = STATE.streetQuery.trim().toUpperCase();
+      var sch = STATE.streetSchool || "all";
       var matches = [];
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
@@ -1777,11 +1779,13 @@
         var effOpt1Mi = nbPair ? nbPair[1] : r[7];
         var st = r[0], city = r[1], cur = r[2], sh = r[3], opt0 = r[4], loses = r[10];
         if (STATE.streetFilter === "loses_walk" && !loses) continue;
+        if (STATE.streetFilter === "opt0_changed" && sh === 0) continue;
+        if (STATE.streetFilter === "opt1_changed" && !nbPair) continue;
         if (STATE.streetFilter === "shift_1" && sh !== 1) continue;
         if (STATE.streetFilter === "shift_3" && sh !== 3) continue;
         if (STATE.streetFilter === "shift_4" && sh !== 4) continue;
         if (STATE.streetFilter === "shift_7_8" && sh !== 7 && sh !== 8) continue;
-        if (STATE.streetFilter === "opt1_changed" && !nbPair) continue;
+        if (sch !== "all" && cur !== sch && opt0 !== sch && effOpt1 !== sch) continue;
         if (q && (st + " " + city + " " + cur + " " + opt0 + " " + effOpt1).toUpperCase().indexOf(q) === -1) continue;
         matches.push({ idx: i, r: r, effOpt1: effOpt1, effOpt1Mi: effOpt1Mi });
       }
@@ -1795,20 +1799,32 @@
         var selOpt1 = selNbPair ? selNbPair[0] : sr[2];
         var selOpt1Mi = selNbPair ? selNbPair[1] : sr[7];
         var dMi = sr[9];
+        var dOpt1Mi = selOpt1Mi - sr[7];
+        var curWalkSel = sr[7] <= 1.0;
+        var opt1WalkSel = selOpt1Mi <= 1.0;
+        var selTopBadge = sr[10]
+          ? '<span class="badge badge-err">Lost in Opt 0 &middot; Kept in Opt 1</span>'
+          : (curWalkSel && !opt1WalkSel
+              ? '<span class="badge badge-warn">Kept in Opt 0 &middot; &gt;1 mi in Opt 1</span>'
+              : (curWalkSel
+                  ? '<span class="badge badge-ok">Walkable in Both (&le;1.0 mi)</span>'
+                  : (dOpt1Mi < -0.1
+                      ? '<span class="badge badge-info">Bus (&gt;1 mi) &middot; Shorter in Opt 1</span>'
+                      : '<span class="badge badge-neutral">Bus in All Plans (&gt;1 mi)</span>')));
         selCard.classList.remove("hidden");
         selCard.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
-          '  <div><strong style="font-size:1.05rem;">' + esc(sr[0]) + '</strong> <span class="badge badge-info">' + esc(sr[1]) + '</span> <span class="text-muted" style="font-size:12px;">' + sr[6] + " homes on street</span></div>" +
+          '  <div><strong style="font-size:1.05rem;">' + esc(sr[0]) + '</strong> <span class="badge badge-info">' + esc(sr[1]) + '</span> <span class="text-muted" style="font-size:12px;">' + sr[6].toLocaleString() + " homes on street</span></div>" +
           '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
-          (sr[10] ? '<span class="badge badge-err">Loses 1-Mile Walk Zone in District Plan</span>' : (sr[8] <= 1.0 ? '<span class="badge badge-ok">Stays Within 1-Mile Walk Zone</span>' : '<span class="badge badge-neutral">Bus Ride (&gt;1 Mile)</span>')) +
+          selTopBadge +
           '    <a class="btn btn-sm" href="#interactive-map">See Red Pin on Map &uarr;</a>' +
           '    <button type="button" class="btn btn-sm" id="map-clear-pin-btn">Clear Pin</button>' +
           "  </div>" +
           "</div>" +
           '<div class="grid-3" style="gap:10px;font-size:13px;">' +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">School Today (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " miles by road</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">District Closure Plan' + (sr[3] > 0 ? " (Changed)" : " (Same)") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi change)</div></div>" +
-          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 - Recommendation</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " miles by road</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Today (2026–27)</div><strong>' + esc(sr[2]) + '</strong><div class="tabular">' + sr[7].toFixed(2) + " mi &middot; " + (curWalkSel ? "Within 1-mi walk" : "Bus (&gt;1 mi)") + "</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 0 (District Plan)' + (sr[3] > 0 ? " &middot; Moved" : " &middot; Same") + '</div><strong>' + esc(sr[4]) + '</strong><div class="tabular">' + sr[8].toFixed(2) + " mi (" + (sr[3] > 0 ? (dMi >= 0 ? "+" : "") + dMi.toFixed(2) + " mi" : "no change") + ") &middot; " + (sr[10] ? '<span class="text-err">Loses walk zone</span>' : (sr[8] <= 1.0 ? "Walkable (&le;1 mi)" : "Bus (&gt;1 mi)")) + "</div></div>" +
+          '  <div class="card-subtle" style="padding:10px;"><div class="text-muted">Option 1 (Keep All 11)' + (selNbPair ? " &middot; Moved" : " &middot; Same") + '</div><strong>' + esc(selOpt1) + '</strong><div class="tabular">' + selOpt1Mi.toFixed(2) + " mi (" + (selNbPair ? (dOpt1Mi >= 0 ? "+" : "") + dOpt1Mi.toFixed(2) + " mi" : "no change") + ") &middot; " + (opt1WalkSel ? "Walkable (&le;1 mi)" : "Bus (&gt;1 mi)") + "</div></div>" +
           "</div>";
         var clrBtn = document.getElementById("map-clear-pin-btn");
         if (clrBtn) {
@@ -1824,23 +1840,29 @@
 
       var tbl = document.getElementById("map-street-table");
       tbl.innerHTML =
-        '<thead><tr><th>Street</th><th>City</th><th>Today</th><th>District Plan</th><th>Option 1</th><th class="num">Homes</th><th class="num">Miles Today</th><th class="num">Plan Miles (Change)</th><th class="num">Option 1 Miles</th><th>Walk Zone</th></tr></thead><tbody>' +
+        '<thead><tr><th>Street</th><th>Today (2026–27)</th><th>Option 0 (District Plan)</th><th>Option 1 (Keep All 11)</th></tr></thead><tbody>' +
         shown.map(function (m) {
           var r = m.r;
           var isSel = m.idx === STATE.selectedStreetIdx;
-          var badge = r[10] ? '<span class="badge badge-err">Loses Walk</span>' : (r[8] <= 1.0 ? '<span class="badge badge-ok">&le;1.0 Mi Walk</span>' : '<span class="badge badge-neutral">Bus (&gt;1 Mi)</span>');
+          var nbPairRow = nbMap[String(m.idx)];
+          var curWalk = r[7] <= 1.0;
+          var opt1Walk = m.effOpt1Mi <= 1.0;
+          var dOpt1 = m.effOpt1Mi - r[7];
+          var todayCell = "<td><strong>" + esc(r[2]) + '</strong><div class="text-muted tabular" style="font-size:12px;">' + r[7].toFixed(2) + " mi &middot; " + (curWalk ? '<span style="color:#137333;font-weight:600;">Walkable (&le;1 mi)</span>' : "Bus (&gt;1 mi)") + "</div></td>";
+          var opt1WalkTxt = opt1Walk ? '<span style="color:#137333;font-weight:600;">Walkable</span>' : (curWalk ? '<span style="color:#b06000;font-weight:600;">Bus (&gt;1 mi)</span>' : "Bus (&gt;1 mi)");
+          var opt1Cell = nbPairRow
+            ? "<td><strong>" + esc(m.effOpt1) + '</strong> <span class="badge badge-info" style="font-size:10.5px;">Moved</span><div class="tabular" style="font-size:12px;color:' + (dOpt1 < -0.2 ? "#137333" : (dOpt1 > 0.2 ? "#b06000" : "var(--muted)")) + ';">' + m.effOpt1Mi.toFixed(2) + " mi (" + (dOpt1 >= 0 ? "+" : "") + dOpt1.toFixed(2) + " mi) &middot; " + opt1WalkTxt + "</div></td>"
+            : '<td><span class="text-muted">' + esc(m.effOpt1) + '</span><div class="text-muted tabular" style="font-size:12px;">Same &middot; ' + m.effOpt1Mi.toFixed(2) + " mi &middot; " + (curWalk ? "Walkable" : "Bus") + "</div></td>";
+          var opt0Badge = r[10] ? ' <span class="badge badge-err" style="font-size:10.5px;">Moved &middot; Loses Walk</span>' : ' <span class="badge badge-warn" style="font-size:10.5px;">Moved</span>';
+          var opt0Cell = r[3] > 0
+            ? "<td><strong>" + esc(r[4]) + "</strong>" + opt0Badge + '<div class="tabular" style="font-size:12px;color:' + (r[9] > 0.2 ? "#c5221f" : (r[9] < -0.2 ? "#137333" : "var(--muted)")) + ';">' + r[8].toFixed(2) + " mi (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + " mi) &middot; " + (r[8] <= 1.0 ? "Walkable" : "Bus (&gt;1 mi)") + "</div></td>"
+            : '<td><span class="text-muted">' + esc(r[4]) + '</span><div class="text-muted tabular" style="font-size:12px;">Same &middot; ' + r[8].toFixed(2) + " mi &middot; " + (r[8] <= 1.0 ? "Walkable" : "Bus") + "</div></td>";
           return (
             '<tr class="clickable-row' + (isSel ? " row-selected" : "") + '" data-st-idx="' + m.idx + '">' +
-            "<td><strong>" + esc(r[0]) + "</strong></td>" +
-            "<td>" + esc(r[1]) + "</td>" +
-            "<td>" + esc(r[2]) + "</td>" +
-            "<td>" + esc(r[4]) + (r[3] > 0 ? ' <span class="badge badge-info">Moved</span>' : "") + "</td>" +
-            "<td>" + esc(m.effOpt1) + "</td>" +
-            '<td class="num">' + r[6].toLocaleString() + "</td>" +
-            '<td class="num">' + r[7].toFixed(2) + "</td>" +
-            '<td class="num">' + r[8].toFixed(2) + " (" + (r[9] >= 0 ? "+" : "") + r[9].toFixed(2) + ")</td>" +
-            '<td class="num">' + m.effOpt1Mi.toFixed(2) + "</td>" +
-            "<td>" + badge + "</td>" +
+            "<td><strong>" + esc(r[0]) + '</strong><div class="text-muted" style="font-size:12px;">' + esc(r[1]) + " &middot; " + r[6].toLocaleString() + " homes</div></td>" +
+            todayCell +
+            opt0Cell +
+            opt1Cell +
             "</tr>"
           );
         }).join("") +
@@ -1876,6 +1898,13 @@
       STATE.streetQuery = e.target.value;
       renderStreetLookup();
     });
+    var stSchoolSel = document.getElementById("map-street-school");
+    if (stSchoolSel) {
+      stSchoolSel.addEventListener("change", function (e) {
+        STATE.streetSchool = e.target.value;
+        renderStreetLookup();
+      });
+    }
     document.querySelectorAll("#map-street-filter-pills button").forEach(function (b) {
       b.addEventListener("click", function () {
         STATE.streetFilter = b.getAttribute("data-sf");

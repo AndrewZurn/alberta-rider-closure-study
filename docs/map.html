@@ -134,19 +134,30 @@
 
         <div class="card" style="margin-bottom:14px;">
           <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-            <strong>How to use this lookup:</strong> Type your street name or city below (no personal names or home addresses are used—only street-level public parcel records), or click one of the quick filters to see the <strong>215 streets losing their 1-mile walk zone</strong>. <strong>Click any street row</strong> below to see a side-by-side comparison and drop a red pin on the map above.
+            <strong>How to use this lookup:</strong> Type your street or city, filter by school, or click one of the 4 quick filters comparing <strong>Today</strong> vs. <strong>Option 0 (District Plan)</strong> vs. <strong>Option 1 (Keep All 11)</strong>. <strong>Click any street row</strong> to highlight it and drop a red pin on the map above.
           </p>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <input id="map-street-search" type="search" placeholder="Type street or city (e.g. Gaarde, Royalty, Kingston, or King City)..." style="min-width:280px;flex:1;" />
-            <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="pill-btn active" data-sf="all">All 1,696 Streets</button>
-              <button type="button" class="pill-btn" data-sf="loses_walk">Loses 1-Mi Walk (215 Streets)</button>
-              <button type="button" class="pill-btn" data-sf="shift_1">Metzger &rarr; Charles F. Tigard</button>
-              <button type="button" class="pill-btn" data-sf="shift_3">Alberta Rider &rarr; Art Rutkin</button>
-              <button type="button" class="pill-btn" data-sf="shift_4">Alberta Rider &rarr; Deer Creek</button>
-              <button type="button" class="pill-btn" data-sf="shift_7_8">Bridgeport Splits</button>
-              <button type="button" class="pill-btn" data-sf="opt1_changed">Changes Under Option 1</button>
-            </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <input id="map-street-search" type="search" placeholder="Search street or city (e.g. Gaarde, Cheyenne, King City)..." style="min-width:240px;flex:1;" />
+            <select id="map-street-school" aria-label="Filter by elementary school" style="min-width:210px;">
+              <option value="all">All 11 Schools</option>
+              <option value="Alberta Rider">Alberta Rider</option>
+              <option value="Art Rutkin">Art Rutkin</option>
+              <option value="Bridgeport">Bridgeport</option>
+              <option value="Charles F. Tigard">Charles F. Tigard</option>
+              <option value="Deer Creek">Deer Creek</option>
+              <option value="Durham">Durham</option>
+              <option value="Edward Byrom">Edward Byrom</option>
+              <option value="James Templeton">James Templeton</option>
+              <option value="Mary Woodward">Mary Woodward</option>
+              <option value="Metzger">Metzger</option>
+              <option value="Tualatin">Tualatin</option>
+            </select>
+          </div>
+          <div id="map-street-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="pill-btn active" data-sf="all">All 1,696 Streets</button>
+            <button type="button" class="pill-btn" data-sf="opt0_changed">Changed in Option 0 (529)</button>
+            <button type="button" class="pill-btn" data-sf="loses_walk">Loses Walk Zone in Opt 0 (215)</button>
+            <button type="button" class="pill-btn" data-sf="opt1_changed">Changed in Option 1 (107)</button>
           </div>
         </div>
 

@@ -356,6 +356,10 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
 
     map_html = (DOCS_DIR / "map.html").read_text(encoding="utf-8")
     assert "map-street-search" in map_html
+    assert "map-street-school" in map_html
+    assert "Changed in Option 1 (107)" in map_html
+    assert "Changed in Option 0 (529)" in map_html
+    assert "Loses Walk Zone in Opt 0 (215)" in map_html
     assert "map-chk-walk" in map_html
     assert "Step 1" not in map_html
     assert "Step 2" not in map_html
@@ -372,7 +376,7 @@ def test_rendered_reports_toc_print_images_and_interactive_pages() -> None:
     assert "Shift #6" not in map_html
     assert "(#1–#9)" not in map_html
     assert "#3 Alberta Rider" not in map_html
-    assert "Bridgeport Splits" in map_html
+    assert "Bridgeport Splits" not in map_html
     assert "Shift #6" not in index_html
     assert "Shift #6" not in options_html
     assert "try-slow-kt" in options_html
