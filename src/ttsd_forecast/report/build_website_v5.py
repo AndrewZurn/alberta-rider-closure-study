@@ -7565,19 +7565,17 @@ This `docs/` directory is a **100% static, zero-CDN website** (no external CSS/J
 
 ## 3. Cloudflare Workers & Pages
 
-- **Cloudflare Workers (Password-Protected via `wrangler.jsonc` & `worker/index.js`):**
-  1. Copy `.dev.vars.example` to `.dev.vars`, set `SITE_PASSWORD`, and preview locally:
+- **Cloudflare Workers (Static Assets via `wrangler.jsonc`, serving `https://savealbertarider.com`):**
+  1. Preview locally with Wrangler:
      ```bash
-     cp .dev.vars.example .dev.vars
      wrangler dev
      ```
-  2. Authenticate once, set the production `SITE_PASSWORD` secret, and deploy (`docs/.assetsignore` excludes `.nojekyll`, `DEPLOY.md`, and `.DS_Store`):
+  2. Authenticate once and deploy (`docs/.assetsignore` excludes `.nojekyll`, `DEPLOY.md`, and `.DS_Store`):
      ```bash
      wrangler login
-     wrangler secret put SITE_PASSWORD
      wrangler deploy
      ```
-  3. Visit `/__auth/logout` at any time to clear the session cookie and sign out.
+  3. Custom domain routing is declared in `wrangler.jsonc` (`savealbertarider.com` with `custom_domain: true` and `workers_dev: false`).
 - **Cloudflare Pages (Git Integration, unauthenticated static hosting):**
   1. Connect the repository in **Cloudflare Workers & Pages → Create → Pages**.
   2. Set **Build command** to *(blank / none)* and **Build output directory** to `docs`.

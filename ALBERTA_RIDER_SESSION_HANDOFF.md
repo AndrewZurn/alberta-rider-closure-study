@@ -1,7 +1,7 @@
 # Session Handoff — TTSD K–5 Enrollment Forecast & Alberta Rider Closure Audit
 
 **Repository:** `git@github.com:AndrewZurn/alberta-rider-closure-study` (branch `main`, base commit `c1c3c18`)  
-**Scope:** Independent, reproducible public-data audit of Tigard-Tualatin School District 23J (TTSD) elementary enrollment (`2009-10`–`2036-37`), demographer accuracy (PSU PRC / FLO Analytics / TTSD Nov. 2026), GIS boundaries & Census/RLIS housing dynamics, closure/policy options (`Options 0–5`), `ORS 327.043` walk-zone & `ORS 327.013` busing economics, static web publishing (`docs/`), and password-gated Cloudflare Worker hosting (`worker/index.js`).  
+**Scope:** Independent, reproducible public-data audit of Tigard-Tualatin School District 23J (TTSD) elementary enrollment (`2009-10`–`2036-37`), demographer accuracy (PSU PRC / FLO Analytics / TTSD Nov. 2026), GIS boundaries & Census/RLIS housing dynamics, closure/policy options (`Options 0–5`), `ORS 327.043` walk-zone & `ORS 327.013` busing economics, and static web publishing (`docs/` on Cloudflare Workers at `savealbertarider.com`).  
 **Purpose of this file:** Commit `ALBERTA_RIDER_SESSION_HANDOFF.md` before switching computers, pull `main` on the new machine, and point a fresh session directly to `ALBERTA_RIDER_SESSION_HANDOFF.md` + `README.md` so work resumes without redoing completed pipelines or rediscovering constraints.
 
 ---
@@ -19,7 +19,7 @@ All five analytical milestones (`v1`–`v5`), the Nov. 19 legal/bond/crosswalk f
 | **Milestone 3 (`v3`)** | Options `0–5` solver (`10` primary variants, exact conservation `max \|diff\| = 9.09e-13`), `2032-37` RT 2.0 + KT outlook, split-grade & 10-yr finance tables, Figures `12–13`, 4-doc [`reports/board_package/`](reports/board_package/01_executive_briefing_memo.md), offline [`reports/ttsd_interactive_dashboard.html`](reports/ttsd_interactive_dashboard.html) | `Option 1` (`141.8` moves) and `Option 1b` (+ East TWI relief) keep all `11` schools open (`65%–84%` west-side, `0` schools `>=95%` under `Option 1b`) and protect the `2005` campus (`$50.0M+` replacement benchmark) ahead of a `-74` to `-401` west-side seat deficit by `2036-37`. `Option 2` captures `$2.50M` in `2028–30` Durham/Bridgeport swing portable savings then reopens AR in `2030-31` (`77.6%`, `+$2.05M` net ex-replacement). `Option 4` (Close 1979 Mary Woodward) strands `$25.0M` Measure 34-342 bond scope (`-$18.51M` net). `0` grades `<38` occur across all `11` schools in `2031-32`. |
 | **Milestone 4 (`v4`)** | Digitized `2028-29` shifts (`#1–#9`, `27.9–40.2 m` RMSE), `26,881`-parcel `ORS 327.043` walk-zone & `ORS 327.013` busing economics (`1,696`-street zero-PII lookup), Figures `14–15`, [`reports/v4_boundaries_and_transportation.md`](reports/v4_boundaries_and_transportation.md) | `Option 0` cuts `<=1.0 mi` walk-zone coverage from `66.1%` (`0.92 mi`) to `47.8%` (`1.54 mi`, `-785.0` walk students; `2,439` Metzger & Bridgeport walk lots shifted to TWI-only magnets) and adds `20.29` permanent routes + `14` swing shuttle route-years (`$18.68M` gross / `$5.60M` 30% local over 10 years), shrinking `Option 0`'s net savings from `+$7.44M` to **`+$1.84M` local (`-$11.24M` gross taxpayer)**. `Option 1` retains `65.3%` walk coverage (`0.73` routes, `$0.17M` local). |
 | **Nov. 19 Supplement** | [`reports/nov19_legal_bond_rhetoric_analysis.md`](reports/nov19_legal_bond_rhetoric_analysis.md), [`reports/nov19_board_qa_one_pager.md`](reports/nov19_board_qa_one_pager.md) | Public-record audit of AR deed/land-sale constraints (`Tax Lot 2S109AC02100`, NRHP `#08000554` Doriot-Rider Log House under `OAR 660-023-0200(8)`), Measure 34-342 (`$421.3M` / `$25M` Mary Woodward scope), Tigard Council `CIP 95089` Bull Mountain crosswalk context, and 9 Nov. 19 meeting claims. |
-| **Milestone 5 (`v5`) & Hosting** | [`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_forecast/report/build_website_v5.py), [`src/ttsd_forecast/pipeline_v5.py`](src/ttsd_forecast/pipeline_v5.py), [`docs/`](docs/index.html), [`worker/index.js`](worker/index.js), [`wrangler.jsonc`](wrangler.jsonc) | Compiles the unified zero-CDN site into `docs/` (`8` HTML pages incl. [`docs/forecast.html`](docs/forecast.html) 5-step methodology & interactive FLO backtest/school comparison; `9` rendered HTML + raw `.md` reports; `15` PNG figures; `17` CSV/JSON datasets; `workbench.html`; `DEPLOY.md`; `.nojekyll`). Wrapped by [`worker/index.js`](worker/index.js) + [`wrangler.jsonc`](wrangler.jsonc) + [`docs/.assetsignore`](docs/.assetsignore) for password-protected Cloudflare Workers deployment (`/__auth/login`, `/__auth/logout`). |
+| **Milestone 5 (`v5`) & Hosting** | [`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_forecast/report/build_website_v5.py), [`src/ttsd_forecast/pipeline_v5.py`](src/ttsd_forecast/pipeline_v5.py), [`docs/`](docs/index.html), [`wrangler.jsonc`](wrangler.jsonc) | Compiles the unified zero-CDN site into `docs/` (`8` HTML pages incl. [`docs/forecast.html`](docs/forecast.html) 5-step methodology & interactive FLO backtest/school comparison; `9` rendered HTML + raw `.md` reports; `15` PNG figures; `17` CSV/JSON datasets; `workbench.html`; `DEPLOY.md`; `.nojekyll`). Served publicly via [`wrangler.jsonc`](wrangler.jsonc) + [`docs/.assetsignore`](docs/.assetsignore) as Cloudflare Workers static assets at `https://savealbertarider.com` (password gate removed). |
 
 ---
 
@@ -33,14 +33,14 @@ Check [`.gitignore`](.gitignore) before expecting tests or pipelines to run on a
 * `data/manifest.json` — SHA-256, byte-size, and public `https://` source URL registry for all `103` raw files (`355.7 MB` total)
 * `docs/` — Pre-built zero-CDN static public website (`18 MB`: `8` HTML pages, `9` rendered reports + `.md`, `15` PNGs, `17` CSV/JSON data pack files, `assets/site_data.js`, `DEPLOY.md`, `.nojekyll`, `.assetsignore`)
 * `reports/` — Pre-built Markdown audit reports, `15` 300-DPI PNG figures, board package (`01..04`), and standalone `ttsd_interactive_dashboard.html` (`12 MB`)
-* `worker/index.js`, `wrangler.jsonc`, `.dev.vars.example` — Password-gated Cloudflare Worker wrapper for `./docs`
+* `wrangler.jsonc` — Cloudflare Workers static-assets configuration serving `./docs` at `savealbertarider.com`
 * `pyproject.toml`, `uv.lock`, `README.md`, `ALBERTA_RIDER_SESSION_HANDOFF.md`
 
 ### Gitignored (NOT in GitHub — Must Restore or Regenerate on New Machine)
 * `data/raw/` (`~356 MB`, `103` public source files) — **Required** to run `pipeline_v1 --skip-fetch`, `pipeline_v2 --skip-fetch`, `pipeline_v4 --skip-fetch`, and some tests
 * `data/processed/` (`~21 MB` parquet/CSV/GeoJSON/JSON tables) — **Required** to run `pipeline_v3..v5 --skip-fetch` and `uv run pytest -v`
 * `.venv/` — Recreated with `uv sync`
-* `.dev.vars` and `.wrangler/` — Local Cloudflare Worker secret (`SITE_PASSWORD`) & Wrangler state; recreate via `cp .dev.vars.example .dev.vars`
+* `.wrangler/` — Local Wrangler state
 * `site-mockup/` (`11 MB`, present only on the original Mac) — Obsolete pre-Milestone-5 mockup whose content/design were merged into [`docs/`](docs/index.html); safe to delete (`rm -rf site-mockup`) once comfortable
 
 ---
@@ -93,18 +93,16 @@ If you want an exact copy of the Nov. 2026 raw downloads without hitting externa
   ```bash
   python3 -m http.server 8000 --directory docs
   ```
-* **Password-protected Cloudflare Worker local preview & deploy:**
+* **Cloudflare Workers static-assets local preview & deploy (`https://savealbertarider.com`):**
   ```bash
-  cp .dev.vars.example .dev.vars   # edit SITE_PASSWORD locally
-  wrangler dev                     # local preview with /__auth/login gate
+  wrangler dev                     # local preview
   wrangler login                   # once on the new computer
-  wrangler secret put SITE_PASSWORD
-  wrangler deploy                  # serves ./docs via worker/index.js & wrangler.jsonc
+  wrangler deploy                  # serves ./docs directly via wrangler.jsonc
   ```
-  Notes on the Worker (`c1c3c18`):
-  * [`worker/index.js`](worker/index.js) protects all routes behind an HMAC-SHA256 cookie (`site_auth`, 7-day TTL) signed from `SESSION_SECRET` (if set) or `SITE_PASSWORD`, using constant-time `SHA-256` comparison (`crypto.subtle.timingSafeEqual`). Login lives at `/__auth/login` and logout at `/__auth/logout`.
+  Notes on the deployment config:
+  * [`wrangler.jsonc`](wrangler.jsonc) binds custom domain `savealbertarider.com` (`custom_domain: true`, `workers_dev: false`) and serves `./docs` directly without a password gate.
   * [`docs/.assetsignore`](docs/.assetsignore) prevents `.nojekyll`, `DEPLOY.md`, and `.DS_Store` from being uploaded as Cloudflare Worker assets.
-  * Re-running `uv run python -m ttsd_forecast.pipeline_v5 --skip-fetch` updates `docs/` pages/reports/data cleanly while leaving `worker/index.js`, `wrangler.jsonc`, and `docs/.assetsignore` intact. Note: if you run `pipeline_v5 --skip-fetch`, double-check `git diff docs/DEPLOY.md` afterward to confirm [`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_forecast/report/build_website_v5.py) stays aligned with any manual `DEPLOY.md` edits.
+  * Re-running `uv run python -m ttsd_forecast.pipeline_v5 --skip-fetch` updates `docs/` pages/reports/data cleanly while leaving `wrangler.jsonc` and `docs/.assetsignore` intact. Note: if you run `pipeline_v5 --skip-fetch`, double-check `git diff docs/DEPLOY.md` afterward to confirm [`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_forecast/report/build_website_v5.py) stays aligned with any manual `DEPLOY.md` edits.
 
 ---
 
@@ -118,7 +116,7 @@ If you want an exact copy of the Nov. 2026 raw downloads without hitting externa
 | **Audits & Causal Model** | `src/ttsd_forecast/audit/{vintage_backtest,closure_factcheck}.py`, `model/{cohort_v1,housing_yield_v2,backtest}.py` | Strictly causal (`Fall <= origin_year`) rolling backtest vs. PSU/FLO, 20-claim fact-check, non-double-counted `v2` housing yields |
 | **Spatial & Policy Engines** | `src/ttsd_forecast/spatial/{boundaries,census_crosswalk,housing_turnover,proposed_boundaries}.py`, `capacity/{stress_test,stress_test_v2}.py`, `policy/{options_v3,transportation_v4}.py` | `59.90 m` georef, 2020 DHC / 2024 ACS weighted profiles, 31,375 RLIS parcels, digitized `2028-29` shifts (`#1–#9`), `Options 0–5` & `2036-37`, `ORS 327.043` walk zones & `ORS 327.013` busing |
 | **Reports & Website** | `src/ttsd_forecast/report/{figures,figures_v2,figures_v3,figures_v4,build_v1,build_v2,build_v3_board_package,dashboard_v3,build_v4,build_website_v5}.py` | Figures `01–15`, Markdown reports, offline dashboard, and single-source-of-truth generator for `docs/` |
-| **Worker Auth** | [`worker/index.js`](worker/index.js), [`wrangler.jsonc`](wrangler.jsonc), [`.dev.vars.example`](.dev.vars.example), [`docs/.assetsignore`](docs/.assetsignore) | Password gate for Cloudflare Workers hosting of `./docs` |
+| **Cloudflare Hosting** | [`wrangler.jsonc`](wrangler.jsonc), [`docs/.assetsignore`](docs/.assetsignore) | Static-assets hosting of `./docs` at `savealbertarider.com` |
 | **Verification Suite** | `tests/test_*.py` (`20` test files, `80` tests) | Covers manifest, ODE, PSU, causality/calibration, fact-check, spatial, turnover, `v2` yields, `Options 0–5`, `v4` shifts/transport, `v5` link/zero-CDN/zero-PII crawler |
 
 ---
@@ -134,7 +132,7 @@ If you want an exact copy of the Nov. 2026 raw downloads without hitting externa
 ### Open Threads Ready to Pick Up Next
 1. **Track & submit formal public-record / transparency requests** using [`reports/board_package/04_technical_questions_for_ttsd.md`](reports/board_package/04_technical_questions_for_ttsd.md) (especially releasing TTSD's unpublished Nov. 2026 `3,953` forecast, `1994`/`2001` recorded AR deeds, parcel-level `B1`/`B2` GIS files, and the `88%/90%` TWI retention formula).
 2. **Refresh model & website when Spring 2027 ODE Fall `2026-27` official data lands** (replacing the Nov. 2026 prelim anchor cleanly once ODE publishes `2026-27` Fall Membership workbooks, plus any revised TTSD boundary/closure proposals).
-3. **Public un-gating / sharing workflow:** Decide whether to keep `wrangler.jsonc` / `worker/index.js` password-protected for previewing, open it publicly (or host unauthenticated via GitHub Pages `/docs` / Cloudflare Pages), and distribute [`docs/reports/nov19_board_qa_one_pager.html`](docs/reports/nov19_board_qa_one_pager.html) or [`reports/board_package/03_public_comment_and_qa_guide.md`](reports/board_package/03_public_comment_and_qa_guide.md) ahead of Board meetings.
+3. **Public sharing workflow:** Distribute `https://savealbertarider.com`, [`docs/reports/nov19_board_qa_one_pager.html`](docs/reports/nov19_board_qa_one_pager.html), or [`reports/board_package/03_public_comment_and_qa_guide.md`](reports/board_package/03_public_comment_and_qa_guide.md) ahead of Board meetings.
 
 ---
 

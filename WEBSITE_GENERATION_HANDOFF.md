@@ -8,7 +8,7 @@
 
 ## 1. Where Website Generation Stands Right Now
 
-The website began as an interactive Milestone 3 prototype (`site-mockup/`) developed in parallel with the core data audit, and was then unified and expanded into the single-source Milestone 5 generator ([`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_forecast/report/build_website_v5.py), `5,775` lines) compiled into [`docs/`](docs/index.html) (`18 MB`) and wrapped behind a password-protected Cloudflare Worker ([`worker/index.js`](worker/index.js), `486` lines).
+The website began as an interactive Milestone 3 prototype (`site-mockup/`) developed in parallel with the core data audit, and was then unified and expanded into the single-source Milestone 5 generator ([`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_forecast/report/build_website_v5.py), `5,775` lines) compiled into [`docs/`](docs/index.html) (`18 MB`) and served publicly via Cloudflare Workers static assets at `https://savealbertarider.com`.
 
 ### Status of `site-mockup/` vs. `docs/`
 * **`site-mockup/` (`11 MB`, present only on the original Mac, `.gitignore`d):** Obsolete pre-Milestone-5 prototype (`6` HTML pages + `build_mockup.py` using Milestone 3 figures `01–13`). All core UX features requested during prototyping were integrated into [`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_forecast/report/build_website_v5.py) and `docs/`, so `site-mockup/` will **not** transfer via Git and does not need to be copied to the new machine.
@@ -56,13 +56,11 @@ Any future edits to [`src/ttsd_forecast/report/build_website_v5.py`](src/ttsd_fo
 
 ---
 
-## 4. Cloudflare Worker Password Gate & Hosting Layer
+## 4. Cloudflare Workers Static Hosting Layer
 
-Committed in [`c1c3c18`](https://github.com/AndrewZurn/alberta-rider-closure-study/commit/c1c3c18) so `./docs` can be hosted safely with password access via Cloudflare Workers (while still allowing unauthenticated GitHub Pages `/docs` or local static HTTP serving):
+Serves `./docs` publicly at `https://savealbertarider.com` as Cloudflare Workers static assets (no password gate; also compatible with GitHub Pages `/docs` or local static HTTP serving):
 
-* [`wrangler.jsonc`](wrangler.jsonc) — Configures Worker `"alberta-rider"` (`main: "worker/index.js"`, `compatibility_date: "2026-06-02"`, `assets: { directory: "./docs", binding: "ASSETS", run_worker_first: true }`).
-* [`worker/index.js`](worker/index.js) (`486` lines) — Protects all asset routes behind an HMAC-SHA256 cookie (`site_auth`, 7-day TTL) signed with `SESSION_SECRET` (if set) or `SITE_PASSWORD`, using constant-time `SHA-256` comparison (`crypto.subtle.timingSafeEqual`). Auth routes: `/__auth/login` and `/__auth/logout`.
-* [`.dev.vars.example`](.dev.vars.example) — Committed template (`SITE_PASSWORD=change-me-local-dev`, `SESSION_SECRET=`). Copy to gitignored `.dev.vars` locally before running `wrangler dev`.
+* [`wrangler.jsonc`](wrangler.jsonc) — Configures Worker `"alberta-rider"` (`compatibility_date: "2026-06-02"`, `workers_dev: false`, `routes: [{ pattern: "savealbertarider.com", custom_domain: true }]`, `assets: { directory: "./docs" }`).
 * [`docs/.assetsignore`](docs/.assetsignore) — Prevents `.nojekyll`, `DEPLOY.md`, and `.DS_Store` from being uploaded as Cloudflare Worker assets.
 
 ---
@@ -82,8 +80,7 @@ cd alberta-rider-closure-study
 # Static local preview (no password gate)
 python3 -m http.server 8000 --directory docs
 
-# Or password-gated Cloudflare Worker preview
-cp .dev.vars.example .dev.vars   # set local SITE_PASSWORD
+# Or Cloudflare Workers static-assets preview
 wrangler dev
 ```
 
@@ -106,8 +103,7 @@ uv run pytest -v
 ### Deploy Updates to Cloudflare Workers
 ```bash
 wrangler login                   # once on the new computer
-wrangler secret put SITE_PASSWORD
-wrangler deploy                  # serves ./docs behind worker/index.js
+wrangler deploy                  # serves ./docs at savealbertarider.com
 ```
 
 ---
