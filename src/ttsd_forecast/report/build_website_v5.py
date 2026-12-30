@@ -6482,7 +6482,7 @@ def _render_handover_html() -> str:
             </div>
             <div class="tech-detail">
               <strong>Technical Handoff Notes (from <code>ALBERTA_RIDER_SESSION_HANDOFF.md</code>):</strong>
-              Pipeline stages <code>pipeline_v1</code>..<code>pipeline_v5</code> generate all <code>15</code> PNGs, <code>9</code> reports, <code>17</code> CSV/JSON files, and <code>docs/</code> pages from <code>src/ttsd_forecast/report/build_website_v5.py</code>. Pending next threads include submitting the <code>8</code> public-record requests, refreshing when Spring 2027 ODE Fall <code>2026–27</code> data lands, and deciding between password-gated Cloudflare Workers preview and public un-gated hosting.
+              Pipeline stages <code>pipeline_v1</code>..<code>pipeline_v5</code> generate all <code>15</code> PNGs, <code>9</code> reports, <code>17</code> CSV/JSON files, and <code>docs/</code> pages from <code>src/ttsd_forecast/report/build_website_v5.py</code>. Pending next threads include submitting the <code>8</code> public-record requests and refreshing when Spring 2027 ODE Fall <code>2026–27</code> data lands. The site is served publicly via Cloudflare Workers static assets at <code>savealbertarider.com</code>.
             </div>
           </div>
         </div>
